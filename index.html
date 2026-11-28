@@ -10423,7 +10423,7 @@ function guestDone(r){ return ACCT.on && r && (r.guest || (!app.acct && !r.poste
 function acctCTA(txt){ return `<div class="acct-cta"><span>${esc(txt)}</span><button class="btn small primary" data-act="acct">Log in</button></div>`; }
 function acctPromptHTML(){
   if(ACCT.on) return app.acct ? "" : acctCTA("Log in before you start to get on the leaderboard. You can still play as a guest, but guest scores aren't ranked.");
-  return me.nick ? "" : `<div class="field" style="max-width:320px"><label for="nick">Your name for the leaderboard</label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" autocomplete="nickname"></div>`;
+  return me.nick ? "" : `<div class="field" style="max-width:320px"><label for="nick">Your name <span style="text-transform:none;letter-spacing:0;opacity:.7">(optional)</span></label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" autocomplete="nickname"></div>`;
 }
 async function acctRecheck(){ /* played on another device? fetch the account's days before starting */
   if(!ACCT.on || !app.acct || !window.SQ_AUTH) return; try{ const p=await window.SQ_AUTH.me(); if(p) acctApply(p, true); }catch(e){} }
@@ -10629,7 +10629,7 @@ document.addEventListener("click", async e=>{
   if(a==="acctclose"){ closeAcct(); return; }
   if(a==="acctview"){ ACCT.view=b.dataset.v; ACCT.err=""; renderAcct(); return; }
   if(a==="logout"){ window.SQ_AUTH.logout(); app.acct=null; closeAcct(); renderStatus(); toast("Logged out"); if(app.view==="home") render(); else if(app.view==="daily") renderDaily(); else if(app.view==="dgrid") renderDGrid(); return; }
-  if(a==="dgstart"){ if($("#nick") && !readNick()) return; dgBegin(); return; }
+  if(a==="dgstart"){ if($("#nick") && $("#nick").value.trim() && !readNick()) return; /* the name is optional: new players can start straight away */ dgBegin(); return; }
   if(a==="install"){ if(installEv){ installEv.prompt(); installEv=null; b.hidden=true; } return; }
   if(a==="nickedit"){ app.nickEdit=true; render(); setTimeout(()=>{ const i=$("#nick"); if(i){ i.focus(); i.select(); } },50); return; }
   if(a==="howtoclose"){ const ni=$("#htnick"), v=ni?ni.value.trim().slice(0,18):""; if(v && badName(v)){ toast(BADNAME_MSG); ni.focus(); ni.select(); return; } LS.set("sq-howto",1); const h=$("#howto"); if(h) h.remove(); if(v){ me.nick=v; LS.set("sq-nick",v); if(app.view==="home") render(); } setTimeout(maybeDailyPop,400); return; }
@@ -10675,7 +10675,7 @@ document.addEventListener("click", async e=>{
   if(a==="opt"){ submitAnswer(+b.dataset.i); return; }
   if(a==="rklock"){ if(!S||S.phase!=="q"||S.q.t!=="rank"||myAns) return; if(Array.isArray(draft) && draft.length===S.q.items.length) submitAnswer(draft.join(",")); return; }
   if(a==="lockpin"){ if(draft) submitAnswer(draft); return; }
-  if(a==="dbegin"){ if($("#nick") && !readNick()) return; dailyBegin(); return; }
+  if(a==="dbegin"){ if($("#nick") && $("#nick").value.trim() && !readNick()) return; /* the name is optional: new players can start straight away */ dailyBegin(); return; }
   if(a==="dopt"){ dailyAnswer(+b.dataset.i); return; }
   if(a==="drklock"){ if(app.view==="daily" && D.phase==="q" && D.qs[D.i].t==="rank" && Array.isArray(draft)) dailyAnswer(draft.join(",")); return; }
   if(a==="dlockpin"){ if(D.draft) dailyAnswer(D.draft); return; }
@@ -10710,11 +10710,18 @@ document.addEventListener("input", e=>{
 
 /* error log: on the website, send script errors to the server so the owner can see them on /admin (max 8 per visit) */
 ev("visit"); if(/[?&]privacy\b/.test(location.search)) setTimeout(openPrivacy, 700);
+/* where a visit came from: inside the TikTok or Instagram app, or a link tagged ?s=tt / ?s=ig (anonymous counts only) */
+(function(){ try{ const ua=navigator.userAgent||"", s=(new URLSearchParams(location.search).get("s")||"").toLowerCase();
+  if(/musical_ly|bytedance|tiktok/i.test(ua) || s==="tt" || s==="tiktok") ev("v_tiktok"); else if(/instagram/i.test(ua) || s==="ig" || s==="insta") ev("v_insta"); }catch(e){} })();
+/* direct links: dougle.app/grid and dougle.app/daily (or ?play=grid / ?play=daily) open that game straight away, with no welcome pop-up first */
+const LAND=(function(){ try{ const p=location.pathname.replace(/\/+$/,"").toLowerCase(), q=(new URLSearchParams(location.search).get("play")||"").toLowerCase(), k=p==="/grid"||q==="grid"?"grid":(p==="/daily"||p==="/quiz"||q==="daily"||q==="quiz")?"daily":"";
+  if(k){ try{ history.replaceState(null,"","/"+location.hash); }catch(e){} } return k; }catch(e){ return ""; } })();
 (function(){ if(!FEAT.errlog || !window.SQ_STANDALONE) return; let n=0; const send=(msg,src,line)=>{ if(n++>=8) return; try{ fetch("/api/log",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({msg:String(msg||"").slice(0,300),src:String(src||"").slice(-120),line:line||0,v:"2026-11-20"}),keepalive:true}).catch(()=>{}); }catch(e){} };
   window.addEventListener("error", e=>{ if(e && e.message) send(e.message, e.filename, e.lineno); });
   window.addEventListener("unhandledrejection", e=>{ const r=e&&e.reason; send("Unhandled: "+(r&&r.message||r), r&&r.stack&&String(r.stack).split("\n")[1], 0); }); })();
 boot();
-setTimeout(()=>{ try{ handleJoinLink(); }catch(e){} try{ handleLeagueLink(); }catch(e){} setTimeout(()=>{ try{ maybeHowto(); }catch(e){} }, 600); setTimeout(maybeDailyPop, 1800); }, 400);
+if(LAND){ ev(LAND==="grid"?"land_grid":"land_daily"); setTimeout(()=>{ try{ LAND==="grid"?startDGrid():startDaily(); }catch(e){} }, 50); }
+else setTimeout(()=>{ try{ handleJoinLink(); }catch(e){} try{ handleLeagueLink(); }catch(e){} setTimeout(()=>{ try{ maybeHowto(); }catch(e){} }, 600); setTimeout(maybeDailyPop, 1800); }, 400);
 </script>
 
 
