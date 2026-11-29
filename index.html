@@ -219,7 +219,7 @@ header.top{display:flex;align-items:center;gap:12px;justify-content:space-betwee
 .lb li{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:8px}
 .lb li.me{background:var(--accent-soft)}
 .lb-lock{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;padding:14px;border:1px dashed var(--line);border-radius:14px}.lb-lock-i{font-size:26px;grid-row:span 2}.lb-lock-t b{display:block}.lb-lock-t p{margin:2px 0 0;font-size:13px}.lb-lock .btn{grid-column:2;justify-self:start;margin-top:4px}
-.lb li.lb-gap{padding:0 8px;opacity:.6}.lb-you{margin:0 0 8px;font-size:15px}.lb-note{font-size:12px;margin:8px 0 0}
+.lb li.lb-gap{padding:0 8px;opacity:.6}.lb li.lb-bot{border:1px dashed var(--line);opacity:.85}.lb li.lb-bot .rk{font-weight:400}.doug-ch{margin:0;font-size:15px}.doug-vs{margin:10px 0 0;font-size:15px}.lb-you{margin:0 0 8px;font-size:15px}.lb-note{font-size:12px;margin:8px 0 0}
 .lb .rk{color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
 .rounds-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
 .rp{padding:14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:grid;gap:6px;align-content:start}
@@ -7668,7 +7668,7 @@ async function loadWeekLB(){ const el=$("#homeweek"); if(!el||weekBusy) return; 
   weekBusy=true; el.innerHTML=`<p class="muted" style="font-size:13px;margin:0">Adding up this week…</p>`;
   try{ const days=weekDays(), all=await Promise.all(days.map(dayScores)), tot={}; all.forEach(L=>L.forEach(r=>{ const t=tot[r.id]||(tot[r.id]={nick:r.nick||"Player",score:0,n:0}); t.score+=Number(r.score)||0; t.n++; t.nick=r.nick||t.nick; }));
     const rows=Object.entries(tot).sort((a,b)=>b[1].score-a[1].score).slice(0,20).map(([id,r])=>({id,nick:r.nick,score:r.score,sub:`${r.n}/${days.length}`}));
-    el.innerHTML = rows.length ? `<div class="eyebrow" style="margin:6px 0">This week · ${days.length} day${days.length===1?"":"s"} so far</div>${lbTrim(rows,"this week")}` : `<p class="muted" style="font-size:13px;margin:0">Nobody has played this week yet.</p>`;
+    el.innerHTML = rows.length ? `<div class="eyebrow" style="margin:6px 0">This week · ${days.length} day${days.length===1?"":"s"} so far</div>${lbTrim(rows,"this week",dougWeek("q"))}` : `<p class="muted" style="font-size:13px;margin:0">Nobody has played this week yet.</p>`;
   }finally{ weekBusy=false; } }
 function myLeagues(){ const L=LS.get("sq-leagues"); return Array.isArray(L)?L.filter(c=>/^[A-Z0-9]{5}$/.test(c)):[]; }
 function leagueId(){ return myScoreId(); }
@@ -7722,18 +7722,27 @@ const lbRow=(i,id,nick,val,sub)=>`<li class="${id===myScoreId()?"me":""}"><span 
 /* leaderboard gate (28 Nov 2026): today's and this week's boards unlock once you've played today's game while logged in.
    Small boards show the top 3 and the players around you; the full list appears once LB_FULL people have played. Leagues are never gated. */
 const LB_FULL=20;
+/* Doug, the house bot (29 Nov 2026): a fixed, beatable score each day so there's always someone to beat.
+   It comes from the date, so it's the same for everyone; Doug is labelled as a bot on every board and is never given a rank. */
+function dougScore(kind, key){ const r=mulberry(hashStr("doug-"+kind+"-"+(key||todayKey()))); r(); return 10*Math.round((kind==="g" ? 420+r()*260 : 700+r()*200)/10); }
+function dougWeek(kind){ return weekDays().reduce((t,d)=>t+dougScore(kind,d),0); }
+function dougIntro(kind){ return `<p class="doug-ch">🤖 Doug, our house bot, scored <b class="num">${dougScore(kind).toLocaleString("en-GB")}</b> today. Can you beat him?</p>`; }
+function dougVs(kind, s, key){ const d=dougScore(kind,key), x=Math.abs((Number(s)||0)-d).toLocaleString("en-GB");
+  return `<p class="doug-vs">${s>d?`🤖 You beat Doug by <b class="num">${x}</b>. He's not happy.`:s===d?`🤖 You tied with Doug on <b class="num">${d.toLocaleString("en-GB")}</b>.`:`🤖 Doug beat you by <b class="num">${x}</b> (he got ${d.toLocaleString("en-GB")}). Get him tomorrow.`}</p>`; }
 function lbPlayed(kind){ const r=LS.get((kind==="g"?DG_LS:DQ_LS)+todayKey()); return r && !r.inProgress ? r : null; }
 function lbLock(kind){ const g=kind==="g", r=lbPlayed(kind), name=g?"Word Grid":"Daily Dougle";
   const card=(t,m,act,btn)=>`<div class="lb-lock"><div class="lb-lock-i" aria-hidden="true">🔒</div><div class="lb-lock-t"><b>${t}</b><p class="muted">${m}</p></div><button type="button" class="btn small spot" data-act="${act}">${btn}</button></div>`;
   if(!r) return card(`Today's ${g?"grid":"quiz"} leaderboard`, `Play today's ${name} to see where you rank.`, g?"dgrid":"daily", "Play now");
   if(ACCT.on && !app.acct) return card("Log in to see where you rank", `Your score of ${(Number(r.score)||0).toLocaleString("en-GB")} would be on it. Log in before tomorrow's to get ranked.`, "acct", "Log in");
   return ""; }
-function lbTrim(rows, sub){ /* rows: [{id,nick,score,sub}] best first */
-  const mi=rows.findIndex(r=>r.id===myScoreId()), li=(r,i)=>lbRow(i,r.id,r.nick,(Number(r.score)||0).toLocaleString("en-GB"),r.sub);
-  if(rows.length>=LB_FULL || mi<0) return `<ol class="lb">${rows.map(li).join("")}</ol>`;
-  const keep=new Set([0,1,2,mi-1,mi,mi+1].filter(i=>i>=0&&i<rows.length)); let out="", last=-1;
-  [...keep].sort((a,b)=>a-b).forEach(i=>{ if(i>last+1) out+=`<li class="lb-gap" aria-hidden="true"><span></span><span>···</span><b></b></li>`; out+=li(rows[i],i); last=i; });
-  return `<div class="lb-you">You're <b>${ORD(mi+1)}</b> of ${rows.length} ${sub}</div><ol class="lb">${out}</ol><p class="muted lb-note">The full list appears once ${LB_FULL} people have played.</p>`; }
+function lbTrim(rows, sub, dg){ /* rows: [{id,nick,score,sub}] best first; dg: Doug's score, shown unranked where it falls */
+  const mi=rows.findIndex(r=>r.id===myScoreId()), li=(r,i)=>lbRow(i,r.id,r.nick,(Number(r.score)||0).toLocaleString("en-GB"),r.sub), full=rows.length>=LB_FULL || mi<0, items=[];
+  if(full) rows.forEach((r,i)=>items.push({s:Number(r.score)||0, h:li(r,i)}));
+  else { const keep=new Set([0,1,2,mi-1,mi,mi+1].filter(i=>i>=0&&i<rows.length)); let last=-1;
+    [...keep].sort((a,b)=>a-b).forEach(i=>{ if(i>last+1) items.push({s:null, h:`<li class="lb-gap" aria-hidden="true"><span></span><span>···</span><b></b></li>`}); items.push({s:Number(rows[i].score)||0, h:li(rows[i],i)}); last=i; }); }
+  if(dg!=null){ let k=items.findIndex(x=>x.s!=null && x.s<dg); if(k<0) k=items.length; items.splice(k,0,{s:dg, h:`<li class="lb-bot"><span class="rk" aria-hidden="true">🤖</span><span>Doug <span class="muted" style="font-size:12px">· house bot, not ranked</span></span><b class="num">${dg.toLocaleString("en-GB")}</b></li>`}); }
+  const ol=`<ol class="lb">${items.map(x=>x.h).join("")}</ol>`;
+  return full ? ol : `<div class="lb-you">You're <b>${ORD(mi+1)}</b> of ${rows.length} ${sub}</div>${ol}<p class="muted lb-note">The full list appears once ${LB_FULL} people have played.</p>`; }
 let lbSeq=0;
 async function loadLBTab(){ const el=$("#lbmain"); if(!el) return; const what=app.lbWhat==="g"?"g":"q", Ls=myLeagues(); let when=app.lbWhen||"t"; if(when.startsWith("L:")&&!Ls.includes(when.slice(2))) when="t"; const my=++lbSeq;
   if(!app.db){ el.innerHTML=`<p class="muted" style="font-size:13px;margin:0">The leaderboard can't be reached right now.</p>`; return; }
@@ -7743,7 +7752,7 @@ async function loadLBTab(){ const el=$("#lbmain"); if(!el) return; const what=ap
   const days=weekDays(), all=await Promise.all(days.map(d=>scoresOf(what,d))); if(my!==lbSeq || !$("#lbmain")) return;
   if(when==="w"){ const lock=lbLock(what); if(lock){ el.innerHTML=lock; return; } const tot={}; all.forEach(L=>L.forEach(r=>{ const t=tot[r.id]||(tot[r.id]={nick:r.nick,score:0,n:0}); t.score+=Number(r.score)||0; t.n++; t.nick=r.nick||t.nick; }));
     const rows=Object.entries(tot).sort((a,b)=>b[1].score-a[1].score).slice(0,20).map(([id,r])=>({id,nick:r.nick,score:r.score,sub:`${r.n} of ${days.length} days`}));
-    el.innerHTML=rows.length?`<div class="eyebrow" style="margin:0 0 6px">This week · Monday to today</div>${lbTrim(rows,"this week")}`:`<p class="muted" style="font-size:13px;margin:0">Nobody has played this week yet.</p>`; return; }
+    el.innerHTML=rows.length?`<div class="eyebrow" style="margin:0 0 6px">This week · Monday to today</div>${lbTrim(rows,"this week",dougWeek(what))}`:`<p class="muted" style="font-size:13px;margin:0">Nobody has played this week yet.</p>`; return; }
   const code=when.slice(2), L=await leagueDoc(code); if(my!==lbSeq) return; if(!L){ el.innerHTML=`<p class="muted" style="font-size:13px;margin:0">Couldn't load that league.</p>`; return; } lgNameSet(code, L.name);
   const ids=Object.keys(L.members||{}), rows=ids.map(id=>{ let wk=0, td=null; all.forEach((D,i)=>{ const r=D.find(x=>x.id===id); if(r){ wk+=Number(r.score)||0; if(days[i]===today) td=Number(r.score)||0; } }); return {id, nick:L.members[id], wk, td}; }).sort((a,b)=>(b.td??-1)-(a.td??-1)||b.wk-a.wk);
   el.innerHTML=`<div class="eyebrow" style="margin:0 0 6px">${esc(L.name)} · ${ids.length} player${ids.length===1?"":"s"}</div><div class="lg-cols muted"><span></span><span>Today</span><span>Week</span></div>${rows.map((r,i)=>`<div class="lg-r ${r.id===myScoreId()?"me":""}"><span><span class="rk">${i+1}</span>${esc(lbNick(r.nick))}</span><b class="num">${r.td==null?`<span class="muted">–</span>`:r.td.toLocaleString("en-GB")}</b><span class="num">${r.wk.toLocaleString("en-GB")}</span></div>`).join("")}`; }
@@ -10289,7 +10298,7 @@ function shareDate(){ return new Date().toLocaleDateString("en-GB",{weekday:"sho
 function shareText(res){ const T=(res.pts||[]).map((p,i)=>res.pmax?tier(p,res.pmax[i]):p), sq=T.map(t=>["⬜","🟧","🟨","🟩"][t]||"⬜"), st=calcStreak(), rk=D.rank;
   const grid=[]; for(let i=0;i<sq.length;i+=5) grid.push(sq.slice(i,i+5).join(""));
   const l1=[`⭐ ${res.score.toLocaleString("en-GB")} pts`, `🎯 ${T.filter(t=>t===3).length}/${T.length} spot on`], l2=[];
-  if(st>1) l2.push(`🔥 ${st}-day streak`); if(rk && rk[0]<=Math.max(10,rk[1]/2)) l2.push(`🏆 ${ORD(rk[0])} today`);
+  if(st>1) l2.push(`🔥 ${st}-day streak`); if(rk && rk[0]<=Math.max(10,rk[1]/2)) l2.push(`🏆 ${ORD(rk[0])} today`); if(res.score>dougScore("q",D.key)) l2.push("🤖 Beat Doug");
   const head=FEAT.share?"🗞️ THE DAILY DOUGLE · QUIZ":"🗞️ THE DAILY DOUGLE";
   return [head, shareDate(), "", ...grid, "", l1.join(" · "), ...(l2.length?[l2.join(" · ")]:[]), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}`]:[])].join("\n"); }
 function renderDaily(){
@@ -10298,7 +10307,7 @@ function renderDaily(){
   const prog = D.qs ? `<div class="progress">${D.qs.map((_,i)=>`<i class="${i<D.i||(i===D.i&&D.phase==="fb")?"done":i===D.i&&D.phase==="q"?"cur":""}"></i>`).join("")}</div>` : "";
   let h="";
   if(D.phase==="loading") h=`<div class="intro"><div class="spinner"></div><h2>Loading today's quiz</h2><p>Everyone gets the same set today.</p></div>`;
-  else if(D.phase==="intro") h=`${prog}<div class="intro"><div class="eyebrow">The Daily Dougle · Quiz · ${esc(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))}</div><div class="ri">${D.qs.length} questions</div><ul class="intro-pts"><li>Ten topics from easy to tough, plus maps, guesses and a ranking</li><li>Points count down from <b>100</b>, so be quick</li><li>One go a day, same questions for everyone</li></ul>${acctPromptHTML()}<div class="row"><button class="btn spot" data-act="dbegin">Start</button></div></div>`;
+  else if(D.phase==="intro") h=`${prog}<div class="intro"><div class="eyebrow">The Daily Dougle · Quiz · ${esc(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))}</div><div class="ri">${D.qs.length} questions</div><ul class="intro-pts"><li>Ten topics from easy to tough, plus maps, guesses and a ranking</li><li>Points count down from <b>100</b>, so be quick</li><li>One go a day, same questions for everyone</li></ul>${dougIntro("q")}${acctPromptHTML()}<div class="row"><button class="btn spot" data-act="dbegin">Start</button></div></div>`;
   else if(D.phase==="q"||D.phase==="fb"){
     const q=D.qs[D.i]; const fb=D.phase==="fb";
     h = prog + `<div class="stagehead"><div><div class="eyebrow">${esc(q.cat||DNAME[q.t]||"Question")}</div><div class="muted num" style="font-size:14px">Question ${D.i+1} of ${D.qs.length}${q.t==="gk"&&D.i>=5&&D.src==="ai"?" · hard":""}</div></div>${fb?`<span class="pts on" style="font-size:28px">+${D.pts[D.i]}<span class="muted" style="font-size:.45em;display:block;text-align:right">${D.answers[D.i]==null?"no answer":"in "+D.secs[D.i].toFixed(1)+"s"}</span></span>`:`<div class="row" style="gap:12px;flex-wrap:nowrap">${(q.t==="gk"||q.t==="hl")?`<span class="pts on num" style="font-size:28px;min-width:2.4em;text-align:right" title="Points available"><span id="dpav">100</span><span class="muted" style="font-size:.4em;display:block">pts left</span></span>`:""}${timerHTML(D.end, DDUR[q.t])}</div>`}</div><div class="qtext">${esc(q.text)}</div>`;
@@ -10319,10 +10328,10 @@ function renderDaily(){
     const M=resMax(r), f=r.score/M;
     if(f>=0.6) setTimeout(()=>confetti(f>=0.8?180:90), 400);
     const txt=shareText(r);
-    h=`<div class="intro"><div class="eyebrow">Today's score</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${f>=0.8?"Brilliant.":f>=0.53?"Solid effort.":"Tomorrow's another quiz."} ${calcStreak()>1?`You're on a ${calcStreak()}-day streak.`:""} Come back tomorrow for a new set.</p></div>${guestDone(r)?acctCTA("Guest scores don't go on the leaderboard. Log in before tomorrow's quiz to get ranked."):""}<div id="donerank" class="donerank"></div><div class="sharecard" id="sharecard"></div><div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div><div style="margin-top:18px">${statsCardHTML("dq")}${subjCardHTML()}</div>`;
+    h=`<div class="intro"><div class="eyebrow">Today's score</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${f>=0.8?"Brilliant.":f>=0.53?"Solid effort.":"Tomorrow's another quiz."} ${calcStreak()>1?`You're on a ${calcStreak()}-day streak.`:""} Come back tomorrow for a new set.</p>${dougVs("q", r.score, D.key)}</div>${guestDone(r)?acctCTA("Guest scores don't go on the leaderboard. Log in before tomorrow's quiz to get ranked."):""}<div id="donerank" class="donerank"></div><div class="sharecard" id="sharecard"></div><div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div><div style="margin-top:18px">${statsCardHTML("dq")}${subjCardHTML()}</div>`;
   }
   el.innerHTML=h;
-  if(D.phase==="done"){ fillDoneRank(); showShareCard("q"); }
+  if(D.phase==="done"){ fillDoneRank(); showShareCard("q"); if(app.db && $("#dailylb")) subscribeDailyLB(todayKey(), "#dailylb", 15); /* unlock the board below now they've played */ }
   if((D.phase==="q"||D.phase==="fb") && (D.qs[D.i].t==="pin"||D.qs[D.i].t==="ctry")){
     const q=D.qs[D.i], ct=q.t==="ctry";
     if(D.phase==="q") mapView=new MapView($("#map"),{labels:ct?false:undefined, pick:ll=>{ D.draft=ll; mapView.setPins([{...ll,color:pcol(me.pid),label:"You",av:me.av}]); const b=$("#dlockpin"); if(b) b.disabled=false; }});
@@ -10342,8 +10351,8 @@ function subscribeLB(col, sel, lim, title){
     LBS[sel]=app.db.collection(col).orderBy("score","desc").limit(lim).onSnapshot(snap=>{
       if(!snap.metadata.fromCache) clearTimeout(t);
       const el=$(sel); if(!el) return; el.dataset.got="1";
-      if(snap.empty){ el.innerHTML=`<p class="muted" style="font-size:13px;margin:0">Nobody has played today yet.</p>`; return; }
-      el.innerHTML=`<div class="eyebrow" style="margin:6px 0">${esc(title)}</div>${lbTrim(snap.docs.map(d=>{ const x=d.data()||{}; return {id:d.id, nick:x.nick, score:x.score}; }),"today")}`;
+      if(snap.empty){ el.innerHTML=`<div class="eyebrow" style="margin:6px 0">${esc(title)}</div>${lbTrim([],"today",dougScore(col.startsWith(DG_DB+"/")?"g":"q",col.split("/").slice(-2)[0]))}<p class="muted lb-note">Nobody else has played yet. Be the first to beat Doug.</p>`; return; }
+      el.innerHTML=`<div class="eyebrow" style="margin:6px 0">${esc(title)}</div>${lbTrim(snap.docs.map(d=>{ const x=d.data()||{}; return {id:d.id, nick:x.nick, score:x.score}; }),"today",dougScore(col.startsWith(DG_DB+"/")?"g":"q",col.split("/").slice(-2)[0]))}`;
     }, ()=>{ clearTimeout(t); const el=$(sel); if(el) el.innerHTML=""; });
     lbUnsub=stopLBs;
   }catch(e){ clearTimeout(t); }
@@ -10388,25 +10397,25 @@ async function dgFinish(){
 function gridLenRows(r){ const by={}; for(const w of (r.words||[])) by[w.length]=(by[w.length]||0)+1; const col=n=>n>=7?"🟥":n>=6?"🟧":n>=5?"🟨":n>=4?"🟩":"🟦", key=n=>({3:"3️⃣",4:"4️⃣",5:"5️⃣",6:"6️⃣",7:"7️⃣",8:"8️⃣",9:"9️⃣",10:"🔟"})[n]||(n+"");
   return Object.keys(by).map(Number).sort((a,b)=>b-a).map(n=>`${key(n)} ${col(n).repeat(Math.min(by[n],8))}${by[n]>8?" +"+(by[n]-8):""}`); }
 function gridShareText(r){ const rows=gridLenRows(r), st=(()=>{ try{ const x=statsOf("dg"); return x?x.cur:0; }catch(e){ return 0; } })(), rk=DG.rank;
-  const l1=[`⭐ ${Number(r.score).toLocaleString("en-GB")} pts`, `📝 ${r.n} word${r.n===1?"":"s"}`], l2=[]; if(st>1) l2.push(`🔥 ${st}-day streak`); if(rk && rk[0]<=Math.max(10,rk[1]/2)) l2.push(`🏆 ${ORD(rk[0])} today`);
+  const l1=[`⭐ ${Number(r.score).toLocaleString("en-GB")} pts`, `📝 ${r.n} word${r.n===1?"":"s"}`], l2=[]; if(st>1) l2.push(`🔥 ${st}-day streak`); if(rk && rk[0]<=Math.max(10,rk[1]/2)) l2.push(`🏆 ${ORD(rk[0])} today`); if(Number(r.score)>dougScore("g",DG.key)) l2.push("🤖 Beat Doug");
   return ["🗞️ THE DAILY DOUGLE · WORD GRID", shareDate(), "", ...(rows.length?[...rows,""]:[]), l1.join(" · "), ...(l2.length?[l2.join(" · ")]:[]), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}`]:[])].join("\n"); }
 function renderDGrid(){
   const el=$("#gstage"); if(!el) return;
   const date=esc(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}));
   let h="";
   if(DG.phase==="loading") h=`<div class="intro"><div class="spinner"></div><h2>Loading today's grid</h2></div>`;
-  else if(DG.phase==="intro") h=`<div class="intro"><div class="eyebrow">The Daily Dougle · Word Grid · ${date}</div><div class="ri">60 seconds</div><p>Everyone gets the same grid today. Drag across touching letters, including diagonally, to make words of 3 letters or more. You can also type them. Only real dictionary words count: no names, abbreviations or made-up words.</p><p class="num" style="font-size:15px;margin:0">3 letters <b>10</b> · 4 <b>20</b> · 5 <b>40</b> · 6 <b>100</b> · 7 <b>150</b> · 8 <b>200</b>, then +50 a letter</p><p class="muted" style="font-size:14px;margin:0">${DG.all?`There are ${DG.all.length} words hidden in today's grid.`:""} You get one go per day.</p>${acctPromptHTML()}<div class="row"><button class="btn spot" data-act="dgstart">Start the clock</button></div></div>`;
+  else if(DG.phase==="intro") h=`<div class="intro"><div class="eyebrow">The Daily Dougle · Word Grid · ${date}</div><div class="ri">60 seconds</div><p>Everyone gets the same grid today. Drag across touching letters, including diagonally, to make words of 3 letters or more. You can also type them. Only real dictionary words count: no names, abbreviations or made-up words.</p><p class="num" style="font-size:15px;margin:0">3 letters <b>10</b> · 4 <b>20</b> · 5 <b>40</b> · 6 <b>100</b> · 7 <b>150</b> · 8 <b>200</b>, then +50 a letter</p><p class="muted" style="font-size:14px;margin:0">${DG.all?`There are ${DG.all.length} words hidden in today's grid.`:""} You get one go per day.</p>${dougIntro("g")}${acctPromptHTML()}<div class="row"><button class="btn spot" data-act="dgstart">Start the clock</button></div></div>`;
   else if(DG.phase==="play") h=`<div class="stagehead"><div><div class="eyebrow">The Daily Dougle · Word Grid</div><div class="muted num" style="font-size:14px">${date}</div></div>${timerHTML(DG.end, DG_SECS)}</div>`+gridAreaHTML({grid:DG.grid}, false);
   else if(DG.phase==="done"){
     const r=DG.result||{score:0,n:0,words:[]}; const mine=new Set(r.words||[]);
     const missed=(DG.all||[]).filter(w=>!mine.has(w)).slice(0,8);
     if(r.score>=600) setTimeout(()=>confetti(r.score>=1200?160:80), 400);
-    h=`<div class="intro"><div class="eyebrow">The Daily Dougle · Today's Word Grid</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div><p>${r.n} word${r.n===1?"":"s"}${DG.all?` out of ${DG.all.length} in the grid`:""}. Come back tomorrow for a new grid.</p></div>`;
+    h=`<div class="intro"><div class="eyebrow">The Daily Dougle · Today's Word Grid</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div><p>${r.n} word${r.n===1?"":"s"}${DG.all?` out of ${DG.all.length} in the grid`:""}. Come back tomorrow for a new grid.</p>${dougVs("g", Number(r.score)||0, DG.key)}</div>`;
     if(DG.grid) h+=`<div class="wgwrap"><div class="wg" style="max-width:220px">${DG.grid.map(c=>`<div class="tile" style="font-size:22px">${esc(c)}</div>`).join("")}</div><div style="display:grid;gap:10px;min-width:0">${(r.words||[]).length?`<div><div class="eyebrow" style="margin-bottom:6px">Your words</div><div class="words">${r.words.map(w=>`<span class="w">${esc(w.toUpperCase())}<sup>${wordPts(w.length)}</sup></span>`).join("")}</div></div>`:""}${missed.length?`<div><div class="eyebrow" style="margin-bottom:6px">Longest words you missed</div><div class="words">${missed.map(w=>`<span class="w pend">${esc(w.toUpperCase())}<sup>${wordPts(w.length)}</sup></span>`).join("")}</div></div>`:""}</div></div>`;
     if(guestDone(r)) h+=acctCTA("Guest scores don't go on the leaderboard. Log in before tomorrow's grid to get ranked.");
     h+=`<div class="sharecard" id="sharecard"></div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nsharegrid">Share</button>`:""}<button class="btn" data-act="copygrid">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>`;
   }
-  el.innerHTML=h; if(DG.phase==="done"){ showShareCard("g"); gridRankFill(); }
+  el.innerHTML=h; if(DG.phase==="done"){ showShareCard("g"); gridRankFill(); if(app.db && $("#gridlb")) subscribeLB(`${DG_DB}/${todayKey()}/scores`, "#gridlb", 15, "Today's grid leaderboard"); /* unlock the board below now they've played */ }
   if(DG.phase==="play"){ renderWordList(); paintTiles(); }
 }
 function renderDGridBoard(){
