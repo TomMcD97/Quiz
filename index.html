@@ -7722,9 +7722,9 @@ const lbRow=(i,id,nick,val,sub)=>`<li class="${id===myScoreId()?"me":""}"><span 
 /* leaderboard gate (28 Nov 2026): today's and this week's boards unlock once you've played today's game while logged in.
    Small boards show the top 3 and the players around you; the full list appears once LB_FULL people have played. Leagues are never gated. */
 const LB_FULL=20;
-/* Doug, the house bot (29 Nov 2026): a fixed, beatable score each day so there's always someone to beat.
-   It comes from the date, so it's the same for everyone; Doug is labelled as a bot on every board and is never given a rank. */
-function dougScore(kind, key){ const r=mulberry(hashStr("doug-"+kind+"-"+(key||todayKey()))); r(); return 10*Math.round((kind==="g" ? 420+r()*260 : 700+r()*200)/10); }
+/* Doug, the house bot (29 Nov 2026): a fixed, beatable score (700 on the quiz, 250 on the grid) so there's always someone to beat.
+   It's the same for everyone; Doug is labelled as a bot on every board and is never given a rank. */
+function dougScore(kind, key){ return kind==="g" ? 250 : 700; }
 function dougWeek(kind){ return weekDays().reduce((t,d)=>t+dougScore(kind,d),0); }
 function dougIntro(kind){ return `<p class="doug-ch">🤖 Doug, our house bot, scored <b class="num">${dougScore(kind).toLocaleString("en-GB")}</b> today. Can you beat him?</p>`; }
 function dougVs(kind, s, key){ const d=dougScore(kind,key), x=Math.abs((Number(s)||0)-d).toLocaleString("en-GB");
