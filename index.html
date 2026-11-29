@@ -7742,7 +7742,7 @@ function lbTrim(rows, sub, dg){ /* rows: [{id,nick,score,sub}] best first; dg: D
   if(full) rows.forEach((r,i)=>items.push({s:Number(r.score)||0, h:li(r,i)}));
   else { const keep=new Set([0,1,2,mi-1,mi,mi+1].filter(i=>i>=0&&i<rows.length)); let last=-1;
     [...keep].sort((a,b)=>a-b).forEach(i=>{ if(i>last+1) items.push({s:null, h:`<li class="lb-gap" aria-hidden="true"><span></span><span>···</span><b></b></li>`}); items.push({s:Number(rows[i].score)||0, h:li(rows[i],i)}); last=i; }); }
-  if(dg!=null){ let k=items.findIndex(x=>x.s!=null && x.s<dg); if(k<0) k=items.length; items.splice(k,0,{s:dg, h:`<li class="lb-bot"><span class="rk" aria-hidden="true">${dougAv(22)}</span><span>Doug <span class="muted" style="font-size:12px">· host</span></span><b class="num">${dg.toLocaleString("en-GB")}</b></li>`}); }
+  if(dg!=null){ let k=items.findIndex(x=>x.s!=null && x.s<dg); if(k<0) k=items.length; items.splice(k,0,{s:dg, h:`<li class="lb-bot"><span class="rk" aria-hidden="true">${dougAv(22)}</span><span>Doug</span><b class="num">${dg.toLocaleString("en-GB")}</b></li>`}); }
   const ol=`<ol class="lb">${items.map(x=>x.h).join("")}</ol>`;
   return full ? ol : `<div class="lb-you">You're <b>${ORD(mi+1)}</b> of ${rows.length} ${sub}</div>${ol}<p class="muted lb-note">The full list appears once ${LB_FULL} people have played.</p>`; }
 let lbSeq=0;
