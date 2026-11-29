@@ -287,12 +287,24 @@ async function callClaude(b) {
 /* ---------------- reports, error log, owner stats (Nov 2026) ---------------- */
 /* the game page, kept ready-compressed in memory (re-read if the file changes) */
 let PAGEC = null;
+/* link previews: dougle.app/daily and /grid get their own title and card image when shared on X, WhatsApp etc. */
+const OGV = { daily: { t: "The Daily Dougle – can you beat Doug today?", d: "15 general knowledge questions, new every morning. Free, no download.", i: "og-daily.png", u: "daily" },
+  grid: { t: "The Daily Word Grid – can you beat Doug today?", d: "One grid, 60 seconds, same for everyone. Free, no download.", i: "og-grid.png", u: "grid" } };
+const PAGEV = {};
+function pageV(kind) { const v = OGV[kind]; if (!v) return pageC(); const base = pageC(); if (PAGEV[kind] && PAGEV[kind].m === base.m) return PAGEV[kind];
+  const z = require("zlib"); let html = base.body.toString("utf8");
+  html = html.replace(/(<meta property="og:title" content=")[^"]*/, "$1" + v.t).replace(/(<meta property="og:description" content=")[^"]*/, "$1" + v.d)
+    .replace(/(<meta property="og:image" content="https:\/\/dougle\.app\/)og\.png/, "$1" + v.i).replace(/(<meta name="twitter:image" content="https:\/\/dougle\.app\/)og\.png/, "$1" + v.i)
+    .replace(/(<meta property="og:url" content="https:\/\/dougle\.app\/)/, "$1" + v.u);
+  const body = Buffer.from(html);
+  PAGEV[kind] = { m: base.m, body, br: z.brotliCompressSync(body), gz: z.gzipSync(body, { level: 9 }), etag: '"' + kind + "-" + crypto.createHash("sha1").update(body).digest("hex").slice(0, 20) + '"' };
+  return PAGEV[kind]; }
 function pageC() { const z = require("zlib"), st = fs.statSync(PAGE); if (PAGEC && PAGEC.m === st.mtimeMs) return PAGEC; const body = fs.readFileSync(PAGE);
   PAGEC = { m: st.mtimeMs, body, br: z.brotliCompressSync(body, { params: { [z.constants.BROTLI_PARAM_QUALITY]: 11, [z.constants.BROTLI_PARAM_SIZE_HINT]: body.length } }), gz: z.gzipSync(body, { level: 9 }), etag: '"' + crypto.createHash("sha1").update(body).digest("base64").replace(/[^A-Za-z0-9]/g, "").slice(0, 20) + '"' }; return PAGEC; }
 /* the word grid dictionary: its own file, so it isn't part of the first download and phones keep it */
 let DICTC = null; function dictC() { if (!DICTC) DICTC = fs.readFileSync(path.join(__dirname, "dict.gz")); return DICTC; }
 setTimeout(() => { try { pageC(); } catch (e) {} }, 100);
-const STATIC = { "/og.png": ["og.png", "image/png"], "/icon-192.png": ["icon-192.png", "image/png"], "/icon-512.png": ["icon-512.png", "image/png"], "/apple-touch-icon.png": ["icon-180.png", "image/png"], "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json"] };
+const STATIC = { "/og.png": ["og.png", "image/png"], "/og-daily.png": ["og-daily.png", "image/png"], "/og-grid.png": ["og-grid.png", "image/png"], "/icon-192.png": ["icon-192.png", "image/png"], "/icon-512.png": ["icon-512.png", "image/png"], "/apple-touch-icon.png": ["icon-180.png", "image/png"], "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json"] };
 const hits = new Map(); /* simple per-IP rate limit for reports and error logs */
 function tooMany(req, kind, max) { const k = kind + ":" + ipOf(req), now = Date.now(), h = (hits.get(k) || []).filter(t => now - t < 3600e3); h.push(now); hits.set(k, h); return h.length > max; }
 const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
@@ -502,7 +514,8 @@ const server = http.createServer(async (req, res) => {
     if (moveIfOld(req, res, url)) return;
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html" || /^\/(grid|daily|quiz)\/?$/i.test(url.pathname))) {
       /* the page is sent compressed (about a third of the size), and a phone that already has this version is told "no change" instead of downloading it again */
-      const pc = pageC(), ae = req.headers["accept-encoding"] || "";
+      const pm = /^\/(grid|daily|quiz)\/?$/i.exec(url.pathname), pk = pm ? (pm[1].toLowerCase() === "grid" ? "grid" : "daily") : null;
+      const pc = pk ? pageV(pk) : pageC(), ae = req.headers["accept-encoding"] || "";
       const h = { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "etag": pc.etag, "vary": "accept-encoding" };
       if ((req.headers["if-none-match"] || "") === pc.etag) { res.writeHead(304, h); return res.end(); }
       if (/\bbr\b/.test(ae)) { res.writeHead(200, Object.assign(h, { "content-encoding": "br" })); return res.end(pc.br); }

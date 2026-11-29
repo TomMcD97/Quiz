@@ -7830,7 +7830,7 @@ async function shareCard(kind, r){ try{ await Promise.all([document.fonts.load('
   /* chips: streak and rank */
   const chips=[]; const st=kind==="g"?(()=>{ try{ const x=statsOf("dg"); return x?x.cur:0; }catch(e){ return 0; } })():calcStreak(); if(st>1) chips.push(`🔥 ${st}-day streak`); const rk=kind==="g"?DG.rank:D.rank; if(rk) chips.push(`🏆 ${ORD(rk[0])} of ${rk[1]}${rk[1]>=100?"+":""} today`);
   if(chips.length){ g.font=F(700,34); const ws=chips.map(t=>g.measureText(t).width+60), tot=ws.reduce((a,b)=>a+b,0)+(chips.length-1)*20; let x=W/2-tot/2; chips.forEach((t,i)=>{ rr(x,H-232,ws[i],70,35); g.fillStyle="rgba(255,255,255,.12)"; g.fill(); g.fillStyle="#fff"; g.textAlign="center"; g.fillText(t,x+ws[i]/2,H-185); x+=ws[i]+20; }); }
-  g.textAlign="center"; g.fillStyle="#fff"; g.font=F(800,40); g.fillText("Can you beat me?",W/2,H-96); g.fillStyle="#F5A511"; g.font=F(700,36); g.fillText(SITE_URL,W/2,H-48);
+  g.textAlign="center"; g.fillStyle="#fff"; g.font=F(800,40); g.fillText("Can you beat me?",W/2,H-96); g.fillStyle="#F5A511"; g.font=F(700,36); g.fillText(SITE_URL+(kind==="g"?"/grid":"/daily"),W/2,H-48);
   return new Promise(res=>c.toBlob(b=>res(b),"image/png")); }
 async function shareResult(kind){ const r=kind==="g"?(DG.result||{score:0,n:0,words:[]}):(D.result||{score:0,pts:[]}), txt=kind==="g"?gridShareText(r):shareText(r);
   if(canNativeShare()){ try{ const b=await shareCard(kind,r), f=b&&new File([b],kind==="g"?"daily-dougle-word-grid.png":"daily-dougle-quiz.png",{type:"image/png"});
@@ -10302,7 +10302,7 @@ function shareText(res){ const T=(res.pts||[]).map((p,i)=>res.pmax?tier(p,res.pm
   const l1=[`⭐ ${res.score.toLocaleString("en-GB")} pts`, `🎯 ${T.filter(t=>t===3).length}/${T.length} spot on`], l2=[];
   if(st>1) l2.push(`🔥 ${st}-day streak`); if(rk && rk[0]<=Math.max(10,rk[1]/2)) l2.push(`🏆 ${ORD(rk[0])} today`); if(res.score>dougScore("q",D.key)) l2.push("✅ Beat Doug");
   const head=FEAT.share?"🗞️ THE DAILY DOUGLE · QUIZ":"🗞️ THE DAILY DOUGLE";
-  return [head, shareDate(), "", ...grid, "", l1.join(" · "), ...(l2.length?[l2.join(" · ")]:[]), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}`]:[])].join("\n"); }
+  return [head, shareDate(), "", ...grid, "", l1.join(" · "), ...(l2.length?[l2.join(" · ")]:[]), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/daily`]:[])].join("\n"); }
 function renderDaily(){
   const el=$("#dstage"); if(!el) return;
   if(mapView){ mapView.destroy(); mapView=null; }
@@ -10400,7 +10400,7 @@ function gridLenRows(r){ const by={}; for(const w of (r.words||[])) by[w.length]
   return Object.keys(by).map(Number).sort((a,b)=>b-a).map(n=>`${key(n)} ${col(n).repeat(Math.min(by[n],8))}${by[n]>8?" +"+(by[n]-8):""}`); }
 function gridShareText(r){ const rows=gridLenRows(r), st=(()=>{ try{ const x=statsOf("dg"); return x?x.cur:0; }catch(e){ return 0; } })(), rk=DG.rank;
   const l1=[`⭐ ${Number(r.score).toLocaleString("en-GB")} pts`, `📝 ${r.n} word${r.n===1?"":"s"}`], l2=[]; if(st>1) l2.push(`🔥 ${st}-day streak`); if(rk && rk[0]<=Math.max(10,rk[1]/2)) l2.push(`🏆 ${ORD(rk[0])} today`); if(Number(r.score)>dougScore("g",DG.key)) l2.push("✅ Beat Doug");
-  return ["🗞️ THE DAILY DOUGLE · WORD GRID", shareDate(), "", ...(rows.length?[...rows,""]:[]), l1.join(" · "), ...(l2.length?[l2.join(" · ")]:[]), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}`]:[])].join("\n"); }
+  return ["🗞️ THE DAILY DOUGLE · WORD GRID", shareDate(), "", ...(rows.length?[...rows,""]:[]), l1.join(" · "), ...(l2.length?[l2.join(" · ")]:[]), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/grid`]:[])].join("\n"); }
 function renderDGrid(){
   const el=$("#gstage"); if(!el) return;
   const date=esc(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}));
