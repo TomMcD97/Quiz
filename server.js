@@ -313,7 +313,7 @@ function hiddenName(uid) { return !!(uid && store["hidden/" + uid]); }
 function cleanNick(d) { if (d && typeof d === "object" && d.nick && (badName(d.nick) || hiddenName(d.uid))) return Object.assign({}, d, { nick: "Player" }); return d; }
 
 /* ---------- anonymous counts: no cookies, no IDs, nothing stored on the phone. Each event just adds 1 to today's tally. ---------- */
-const EVENTS = new Set(["visit", "dq_start", "dq_done", "dg_start", "dg_done", "party_host", "party_join", "bots", "finale", "share", "invite", "league", "rematch", "avatar", "face", "feedback", "install"]);
+const EVENTS = new Set(["visit", "dq_start", "dq_done", "dg_start", "dg_done", "party_host", "party_join", "bots", "finale", "share", "invite", "league", "rematch", "avatar", "face", "feedback", "install", "v_tiktok", "v_insta", "land_grid", "land_daily"]);
 async function evRoute(req, res) {
   if (tooMany(req, "ev", 400)) return json(res, 200, { ok: true });
   let b = {}; try { b = await readBody(req, 600); } catch (e) {}
@@ -377,7 +377,7 @@ function adminRoute(req, res, url) {
   const hu = url.searchParams.get("hide"), uh = url.searchParams.get("unhide");
   if (hu && /^[\w-]{3,80}$/.test(hu)) { store["hidden/" + hu] = { at: Date.now() }; save("hidden/" + hu); }
   if (uh && /^[\w-]{3,80}$/.test(uh)) { delete store["hidden/" + uh]; gone.add("hidden/" + uh); save(); }
-  const EVL = [["visit", "Visits"], ["dq_start", "Quiz started"], ["dq_done", "Quiz finished"], ["dg_start", "Grid started"], ["dg_done", "Grid finished"], ["party_host", "Parties hosted"], ["party_join", "Party joins"], ["bots", "Vs bots"], ["finale", "Games finished"], ["share", "Results shared"], ["invite", "Invites sent"], ["league", "Leagues made"], ["face", "Faces made"], ["feedback", "Feedback"]];
+  const EVL = [["visit", "Visits"], ["v_tiktok", "From TikTok"], ["v_insta", "From Instagram"], ["land_grid", "Opened /grid"], ["land_daily", "Opened /daily"], ["dq_start", "Quiz started"], ["dq_done", "Quiz finished"], ["dg_start", "Grid started"], ["dg_done", "Grid finished"], ["party_host", "Parties hosted"], ["party_join", "Party joins"], ["bots", "Vs bots"], ["finale", "Games finished"], ["share", "Results shared"], ["invite", "Invites sent"], ["league", "Leagues made"], ["face", "Faces made"], ["feedback", "Feedback"]];
   const evRows = days.map(d => ({ d, v: store["ev/" + d] || {} }));
   const fbs = keys.filter(k => k.startsWith("feedback/")).map(k => store[k]).sort((a, b) => b.at - a.at).slice(0, 60);
   const hidden = keys.filter(k => k.startsWith("hidden/")).map(k => k.slice(7));
@@ -390,7 +390,7 @@ function adminRoute(req, res, url) {
 <h2>Last 14 days</h2><div class="box"><table><tr><th>Day</th><th class="n">Daily quiz</th><th class="n">Word grid</th><th class="n">Parties</th><th class="n">Party joins</th></tr>${rows.map(r => `<tr><td>${r.d}</td><td class="n">${r.dq}</td><td class="n">${r.dg}</td><td class="n">${r.parties}</td><td class="n">${r.joins}</td></tr>`).join("")}</table></div>
 <p class="m">Daily counts are players with an account on the leaderboard. Party counts started on the day this page went live.</p>
 <h2>What players did (last 14 days)</h2><div class="box"><table><tr><th>Day</th>${EVL.map(([, l]) => `<th class="n">${e(l)}</th>`).join("")}</tr>${evRows.map(r => `<tr><td>${r.d}</td>${EVL.map(([k]) => `<td class="n">${r.v[k] || 0}</td>`).join("")}</tr>`).join("")}</table></div>
-<p class="m">Anonymous counts: no cookies or IDs. "Visits" counts page loads.</p>
+<p class="m">Anonymous counts: no cookies or IDs. "Visits" counts page loads. "From TikTok/Instagram" are visits opened inside those apps or from a link tagged ?s=tt / ?s=ig. "Opened /grid" and "/daily" are visits that came in on those direct links.</p>
 <h2>Feedback (${fbs.length})</h2><div class="box"><table><tr><th>When</th><th>Type</th><th>Message</th><th>Reply to</th><th>Where</th></tr>${fbs.map(f => `<tr><td class="m">${e(new Date(f.at).toLocaleString("en-GB", { timeZone: "Europe/London" }))}</td><td>${e(f.kind)}</td><td>${e(f.text)}</td><td>${e(f.contact || "")}</td><td class="m">${e(f.where || "")}<br>${e(f.ua || "")}</td></tr>`).join("") || `<tr><td colspan="5" class="m">Nothing yet</td></tr>`}</table></div>
 <h2>Hidden names (${hidden.length})</h2><div class="box"><table><tr><th>Player</th><th>Name</th><th></th></tr>${hidden.map(u => `<tr><td class="m">${e(u)}</td><td>${e(((store["users/" + u] || {}).name) || "")}</td><td><a href="?key=${encodeURIComponent(key)}&unhide=${encodeURIComponent(u)}">Show again</a></td></tr>`).join("") || `<tr><td colspan="3" class="m">None</td></tr>`}</table></div>
 <p class="m">A name is hidden automatically after three different people report it. Reports with the reason "name" are in the list below; add <code>&amp;hide=PLAYER_ID</code> to this page's address to hide one yourself.</p>
@@ -500,7 +500,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   try {
     if (moveIfOld(req, res, url)) return;
-    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
+    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html" || /^\/(grid|daily|quiz)\/?$/i.test(url.pathname))) {
       /* the page is sent compressed (about a third of the size), and a phone that already has this version is told "no change" instead of downloading it again */
       const pc = pageC(), ae = req.headers["accept-encoding"] || "";
       const h = { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "etag": pc.etag, "vary": "accept-encoding" };
