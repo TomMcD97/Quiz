@@ -1066,6 +1066,10 @@ button.opt:hover:not(:disabled),.opts button.opt:hover:not(:disabled){background
 .adv-d.open{background:#1a0c08!important;box-shadow:inset 0 3px 8px rgba(0,0,0,.8),inset 0 0 0 1.5px rgba(243,210,122,.35)}.adv-ic{font-size:clamp(13px,4vw,19px)}
 .adv-d.today{cursor:pointer;box-shadow:inset 0 0 0 2px #F3D27A,0 0 0 2px rgba(243,210,122,.45),0 0 14px rgba(255,190,90,.65);animation:advglow 1.6s ease-in-out infinite}
 .adv-d.today.opening{animation:none;transform:rotateY(-105deg)}
+.adv-d.miss{cursor:pointer}.adv-d.open.caught{opacity:.7;cursor:pointer}
+.adv-d.miss.opening{transform:rotateY(-105deg)}
+.adv-note{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.adv-rem{display:flex;flex-direction:column;gap:2px;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);color:inherit;text-decoration:none;font-weight:700;font-size:14px}.adv-rem small{font-weight:500;font-size:12px;color:var(--muted)}
 @keyframes advglow{50%{box-shadow:inset 0 0 0 2px #F3D27A,0 0 0 3px rgba(243,210,122,.7),0 0 22px rgba(255,190,90,.9)}}
 @media (prefers-reduced-motion:reduce){.adv-d.today{animation:none}.adv-d{transition:none}}
 .htabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:0 0 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg,#000)}
@@ -7614,7 +7618,7 @@ const EVQ=[]; let evT=0;
 function ev(name){ if(!window.SQ_STANDALONE || !name) return; EVQ.push(name); clearTimeout(evT); evT=setTimeout(evFlush, 1500); }
 function evFlush(){ if(!EVQ.length) return; const body=JSON.stringify({e:EVQ.splice(0,10)}); try{ if(navigator.sendBeacon && navigator.sendBeacon("/api/ev", new Blob([body],{type:"application/json"}))) return; }catch(e){} try{ fetch("/api/ev",{method:"POST",headers:{"content-type":"application/json"},body,keepalive:true}); }catch(e){} }
 addEventListener("pagehide", evFlush);
-const EV_ACT={daily:"dq_start", dgstart:"dg_start", host:"party_host", join:"party_join", solo:"bots", nshare:"share", nsharegrid:"share", copyshare:"share", copygrid:"share", sharelink:"invite", copylink:"invite", lgcreate:"league", again:"rematch", mksave:"avatar", install:"install"};
+const EV_ACT={daily:"dq_start", advopen:"dq_start", dgstart:"dg_start", host:"party_host", join:"party_join", solo:"bots", nshare:"share", nsharegrid:"share", copyshare:"share", copygrid:"share", sharelink:"invite", copylink:"invite", lgcreate:"league", again:"rematch", mksave:"avatar", install:"install"};
 
 /* ---------- feedback, privacy and your data ---------- */
 const CONTACT="support@dougle.app";
@@ -7730,7 +7734,7 @@ async function scoresOf(kind, day){ const db=kind==="g"?DG_DB:DQ_DB; if(!app.db)
 /* leaderboard names: rude ones show as "Player", and anyone can flag a name (three flags hide it for everyone) */
 const lbNick=n=>{ const v=String(n||"Player").slice(0,18); return badName(v)?"Player":v; };
 const repFlag=(id,nick)=>(!window.SQ_STANDALONE||id===myScoreId())?"":`<button type="button" class="rep-flag" data-act="repname" data-uid="${esc(id)}" data-n="${esc(lbNick(nick))}" aria-label="Report the name ${esc(lbNick(nick))}" title="Report this name">⚑</button>`;
-const lbRow=(i,id,nick,val,sub)=>`<li class="${id===myScoreId()?"me":""}"><span class="rk">${i+1}</span><span>${esc(lbNick(nick))}${sub?` <span class="muted" style="font-size:12px">· ${sub}</span>`:""}${repFlag(id,nick)}</span><b class="num">${val}</b></li>`;
+const lbRow=(i,id,nick,val,sub,xm)=>`<li class="${id===myScoreId()?"me":""}"><span class="rk">${i+1}</span><span>${esc(lbNick(nick))}${xm?` <span class="adv-badge" title="Opened every advent door on the day" aria-label="Perfect advent calendar">🎄</span>`:""}${sub?` <span class="muted" style="font-size:12px">· ${sub}</span>`:""}${repFlag(id,nick)}</span><b class="num">${val}</b></li>`;
 /* leaderboard gate (28 Nov 2026): today's and this week's boards unlock once you've played today's game while logged in.
    Small boards show the top 3 and the players around you; the full list appears once LB_FULL people have played. Leagues are never gated. */
 const LB_FULL=20;
@@ -7738,9 +7742,9 @@ const LB_FULL=20;
    It's the same for everyone; Doug shows with his avatar and a "host" tag and is never given a rank, so real players keep their places. */
 const DOUG_AV="data:image/webp;base64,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";
 const dougAv=(s)=>`<img class="doug-av" src="${DOUG_AV}" alt="" width="${s}" height="${s}">`;
-function dougScore(kind, key){ return kind==="g" ? 250 : 700; }
+function dougScore(kind, key){ key=String(key||todayKey()); if(key<"2026-12-01") return kind==="g" ? 250 : 700; /* from 1 Dec 2026 Doug's score changes every day */ const r=(hashStr("doug|"+kind+"|"+key)%1000)/1000; return kind==="g" ? 10*Math.round(20+r*10) : 620+Math.round(r*160); }
 function dougWeek(kind){ return weekDays().reduce((t,d)=>t+dougScore(kind,d),0); }
-function dougIntro(kind){ return `<p class="doug-ch">${dougAv(26)} Doug, our host, scored <b class="num">${dougScore(kind).toLocaleString("en-GB")}</b> today. Can you beat him?</p>`; }
+function dougIntro(kind, key){ const past=key && key!==todayKey(); return `<p class="doug-ch">${dougAv(26)} Doug, our host, scored <b class="num">${dougScore(kind,key).toLocaleString("en-GB")}</b> ${past?"on this one":"today"}. Can you beat him?</p>`; }
 function dougVs(kind, s, key){ const d=dougScore(kind,key), x=Math.abs((Number(s)||0)-d).toLocaleString("en-GB");
   return `<p class="doug-vs">${s>d?`${dougAv(24)} You beat Doug by <b class="num">${x}</b>. He's not happy.`:s===d?`${dougAv(24)} You tied with Doug on <b class="num">${d.toLocaleString("en-GB")}</b>.`:`${dougAv(24)} Doug beat you by <b class="num">${x}</b> (he got ${d.toLocaleString("en-GB")}). Get him tomorrow.`}</p>`; }
 function lbPlayed(kind){ const r=LS.get((kind==="g"?DG_LS:DQ_LS)+todayKey()); return r && !r.inProgress ? r : null; }
@@ -7750,7 +7754,7 @@ function lbLock(kind){ const g=kind==="g", r=lbPlayed(kind), name=g?"Word Grid":
   if(ACCT.on && !app.acct) return card("Log in to see where you rank", `Your score of ${(Number(r.score)||0).toLocaleString("en-GB")} would be on it. Log in before tomorrow's to get ranked.`, "acct", "Log in");
   return ""; }
 function lbTrim(rows, sub, dg){ /* rows: [{id,nick,score,sub}] best first; dg: Doug's score, shown unranked where it falls */
-  const mi=rows.findIndex(r=>r.id===myScoreId()), li=(r,i)=>lbRow(i,r.id,r.nick,(Number(r.score)||0).toLocaleString("en-GB"),r.sub), full=rows.length>=LB_FULL || mi<0, items=[];
+  const mi=rows.findIndex(r=>r.id===myScoreId()), li=(r,i)=>lbRow(i,r.id,r.nick,(Number(r.score)||0).toLocaleString("en-GB"),r.sub,r.xm), full=rows.length>=LB_FULL || mi<0, items=[];
   if(full) rows.forEach((r,i)=>items.push({s:Number(r.score)||0, h:li(r,i)}));
   else { const keep=new Set([0,1,2,mi-1,mi,mi+1].filter(i=>i>=0&&i<rows.length)); let last=-1;
     [...keep].sort((a,b)=>a-b).forEach(i=>{ if(i>last+1) items.push({s:null, h:`<li class="lb-gap" aria-hidden="true"><span></span><span>···</span><b></b></li>`}); items.push({s:Number(rows[i].score)||0, h:li(rows[i],i)}); last=i; }); }
@@ -7932,6 +7936,8 @@ const DQ_SALT=131; const DAY0=Math.floor(Date.UTC(2026,10,19)/864e5)+DQ_SALT; /*
 var DQ_OLD=["sq-dq11-","sq-dq10-","sq-dq9-","sq-dq8-","sq-dq7-","sq-dq6-","sq-dq5-","sq-dq4-","sq-dq3-","sq-dq2-","sq-daily-"];
 const DQ_REDO={"2026-11-20":1,"2026-11-23":5}; /* 23 Nov 2026: easier set swapped in; goes need rv>=5 */
 const DQ_RV=5; const dqValid=(d,a)=>{ const n=DQ_REDO[d]; if(!n||!a) return true; return n===1?!!a.r4:(+a.rv||0)>=n; }; /* 20 Nov 2026: today's daily swapped for an easier new set; goes on the earlier sets are wiped (r3 marks a go on the current set) */
+const DQP_LS="sq-dqp-"; /* catch-up goes at missed advent doors: kept apart, never posted */
+const dLS=()=>(D.practice?DQP_LS:DQ_LS)+D.key;
 const DQ_LS="sq-dq12-", DG_LS="sq-grid2-", DQ_DB="dq12", DG_DB="dg2", DQ_RESET_DAY="2026-11-19"; /* 16 Nov 2026: fresh keys for the new 15-question daily */ /* daily questions replaced on 14 Nov 2026 */ /* fresh keys: the daily quiz and grid were reset on 14 Nov 2026 */
 for(const d in DQ_REDO){ const a=LS.get(DQ_LS+d); if(a && !dqValid(d,a)){ try{ localStorage.removeItem(DQ_LS+d); }catch(e){} } }
 function calcStreak(){ let n=0; const d=new Date(); for(let i=0;i<400;i++){ const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); if(LS.get(DQ_LS+k)||DQ_OLD.some(p=>LS.get(p+k))||(app.acct&&app.acct.dq&&app.acct.dq[k]&&!app.acct.dq[k].guest)) n++; else if(i>0) break; d.setDate(d.getDate()-1); } return n; }
@@ -10160,11 +10166,21 @@ function xmasify(key, qs){ const d=advDoor(key); if(!d || !Array.isArray(qs) || 
   return out; }
 const ADV_ICONS=["🎁","🎄","⭐","🔔","❄️","🍪","🦌","⛄","🕯️","🧦","🎅","🍬"];
 function advPlayed(k){ const r=LS.get(DQ_LS+k)||(app.acct&&app.acct.dq&&app.acct.dq[k]&&!app.acct.dq[k].guest?app.acct.dq[k]:null); return r && !r.inProgress ? r : null; }
-function advHTML(){ const key=todayKey(), d=advDoor(key); if(!d) return ""; const today=advPlayed(key);
-  let cells=""; for(let n=1;n<=24;n++){ const k="2026-12-"+String(n).padStart(2,"0"), r=n<=d?advPlayed(k):null, st=n>d?"lock":r?"open":n===d?"today":"miss";
-    const lab=`Door ${n}`+(st==="open"?`, opened${r.score!=null?", "+r.score+" points":""}`:st==="today"?", tap to open today's quiz":st==="miss"?", missed":", opens on "+n+" December");
-    cells+=`<button type="button" class="adv-d ${st} s${n%5}" ${st==="today"?'data-act="advopen"':(st==="open"&&n===d)?'data-act="dailyresult"':"disabled"} aria-label="${lab}">${st==="open"?`<span class="adv-ic" aria-hidden="true">${ADV_ICONS[n%ADV_ICONS.length]}</span>`:`<b>${n}</b>`}</button>`; }
-  return `<div class="adv"><div class="adv-h"><b>🎄 Advent calendar</b><small>${today?(d<24?`Door ${d} opened. Door ${d+1} opens tomorrow`:"All 24 doors done. Merry Christmas!"):`Door ${d} is ready · 3 Christmas questions inside`}</small></div><div class="adv-g">${cells}</div></div>`; }
+function advCaught(k){ const r=LS.get(DQP_LS+k); return r && !r.inProgress ? r : null; }
+const advKey=n=>"2026-12-"+String(n).padStart(2,"0");
+/* every door so far opened on its own day (the one being shared or posted counts) */
+function advPerfect(key){ const d=advDoor(key); if(!d) return false; for(let n=1;n<=d;n++){ const k=advKey(n); if(k!==key && !advPlayed(k)) return false; } return true; }
+/* the share row: 🎁 opened on the day, ✨ caught up later, ⬛ missed */
+function advRow(key){ const d=advDoor(key); let s="", on=0; for(let n=1;n<=d;n++){ const k=advKey(n), o=k===key||advPlayed(k); if(o) on++; s+=o?"🎁":advCaught(k)?"✨":"⬛"; if(n%8===0 && n<d) s+="\n"; } return `🎄 Advent ${on}/${d}\n`+s; }
+function advRemindHTML(){ const d=advDoor(); return d && d<24 ? `<a class="adv-rem" href="/advent.ics">🔔 Remind me each morning<small>Adds an 8am reminder for every door to your phone's calendar</small></a>` : ""; }
+function advHTML(){ const key=todayKey(), d=advDoor(key); if(!d) return ""; const today=advPlayed(key), perfect=today && advPerfect(key);
+  let cells="", missed=0; for(let n=1;n<=24;n++){ const k=advKey(n), r=n<=d?advPlayed(k):null, c=n<d&&!r?advCaught(k):null, st=n>d?"lock":r?"open":n===d?"today":c?"open caught":"miss";
+    if(st==="miss") missed++;
+    const lab=`Door ${n}`+(r?`, opened${r.score!=null?", "+r.score+" points":""}`:c?", caught up":st==="today"?", tap to open today's quiz":st==="miss"?", missed: tap to catch up":", opens on "+n+" December");
+    const act=st==="today"?'data-act="advopen"':(r&&n===d)?'data-act="dailyresult"':(c||st==="miss")?`data-act="advcatch" data-k="${k}"`:"disabled";
+    cells+=`<button type="button" class="adv-d ${st} s${n%5}" ${act} aria-label="${lab}">${r||c?`<span class="adv-ic" aria-hidden="true">${c?"✨":ADV_ICONS[n%ADV_ICONS.length]}</span>`:`<b>${n}</b>`}</button>`; }
+  const sub=today?(perfect&&d>1?`Perfect so far: every door opened on the day 🎄`:d<24?`Door ${d} opened. Door ${d+1} opens tomorrow`:"All 24 doors done. Merry Christmas!"):`Door ${d} is ready · 3 Christmas questions inside`;
+  return `<div class="adv"><div class="adv-h"><b>🎄 Advent calendar</b><small>${sub}</small></div><div class="adv-g">${cells}</div>${missed?`<p class="adv-note">Missed a door? Tap it to catch up, just for fun.</p>`:""}${today?advRemindHTML():""}</div>`; }
 /* party mode: a Christmas theme swaps the Quiz and Beat the Leader rounds, and half of each Guesstimate round, for festive questions */
 BANK.gk_xmas=[
 ["What's traditionally hidden inside a Christmas pudding?","A silver coin","A sprout","A cracker joke","A sugar mouse"],
@@ -10375,11 +10391,12 @@ Reply with only JSON: {"gk":[{"q":"...","options":["a","b","c","d"],"answer":0}]
   }
   return {qs:bankDaily(key), src:"bank"};
 }
-async function startDaily(){
+async function startDaily(pkey){
   await Promise.race([userReady, new Promise(r=>setTimeout(r,3000))]);
-  D.key=todayKey(); app.view="daily"; D.phase="loading"; D.result=null; render();
+  D.practice=!!(pkey && advDoor(pkey) && pkey<todayKey()); /* a missed advent door, played just for fun */
+  D.key=D.practice?pkey:todayKey(); app.view="daily"; D.phase="loading"; D.result=null; render();
   await acctRecheck();
-  let prev=LS.get(DQ_LS+D.key);
+  let prev=LS.get(dLS());
   if(prev && prev.inProgress) prev=await dailyFinishStale(prev);
   if(prev){ D.phase="done"; D.result=prev; renderDaily(); return; }
   GeoData.load();
@@ -10415,38 +10432,39 @@ function resMax(r){ return (r&&r.max)||30; }
 function tier(p,m){ const f=m?p/m:0; return f>=0.75?3:f>=0.4?2:f>0?1:0; }
 function playFlags(){ return {acct:app.acct?app.acct.id:null, guest:ACCT.on&&!app.acct?1:0, r4:1, rv:DQ_RV}; }
 function dailyBegin(){
-  if(D.i===0 && !LS.get(DQ_LS+D.key)){ /* counts as your go from the first question: refreshing doesn't give a fresh start */
-    LS.set(DQ_LS+D.key, {inProgress:1, score:0, pts:[], at:Date.now(), ...playFlags()});
-    if(app.acct) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score:0, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{}); }
+  if(D.i===0 && !LS.get(dLS())){ /* counts as your go from the first question: refreshing doesn't give a fresh start */
+    LS.set(dLS(), {inProgress:1, score:0, pts:[], at:Date.now(), ...playFlags()});
+    if(app.acct && !D.practice) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score:0, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{}); }
   D.phase="q"; D.end=Date.now()+DDUR[D.qs[D.i].t]*1000; D.start=Date.now(); D.draft=null; renderDaily(); }
 function dailyGeoTag(q){ return q.t==="pin"?"Where in the world":q.t==="ctry"?"No names on the map":""; }
 function dailyAnswer(v){
   if(D.phase!=="q") return;
   const q=D.qs[D.i], ms=Math.min(Date.now()-D.start, DDUR[q.t]*1000); D.answers[D.i]=v; D.secs[D.i]=ms/1000; D.pts[D.i]=dailyScore(q,v,ms); D.phase="fb";
   try{ subjNote(subjOf(q), dailyAcc(q,v)>=.5); }catch(e){}
-  const cur=LS.get(DQ_LS+D.key); if(cur && cur.inProgress){ cur.pts=D.pts.slice(); cur.score=D.pts.reduce((a,b)=>a+(b||0),0); LS.set(DQ_LS+D.key, cur); }
+  const cur=LS.get(dLS()); if(cur && cur.inProgress){ cur.pts=D.pts.slice(); cur.score=D.pts.reduce((a,b)=>a+(b||0),0); LS.set(dLS(), cur); }
   renderDaily();
 }
 async function dailyFinishStale(prev){ /* left part-way through: it ends with the points scored so far */
   const pts=(prev.pts||[]).map(x=>x||0), score=pts.reduce((a,b)=>a+b,0);
   const res={score, pts, at:prev.at||Date.now(), acct:prev.acct||null, guest:prev.guest||0, unfinished:1, r4:1, rv:DQ_RV};
-  LS.set(DQ_LS+D.key, res);
-  if(app.acct && res.acct===app.acct.id){ window.SQ_AUTH.saveProfile({dq:{[D.key]:{score, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{}); await postScore("dq", D.key, res); }
+  LS.set(dLS(), res);
+  if(app.acct && res.acct===app.acct.id && !D.practice){ window.SQ_AUTH.saveProfile({dq:{[D.key]:{score, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{}); await postScore("dq", D.key, res); }
   return res;
 }
 async function postScore(kind, key, res){
   if(!app.db || res.posted || res.guest || (ACCT.on && (!app.acct || res.acct!==app.acct.id))) return;
   const path=`${kind==="dq"?DQ_DB:DG_DB}/${key}/scores/${myScoreId()}`;
-  const data = kind==="dq" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now()} : {nick:me.nick||"Player", score:res.score, n:res.n||0, best:(res.words||[]).slice(0,3), at:res.at||Date.now()};
+  const data = kind==="dq" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now(), ...(advPerfect(key)?{xm:1}:{})} : {nick:me.nick||"Player", score:res.score, n:res.n||0, best:(res.words||[]).slice(0,3), at:res.at||Date.now()};
   try{ await app.db.doc(path).set(data); res.posted=1; LS.set((kind==="dq"?DQ_LS:DG_LS)+key, res); }
   catch(e){ if(e && e.code==="already_played"){ res.posted=1; LS.set((kind==="dq"?DQ_LS:DG_LS)+key, res); } else if(e&&e.code==="invalid_argument") toast("Your score is saved here, but you can't post to the shared leaderboard"); }
 }
 function dailyNext(){ D.i++; if(D.i>=D.qs.length) return dailyFinish(); dailyBegin(); }
 async function dailyFinish(){
   const score=D.pts.reduce((a,b)=>a+b,0);
-  const st=LS.get(DQ_LS+D.key)||{}, fl=st.inProgress?{acct:st.acct||null, guest:st.guest||0, r4:1, rv:DQ_RV}:playFlags();
+  const st=LS.get(dLS())||{}, fl=st.inProgress?{acct:st.acct||null, guest:st.guest||0, r4:1, rv:DQ_RV}:playFlags();
   const res={score, max:dailyMax(D.qs), pts:D.pts, pmax:D.qs.map(q=>DMAX[q.t]||3), src:D.src, at:Date.now(), ...fl};
-  LS.set(DQ_LS+D.key, res); D.result=res; D.phase="done"; ev("dq_done"); renderDaily();
+  LS.set(dLS(), res); D.result=res; D.phase="done"; ev(D.practice?"adv_catch":"dq_done"); renderDaily();
+  if(D.practice) return;
   if(app.acct) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{});
   await postScore("dq", D.key, res); return;
 }
@@ -10461,15 +10479,16 @@ function shareText(res){ const T=(res.pts||[]).map((p,i)=>res.pmax?tier(p,res.pm
   const grid=[]; for(let i=0;i<sq.length;i+=5) grid.push(sq.slice(i,i+5).join(""));
   const l1=[`⭐ ${res.score.toLocaleString("en-GB")} pts`, `🎯 ${T.filter(t=>t===3).length}/${T.length} spot on`], l2=[];
   if(st>1) l2.push(`🔥 ${st}-day streak`); if(rk && rk[0]<=Math.max(10,rk[1]/2)) l2.push(`🏆 ${ORD(rk[0])} today`); if(res.score>dougScore("q",D.key)) l2.push("✅ Beat Doug");
+  if(advPerfect(D.key) && advDoor(D.key)>1) l2.push("🎄 Perfect calendar");
   const head=advDoor(D.key)?`🎄 THE DAILY DOUGLE · DOOR ${advDoor(D.key)}`:FEAT.share?"🗞️ THE DAILY DOUGLE · QUIZ":"🗞️ THE DAILY DOUGLE";
-  return [head, shareDate(), "", ...grid, "", l1.join(" · "), ...(l2.length?[l2.join(" · ")]:[]), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/daily`]:[])].join("\n"); }
+  return [head, shareDate(), "", ...grid, "", l1.join(" · "), ...(l2.length?[l2.join(" · ")]:[]), ...(advDoor(D.key)?["", advRow(D.key)]:[]), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/daily`]:[])].join("\n"); }
 function renderDaily(){
   const el=$("#dstage"); if(!el) return;
   if(mapView){ mapView.destroy(); mapView=null; }
   const prog = D.qs ? `<div class="progress">${D.qs.map((_,i)=>`<i class="${i<D.i||(i===D.i&&D.phase==="fb")?"done":i===D.i&&D.phase==="q"?"cur":""}"></i>`).join("")}</div>` : "";
   let h="";
   if(D.phase==="loading") h=`<div class="intro"><div class="spinner"></div><h2>Loading today's quiz</h2><p>Everyone gets the same set today.</p></div>`;
-  else if(D.phase==="intro") h=`${prog}<div class="intro"><div class="eyebrow">${advDoor(D.key)?`🎄 Advent Dougle · Door ${advDoor(D.key)} ·`:"The Daily Dougle · Quiz ·"} ${esc(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))}</div><div class="ri">${D.qs.length} questions</div><ul class="intro-pts"><li>Ten topics from easy to tough${advDoor(D.key)?", three of them Christmas":""}, plus maps, guesses and a ranking</li><li>Points count down from <b>100</b>, so be quick</li><li>One go a day, same questions for everyone</li></ul>${dougIntro("q")}${acctPromptHTML()}<div class="row"><button class="btn spot" data-act="dbegin">Start</button></div></div>`;
+  else if(D.phase==="intro") h=`${prog}<div class="intro"><div class="eyebrow">${D.practice?`🎄 Catch-up · Door ${advDoor(D.key)} ·`:advDoor(D.key)?`🎄 Advent Dougle · Door ${advDoor(D.key)} ·`:"The Daily Dougle · Quiz ·"} ${esc((D.practice?new Date(D.key+"T12:00:00"):new Date()).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))}</div><div class="ri">${D.qs.length} questions</div><ul class="intro-pts"><li>Ten topics from easy to tough${advDoor(D.key)?", three of them Christmas":""}, plus maps, guesses and a ranking</li><li>Points count down from <b>100</b>, so be quick</li><li>${D.practice?"A catch-up door: just for fun, it doesn't go on the leaderboard":"One go a day, same questions for everyone"}</li></ul>${dougIntro("q", D.key)}${acctPromptHTML()}<div class="row"><button class="btn spot" data-act="dbegin">Start</button></div></div>`;
   else if(D.phase==="q"||D.phase==="fb"){
     const q=D.qs[D.i]; const fb=D.phase==="fb";
     h = prog + `<div class="stagehead"><div><div class="eyebrow">${esc(q.cat||DNAME[q.t]||"Question")}</div><div class="muted num" style="font-size:14px">Question ${D.i+1} of ${D.qs.length}${q.t==="gk"&&D.i>=5&&D.src==="ai"?" · hard":""}</div></div>${fb?`<span class="pts on" style="font-size:28px">+${D.pts[D.i]}<span class="muted" style="font-size:.45em;display:block;text-align:right">${D.answers[D.i]==null?"no answer":"in "+D.secs[D.i].toFixed(1)+"s"}</span></span>`:`<div class="row" style="gap:12px;flex-wrap:nowrap">${(q.t==="gk"||q.t==="hl")?`<span class="pts on num" style="font-size:28px;min-width:2.4em;text-align:right" title="Points available"><span id="dpav">100</span><span class="muted" style="font-size:.4em;display:block">pts left</span></span>`:""}${timerHTML(D.end, DDUR[q.t])}</div>`}</div><div class="qtext">${esc(q.text)}</div>`;
@@ -10485,15 +10504,19 @@ function renderDaily(){
       h += (fb?`<div class="bigans"><div class="eyebrow">The country</div><b>${esc(q.place)}</b> ${note}</div>`:"") + `<div class="map" id="map"></div>` + (fb?"":`<div class="row"><span class="maphint grow">Tap anywhere inside the country. There are no names on the map. Drag to move, pinch or use + and − to zoom.</span><button class="btn primary" data-act="dlockpin" id="dlockpin" disabled>Lock in</button></div>`); }
     if(fb) h += `<div class="hostbar"><button class="btn primary" data-act="dnext">${D.i+1<D.qs.length?"Next question":"See my score"}</button></div>`+reportBtnHTML("daily");
   }
+  else if(D.phase==="done" && D.practice){
+    const r=D.result||{score:0,pts:[]}, d=advDoor(D.key);
+    h=`<div class="intro"><div class="eyebrow">🎄 Catch-up · Door ${d}</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>Door ${d} is open. Catch-up doors are just for fun, so this one isn't on the leaderboard. Today's door counts, so don't miss it.</p>${dougVs("q", r.score, D.key)}</div><div class="row"><button class="btn primary" data-act="home">Back to the calendar</button></div>${advRemindHTML()}`;
+  }
   else if(D.phase==="done"){
     const r=D.result||{score:0,pts:[]};
     const M=resMax(r), f=r.score/M;
     if(f>=0.6) setTimeout(()=>confetti(f>=0.8?180:90), 400);
     const txt=shareText(r);
-    h=`<div class="intro"><div class="eyebrow">Today's score</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${f>=0.8?"Brilliant.":f>=0.53?"Solid effort.":"Tomorrow's another quiz."} ${calcStreak()>1?`You're on a ${calcStreak()}-day streak.`:""} Come back tomorrow for a new set.</p>${dougVs("q", r.score, D.key)}</div>${guestDone(r)?acctCTA("Guest scores don't go on the leaderboard. Log in before tomorrow's quiz to get ranked."):""}<div id="donerank" class="donerank"></div><div class="sharecard" id="sharecard"></div><div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div><div style="margin-top:18px">${statsCardHTML("dq")}${subjCardHTML()}</div>`;
+    h=`<div class="intro"><div class="eyebrow">Today's score</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${f>=0.8?"Brilliant.":f>=0.53?"Solid effort.":"Tomorrow's another quiz."} ${calcStreak()>1?`You're on a ${calcStreak()}-day streak.`:""} Come back tomorrow for a new set.</p>${dougVs("q", r.score, D.key)}</div>${guestDone(r)?acctCTA("Guest scores don't go on the leaderboard. Log in before tomorrow's quiz to get ranked."):""}<div id="donerank" class="donerank"></div><div class="sharecard" id="sharecard"></div><div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>${advDoor(D.key)?advRemindHTML():""}<div style="margin-top:18px">${statsCardHTML("dq")}${subjCardHTML()}</div>`;
   }
   el.innerHTML=h;
-  if(D.phase==="done"){ fillDoneRank(); showShareCard("q"); if(app.db && $("#dailylb")) subscribeDailyLB(todayKey(), "#dailylb", 15); /* unlock the board below now they've played */ }
+  if(D.phase==="done" && !D.practice){ fillDoneRank(); showShareCard("q"); if(app.db && $("#dailylb")) subscribeDailyLB(todayKey(), "#dailylb", 15); /* unlock the board below now they've played */ }
   if((D.phase==="q"||D.phase==="fb") && (D.qs[D.i].t==="pin"||D.qs[D.i].t==="ctry")){
     const q=D.qs[D.i], ct=q.t==="ctry";
     if(D.phase==="q") mapView=new MapView($("#map"),{labels:ct?false:undefined, pick:ll=>{ D.draft=ll; mapView.setPins([{...ll,color:pcol(me.pid),label:"You",av:me.av}]); const b=$("#dlockpin"); if(b) b.disabled=false; }});
@@ -10514,7 +10537,7 @@ function subscribeLB(col, sel, lim, title){
       if(!snap.metadata.fromCache) clearTimeout(t);
       const el=$(sel); if(!el) return; el.dataset.got="1";
       if(snap.empty){ el.innerHTML=`<div class="eyebrow" style="margin:6px 0">${esc(title)}</div>${lbTrim([],"today",dougScore(col.startsWith(DG_DB+"/")?"g":"q",col.split("/").slice(-2)[0]))}<p class="muted lb-note">Nobody else has played yet. Be the first to beat Doug.</p>`; return; }
-      el.innerHTML=`<div class="eyebrow" style="margin:6px 0">${esc(title)}</div>${lbTrim(snap.docs.map(d=>{ const x=d.data()||{}; return {id:d.id, nick:x.nick, score:x.score}; }),"today",dougScore(col.startsWith(DG_DB+"/")?"g":"q",col.split("/").slice(-2)[0]))}`;
+      el.innerHTML=`<div class="eyebrow" style="margin:6px 0">${esc(title)}</div>${lbTrim(snap.docs.map(d=>{ const x=d.data()||{}; return {id:d.id, nick:x.nick, score:x.score, xm:x.xm&&advDoor(col.split("/").slice(-2)[0])?1:0}; }),"today",dougScore(col.startsWith(DG_DB+"/")?"g":"q",col.split("/").slice(-2)[0]))}`;
     }, ()=>{ clearTimeout(t); const el=$(sel); if(el) el.innerHTML=""; });
     lbUnsub=stopLBs;
   }catch(e){ clearTimeout(t); }
@@ -10794,6 +10817,7 @@ document.addEventListener("click", async e=>{
   if(a==="mkphotoedit"){ closeMaker(); const t=avToon(me.av); if(!(t && t.eyes==="photohead")) return; app.mkMode="photo"; app.mk=Object.assign({},t); app.mkTab="outfit"; app.mkOpen=true; openMaker(); return; }
   if(a==="mksave"){ const id=encodeToon(app.mk); if(isPhotoT(app.mk) && app.feDraft){ LS.set("sq-selfie",app.feDraft); app.feDraft=null; } closeMaker(); setMyAv(id); toast("Avatar saved. You're using it now."); return; }
   if(a==="pickav"){ const v=b.dataset.av; if(!validAv(v)) return; setMyAv(v); return; }
+  if(a==="advcatch" && b.dataset.k){ if(b.classList.contains("opening")) return; const k=b.dataset.k, done=advCaught(k); if(!done) b.classList.add("opening"); setTimeout(()=>startDaily(k), RM||done?0:650); return; }
   if(a==="advopen"){ if(b.classList.contains("opening")) return; b.classList.add("opening"); setTimeout(startDaily, RM?0:650); return; }
   if(a==="daily"||a==="dailyresult"){ startDaily(); return; }
   if(a==="dgrid"){ startDGrid(); return; }

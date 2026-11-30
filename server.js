@@ -291,7 +291,11 @@ let PAGEC = null;
 const OGV = { daily: { t: "The Daily Dougle – can you beat Doug today?", d: "15 general knowledge questions, new every morning. Free, no download.", i: "og-daily.png", u: "daily" },
   grid: { t: "The Daily Word Grid – can you beat Doug today?", d: "One grid, 60 seconds, same for everyone. Free, no download.", i: "og-grid.png", u: "grid" } };
 const PAGEV = {};
-function pageV(kind) { const v = OGV[kind]; if (!v) return pageC(); const base = pageC(); if (PAGEV[kind] && PAGEV[kind].m === base.m) return PAGEV[kind];
+/* 1–24 Dec 2026: the daily is an advent calendar, so its link preview says which door is open */
+function advDoorNow() { const k = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" }); return k >= "2026-12-01" && k <= "2026-12-24" ? +k.slice(8, 10) : 0; }
+function pageV(kind0) { const door = kind0 === "daily" ? advDoorNow() : 0, kind = door ? "daily" + door : kind0;
+  const v = door ? { t: `Door ${door} is open 🎄 Can you beat Doug today?`, d: "The Daily Dougle advent calendar: 15 questions behind every door, 3 of them Christmas ones. Free, no download.", i: "og-xmas.png", u: "daily" } : OGV[kind0];
+  if (!v) return pageC(); const base = pageC(); if (PAGEV[kind] && PAGEV[kind].m === base.m) return PAGEV[kind];
   const z = require("zlib"); let html = base.body.toString("utf8");
   html = html.replace(/(<meta property="og:title" content=")[^"]*/, "$1" + v.t).replace(/(<meta property="og:description" content=")[^"]*/, "$1" + v.d)
     .replace(/(<meta property="og:image" content="https:\/\/dougle\.app\/)og\.png/, "$1" + v.i).replace(/(<meta name="twitter:image" content="https:\/\/dougle\.app\/)og\.png/, "$1" + v.i)
@@ -304,7 +308,7 @@ function pageC() { const z = require("zlib"), st = fs.statSync(PAGE); if (PAGEC 
 /* the word grid dictionary: its own file, so it isn't part of the first download and phones keep it */
 let DICTC = null; function dictC() { if (!DICTC) DICTC = fs.readFileSync(path.join(__dirname, "dict.gz")); return DICTC; }
 setTimeout(() => { try { pageC(); } catch (e) {} }, 100);
-const STATIC = { "/og.png": ["og.png", "image/png"], "/og-daily.png": ["og-daily.png", "image/png"], "/og-grid.png": ["og-grid.png", "image/png"], "/icon-192.png": ["icon-192.png", "image/png"], "/icon-512.png": ["icon-512.png", "image/png"], "/apple-touch-icon.png": ["icon-180.png", "image/png"], "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json"] };
+const STATIC = { "/og.png": ["og.png", "image/png"], "/og-daily.png": ["og-daily.png", "image/png"], "/og-grid.png": ["og-grid.png", "image/png"], "/og-xmas.png": ["og-xmas.png", "image/png"], "/icon-192.png": ["icon-192.png", "image/png"], "/icon-512.png": ["icon-512.png", "image/png"], "/apple-touch-icon.png": ["icon-180.png", "image/png"], "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json"] };
 const hits = new Map(); /* simple per-IP rate limit for reports and error logs */
 function tooMany(req, kind, max) { const k = kind + ":" + ipOf(req), now = Date.now(), h = (hits.get(k) || []).filter(t => now - t < 3600e3); h.push(now); hits.set(k, h); return h.length > max; }
 const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
@@ -325,7 +329,7 @@ function hiddenName(uid) { return !!(uid && store["hidden/" + uid]); }
 function cleanNick(d) { if (d && typeof d === "object" && d.nick && (badName(d.nick) || hiddenName(d.uid))) return Object.assign({}, d, { nick: "Player" }); return d; }
 
 /* ---------- anonymous counts: no cookies, no IDs, nothing stored on the phone. Each event just adds 1 to today's tally. ---------- */
-const EVENTS = new Set(["visit", "dq_start", "dq_done", "dg_start", "dg_done", "party_host", "party_join", "bots", "finale", "share", "invite", "league", "rematch", "avatar", "face", "feedback", "install", "v_tiktok", "v_insta", "land_grid", "land_daily"]);
+const EVENTS = new Set(["visit", "dq_start", "dq_done", "dg_start", "dg_done", "party_host", "party_join", "bots", "finale", "share", "invite", "league", "rematch", "avatar", "face", "feedback", "install", "v_tiktok", "v_insta", "land_grid", "land_daily", "adv_catch", "remind"]);
 async function evRoute(req, res) {
   if (tooMany(req, "ev", 400)) return json(res, 200, { ok: true });
   let b = {}; try { b = await readBody(req, 600); } catch (e) {}
@@ -389,7 +393,7 @@ function adminRoute(req, res, url) {
   const hu = url.searchParams.get("hide"), uh = url.searchParams.get("unhide");
   if (hu && /^[\w-]{3,80}$/.test(hu)) { store["hidden/" + hu] = { at: Date.now() }; save("hidden/" + hu); }
   if (uh && /^[\w-]{3,80}$/.test(uh)) { delete store["hidden/" + uh]; gone.add("hidden/" + uh); save(); }
-  const EVL = [["visit", "Visits"], ["v_tiktok", "From TikTok"], ["v_insta", "From Instagram"], ["land_grid", "Opened /grid"], ["land_daily", "Opened /daily"], ["dq_start", "Quiz started"], ["dq_done", "Quiz finished"], ["dg_start", "Grid started"], ["dg_done", "Grid finished"], ["party_host", "Parties hosted"], ["party_join", "Party joins"], ["bots", "Vs bots"], ["finale", "Games finished"], ["share", "Results shared"], ["invite", "Invites sent"], ["league", "Leagues made"], ["face", "Faces made"], ["feedback", "Feedback"]];
+  const EVL = [["visit", "Visits"], ["v_tiktok", "From TikTok"], ["v_insta", "From Instagram"], ["land_grid", "Opened /grid"], ["land_daily", "Opened /daily"], ["remind", "Advent reminders"], ["adv_catch", "Catch-up doors"], ["dq_start", "Quiz started"], ["dq_done", "Quiz finished"], ["dg_start", "Grid started"], ["dg_done", "Grid finished"], ["party_host", "Parties hosted"], ["party_join", "Party joins"], ["bots", "Vs bots"], ["finale", "Games finished"], ["share", "Results shared"], ["invite", "Invites sent"], ["league", "Leagues made"], ["face", "Faces made"], ["feedback", "Feedback"]];
   const evRows = days.map(d => ({ d, v: store["ev/" + d] || {} }));
   const fbs = keys.filter(k => k.startsWith("feedback/")).map(k => store[k]).sort((a, b) => b.at - a.at).slice(0, 60);
   const hidden = keys.filter(k => k.startsWith("hidden/")).map(k => k.slice(7));
@@ -508,6 +512,22 @@ function moveIfOld(req, res, url) {
   res.end(); return true;
 }
 
+/* "Remind me each morning": a calendar file with an 8am reminder for every advent door still to come */
+function adventICS(req, res) {
+  const now = new Date(), stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""), L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Dougle//Advent 2026//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Dougle advent calendar"];
+  for (let n = 1; n <= 24; n++) {
+    const at = Date.UTC(2026, 11, n, 8, 0); if (at < now.getTime()) continue; /* December in London is UTC, so 08:00Z is 8am there */
+    const d = "202612" + String(n).padStart(2, "0");
+    L.push("BEGIN:VEVENT", `UID:dougle-advent-${d}@dougle.app`, "DTSTAMP:" + stamp, `DTSTART:${d}T080000Z`, `DTEND:${d}T081000Z`,
+      `SUMMARY:🎄 Door ${n} is open · Daily Dougle`, `DESCRIPTION:15 questions\\, 3 of them Christmas ones. Can you beat Doug? https://dougle.app/daily?s=cal`, "URL:https://dougle.app/daily?s=cal",
+      "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:Door ${n} is open`, "TRIGGER:PT0M", "END:VALARM", "END:VEVENT");
+  }
+  L.push("END:VCALENDAR");
+  try { const day = now.toISOString().slice(0, 10), k = "ev/" + day, cur = store[k] || {}; cur.remind = (cur.remind || 0) + 1; store[k] = cur; save(k); } catch (e) {}
+  res.writeHead(200, { "content-type": "text/calendar; charset=utf-8", "content-disposition": 'attachment; filename="dougle-advent.ics"', "cache-control": "no-store" });
+  res.end(L.join("\r\n") + "\r\n");
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   try {
@@ -523,6 +543,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, h); return res.end(pc.body);
     }
     if (url.pathname === "/healthz") return json(res, 200, { ok: true });
+    if (req.method === "GET" && url.pathname === "/advent.ics") return adventICS(req, res);
     if (req.method === "GET" && (url.pathname === "/privacy" || url.pathname === "/terms")) { res.writeHead(302, { location: "/?privacy" }); return res.end(); }
     if (req.method === "GET" && (url.pathname === "/geo/low.json" || url.pathname === "/geo/high.json")) {
       const d = await geoGet(url.pathname.includes("high") ? "high" : "low");
