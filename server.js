@@ -294,7 +294,7 @@ const PAGEV = {};
 /* 1–24 Dec 2026: the daily is an advent calendar, so its link preview says which door is open */
 function advDoorNow() { const k = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" }); return k >= "2026-12-01" && k <= "2026-12-24" ? +k.slice(8, 10) : 0; }
 function pageV(kind0) { const door = kind0 === "daily" ? advDoorNow() : 0, kind = door ? "daily" + door : kind0;
-  const v = door ? { t: `Door ${door} is open 🎄 Can you beat Doug today?`, d: "The Daily Dougle advent calendar: 15 questions behind every door, 3 of them Christmas ones. Free, no download.", i: "og-xmas.png", u: "daily" } : OGV[kind0];
+  const v = door ? { t: `Door ${door} is open 🎄 Can you beat Doug today?`, d: "The Daily Dougle advent calendar: 15 questions behind every door, 2 of them Christmas ones. Free, no download.", i: "og-xmas.png", u: "daily" } : OGV[kind0];
   if (!v) return pageC(); const base = pageC(); if (PAGEV[kind] && PAGEV[kind].m === base.m) return PAGEV[kind];
   const z = require("zlib"); let html = base.body.toString("utf8");
   html = html.replace(/(<meta property="og:title" content=")[^"]*/, "$1" + v.t).replace(/(<meta property="og:description" content=")[^"]*/, "$1" + v.d)
@@ -519,7 +519,7 @@ function adventICS(req, res) {
     const at = Date.UTC(2026, 11, n, 8, 0); if (at < now.getTime()) continue; /* December in London is UTC, so 08:00Z is 8am there */
     const d = "202612" + String(n).padStart(2, "0");
     L.push("BEGIN:VEVENT", `UID:dougle-advent-${d}@dougle.app`, "DTSTAMP:" + stamp, `DTSTART:${d}T080000Z`, `DTEND:${d}T081000Z`,
-      `SUMMARY:🎄 Door ${n} is open · Daily Dougle`, `DESCRIPTION:15 questions\\, 3 of them Christmas ones. Can you beat Doug? https://dougle.app/daily?s=cal`, "URL:https://dougle.app/daily?s=cal",
+      `SUMMARY:🎄 Door ${n} is open · Daily Dougle`, `DESCRIPTION:15 questions\\, 2 of them Christmas ones. Can you beat Doug? https://dougle.app/daily?s=cal`, "URL:https://dougle.app/daily?s=cal",
       "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:Door ${n} is open`, "TRIGGER:PT0M", "END:VALARM", "END:VEVENT");
   }
   L.push("END:VCALENDAR");
