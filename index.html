@@ -10475,7 +10475,7 @@ function dailyTick(now){
   if(now>D.end){ const q=D.qs[D.i]; let v=null; if(q.t==="pin"||q.t==="ctry"||q.t==="est") v=D.draft; if(q.t==="rank" && rkMoved==="daily-"+D.i && Array.isArray(draft)) v=draft.join(","); dailyAnswer(v); }
 }
 /* a different link each day (?d=1201), so X, WhatsApp and iMessage fetch a fresh preview instead of reusing an old one */
-function dayTag(key){ key=String(key||todayKey()); return "?d="+key.slice(5,7)+key.slice(8,10); }
+function dayTag(key, k){ key=String(key||todayKey()); return "?"+(k||"d")+"="+key.slice(5,7)+key.slice(8,10); }
 function shareDate(){ return new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}); }
 /* short share text, Wordle-style: title, squares, one stats line, link. Rank only when it's top 3. */
 function shareText(res){ const T=(res.pts||[]).map((p,i)=>res.pmax?tier(p,res.pmax[i]):p), sq=T.map(t=>["⬜","🟧","🟨","🟩"][t]||"⬜"), st=calcStreak(), rk=D.rank, d=advDoor(D.key);
@@ -10584,7 +10584,7 @@ function gridLenRows(r){ const by={}; for(const w of (r.words||[])) by[w.length]
   return Object.keys(by).map(Number).sort((a,b)=>b-a).map(n=>`${key(n)} ${col(n).repeat(Math.min(by[n],8))}${by[n]>8?" +"+(by[n]-8):""}`); }
 function gridShareText(r){ const rows=gridLenRows(r), st=(()=>{ try{ const x=statsOf("dg"); return x?x.cur:0; }catch(e){ return 0; } })(), rk=DG.rank;
   const l1=[`⭐ ${Number(r.score).toLocaleString("en-GB")}`]; if(st>1) l1.push(`🔥 ${st} days`); if(rk && rk[0]<=3) l1.push(`🏆 ${ORD(rk[0])}`);
-  return [`🔠 DOUGLE WORD GRID · ${shareDate()}`, ...rows, l1.join(" · "), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/grid${dayTag(DG.key)}`]:[])].join("\n"); }
+  return [`🔠 DOUGLE WORD GRID · ${shareDate()}`, ...rows, l1.join(" · "), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/grid${dayTag(DG.key,"g")}`]:[])].join("\n"); }
 function renderDGrid(){
   const el=$("#gstage"); if(!el) return;
   const date=esc(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}));
