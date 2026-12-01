@@ -10397,7 +10397,7 @@ Reply with only JSON: {"gk":[{"q":"...","options":["a","b","c","d"],"answer":0}]
 async function startDaily(pkey){
   await Promise.race([userReady, new Promise(r=>setTimeout(r,3000))]);
   D.practice=!!(pkey && advDoor(pkey) && pkey<todayKey()); /* a missed advent door, played just for fun */
-  D.land=!!startDaily.land && !D.practice; startDaily.land=false; /* arrived from a shared link: a lighter intro, the name comes at the end */
+  D.fromLink=!!startDaily.land; startDaily.land=false; D.land=!D.practice; /* the short intro for everyone (catch-up doors keep the old one); the name comes at the end */
   D.needName=false;
   D.key=D.practice?pkey:todayKey(); app.view="daily"; D.phase="loading"; D.result=null; render();
   await acctRecheck();
@@ -10894,7 +10894,7 @@ document.addEventListener("click", async e=>{
   if(a==="opt"){ submitAnswer(+b.dataset.i); return; }
   if(a==="rklock"){ if(!S||S.phase!=="q"||S.q.t!=="rank"||myAns) return; if(Array.isArray(draft) && draft.length===S.q.items.length) submitAnswer(draft.join(",")); return; }
   if(a==="lockpin"){ if(draft) submitAnswer(draft); return; }
-  if(a==="dbegin"){ if($("#nick") && $("#nick").value.trim() && !readNick()) return; /* the name is optional: new players can start straight away */ if(!D.practice && D.i===0) ev(D.land?"dq_begin_link":"dq_begin"); dailyBegin(); return; }
+  if(a==="dbegin"){ if($("#nick") && $("#nick").value.trim() && !readNick()) return; /* the name is optional: new players can start straight away */ if(!D.practice && D.i===0) ev(D.fromLink?"dq_begin_link":"dq_begin"); dailyBegin(); return; }
   if(a==="dqpost"||a==="dqskip"){ if(a==="dqpost" && !readNick()) return; dqPostNamed(); return; }
   if(a==="dopt"){ dailyAnswer(+b.dataset.i); return; }
   if(a==="drklock"){ if(app.view==="daily" && D.phase==="q" && D.qs[D.i].t==="rank" && Array.isArray(draft)) dailyAnswer(draft.join(",")); return; }
