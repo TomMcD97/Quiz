@@ -291,6 +291,8 @@ let PAGEC = null;
 const OGV = { daily: { t: "The Daily Dougle – can you beat Doug today?", d: "15 general knowledge questions, new every morning. Free, no download.", i: "og-daily.png", u: "daily" },
   grid: { t: "The Daily Word Grid – can you beat Doug today?", d: "One grid, 60 seconds, same for everyone. Free, no download.", i: "og-grid.png", u: "grid" } };
 const PAGEV = {};
+/* preview images get a ?v= stamp from the file's date, so X and others fetch a new picture whenever one changes instead of reusing a saved copy */
+function imgV(f) { try { return f + "?v=" + Math.floor(fs.statSync(path.join(__dirname, f)).mtimeMs / 1000).toString(36); } catch (e) { return f; } }
 /* 1–24 Dec 2026: the daily is an advent calendar, so its link preview says which door is open */
 function advDoorNow() { const k = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" }); return k >= "2026-12-01" && k <= "2026-12-24" ? +k.slice(8, 10) : 0; }
 function pageV(kind0) { const door = kind0 === "daily" ? advDoorNow() : 0, kind = door ? "daily" + door : kind0;
@@ -298,7 +300,7 @@ function pageV(kind0) { const door = kind0 === "daily" ? advDoorNow() : 0, kind 
   if (!v) return pageC(); const base = pageC(); if (PAGEV[kind] && PAGEV[kind].m === base.m) return PAGEV[kind];
   const z = require("zlib"); let html = base.body.toString("utf8");
   html = html.replace(/(<meta property="og:title" content=")[^"]*/, "$1" + v.t).replace(/(<meta property="og:description" content=")[^"]*/, "$1" + v.d)
-    .replace(/(<meta property="og:image" content="https:\/\/dougle\.app\/)og\.png/, "$1" + v.i).replace(/(<meta name="twitter:image" content="https:\/\/dougle\.app\/)og\.png/, "$1" + v.i)
+    .replace(/(<meta property="og:image" content="https:\/\/dougle\.app\/)og\.png/, "$1" + imgV(v.i)).replace(/(<meta name="twitter:image" content="https:\/\/dougle\.app\/)og\.png/, "$1" + imgV(v.i))
     .replace(/(<meta property="og:url" content="https:\/\/dougle\.app\/)/, "$1" + v.u);
   const body = Buffer.from(html);
   PAGEV[kind] = { m: base.m, body, br: z.brotliCompressSync(body), gz: z.gzipSync(body, { level: 9 }), etag: '"' + kind + "-" + crypto.createHash("sha1").update(body).digest("hex").slice(0, 20) + '"' };
