@@ -295,8 +295,9 @@ const PAGEV = {};
 function imgV(f) { try { return f + "?v=" + Math.floor(fs.statSync(path.join(__dirname, f)).mtimeMs / 1000).toString(36); } catch (e) { return f; } }
 /* 1–24 Dec 2026: the daily is an advent calendar, so its link preview says which door is open */
 function advDoorNow() { const k = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" }); return k >= "2026-12-01" && k <= "2026-12-24" ? +k.slice(8, 10) : 0; }
-function pageV(kind0) { const door = kind0 === "daily" ? advDoorNow() : 0, kind = door ? "daily" + door : kind0;
-  const v = door ? { t: `Door ${door} is open 🎄 Can you beat Doug today?`, d: "The Daily Dougle advent calendar: 15 questions behind every door, 2 of them Christmas ones. Free, no download.", i: "og-xmas.png", u: "daily" } : OGV[kind0];
+function pageV(kind0) { const door = (kind0 === "daily" || kind0 === "grid") ? advDoorNow() : 0, kind = door ? kind0 + door : kind0;
+  const v = !door ? OGV[kind0] : kind0 === "grid" ? { t: "Today's Word Grid is live 🎄 Can you beat me?", d: "One grid, 60 seconds, same for everyone. Free, no download.", i: "og-grid-xmas.png", u: "grid" }
+    : { t: `Door ${door} is open 🎄 Can you beat Doug today?`, d: "The Daily Dougle advent calendar: 15 questions behind every door, 2 of them Christmas ones. Free, no download.", i: "og-xmas.png", u: "daily" };
   if (!v) return pageC(); const base = pageC(); if (PAGEV[kind] && PAGEV[kind].m === base.m) return PAGEV[kind];
   const z = require("zlib"); let html = base.body.toString("utf8");
   html = html.replace(/(<meta property="og:title" content=")[^"]*/, "$1" + v.t).replace(/(<meta property="og:description" content=")[^"]*/, "$1" + v.d)
@@ -310,7 +311,7 @@ function pageC() { const z = require("zlib"), st = fs.statSync(PAGE); if (PAGEC 
 /* the word grid dictionary: its own file, so it isn't part of the first download and phones keep it */
 let DICTC = null; function dictC() { if (!DICTC) DICTC = fs.readFileSync(path.join(__dirname, "dict.gz")); return DICTC; }
 setTimeout(() => { try { pageC(); } catch (e) {} }, 100);
-const STATIC = { "/og.png": ["og.png", "image/png"], "/og-daily.png": ["og-daily.png", "image/png"], "/og-grid.png": ["og-grid.png", "image/png"], "/og-xmas.png": ["og-xmas.png", "image/png"], "/icon-192.png": ["icon-192.png", "image/png"], "/icon-512.png": ["icon-512.png", "image/png"], "/apple-touch-icon.png": ["icon-180.png", "image/png"], "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json"] };
+const STATIC = { "/og.png": ["og.png", "image/png"], "/og-daily.png": ["og-daily.png", "image/png"], "/og-grid.png": ["og-grid.png", "image/png"], "/og-xmas.png": ["og-xmas.png", "image/png"], "/og-grid-xmas.png": ["og-grid-xmas.png", "image/png"], "/icon-192.png": ["icon-192.png", "image/png"], "/icon-512.png": ["icon-512.png", "image/png"], "/apple-touch-icon.png": ["icon-180.png", "image/png"], "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json"] };
 const hits = new Map(); /* simple per-IP rate limit for reports and error logs */
 function tooMany(req, kind, max) { const k = kind + ":" + ipOf(req), now = Date.now(), h = (hits.get(k) || []).filter(t => now - t < 3600e3); h.push(now); hits.set(k, h); return h.length > max; }
 const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
