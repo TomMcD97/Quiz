@@ -7754,7 +7754,7 @@ function lbPlayed(kind){ const r=LS.get((kind==="g"?DG_LS:DQ_LS)+todayKey()); re
 function lbLock(kind){ const g=kind==="g", r=lbPlayed(kind), name=g?"Word Grid":"Daily Dougle";
   const card=(t,m,act,btn)=>`<div class="lb-lock"><div class="lb-lock-i" aria-hidden="true">🔒</div><div class="lb-lock-t"><b>${t}</b><p class="muted">${m}</p></div><button type="button" class="btn small spot" data-act="${act}">${btn}</button></div>`;
   if(!r) return card(`Today's ${g?"grid":"quiz"} leaderboard`, `Play today's ${name} to see where you rank.`, g?"dgrid":"daily", "Play now");
-  if(ACCT.on && !app.acct) return card("Log in to see where you rank", `Your score of ${(Number(r.score)||0).toLocaleString("en-GB")} would be on it. Log in before tomorrow's to get ranked.`, "acct", "Log in");
+  if(ACCT.on && !app.acct && !r.posted) return card("Log in to see where you rank", `Your score of ${(Number(r.score)||0).toLocaleString("en-GB")} would be on it. Log in before tomorrow's to get ranked.`, "acct", "Log in");
   return ""; }
 function lbTrim(rows, sub, dg){ /* rows: [{id,nick,score,sub}] best first; dg: Doug's score, shown unranked where it falls */
   const mi=rows.findIndex(r=>r.id===myScoreId()), li=(r,i)=>lbRow(i,r.id,r.nick,(Number(r.score)||0).toLocaleString("en-GB"),r.sub,r.xm), full=rows.length<=LB_TOP || mi<LB_TOP, items=[]; /* everyone is shown; past the top 50 you also see your own place */
@@ -7782,7 +7782,7 @@ async function loadLBTab(){ const el=$("#lbmain"); if(!el) return; const what=ap
 async function gridRankFill(){ if(!app.db || DG.rank || !DG.key) return; try{ const L=await scoresOf("g", DG.key), i=L.findIndex(r=>r.id===myScoreId()); if(i>=0){ DG.rank=[i+1,L.length]; showShareCard("g"); } }catch(e){} }
 async function fillDoneRank(){ const el=$("#donerank"); if(!el || !app.db) return; await new Promise(r=>setTimeout(r,1500)); const L=await scoresOf("q", todayKey()); const e2=$("#donerank"); if(!e2) return;
   const i=L.findIndex(r=>r.id===myScoreId());
-  if(i<0 && D.result && guestDone(D.result)){ /* guest: show where this score would have landed, so logging in feels worth it */
+  if(i<0 && D.result && guestDone(D.result)){ /* a guest's second go on this phone: show where it would have landed */
     const would=L.filter(r=>(r.score||0)>D.result.score).length+1;
     { const c=e2.parentNode&&e2.parentNode.querySelector('.acct-cta'); if(c) c.remove(); }
     e2.innerHTML=`<div class="dr-in"><span>That would put you <b>${ORD(would)}</b> of ${L.length+1} today${would===1?" 🥇":would<=3?" 🏅":""}. Log in so tomorrow's score counts.</span><button type="button" class="dc-go" data-act="acct">Log in →</button></div>`; return; }
@@ -10454,12 +10454,13 @@ async function dailyFinishStale(prev){ /* left part-way through: it ends with th
   const pts=(prev.pts||[]).map(x=>x||0), score=pts.reduce((a,b)=>a+b,0);
   const res={score, pts, at:prev.at||Date.now(), acct:prev.acct||null, guest:prev.guest||0, unfinished:1, r4:1, rv:DQ_RV};
   LS.set(dLS(), res);
-  if(app.acct && res.acct===app.acct.id && !D.practice){ window.SQ_AUTH.saveProfile({dq:{[D.key]:{score, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{}); await postScore("dq", D.key, res); }
+  if(!D.practice){ if(app.acct && res.acct===app.acct.id) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{}); await postScore("dq", D.key, res); }
   return res;
 }
 async function postScore(kind, key, res){
-  if(!app.db || res.posted || res.guest || (ACCT.on && (!app.acct || res.acct!==app.acct.id))) return;
-  const path=`${kind==="dq"?DQ_DB:DG_DB}/${key}/scores/${myScoreId()}`;
+  if(!app.db || res.posted) return;
+  if(ACCT.on && !res.guest && (!app.acct || res.acct!==app.acct.id)) return;
+  const path=`${kind==="dq"?DQ_DB:DG_DB}/${key}/scores/${res.guest?guestScoreId():myScoreId()}`;
   const data = kind==="dq" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now(), ...(advPerfect(key)?{xm:1}:{})} : {nick:me.nick||"Player", score:res.score, n:res.n||0, best:(res.words||[]).slice(0,3), at:res.at||Date.now()};
   try{ await app.db.doc(path).set(data); res.posted=1; LS.set((kind==="dq"?DQ_LS:DG_LS)+key, res); }
   catch(e){ if(e && e.code==="already_played"){ res.posted=1; LS.set((kind==="dq"?DQ_LS:DG_LS)+key, res); } else if(e&&e.code==="invalid_argument") toast("Your score is saved here, but you can't post to the shared leaderboard"); }
@@ -10477,7 +10478,7 @@ async function dailyFinish(){
   LS.set(dLS(), res); D.result=res; D.phase="done"; ev(D.practice?"adv_catch":"dq_done"); renderDaily();
   if(D.practice) return;
   if(app.acct) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{});
-  if(!me.nick && !res.guest && app.db){ D.needName=true; renderDaily(); return; } /* ask for a name before it goes on the board; it's posted as "Player" if they leave */
+  if(!me.nick && app.db){ D.needName=true; renderDaily(); return; } /* ask for a name before it goes on the board; it's posted as "Player" if they leave */
   await postScore("dq", D.key, res); return;
 }
 function safeSeg(s){ return String(s).replace(/[^A-Za-z0-9_\-.~:@+]/g,"_").slice(0,120); }
@@ -10502,7 +10503,7 @@ function renderDaily(){
   let h="";
   if(D.phase==="loading") h=`<div class="intro"><div class="spinner"></div><h2>Loading today's quiz</h2><p>Everyone gets the same set today.</p></div>`;
   else if(D.phase==="intro" && D.land){ const d=advDoor(D.key);
-    h=`<div class="intro land"><div class="eyebrow">${d?`🎄 Advent Dougle · Door ${d}`:"The Daily Dougle"} · ${esc(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}</div><h2 class="land-h">${d?`Door ${d} is open.`:"Today's quiz is ready."}</h2><p class="land-sub">${D.qs.length} quick questions · about 4 mins · free</p><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="dbegin">▶ Start the quiz</button><p class="land-small">Same questions for everyone · one go a day</p>${ACCT.on&&!app.acct?`<p class="land-small">Want a place on the leaderboard? <button type="button" class="linkbtn" data-act="acct">Log in first</button></p>`:""}</div>`;
+    h=`<div class="intro land"><div class="eyebrow">${d?`🎄 Advent Dougle · Door ${d}`:"The Daily Dougle"} · ${esc(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}</div><h2 class="land-h">${d?`Door ${d} is open.`:"Today's quiz is ready."}</h2><p class="land-sub">${D.qs.length} quick questions · about 4 mins · free</p><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="dbegin">▶ Start the quiz</button><p class="land-small">Same questions for everyone · one go a day</p>${ACCT.on&&!app.acct?`<p class="land-small">No sign-up needed. Got an account? <button type="button" class="linkbtn" data-act="acct">Log in</button></p>`:""}</div>`;
   }
   else if(D.phase==="intro") h=`${prog}<div class="intro"><div class="eyebrow">${D.practice?`🎄 Catch-up · Door ${advDoor(D.key)} ·`:advDoor(D.key)?`🎄 Advent Dougle · Door ${advDoor(D.key)} ·`:"The Daily Dougle · Quiz ·"} ${esc((D.practice?new Date(D.key+"T12:00:00"):new Date()).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))}</div><div class="ri">${D.qs.length} questions</div><ul class="intro-pts"><li>Ten topics from easy to tough${advDoor(D.key)?", two of them Christmas":""}, plus maps, guesses and a ranking</li><li>Points count down from <b>100</b>, so be quick</li><li>${D.practice?"A catch-up door: just for fun, it doesn't go on the leaderboard":"One go a day, same questions for everyone"}</li></ul>${dougIntro("q", D.key)}${acctPromptHTML()}<div class="row"><button class="btn spot" data-act="dbegin">Start</button></div></div>`;
   else if(D.phase==="q"||D.phase==="fb"){
@@ -10533,7 +10534,7 @@ function renderDaily(){
     const M=resMax(r), f=r.score/M;
     if(f>=0.6) setTimeout(()=>confetti(f>=0.8?180:90), 400);
     const txt=shareText(r);
-    h=`<div class="intro"><div class="eyebrow">Today's score</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${f>=0.8?"Brilliant.":f>=0.53?"Solid effort.":"Tomorrow's another quiz."} ${calcStreak()>1?`You're on a ${calcStreak()}-day streak.`:""} Come back tomorrow for a new set.</p>${dougVs("q", r.score, D.key)}</div>${guestDone(r)?acctCTA("Guest scores don't go on the leaderboard. Log in before tomorrow's quiz to get ranked."):""}<div id="donerank" class="donerank"></div><div class="sharecard" id="sharecard"></div><div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>${advDoor(D.key)?advRemindHTML():""}<div style="margin-top:18px">${statsCardHTML("dq")}${subjCardHTML()}</div>`;
+    h=`<div class="intro"><div class="eyebrow">Today's score</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${f>=0.8?"Brilliant.":f>=0.53?"Solid effort.":"Tomorrow's another quiz."} ${calcStreak()>1?`You're on a ${calcStreak()}-day streak.`:""} Come back tomorrow for a new set.</p>${dougVs("q", r.score, D.key)}</div>${guestDone(r)?acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device."):""}<div id="donerank" class="donerank"></div><div class="sharecard" id="sharecard"></div><div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>${advDoor(D.key)?advRemindHTML():""}<div style="margin-top:18px">${statsCardHTML("dq")}${subjCardHTML()}</div>`;
   }
   el.innerHTML=h;
   if(D.phase==="intro" && D.land) fillLandTop();
@@ -10580,7 +10581,7 @@ async function startDGrid(){
   DG.result=LS.get(DG_LS+DG.key);
   if(DG.result && DG.result.inProgress){ const r=DG.result, ws=(r.words||[]).slice().sort((a,b)=>b.length-a.length||a.localeCompare(b)), score=ws.reduce((t,w)=>t+wordPts(w.length),0);
     DG.result={score, n:ws.length, words:ws, at:r.at||Date.now(), acct:r.acct||null, guest:r.guest||0, unfinished:1}; LS.set(DG_LS+DG.key, DG.result);
-    if(app.acct && DG.result.acct===app.acct.id){ window.SQ_AUTH.saveProfile({dg:{[DG.key]:{score, n:ws.length}}}).catch(()=>{}); await postScore("dg", DG.key, DG.result); } }
+    if(app.acct && DG.result.acct===app.acct.id) window.SQ_AUTH.saveProfile({dg:{[DG.key]:{score, n:ws.length}}}).catch(()=>{}); await postScore("dg", DG.key, DG.result); }
   if(DG.result) DG.phase="done";
   DG.grid=dailyGridFor(DG.key); DG.all=solveGrid(DG.grid).sort((a,b)=>b.length-a.length||a.localeCompare(b));
   if(!DG.result) DG.phase="intro"; renderDGrid();
@@ -10618,7 +10619,7 @@ function renderDGrid(){
     if(r.score>=600) setTimeout(()=>confetti(r.score>=1200?160:80), 400);
     h=`<div class="intro"><div class="eyebrow">The Daily Dougle · Today's Word Grid</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div><p>${r.n} word${r.n===1?"":"s"}${DG.all?` out of ${DG.all.length} in the grid`:""}. Come back tomorrow for a new grid.</p>${dougVs("g", Number(r.score)||0, DG.key)}</div>`;
     if(DG.grid) h+=`<div class="wgwrap"><div class="wg" style="max-width:220px">${DG.grid.map(c=>`<div class="tile" style="font-size:22px">${esc(c)}</div>`).join("")}</div><div style="display:grid;gap:10px;min-width:0">${(r.words||[]).length?`<div><div class="eyebrow" style="margin-bottom:6px">Your words</div><div class="words">${r.words.map(w=>`<span class="w">${esc(w.toUpperCase())}<sup>${wordPts(w.length)}</sup></span>`).join("")}</div></div>`:""}${missed.length?`<div><div class="eyebrow" style="margin-bottom:6px">Longest words you missed</div><div class="words">${missed.map(w=>`<span class="w pend">${esc(w.toUpperCase())}<sup>${wordPts(w.length)}</sup></span>`).join("")}</div></div>`:""}</div></div>`;
-    if(guestDone(r)) h+=acctCTA("Guest scores don't go on the leaderboard. Log in before tomorrow's grid to get ranked.");
+    if(guestDone(r)) h+=acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device.");
     h+=`<div class="sharecard" id="sharecard"></div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nsharegrid">Share</button>`:""}<button class="btn" data-act="copygrid">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>`;
   }
   el.innerHTML=h; if(DG.phase==="done"){ showShareCard("g"); gridRankFill(); if(app.db && $("#gridlb")) subscribeLB(`${DG_DB}/${todayKey()}/scores`, "#gridlb", 15, "Today's grid leaderboard"); /* unlock the board below now they've played */ }
@@ -10632,12 +10633,15 @@ function renderDGridBoard(){
 
 /* ---------------- accounts (own-server version only: email + password via Supabase) ---------------- */
 const ACCT={on:false, view:"login", busy:false, msg:"", err:""};
-function myScoreId(){ return app.acct ? app.acct.id : safeSeg(me.pid); }
+function myScoreId(){ return app.acct ? app.acct.id : guestScoreId(); }
+/* with accounts on, a guest's scores go up under g_ + this phone's id (the server allows one per day) */
+function guestScoreId(){ return (ACCT.on?"g_":"")+safeSeg(me.pid); }
 function lbNeedsLogin(){ return ACCT.on && !app.acct; }
-function guestDone(r){ return ACCT.on && r && (r.guest || (!app.acct && !r.posted)); }
+function guestDone(r){ return ACCT.on && r && !r.posted && (r.guest || !app.acct); } /* a guest whose score didn't make the board (another go on this phone today) */
 function acctCTA(txt){ return `<div class="acct-cta"><span>${esc(txt)}</span><button class="btn small primary" data-act="acct">Log in</button></div>`; }
 function acctPromptHTML(){
-  if(ACCT.on) return app.acct ? "" : acctCTA("Log in before you start to get on the leaderboard. You can still play as a guest, but guest scores aren't ranked.");
+  if(ACCT.on && app.acct) return "";
+  if(ACCT.on) return acctCTA("No sign-up needed: add a name and you're on the leaderboard. Log in to keep your streak on every device.")+(me.nick?"":`<div class="field" style="max-width:320px"><label for="nick">Your name <span style="text-transform:none;letter-spacing:0;opacity:.7">(optional)</span></label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" autocomplete="nickname"></div>`);
   return me.nick ? "" : `<div class="field" style="max-width:320px"><label for="nick">Your name <span style="text-transform:none;letter-spacing:0;opacity:.7">(optional)</span></label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" autocomplete="nickname"></div>`;
 }
 async function acctRecheck(){ /* played on another device? fetch the account's days before starting */

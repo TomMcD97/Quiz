@@ -110,16 +110,23 @@ function prune() { // keep only the last 30 days of daily quizzes and grids (acc
   for (const k of keys) if (!days.includes(k.split("/")[1])) { delete store[k]; gone.add(k); }
 }
 const SCORE = /^(daily|dq\d*|dg\d*)\/[^/]+\/scores\/([^/]+)$/;
-function dbOp(b, user) {
+function dbOp(b, user, dev) {
   const p = b.path;
   if (!okPath(p)) return { error: "bad_path" };
   /* the server's own records (accounts, question history, feedback, counts, name reports) are never read or written through here */
-  if (/^(users|seen|hidden|namerep|feedback|ev|stats)(\/|$)/.test(p)) return { error: "not_allowed" };
+  if (/^(users|seen|hidden|namerep|feedback|ev|stats|gcap)(\/|$)/.test(p)) return { error: "not_allowed" };
   if (/^reports(\/|$)/.test(p) && b.op !== "set") return { error: "not_allowed" };
   if (b.op === "set" && SB_ON) { // with accounts on, a leaderboard score must come from that player's own account
     const m = SCORE.exec(p);
     if (m) {
-      if (!user) return { error: "login_required", code: "login_required" };
+      if (!user) { /* guests: no account needed, one score per phone per day under a g_ id, and at most 2 guest scores per phone (same address and browser) per day */
+        if (!/^g_[A-Za-z0-9_\-.~:@+]{4,60}$/.test(m[2])) return { error: "login_required", code: "login_required" };
+        if (store[p]) return { error: "You've already played this one today.", code: "already_played" };
+        const day = p.split("/")[1], kind = /^dg/.test(p) ? "dg" : "dq", ck = "gcap/" + day + "/" + kind + "/" + (dev || "x");
+        if ((store[ck] || 0) >= 2) return { error: "This phone has already played today.", code: "already_played" };
+        store[ck] = (store[ck] || 0) + 1; save(ck);
+        const d = b.data || {}; b.data = Object.assign({}, d, { nick: String(d.nick || "Player").replace(/\s+/g, " ").trim().slice(0, 18) || "Player", guest: 1, uid: undefined });
+      } else {
       if (m[2] !== user.id) return { error: "not_allowed" };
       const prof = store["users/" + user.id] || {};
       // one go per day: the first score stands, and a game played as a guest before logging in doesn't count
@@ -127,6 +134,7 @@ function dbOp(b, user) {
       const day = p.split("/")[1], kind = /^dg/.test(p) ? "dg" : "dq", ent = (prof[kind] || {})[day];
       if (ent && ent.guest) return { error: "Games played before logging in don't go on the leaderboard.", code: "already_played" };
       b.data = Object.assign({}, b.data || {}, { nick: String(prof.name || user.name || "Player").slice(0, 18), uid: user.id });
+      }
     }
   }
   if (b.op === "get") return store[p] ? { exists: true, data: cleanNick(store[p]) } : { exists: false };
@@ -583,7 +591,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && url.pathname === "/dict.gz") { try { const body = dictC(); res.writeHead(200, { "content-type": "application/octet-stream", "cache-control": "public, max-age=31536000, immutable" }); return res.end(body); } catch (e) { return json(res, 404, { error: "no dictionary" }); } }
     if (req.method === "GET" && STATIC[url.pathname]) { const f = STATIC[url.pathname]; try { const body = fs.readFileSync(path.join(__dirname, f[0])); res.writeHead(200, { "content-type": f[1], "cache-control": "public, max-age=86400" }); return res.end(body); } catch (e) {} }
     if (url.pathname === "/api/db" && req.method === "POST") {
-      await ready; const b = await readBody(req, 100000); const r = dbOp(b, b.op === "set" ? await userOf(req) : null);
+      await ready; const b = await readBody(req, 100000); const r = dbOp(b, b.op === "set" ? await userOf(req) : null, b.op === "set" ? crypto.createHash("sha256").update(ipOf(req) + "|" + String(req.headers["user-agent"] || "")).digest("hex").slice(0, 20) : null);
       return json(res, r.error ? (r.code === "login_required" ? 401 : 400) : 200, r);
     }
     res.writeHead(404, { "content-type": "text/plain" }); res.end("Not found");
