@@ -10401,14 +10401,20 @@ async function startDaily(pkey){
   D.needName=false;
   D.key=D.practice?pkey:todayKey(); app.view="daily"; D.phase="loading"; D.result=null; render();
   await acctRecheck();
-  let prev=LS.get(dLS());
-  if(prev && prev.inProgress) prev=await dailyFinishStale(prev);
+  let prev=LS.get(dLS()), resume=null;
+  if(prev && prev.inProgress){ if(D.key===todayKey() || D.practice){ resume=prev; prev=null; } else prev=await dailyFinishStale(prev); } /* left part-way through today: carry on from the next question */
   if(prev){ D.phase="done"; D.result=prev; renderDaily(); return; }
   GeoData.load();
   const r=await getDaily(D.key);
   if(app.view!=="daily") return;
   D.qs=r.qs.slice(0,15); D.src=r.src;
-  D.qs.forEach(q=>{ if(q.t==="est") Object.assign(q, estRange(q.ans, q.unit, mulberry(hashStr(D.key+q.text)))); }); D.i=0; D.pts=[]; D.answers=[]; D.secs=[]; D.phase="intro"; renderDaily();
+  D.qs.forEach(q=>{ if(q.t==="est") Object.assign(q, estRange(q.ans, q.unit, mulberry(hashStr(D.key+q.text)))); }); D.i=0; D.pts=[]; D.answers=[]; D.secs=[]; D.resume=false;
+  if(resume){ /* the question that was on screen when they left scores 0 (they've seen it); everything they answered keeps its points */
+    const pts=(resume.pts||[]).map(x=>x||0), next=Math.max(pts.length, (resume.seen==null?-1:+resume.seen)+1);
+    while(pts.length<next) pts.push(0); D.pts=pts.slice(0,next); D.answers=D.pts.map(()=>null); D.secs=D.pts.map(()=>0); D.i=next;
+    if(D.i>=D.qs.length){ dailyFinish(); return; }
+    D.resume=true; }
+  D.phase="intro"; renderDaily();
   if(D.qs.some(q=>q.t==="pin"||q.t==="ctry")) loadMap();
 }
 /* every question starts at 100 and counts down to 10 as the timer runs; how right you are scales it */
@@ -10439,7 +10445,8 @@ function playFlags(){ return {acct:app.acct?app.acct.id:null, guest:ACCT.on&&!ap
 function dailyBegin(){
   if(D.i===0 && !LS.get(dLS())){ /* counts as your go from the first question: refreshing doesn't give a fresh start */
     LS.set(dLS(), {inProgress:1, score:0, pts:[], at:Date.now(), ...playFlags()});
-    if(app.acct && !D.practice) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score:0, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{}); }
+    if(app.acct && !D.practice) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score:0, ip:1, pts:[], seen:0, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{}); }
+  { const cur=LS.get(dLS()); if(cur && cur.inProgress && !((cur.seen||0)>=D.i && cur.seen!=null)){ cur.seen=D.i; LS.set(dLS(), cur); } } /* the furthest question shown: coming back later carries on after it */
   D.phase="q"; D.end=Date.now()+DDUR[D.qs[D.i].t]*1000; D.start=Date.now(); D.draft=null; renderDaily(); }
 function dailyGeoTag(q){ return q.t==="pin"?"Where in the world":q.t==="ctry"?"No names on the map":""; }
 function dailyAnswer(v){
@@ -10447,14 +10454,15 @@ function dailyAnswer(v){
   const q=D.qs[D.i], ms=Math.min(Date.now()-D.start, DDUR[q.t]*1000); D.answers[D.i]=v; D.secs[D.i]=ms/1000; D.pts[D.i]=dailyScore(q,v,ms); D.phase="fb";
   try{ subjNote(subjOf(q), dailyAcc(q,v)>=.5); }catch(e){}
   if(!D.practice){ const m={0:"dq_q1",4:"dq_q5",9:"dq_q10"}[D.i]; if(m) ev(m); }
-  const cur=LS.get(dLS()); if(cur && cur.inProgress){ cur.pts=D.pts.slice(); cur.score=D.pts.reduce((a,b)=>a+(b||0),0); LS.set(dLS(), cur); }
+  const cur=LS.get(dLS()); if(cur && cur.inProgress){ cur.pts=D.pts.map(x=>x||0); cur.score=cur.pts.reduce((a,b)=>a+b,0); cur.seen=Math.max(cur.seen||0, D.i); LS.set(dLS(), cur);
+    if(app.acct && !D.practice && cur.acct===app.acct.id) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score:cur.score, ip:1, pts:cur.pts, seen:cur.seen, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{}); }
   renderDaily();
 }
 async function dailyFinishStale(prev){ /* left part-way through: it ends with the points scored so far */
   const pts=(prev.pts||[]).map(x=>x||0), score=pts.reduce((a,b)=>a+b,0);
   const res={score, pts, at:prev.at||Date.now(), acct:prev.acct||null, guest:prev.guest||0, unfinished:1, r4:1, rv:DQ_RV};
   LS.set(dLS(), res);
-  if(!D.practice){ if(app.acct && res.acct===app.acct.id) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{}); await postScore("dq", D.key, res); }
+  if(!D.practice){ if(app.acct && res.acct===app.acct.id) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score, fin:1, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{}); await postScore("dq", D.key, res); }
   return res;
 }
 async function postScore(kind, key, res){
@@ -10484,7 +10492,7 @@ async function dailyFinish(){
   const res={score, max:dailyMax(D.qs), pts:D.pts, pmax:D.qs.map(q=>DMAX[q.t]||3), src:D.src, at:Date.now(), ...fl};
   LS.set(dLS(), res); D.result=res; D.phase="done"; ev(D.practice?"adv_catch":"dq_done"); renderDaily();
   if(D.practice) return;
-  if(app.acct) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{});
+  if(app.acct) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score, fin:1, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{});
   if(!me.nick && app.db){ D.needName=true; renderDaily(); return; } /* ask for a name before it goes on the board; it's posted as "Player" if they leave */
   await postScore("dq", D.key, res); return;
 }
@@ -10510,6 +10518,9 @@ function renderDaily(){
   let h="";
   if(D.phase==="loading") h=`<div class="intro"><div class="spinner"></div><h2>Loading today's quiz</h2><p>Everyone gets the same set today.</p></div>`;
   else if(D.phase==="intro" && D.land){ const d=advDoor(D.key);
+    if(D.resume){ const sc=D.pts.reduce((a,b)=>a+(b||0),0);
+      h=`<div class="intro land"><div class="eyebrow">${d?`🎄 Door ${d} · `:""}Welcome back</div><h2 class="land-h">Carry on where you left off.</h2><p class="land-sub">You're on question ${D.i+1} of ${D.qs.length} with <b class="num">${sc.toLocaleString("en-GB")}</b> points so far.</p><button class="btn spot land-go" data-act="dbegin">▶ Carry on</button></div>`;
+    } else
     h=`<div class="intro land"><div class="eyebrow">${d?`🎄 Advent Dougle · Door ${d}`:"The Daily Dougle"} · ${esc(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}</div><h2 class="land-h">${d?`Door ${d} is open.`:"Today's quiz is ready."}</h2><p class="land-sub">${D.qs.length} quick questions · about 4 mins · free</p><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="dbegin">▶ Start the quiz</button><p class="land-small">Same questions for everyone · one go a day</p>${ACCT.on&&!app.acct?`<p class="land-small">No sign-up needed. Got an account? <button type="button" class="linkbtn" data-act="acct">Log in</button></p>`:""}</div>`;
   }
   else if(D.phase==="intro") h=`${prog}<div class="intro"><div class="eyebrow">${D.practice?`🎄 Catch-up · Door ${advDoor(D.key)} ·`:advDoor(D.key)?`🎄 Advent Dougle · Door ${advDoor(D.key)} ·`:"The Daily Dougle · Quiz ·"} ${esc((D.practice?new Date(D.key+"T12:00:00"):new Date()).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))}</div><div class="ri">${D.qs.length} questions</div><ul class="intro-pts"><li>Ten topics from easy to tough${advDoor(D.key)?", two of them Christmas":""}, plus maps, guesses and a ranking</li><li>Points count down from <b>100</b>, so be quick</li><li>${D.practice?"A catch-up door: just for fun, it doesn't go on the leaderboard":"One go a day, same questions for everyone"}</li></ul>${dougIntro("q", D.key)}${acctPromptHTML()}<div class="row"><button class="btn spot" data-act="dbegin">Start</button></div></div>`;
@@ -10742,7 +10753,9 @@ function acctApply(p, quiet){
   if(pend && validAv(pend)){ if(p.av===pend) LS.set("sq-av-sync",null); else { p.av=pend; avPush(); } }
   if(p.av && validAv(p.av) && p.av!==me.av){ me.av=p.av; LS.set("sq-av",p.av); if(isToonAv(p.av)) LS.set("sq-av-custom",p.av); avEverywhere(); }
   for(const [d,t] of Object.entries(p.dqr||{})){ const a=LS.get(DQ_LS+d); if(a && (a.at||0)<t && !LS.get("sq-dqr-"+d+"-"+t)){ try{ localStorage.removeItem(DQ_LS+d); }catch(e){} LS.set("sq-dqr-"+d+"-"+t,1); } } /* a daily go that was reset for this account */
-  for(const [d,v] of Object.entries(p.dq||{})) if(!LS.get(DQ_LS+d) && !(d===DQ_RESET_DAY && !v.v12) && dqValid(d,v)) LS.set(DQ_LS+d,{score:v.score, pts:[], posted:1, acct:p.id, guest:v.guest||0, r4:1, rv:+v.rv||0});
+  for(const [d,v] of Object.entries(p.dq||{})) if(!LS.get(DQ_LS+d) && !(d===DQ_RESET_DAY && !v.v12) && dqValid(d,v)) LS.set(DQ_LS+d, v.ip && d===todayKey() && !v.guest
+      ? {inProgress:1, score:v.score||0, pts:Array.isArray(v.pts)?v.pts:[], seen:+v.seen||0, at:Date.now(), acct:p.id, guest:0, r4:1, rv:+v.rv||0} /* started on another browser: carry on here */
+      : {score:v.score, pts:[], posted:1, acct:p.id, guest:v.guest||0, r4:1, rv:+v.rv||0});
   for(const [d,v] of Object.entries(p.dg||{})) if(!LS.get(DG_LS+d)) LS.set(DG_LS+d,{score:v.score, n:v.n, words:[], posted:1, acct:p.id, guest:v.guest||0});
   const up={dq:{},dg:{}}; let any=false; /* results from before logging in, so streaks follow you */
   for(let i=0;i<60;i++){ const k=dayKeyBack(i); const a=LS.get(DQ_LS+k), g=LS.get(DG_LS+k);
