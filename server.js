@@ -251,6 +251,9 @@ async function authRoute(req, res, url) {
         for (const [d, v] of Object.entries(b[f])) if (/^\d{4}-\d{2}-\d{2}$/.test(d) && v && typeof v === "object") {
           const old = p[f][d] || {}; // once a day is marked as started or played, it stays that way
           p[f][d] = { score: Math.max(+old.score || 0, +v.score || 0), n: Math.max(+old.n || 0, +v.n || 0), started: 1, guest: old.guest || (v.guest ? 1 : 0) || undefined, r4: old.r4 || (v.r4 ? 1 : 0) || undefined, rv: Math.max(+old.rv || 0, +v.rv || 0) || undefined };
+          /* a quiz still being played: its points so far and the last question shown, so it can carry on from another browser; cleared when it's finished */
+          if (!v.fin && (v.ip || old.ip)) { const cl = a => (Array.isArray(a) ? a.slice(0, 15).map(x => Math.max(0, Math.min(1000, +x || 0))) : []); const a1 = cl(old.pts), a2 = cl(v.pts);
+            p[f][d].ip = 1; p[f][d].pts = a2.length >= a1.length ? a2 : a1; p[f][d].seen = Math.max(+old.seen || 0, +v.seen || 0, p[f][d].pts.length - 1); }
           if (!p[f][d].guest) delete p[f][d].guest; if (!p[f][d].r4) delete p[f][d].r4; if (!p[f][d].rv) delete p[f][d].rv;
         }
         const ks = Object.keys(p[f]).sort(); ks.slice(0, Math.max(0, ks.length - 120)).forEach(d => delete p[f][d]);
