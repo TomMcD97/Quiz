@@ -7990,7 +7990,7 @@ const DIFF_LAB={easy:"Easy",medium:"Medium",hard:"Hard"};
 const diffOf=x=>(x&&DIFF_LAB[x.diff])?x.diff:"medium";
 function newGame(code){
   return { v:1, gid:rid(5), code, phase:"lobby", ri:-1, qi:-1, seq:0, q:null, rev:null, scores:{}, rs:{}, names:{}, avs:{}, msg:"", adv:0,
-    diff:"medium", xmas: todayKey()>="2026-12-01" && todayKey()<="2026-12-26", rounds: ROUND_ORDER.map(t=>({t, n:Math.max(RT[t].min,Math.min(RT[t].max,(LEN.medium[t]||RT[t].def))), on: t!=="uniq"})), active:[], sp:{} };
+    diff:"medium", xmas: false, rounds: ROUND_ORDER.map(t=>({t, n:Math.max(RT[t].min,Math.min(RT[t].max,(LEN.medium[t]||RT[t].def))), on: t!=="uniq"})), active:[], sp:{} };
 }
 let myPres = {};
 function setMyPresence(patch){ Object.assign(myPres, patch); for(const k in patch) if(patch[k]===null) delete myPres[k]; if(app.party) app.party.presence(patch).catch(e=>console.warn("presence", e)); }
