@@ -7917,7 +7917,7 @@ function homeDailyHTML(tabs){ return `
     </section>`; }
 function homeRoundsHTML(){ return `<div class="rounds-preview">${ROUND_ORDER.map(t=>`<div class="rp">${ICON[t]}<b>${RT[t].name}</b><span>${esc(RT[t].short)}</span></div>`).join("")}</div>`; }
 function homeHTML(){
-  if(HOME_TABS && homeNarrow()){ const tab=HTABS.some(t=>t[0]===app.homeTab)?app.homeTab:(LS.get(DQ_LS+todayKey())?"party":"daily"); /* opens on The Daily Dougle until today's quiz is played, then on Party */
+  if(HOME_TABS && homeNarrow()){ const tab=HTABS.some(t=>t[0]===app.homeTab)?app.homeTab:((r=>r&&!r.inProgress)(LS.get(DQ_LS+todayKey()))?"party":"daily"); /* opens on The Daily Dougle until today's quiz is finished, then on Party */
     const bar=`<nav class="htabs" role="tablist" aria-label="Home">${HTABS.map(([k,l])=>`<button type="button" role="tab" data-act="htab" data-v="${k}" aria-selected="${k===tab}">${l}</button>`).join("")}</nav>`;
     let inner="";
     if(tab==="daily") inner=`<div class="hero htab-one">${homeDailyHTML(true)}</div>
@@ -7953,7 +7953,9 @@ async function loadHomeDaily(){
       if(ch && app.view==="home") loadHomeDaily(); }); }
   const streak=calcStreak();
   let h = "";
-  if(mine){ h += `<div class="row"><div class="scoreline num">${mine.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><div class="muted">You've played today.${streak>1?` ${streak}-day streak.`:""}</div></div><div class="row"><button class="btn" data-act="dailyresult">See results</button></div>`; }
+  if(mine && mine.inProgress){ const nq=Math.min(15,Math.max((mine.pts||[]).length,(mine.seen==null?-1:+mine.seen)+1)+1); /* left part-way through: invite them back in, don't make it look finished (same next question as the resume screen) */
+    h += `<div class="row"><div class="muted">You're part-way through: on question ${nq} of 15 with <b class="num">${Number(mine.score||0).toLocaleString("en-GB")}</b> pts so far.</div></div><div class="row"><button class="btn spot" data-act="daily">Continue quiz</button>${streak?`<span class="muted dc-streak">${streak}-day streak</span>`:""}</div>`; }
+  else if(mine){ h += `<div class="row"><div class="scoreline num">${mine.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><div class="muted">You've played today.${streak>1?` ${streak}-day streak.`:""}</div></div><div class="row"><button class="btn" data-act="dailyresult">See results</button></div>`; }
   else h += `<div class="row"><button class="btn spot" data-act="daily">Play</button>${streak?`<span class="muted dc-streak">${streak}-day streak</span>`:""}</div>`;
   el.innerHTML = h;
   if(app.db) subscribeDailyLB(key, "#homelb", 10);
