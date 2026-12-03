@@ -379,6 +379,7 @@ button.tile:hover:not(:disabled){border-color:var(--accent)}
 @keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes pulse{50%{transform:scale(1.14)}}
 @keyframes bump{40%{transform:scale(1.45);color:var(--spot)}}
+#wmsg.nope{color:var(--bad,#FF3B3B)!important;font-weight:700}#wg.nope{animation:shake .35s ease}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 var(--good-soft)}50%{box-shadow:0 0 0 8px var(--good-soft)}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -7469,7 +7470,13 @@ const MUSIC=(()=>{
       if(L>=5) snap(t,.09);
       if(L>=6){ k808(t,.7,.35,150); pump(t,.6,.15); sub(b-24,t,.5,.22); clap(t+.02,.16); }
       if(L>=7){ stab(voice(b-12,"add9",64),t,1.1,.035); [0,1,2,3].forEach(i=>hat(t+.3+i*.06,.04)); } }
-    if(kind==="nope"){ [0,.09].forEach((d,i)=>{ const o2=ctx.createOscillator(), g=ctx.createGain(); o2.type="triangle"; o2.frequency.setValueAtTime(N(i?55:58),t+d); g.gain.setValueAtTime(.12,t+d); g.gain.exponentialRampToValueAtTime(.001,t+d+.16); o2.connect(g); g.connect(bus); o2.start(t+d); o2.stop(t+d+.2); }); }
+    if(kind==="nope"){ /* a clear "wah-wah": two buzzy notes sliding down, plus a low thud */
+      [[64,61,0],[60,55,.17]].forEach(([a,z,d])=>{ const o2=ctx.createOscillator(), o3=ctx.createOscillator(), f=ctx.createBiquadFilter(), g=ctx.createGain();
+        o2.type="sawtooth"; o3.type="square"; o2.frequency.setValueAtTime(N(a-12),t+d); o2.frequency.exponentialRampToValueAtTime(N(z-12),t+d+.16); o3.frequency.setValueAtTime(N(a-12),t+d); o3.frequency.exponentialRampToValueAtTime(N(z-12),t+d+.16); o3.detune.value=-12;
+        f.type="lowpass"; f.frequency.setValueAtTime(1800,t+d); f.frequency.exponentialRampToValueAtTime(500,t+d+.18); f.Q.value=4;
+        g.gain.setValueAtTime(0,t+d); g.gain.linearRampToValueAtTime(.16,t+d+.01); g.gain.setValueAtTime(.16,t+d+.12); g.gain.exponentialRampToValueAtTime(.001,t+d+(d?.32:.18));
+        o2.connect(f); o3.connect(f); f.connect(g); g.connect(bus); o2.start(t+d); o3.start(t+d); o2.stop(t+d+.36); o3.stop(t+d+.36); });
+      k808(t,.35,.18,90); }
     if(kind==="tick"){ const hi=(o.s|0)<=3; mallet(hi?96:88,t,hi?.09:.06); }
     if(kind==="go"){ k808(t,.8,.4,150); pump(t,.7,.15); [60,64,67,72].forEach((m,i)=>pluck(m+7,t+i*.05,.08,.15,6500,.4)); }
     if(kind==="end"){ k808(t,.9,.6,150); pump(t,.85,.2); stab(voice(60,"add9",64),t,1.4,.04); clap(t,.22); [79,76,72,67].forEach((m,i)=>pluck(m,t+.08+i*.08,.08,.2,6000,.5)); }
@@ -9577,7 +9584,7 @@ function paintTiles(){
 var dragging=false;
 function gridNow(){ if(app.view==="dgrid") return DG.phase==="play"?DG.grid:null; return (S && S.phase==="q" && S.q && S.q.t==="grid" && !myAns) ? S.q.grid : null; }
 function curWord(){ const g=gridNow(); return g ? gridPath.map(j=>g[j]).join("").toLowerCase() : ""; }
-function showCur(){ const m=$("#wmsg"); if(m && gridPath.length) m.innerHTML=`<b style="color:var(--ink);font-size:18px;letter-spacing:.08em">${esc(curWord().toUpperCase())}</b>`; }
+function showCur(){ const m=$("#wmsg"); if(m && gridPath.length){ m.classList.remove("nope"); } if(m && gridPath.length) m.innerHTML=`<b style="color:var(--ink);font-size:18px;letter-spacing:.08em">${esc(curWord().toUpperCase())}</b>`; }
 function tileAt(x, y){
   const el=document.elementFromPoint(x, y); const t=el && el.closest && el.closest("#wg .tile"); if(!t) return -1;
   const r=t.getBoundingClientRect(), ix=r.width*0.2, iy=r.height*0.2;
@@ -9603,7 +9610,7 @@ document.addEventListener("pointermove", e=>{
 document.addEventListener("pointerup", ()=>{
   if(!dragging) return; dragging=false; afterDrag();
   const w=gridNow() ? curWord() : ""; gridPath=[]; paintTiles();
-  if(w.length>=3) addWord(w); else { const m=$("#wmsg"); if(m) m.textContent = w ? "Words need at least 3 letters." : ""; if(w) MUSIC.sting("nope"); }
+  if(w.length>=3) addWord(w); else { const m=$("#wmsg"); if(m) m.textContent = w ? "Words need at least 3 letters." : ""; if(w){ MUSIC.sting("nope"); gridNope(); } }
 });
 document.addEventListener("pointercancel", ()=>{ if(!dragging) return; dragging=false; gridPath=[]; paintTiles(); afterDrag(); });
 function gridTap(i){
@@ -9613,17 +9620,21 @@ function gridTap(i){
   MUSIC.sting("tile",{n:gridPath.length});
   const inp=$("#wordin"); if(inp) inp.value=gridPath.map(j=>G0[j]).join("").toLowerCase(); paintTiles();
 }
+function gridNope(){ /* make a word that doesn't count obvious: red message and a quick shake of the grid */
+  const m=$("#wmsg"), g=$("#wg"); if(m){ m.classList.remove("nope"); void m.offsetWidth; m.classList.add("nope"); }
+  if(g){ g.classList.remove("nope"); void g.offsetWidth; g.classList.add("nope"); }
+  try{ if(navigator.vibrate) navigator.vibrate(60); }catch(e){} }
 function addWord(raw){
   const G0=gridNow(); if(!G0) return; const daily=app.view==="dgrid";
   const w=String(raw||"").toLowerCase().replace(/[^a-z]/g,""); const m=$("#wmsg"); let say=t=>{ if(m) m.textContent=t; };
-  const W=w.toUpperCase(), say0=say; say=t=>{ say0(t); MUSIC.sting("nope"); };
+  const W=w.toUpperCase(), say0=say; say=t=>{ say0(t); MUSIC.sting("nope"); gridNope(); };
   if(w.length<3) return say("Words need at least 3 letters.");
   if(gridWords.some(x=>x.w===w)) return say(`You already have ${W}.`);
   if(!findPath(G0, w)) return say(`${W} can't be made from touching letters.`);
   const iw=isWord(w);
   if(iw===false && (daily || !S.q.judge)) return say(`${W} isn't in the dictionary.`);
   if(daily && iw!==true) return say(`${W} isn't in the dictionary.`);
-  gridWords.push({w, pend:iw!==true});
+  gridWords.push({w, pend:iw!==true}); { const mm=$("#wmsg"); if(mm) mm.classList.remove("nope"); }
   { const now=Date.now(); addWord.combo = now-(addWord.last||0)<4000 ? (addWord.combo||0)+1 : 0; addWord.last=now; MUSIC.sting("word",{len:w.length, combo:addWord.combo}); }
   say0(iw===true ? `${W} +${wordPts(w.length)}` : `${W} added. It gets checked at the end.`);
   gridPath=[]; paintTiles(); const inp=$("#wordin"); if(inp) inp.value="";
