@@ -7955,12 +7955,12 @@ async function loadHomeDaily(){
   let h = "";
   if(mine && mine.inProgress){ const nq=Math.min(15,Math.max((mine.pts||[]).length,(mine.seen==null?-1:+mine.seen)+1)+1); /* left part-way through: invite them back in, don't make it look finished (same next question as the resume screen) */
     h += `<div class="row"><div class="muted">You're part-way through: on question ${nq} of 15 with <b class="num">${Number(mine.score||0).toLocaleString("en-GB")}</b> pts so far.</div></div><div class="row"><button class="btn spot" data-act="daily">Continue quiz</button>${streak?`<span class="muted dc-streak">${streak}-day streak</span>`:""}</div>`; }
-  else if(mine){ h += `<div class="row"><div class="scoreline num">${mine.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><div class="muted">You've played today.${streak>1?` ${streak}-day streak.`:""}</div></div><div class="row"><button class="btn" data-act="dailyresult">See results</button></div>`; }
+  else if(mine){ h += `<div class="row"><div class="scoreline num">${mine.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><div class="muted">${streak>1?`🔥 ${streak}-day streak`:"Played today"}</div></div><div class="row"><button class="btn" data-act="dailyresult">See results</button></div>`; }
   else h += `<div class="row"><button class="btn spot" data-act="daily">Play</button>${streak?`<span class="muted dc-streak">${streak}-day streak</span>`:""}</div>`;
   el.innerHTML = h;
   if(app.db) subscribeDailyLB(key, "#homelb", 10);
   const gi=$("#gridinfo"); if(gi){ const g=LS.get(DG_LS+key);
-    gi.innerHTML = (g ? `<div class="row"><div class="scoreline num">${Number(g.score||0).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts · ${g.n} word${g.n===1?"":"s"}</span></div></div><div class="row"><button class="btn" data-act="dgrid">See results</button></div>` : `<div class="row"><button class="btn spot" data-act="dgrid">Play</button></div>`);
+    gi.innerHTML = (g ? `<div class="row"><div class="scoreline num">${Number(g.score||0).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><div class="muted">${g.n} word${g.n===1?"":"s"} found</div></div><div class="row"><button class="btn" data-act="dgrid">See results</button></div>` : `<div class="row"><button class="btn spot" data-act="dgrid">Play</button></div>`);
     if(app.db) subscribeLB(`${DG_DB}/${key}/scores`, "#homegridlb", 10, "Today's grid leaderboard"); }
 }
 const DQ_SALT=131; const DAY0=Math.floor(Date.UTC(2026,10,19)/864e5)+DQ_SALT; /* 19 Nov 2026: fresh daily pack starts today */ /* -1: the 16 Nov afternoon reset moves every pool on one step */ /* 16 Nov 2026: start of the current daily pack order */ /* moves every pool's daily position on, so a reset gives a completely fresh set */
