@@ -1454,6 +1454,41 @@ body.tvmode .lb-invite{max-width:520px}body.tvmode .inv-qr{width:220px;height:22
 .rt-wrap{overflow-x:auto;border:1px solid var(--line2);border-radius:14px;-webkit-overflow-scrolling:touch;display:block;width:0;min-width:100%;max-width:100%;box-sizing:border-box}.summary{min-width:0;max-width:100%}.rt-table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}.rt-table th,.rt-table td{padding:8px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line,rgba(255,255,255,.08))}.rt-table thead th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}.rt-table tbody tr:last-child td{border-bottom:0}.rt-table .rt-name{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1;padding-left:10px}.rt-table td.rt-name{max-width:118px}.rt-table td.rt-name>span{display:inline-block;vertical-align:middle;max-width:72px;overflow:hidden;text-overflow:ellipsis;margin-left:6px}.rt-table td.rt-name .av{vertical-align:middle}.rt-table tr.me td{color:var(--accent)}.rt-table td.top{color:var(--good);font-weight:800}.rt-table td.neg{color:var(--bad,#e5484d)}.rt-table .rt-tot{font-weight:800;position:sticky;right:0;background:var(--panel);box-shadow:-1px 0 0 var(--line2);padding-right:10px}.rt-table thead,.rt-wrap{background:var(--panel)}
 .hs-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.hs-pick button{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:transparent;color:var(--fg);cursor:pointer}.hs-pick button b{font-size:16px}.hs-pick button span{font-size:12px;color:var(--muted);line-height:1.3}.hs-pick button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}.hs-pick button.steal.on{border-color:var(--bad,#e5484d);background:color-mix(in srgb,var(--bad,#e5484d) 14%,transparent)}.hs-pick.locked button:not(.on){opacity:.4}.hs-av{display:inline-flex;border-radius:50%}.hs-av.thief{box-shadow:0 0 0 2px var(--bad,#e5484d)}.hs-av.lead{box-shadow:0 0 0 2px var(--accent)}.bh-poster.hs{border-style:solid}
 .subj-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 10px}.subj-top>div{display:flex;flex-direction:column;gap:1px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px}.subj-top b{font-size:16px}.subj-top .num{font-size:13px;color:var(--muted)}.subj-list{display:flex;flex-direction:column;gap:6px}.subj-row{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr auto auto;gap:8px;align-items:center;font-size:13px}.subj-row.few{opacity:.55}.subj-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.subj-bar{height:6px;border-radius:3px;background:var(--line,rgba(255,255,255,.08));overflow:hidden}.subj-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}.subj-p{font-weight:700;min-width:3ch;text-align:right}.subj-c{font-size:11px;min-width:5ch;text-align:right}.subj-end{margin-top:16px}
+/* ===================== POLISH (Dec 2026): one surface scale, one button system, quieter labels =====================
+   surfaces: page #0A0A0B, panel #111113, raised #19191C (options, inputs, secondary buttons), hover #222226
+   buttons: accent pill = the one main action on a screen; raised pill = secondary; text link = tertiary */
+:root{--s1:#111113;--s2:#19191C;--s3:#222226}
+.panel,.daily-card,.show .stage{background:var(--s1)}
+/* labels: sentence case with the accent dot, no tracked capitals */
+.eyebrow,.stagehead .eyebrow{text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:600!important;font-family:var(--f-body)!important;background:none!important;padding:0!important;color:var(--muted)!important}
+/* header: "Live" is a status, not a button */
+.chip.live{background:transparent!important;border:0!important;color:var(--muted)!important;padding-inline:4px!important;font-size:13px}
+.chip.live .dot{background:var(--good)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 25%,transparent)!important}
+/* button system */
+.btn{border:0}
+.btn:not(.spot):not(.primary):not(.ghost):not(.linkbtn){background:var(--s2);color:var(--ink)}
+.btn:not(.spot):not(.primary):not(.ghost):not(.linkbtn):hover{background:var(--s3)}
+.btn.spot,[data-act=dnext]{background:var(--acc)!important;color:#140C06!important;border-color:transparent!important}
+[data-act=dnext]{width:100%;padding:16px 22px;font-size:16px;font-weight:700}
+.btn.small{border-radius:999px!important}
+/* locked leaderboard: a calm raised block, not a dashed box */
+.lb-lock{border:0;background:var(--s2);border-radius:16px;padding:16px}
+.lb-lock .btn{border-radius:999px!important}
+/* Word Grid: input and Add on one line, "I'm done" as a full-width secondary */
+.answer-row{flex-direction:row!important;align-items:stretch}
+.answer-row .input{flex:1;min-width:0}
+.answer-row .btn,.answer-row .btn.primary{background:var(--s2)!important;color:var(--ink)!important;border:0!important;padding-inline:22px}
+[data-act=wdone]{width:100%;padding:14px 22px;font-size:15px}
+/* the game's side boards only appear once you've played, so the game has the screen to itself */
+#dboard[hidden],#gboard[hidden]{display:none!important}
+/* small labels in the body face (an older layer set them in a typewriter face) */
+.pts .muted,.muted.small,.progress,.locked,.field label,label,.foot,.tag,.lobby-count{font-family:var(--f-body)!important;letter-spacing:0!important}
+.pts .muted{font-size:12px!important;font-weight:500}
+.timer .tt,.pts,.pts.on{font-family:var(--f-display)!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+[data-act=wdone]{min-height:48px}
+.btn.primary{background:var(--acc)!important;color:#140C06!important;border-color:transparent!important}
+.field label,label.lab{text-transform:none!important;font-size:13px!important;font-weight:600!important;color:var(--muted)}
+
 </style>
 <style id="sq-fixes">
 /* clear right / wrong colours */
@@ -9574,7 +9609,7 @@ function sendTopic(){
 }
 function gridAreaHTML(q, done){
   const tiles=q.grid.map((c,i)=>`<button class="tile" type="button" data-ti="${i}" ${done?"disabled":""}>${esc(c)}</button>`).join("") + `<svg class="wgline" id="wgline" aria-hidden="true"></svg>`;
-  return `<div class="wgwrap"><div class="wg" id="wg">${tiles}</div><div style="display:grid;gap:10px;min-width:0">${done?`<div class="locked">Locked in with ${gridWords.length} word${gridWords.length===1?"":"s"}.</div>`:`<form class="answer-row" data-form="word"><input class="input" id="wordin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a word or tap letters" maxlength="16"><button class="btn primary">Add</button></form><div class="muted" id="wmsg" style="font-size:14px;min-height:1.5em">Drag across touching letters, including diagonally, and let go to add the word. You can also type.</div>`}<div class="row"><b id="wscore" class="num">0 points</b><span class="muted" id="wcount"></span></div><div class="words" id="wlist"></div>${done?"":`<div><button class="btn small" type="button" data-act="wdone">I'm done</button></div>`}</div></div>`;
+  return `<div class="wgwrap"><div class="wg" id="wg">${tiles}</div><div style="display:grid;gap:10px;min-width:0">${done?`<div class="locked">Locked in with ${gridWords.length} word${gridWords.length===1?"":"s"}.</div>`:`<form class="answer-row" data-form="word"><input class="input" id="wordin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a word" maxlength="16"><button class="btn primary">Add</button></form><div class="muted" id="wmsg" style="font-size:14px;min-height:1.5em">Drag across touching letters, diagonals too, then let go.</div>`}<div class="row"><b id="wscore" class="num">0 points</b><span class="muted" id="wcount"></span></div><div class="words" id="wlist"></div>${done?"":`<div><button class="btn small" type="button" data-act="wdone">I'm done</button></div>`}</div></div>`;
 }
 function renderWordList(){
   const l=$("#wlist"); if(!l) return;
@@ -10565,6 +10600,7 @@ function shareText(res){ const T=(res.pts||[]).map((p,i)=>res.pmax?tier(p,res.pm
   const head=d?`🎄 DAILY DOUGLE · DOOR ${d}`:`🗞️ DAILY DOUGLE · ${shareDate()}`;
   return [head, ...grid, l1.join(" · "), ...(d?[advRow(D.key)]:[]), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/daily${dayTag(D.key)}`]:[])].join("\n"); }
 function renderDaily(){
+  { const bd=$("#dboard"); if(bd) bd.hidden = D.phase!=="done"; } /* keep the screen on the quiz until it's finished */
   const el=$("#dstage"); if(!el) return;
   if(mapView){ mapView.destroy(); mapView=null; }
   const prog = D.qs ? `<div class="progress">${D.qs.map((_,i)=>`<i class="${i<D.i||(i===D.i&&D.phase==="fb")?"done":i===D.i&&D.phase==="q"?"cur":""}"></i>`).join("")}</div>` : "";
@@ -10689,6 +10725,7 @@ function gridShareText(r){ const rows=gridLenRows(r), st=(()=>{ try{ const x=sta
   const l1=[`⭐ ${Number(r.score).toLocaleString("en-GB")}`]; if(st>1) l1.push(`🔥 ${st} days`); if(rk && rk[0]<=3) l1.push(`🏆 ${ORD(rk[0])}`);
   return [`🔠 DOUGLE WORD GRID · ${shareDate()}`, ...rows, l1.join(" · "), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/grid${dayTag(DG.key,"g")}`]:[])].join("\n"); }
 function renderDGrid(){
+  { const bd=$("#gboard"); if(bd) bd.hidden = DG.phase!=="done"; }
   const el=$("#gstage"); if(!el) return;
   const date=esc(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}));
   let h="";
