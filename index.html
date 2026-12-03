@@ -7492,11 +7492,14 @@ const MUSIC=(()=>{
     if(track && !timer) timer=setInterval(loop,30); }
   function setOn(v){ on=!!v; LS.set("sq-music", on?(sfxOnly?1:2):0); if(on){ unlock(); setTimeout(()=>sting("right"),60); } else sleep(); if(master) master.gain.setTargetAtTime(on?VOL:0, ctx.currentTime, .05); syncBtn(); }
   /* the note button cycles: music and sounds → sounds only → off */
-  function cycle(){ if(on && !sfxOnly){ sfxOnly=true; LS.set("sq-music",1); setTrack(null); toast("Sound effects only"); sting("right"); } else if(on){ setOn(false); toast("Sound off"); } else { sfxOnly=false; setOn(true); toast("Music on"); } syncBtn(); }
+  function cycle(){ tmpSfx=false; if(on && !sfxOnly){ sfxOnly=true; LS.set("sq-music",1); setTrack(null); toast("Sound effects only"); sting("right"); } else if(on){ setOn(false); toast("Sound off"); } else { sfxOnly=false; setOn(true); toast("Music on"); } syncBtn(); }
   function syncBtn(){ const b=document.getElementById("musicbtn"); if(b){ b.classList.toggle("off",!on); b.classList.toggle("sfx",on&&sfxOnly); b.setAttribute("aria-pressed",on?"true":"false"); b.title=!on?"Sound off (tap for music)":sfxOnly?"Sound effects only (tap to turn off)":"Music on (tap for sound effects only)"; } }
   /* what should be playing, from where we are in the game */
+  let tmpSfx=false; /* the Word Grid starts on sound effects only unless you've picked a setting yourself */
   function sync(){
     let want=null, u=false;
+    if(app.view==="dgrid"){ if(LS.get("sq-music")==null && on && !sfxOnly){ sfxOnly=true; tmpSfx=true; syncBtn(); } }
+    else if(tmpSfx){ sfxOnly=false; tmpSfx=false; syncBtn(); }
     if(app.view==="party" && S){ const ph=S.phase;
       const g=hashStr(String(S.gid||"x")), lob=LOBBY[g%LOBBY.length], th=THINK[((S.ri|0)+g)%THINK.length];
       if(ph==="q"){ want=th; u = typeof qLocalEnd==="number" && qLocalEnd>0 && qLocalEnd-Date.now()<5000; }
@@ -7535,7 +7538,7 @@ function renderStatus(){
   if(app.party || app.view==="dgrid") h += `<button id="musicbtn" class="btn small${MUSIC.isOn()?"":" off"}" data-act="music" aria-label="Music" aria-pressed="${MUSIC.isOn()}" title="${MUSIC.isOn()?"Music on (tap to mute)":"Music off (tap to play)"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="x" d="M3 3l18 18"/></svg></button>`;
   if(app.party) h += `<button class="btn small leavebtn" data-act="leave">${app.isHost?"End party":"Leave"}</button>`;
   if(ACCT.on && !app.party) h += `<button class="btn small" data-act="acct">${app.acct?esc(app.acct.name||"Account"):"Log in"}</button>`;
-  el.innerHTML = h;
+  el.innerHTML = h; try{ MUSIC.syncBtn(); }catch(e){}
 }
 
 /* ---------------- views ---------------- */
