@@ -122,10 +122,12 @@ function dbOp(b, user, dev) {
       if (!user) { /* guests: no account needed, one score per phone per day under a g_ id, and at most 2 guest scores per phone (same address and browser) per day */
         if (!/^g_[A-Za-z0-9_\-.~:@+]{4,60}$/.test(m[2])) return { error: "login_required", code: "login_required" };
         if (store[p]) return { error: "You've already played this one today.", code: "already_played" };
+        const gn = String((b.data || {}).nick || "").replace(/\s+/g, " ").trim().slice(0, 18);
+        if (!gn || gn === "Player") return { error: "Add a name to post your score.", code: "name_required" }; /* names are required on the boards */
         const day = p.split("/")[1], kind = /^dg/.test(p) ? "dg" : "dq", ck = "gcap/" + day + "/" + kind + "/" + (dev || "x");
         if ((store[ck] || 0) >= 2) return { error: "This phone has already played today.", code: "already_played" };
         store[ck] = (store[ck] || 0) + 1; save(ck);
-        const d = b.data || {}; b.data = Object.assign({}, d, { nick: String(d.nick || "Player").replace(/\s+/g, " ").trim().slice(0, 18) || "Player", guest: 1, uid: undefined });
+        const d = b.data || {}; b.data = Object.assign({}, d, { nick: gn, guest: 1, uid: undefined });
       } else {
       if (m[2] !== user.id) return { error: "not_allowed" };
       const prof = store["users/" + user.id] || {};
