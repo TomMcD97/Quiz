@@ -379,7 +379,7 @@ button.tile:hover:not(:disabled){border-color:var(--accent)}
 @keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes pulse{50%{transform:scale(1.14)}}
 @keyframes bump{40%{transform:scale(1.45);color:var(--spot)}}
-#wmsg.nope{color:var(--bad,#FF3B3B)!important;font-weight:700}#wg.nope{animation:shake .35s ease}
+#wmsg.nope{color:var(--bad,#FF3B3B)!important;font-weight:700}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 var(--good-soft)}50%{box-shadow:0 0 0 8px var(--good-soft)}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -9620,9 +9620,8 @@ function gridTap(i){
   MUSIC.sting("tile",{n:gridPath.length});
   const inp=$("#wordin"); if(inp) inp.value=gridPath.map(j=>G0[j]).join("").toLowerCase(); paintTiles();
 }
-function gridNope(){ /* make a word that doesn't count obvious: red message and a quick shake of the grid */
-  const m=$("#wmsg"), g=$("#wg"); if(m){ m.classList.remove("nope"); void m.offsetWidth; m.classList.add("nope"); }
-  if(g){ g.classList.remove("nope"); void g.offsetWidth; g.classList.add("nope"); }
+function gridNope(){ /* make a word that doesn't count obvious: red message (plus the wah-wah sound) */
+  const m=$("#wmsg"); if(m){ m.classList.remove("nope"); void m.offsetWidth; m.classList.add("nope"); }
   try{ if(navigator.vibrate) navigator.vibrate(60); }catch(e){} }
 function addWord(raw){
   const G0=gridNow(); if(!G0) return; const daily=app.view==="dgrid";
