@@ -7454,11 +7454,25 @@ const MUSIC=(()=>{
     while(next<ctx.currentTime+.2){ T.play(step,next,sp,urgent); step++; next+=sp; } }
   const pos={}; /* each track remembers where it got to, so a new question carries on rather than starting the same intro again */
   function setTrack(n){ if(n===track) return; if(track) pos[track]=step; track=n; step=n&&n!=="results"?(pos[n]||0):0; if(ctx) next=ctx.currentTime+.06; if(n && !timer) timer=setInterval(loop,30); if(!n && timer){ clearInterval(timer); timer=null; } }
-  function sting(kind){ if(!ctx||!on) return; fx(); const t=ctx.currentTime+.03;
+  function sting(kind,o={}){ if(!ctx||!on) return; fx(); const t=ctx.currentTime+.03;
     if(kind==="fanfare"){ /* riser into a pumped chord stab */ const s=ctx.createBufferSource(), f=ctx.createBiquadFilter(), g=ctx.createGain(); s.buffer=noise; s.loop=true; f.type="bandpass"; f.Q.value=2; f.frequency.setValueAtTime(400,t); f.frequency.exponentialRampToValueAtTime(7000,t+.7); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.18,t+.68); g.gain.linearRampToValueAtTime(0,t+.72); s.connect(f); f.connect(g); g.connect(bus); s.start(t); s.stop(t+.75);
       k808(t+.72,.9,.5,150); pump(t+.72,.8,.15); stab(voice(60,"add9",64),t+.72,.9,.04); clap(t+.72,.22); pluck(84,t+.72,.08,.25,6500,.5); }
     if(kind==="right"){ [72,76,79,84].forEach((m,i)=>pluck(m,t+i*.06,.09,.16,7000,.45)); }
     if(kind==="wrong"){ const o=ctx.createOscillator(), f=ctx.createBiquadFilter(), g=ctx.createGain(); o.type="sawtooth"; o.frequency.setValueAtTime(N(50),t); o.frequency.exponentialRampToValueAtTime(N(38),t+.4); f.type="lowpass"; f.frequency.setValueAtTime(1600,t); f.frequency.exponentialRampToValueAtTime(200,t+.4); g.gain.setValueAtTime(.16,t); g.gain.exponentialRampToValueAtTime(.001,t+.45); o.connect(f); f.connect(g); g.connect(bus); o.start(t); o.stop(t+.5); }
+    /* Word Grid: a soft note for each letter (climbing as the word gets longer), a found-word sound that gets bigger with longer words
+       and climbs if you find words quickly one after another, a gentle "no", a countdown tick and a time-up sound */
+    const PENTA=[0,2,4,7,9,12,14,16,19,21,24,26,28];
+    if(kind==="tile"){ const n=Math.max(1,Math.min(PENTA.length,o.n|0)); mallet(72+PENTA[n-1],t,.05); }
+    if(kind==="word"){ const L=o.len|0, up=[0,2,4,5,7,9][Math.min(5,o.combo|0)], b=67+up, notes=[0,4,7,12,16,19,24,28];
+      const k=L<=3?2:L===4?3:L===5?4:L===6?6:8;
+      notes.slice(0,k).forEach((m,i)=>pluck(b+m,t+i*(L>=7?.05:.055),L>=6?.1:.085,L>=6?.2:.15,6500,L>=6?.5:.35));
+      if(L>=5) snap(t,.09);
+      if(L>=6){ k808(t,.7,.35,150); pump(t,.6,.15); sub(b-24,t,.5,.22); clap(t+.02,.16); }
+      if(L>=7){ stab(voice(b-12,"add9",64),t,1.1,.035); [0,1,2,3].forEach(i=>hat(t+.3+i*.06,.04)); } }
+    if(kind==="nope"){ [0,.09].forEach((d,i)=>{ const o2=ctx.createOscillator(), g=ctx.createGain(); o2.type="triangle"; o2.frequency.setValueAtTime(N(i?55:58),t+d); g.gain.setValueAtTime(.12,t+d); g.gain.exponentialRampToValueAtTime(.001,t+d+.16); o2.connect(g); g.connect(bus); o2.start(t+d); o2.stop(t+d+.2); }); }
+    if(kind==="tick"){ const hi=(o.s|0)<=3; mallet(hi?96:88,t,hi?.09:.06); }
+    if(kind==="go"){ k808(t,.8,.4,150); pump(t,.7,.15); [60,64,67,72].forEach((m,i)=>pluck(m+7,t+i*.05,.08,.15,6500,.4)); }
+    if(kind==="end"){ k808(t,.9,.6,150); pump(t,.85,.2); stab(voice(60,"add9",64),t,1.4,.04); clap(t,.22); [79,76,72,67].forEach((m,i)=>pluck(m,t+.08+i*.08,.08,.2,6000,.5)); }
     if(kind==="win"){ k808(t,.9,.6,150); pump(t,.85,.2); stab(voice(57,"m9",64),t,1.6,.04); clap(t,.24); [69,72,76,79,81,84,88].forEach((m,i)=>pluck(m,t+.1+i*.07,.08,.18,7000,.5)); }
   }
   /* iPhones mute web audio when the ring/silent switch is on, unless a normal media element is playing too.
@@ -7496,6 +7510,7 @@ const MUSIC=(()=>{
         if(ph==="intro" && prev!=="intro") sting("fanfare");
         else if(ph==="reveal" && S.rev && S.rev.rows){ const r=S.rev.rows.find(x=>x.p===me.pid); if(r && r.a!=null) sting(r.pts>0||r.ok?"right":"wrong"); }
         else if(ph==="final" && prev!=="final") sting("win"); } }
+    else if(app.view==="dgrid" && typeof DG!=="undefined" && DG.phase==="play"){ want="thinkC"; u=DG.end-Date.now()<10000; } /* the Word Grid: soft deep-house bed that speeds up for the last 10 seconds */
     urgent=u; setTrack(on&&!sfxOnly?want:null);
   }
   ["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev, unlock, {passive:true}));
@@ -7517,7 +7532,7 @@ function renderStatus(){
   let h = "";
   if(app.party && app.code) h += `<span class="chip"><span class="code">${esc(app.code)}</span></span>`;
   h += `<span class="chip ${live?"live":""}"><span class="dot"></span>${live?"Live":(app.room?"Connecting":"Solo mode")}</span>`;
-  if(app.party) h += `<button id="musicbtn" class="btn small${MUSIC.isOn()?"":" off"}" data-act="music" aria-label="Music" aria-pressed="${MUSIC.isOn()}" title="${MUSIC.isOn()?"Music on (tap to mute)":"Music off (tap to play)"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="x" d="M3 3l18 18"/></svg></button>`;
+  if(app.party || app.view==="dgrid") h += `<button id="musicbtn" class="btn small${MUSIC.isOn()?"":" off"}" data-act="music" aria-label="Music" aria-pressed="${MUSIC.isOn()}" title="${MUSIC.isOn()?"Music on (tap to mute)":"Music off (tap to play)"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="x" d="M3 3l18 18"/></svg></button>`;
   if(app.party) h += `<button class="btn small leavebtn" data-act="leave">${app.isHost?"End party":"Leave"}</button>`;
   if(ACCT.on && !app.party) h += `<button class="btn small" data-act="acct">${app.acct?esc(app.acct.name||"Account"):"Log in"}</button>`;
   el.innerHTML = h;
@@ -9569,7 +9584,7 @@ function tileAt(x, y){
 document.addEventListener("pointerdown", e=>{
   const t=e.target.closest && e.target.closest("#wg .tile");
   if(!t || t.disabled || !gridNow()) return;
-  e.preventDefault(); dragging=true; gridPath=[+t.dataset.ti];
+  e.preventDefault(); dragging=true; gridPath=[+t.dataset.ti]; MUSIC.sting("tile",{n:1});
   try{ $("#wg").setPointerCapture(e.pointerId); }catch(_){}
   showCur(); paintTiles();
 });
@@ -9580,24 +9595,25 @@ document.addEventListener("pointermove", e=>{
   if(gridPath.length>1 && gridPath[gridPath.length-2]===i) gridPath.pop();
   else if(!gridPath.includes(i) && adj(L, i)) gridPath.push(i);
   else return;
-  showCur(); paintTiles();
+  MUSIC.sting("tile",{n:gridPath.length}); showCur(); paintTiles();
 }, {passive:false});
 document.addEventListener("pointerup", ()=>{
   if(!dragging) return; dragging=false; afterDrag();
   const w=gridNow() ? curWord() : ""; gridPath=[]; paintTiles();
-  if(w.length>=3) addWord(w); else { const m=$("#wmsg"); if(m) m.textContent = w ? "Words need at least 3 letters." : ""; }
+  if(w.length>=3) addWord(w); else { const m=$("#wmsg"); if(m) m.textContent = w ? "Words need at least 3 letters." : ""; if(w) MUSIC.sting("nope"); }
 });
 document.addEventListener("pointercancel", ()=>{ if(!dragging) return; dragging=false; gridPath=[]; paintTiles(); afterDrag(); });
 function gridTap(i){
   const G0=gridNow(); if(!G0) return;
   const L=gridPath[gridPath.length-1], at=gridPath.indexOf(i);
   if(at>=0) gridPath=gridPath.slice(0, i===L?at:at+1); else if(gridPath.length && adj(L,i)) gridPath.push(i); else gridPath=[i];
+  MUSIC.sting("tile",{n:gridPath.length});
   const inp=$("#wordin"); if(inp) inp.value=gridPath.map(j=>G0[j]).join("").toLowerCase(); paintTiles();
 }
 function addWord(raw){
   const G0=gridNow(); if(!G0) return; const daily=app.view==="dgrid";
-  const w=String(raw||"").toLowerCase().replace(/[^a-z]/g,""); const m=$("#wmsg"); const say=t=>{ if(m) m.textContent=t; };
-  const W=w.toUpperCase();
+  const w=String(raw||"").toLowerCase().replace(/[^a-z]/g,""); const m=$("#wmsg"); let say=t=>{ if(m) m.textContent=t; };
+  const W=w.toUpperCase(), say0=say; say=t=>{ say0(t); MUSIC.sting("nope"); };
   if(w.length<3) return say("Words need at least 3 letters.");
   if(gridWords.some(x=>x.w===w)) return say(`You already have ${W}.`);
   if(!findPath(G0, w)) return say(`${W} can't be made from touching letters.`);
@@ -9605,7 +9621,8 @@ function addWord(raw){
   if(iw===false && (daily || !S.q.judge)) return say(`${W} isn't in the dictionary.`);
   if(daily && iw!==true) return say(`${W} isn't in the dictionary.`);
   gridWords.push({w, pend:iw!==true});
-  say(iw===true ? `${W} +${wordPts(w.length)}` : `${W} added. It gets checked at the end.`);
+  { const now=Date.now(); addWord.combo = now-(addWord.last||0)<4000 ? (addWord.combo||0)+1 : 0; addWord.last=now; MUSIC.sting("word",{len:w.length, combo:addWord.combo}); }
+  say0(iw===true ? `${W} +${wordPts(w.length)}` : `${W} added. It gets checked at the end.`);
   gridPath=[]; paintTiles(); const inp=$("#wordin"); if(inp) inp.value="";
   renderWordList(); if(daily){ flashWord(w); const cur=LS.get(DG_LS+DG.key); if(cur && cur.inProgress){ cur.words=gridWords.filter(x=>!x.pend).map(x=>x.w); LS.set(DG_LS+DG.key, cur); } return; } setMyPresence({wc:{k:S.q.k, n:gridWords.length}}); renderBoard();
 }
@@ -9825,6 +9842,7 @@ setInterval(()=>{
   spPtsTick(now);
   hostTick();
   if(app.view==="daily") dailyTick(now);
+  if(app.view==="dgrid" && DG.phase==="play"){ const sl=Math.ceil((DG.end-now)/1000); if(sl<=10 && sl>0 && sl!==DG.lastTick){ DG.lastTick=sl; MUSIC.sting("tick",{s:sl}); } } /* tick for the last 10 seconds */
   if(app.view==="dgrid" && DG.phase==="play" && now>=DG.end) dgFinish();
 }, 200);
 setInterval(()=>{ if(!document.hidden) spPtsTick(Date.now()); }, 50);
@@ -10610,7 +10628,7 @@ async function startDGrid(){
 }
 function dgBegin(){ if(DG.phase!=="intro") return; if(LS.get(DG_LS+DG.key)){ startDGrid(); return; } gridWords=[]; gridPath=[];
   LS.set(DG_LS+DG.key, {inProgress:1, score:0, n:0, words:[], at:Date.now(), ...playFlags()});
-  if(app.acct) window.SQ_AUTH.saveProfile({dg:{[DG.key]:{score:0}}}).catch(()=>{}); DG.phase="play"; DG.end=Date.now()+DG_SECS*1000; renderDGrid(); const i=$("#wordin"); if(i && !matchMedia("(pointer:coarse)").matches) i.focus({preventScroll:true}); }
+  if(app.acct) window.SQ_AUTH.saveProfile({dg:{[DG.key]:{score:0}}}).catch(()=>{}); DG.phase="play"; DG.end=Date.now()+DG_SECS*1000; DG.lastTick=0; renderDGrid(); MUSIC.sting("go"); const i=$("#wordin"); if(i && !matchMedia("(pointer:coarse)").matches) i.focus({preventScroll:true}); }
 function flashWord(w){ const m=$("#wmsg"); if(m) m.innerHTML=`<b style="color:var(--ink);font-size:18px">${esc(w.toUpperCase())}</b> <span class="num" style="color:var(--accent)">+${wordPts(w.length)}</span>`; }
 async function dgFinish(){
   if(DG.phase!=="play") return;
@@ -10618,7 +10636,7 @@ async function dgFinish(){
   const score=ws.reduce((t,w)=>t+wordPts(w.length),0);
   const st=LS.get(DG_LS+DG.key)||{}, fl=st.inProgress?{acct:st.acct||null, guest:st.guest||0}:playFlags();
   const res={score, n:ws.length, words:ws.slice(0,60), at:Date.now(), ...fl};
-  LS.set(DG_LS+DG.key, res); DG.result=res; DG.phase="done"; DG.needName=!me.nick && !!app.db; ev("dg_done"); gridPath=[]; renderDGrid();
+  LS.set(DG_LS+DG.key, res); DG.result=res; DG.phase="done"; MUSIC.sting("end"); DG.needName=!me.nick && !!app.db; ev("dg_done"); gridPath=[]; renderDGrid();
   if(app.acct) window.SQ_AUTH.saveProfile({dg:{[DG.key]:{score, n:ws.length}}}).catch(()=>{});
   if(DG.needName) return; /* a name is needed first; asked again if they come back without one */
   await postScore("dg", DG.key, res);
