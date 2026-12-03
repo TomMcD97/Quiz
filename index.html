@@ -279,6 +279,7 @@ header.top{display:flex;align-items:center;gap:12px;justify-content:space-betwee
 .intro .ri{font-family:var(--f-display);font-size:clamp(34px,6vw,56px);font-weight:800;line-height:1}
 .intro.land{display:flex;flex-direction:column;gap:12px}.land-h{font-family:var(--f-display);font-size:clamp(40px,11vw,64px);font-weight:800;line-height:.95;letter-spacing:-.02em;margin:4px 0 0;text-wrap:balance}
 .land-sub{margin:0;font-size:17px;color:var(--muted)}.land-top{margin:4px 0 0;padding:10px 14px;border-radius:12px;background:rgba(255,154,98,.12);font-size:15px}
+.land-how{font-size:14px;color:var(--muted)}.land-how>summary{cursor:pointer;text-align:center;list-style:none}.land-how>summary::-webkit-details-marker{display:none}.land-how>summary::after{content:" ▾"}.land-how[open]>summary::after{content:" ▴"}.intro .land-how p{margin:8px 0 0;font-size:14px;line-height:1.45}
 .btn.land-go{width:100%;justify-content:center;font-size:20px;padding:18px 20px;margin-top:6px}.land-small{margin:0;font-size:13px;color:var(--muted);text-align:center}.land-skip{align-self:center;font-size:14px}
 .intro p{max-width:50ch;color:var(--muted);font-size:17px;margin:0}
 .chair{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:14px;background:linear-gradient(90deg,var(--spot-soft),transparent);border:1px solid var(--line)}
@@ -10484,7 +10485,7 @@ async function postScore(kind, key, res){
     else { res.postFail=1; LS.set(L, res); toast("Couldn't put your score on the leaderboard just now. It'll try again next time you open Dougle."); try{ ev("post_fail"); }catch(_){} }
     if(kind==="dq" && app.view==="daily" && D.result===res) renderDaily(); if(kind==="dg" && app.view==="dgrid" && DG.result===res) renderDGrid(); }
 }
-async function fillLandTop(){ const el=$("#landtop"); if(!el || !app.db) return; const L=await scoresOf("q", todayKey()); const e2=$("#landtop"); if(!e2) return;
+async function fillLandTop(kind){ const el=$("#landtop"); if(!el || !app.db) return; const L=await scoresOf(kind||"q", todayKey()); const e2=$("#landtop"); if(!e2) return;
   const top=L.filter(x=>!x.unfinished)[0]; e2.innerHTML=top?`🏆 Top score today: <b class="num">${Number(top.score).toLocaleString("en-GB")}</b>. Can you beat it?`:`🏆 Nobody's on today's leaderboard yet. Be the first.`; e2.hidden=false; }
 async function dqPostNamed(){ if(!D.needName) return; D.needName=false; const r=D.result; renderDaily(); if(r){ await postScore("dq", D.key, r); fillDoneRank(); } }
 async function dgPostNamed(){ if(!DG.needName) return; DG.needName=false; const r=DG.result; renderDGrid(); if(r){ await postScore("dg", DG.key, r); try{ gridRankFill(); }catch(e){} } }
@@ -10633,7 +10634,7 @@ function renderDGrid(){
   const date=esc(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}));
   let h="";
   if(DG.phase==="loading") h=`<div class="intro"><div class="spinner"></div><h2>Loading today's grid</h2></div>`;
-  else if(DG.phase==="intro") h=`<div class="intro"><div class="eyebrow">The Daily Dougle · Word Grid · ${date}</div><div class="ri">60 seconds</div><p>Everyone gets the same grid today. Drag across touching letters, including diagonally, to make words of 3 letters or more. You can also type them. Only real dictionary words count: no names, abbreviations or made-up words.</p><p class="num" style="font-size:15px;margin:0">3 letters <b>10</b> · 4 <b>20</b> · 5 <b>40</b> · 6 <b>100</b> · 7 <b>150</b> · 8 <b>200</b>, then +50 a letter</p><p class="muted" style="font-size:14px;margin:0">${DG.all?`There are ${DG.all.length} words hidden in today's grid.`:""} You get one go per day.</p>${dougIntro("g")}${acctPromptHTML()}<div class="row"><button class="btn spot" data-act="dgstart">Start the clock</button></div></div>`;
+  else if(DG.phase==="intro") h=`<div class="intro land"><div class="eyebrow">The Daily Dougle · Word Grid · ${esc(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}</div><h2 class="land-h">60 seconds. How many words?</h2><p class="land-sub">Drag across touching letters to make words${DG.all?` · ${DG.all.length} hidden today`:""}</p><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="dgstart">▶ Start the clock</button><p class="land-small">Longer words score more · one go a day</p><details class="land-how"><summary>How it works</summary><p>Go across, down or diagonally, 3 letters or more. You can also type words. Real dictionary words only: no names or abbreviations.</p><p class="num">3 letters <b>10</b> · 4 <b>20</b> · 5 <b>40</b> · 6 <b>100</b> · 7 <b>150</b> · 8 <b>200</b>, then +50 a letter</p></details>${ACCT.on&&!app.acct?`<p class="land-small">No sign-up needed. Got an account? <button type="button" class="linkbtn" data-act="acct">Log in</button></p>`:""}</div>`;
   else if(DG.phase==="play") h=`<div class="stagehead"><div><div class="eyebrow">The Daily Dougle · Word Grid</div><div class="muted num" style="font-size:14px">${date}</div></div>${timerHTML(DG.end, DG_SECS)}</div>`+gridAreaHTML({grid:DG.grid}, false);
   else if(DG.phase==="done" && DG.needName){
     const r=DG.result||{score:0,n:0};
@@ -10648,7 +10649,7 @@ function renderDGrid(){
     if(guestDone(r)) h+=acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device.");
     h+=`<div class="sharecard" id="sharecard"></div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nsharegrid">Share</button>`:""}<button class="btn" data-act="copygrid">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>`;
   }
-  el.innerHTML=h; if(DG.phase==="done" && !DG.needName){ showShareCard("g"); gridRankFill(); if(app.db && $("#gridlb")) subscribeLB(`${DG_DB}/${todayKey()}/scores`, "#gridlb", 15, "Today's grid leaderboard"); /* unlock the board below now they've played */ }
+  el.innerHTML=h; if(DG.phase==="intro") fillLandTop("g"); if(DG.phase==="done" && !DG.needName){ showShareCard("g"); gridRankFill(); if(app.db && $("#gridlb")) subscribeLB(`${DG_DB}/${todayKey()}/scores`, "#gridlb", 15, "Today's grid leaderboard"); /* unlock the board below now they've played */ }
   if(DG.phase==="play"){ renderWordList(); paintTiles(); }
 }
 function renderDGridBoard(){
