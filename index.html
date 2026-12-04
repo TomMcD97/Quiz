@@ -1638,7 +1638,7 @@ ol.lb>li .lb-nm>.lb-you{vertical-align:2px}
 .tile.found{background:var(--good)!important;color:#06140C!important;border-color:var(--good)!important;box-shadow:0 0 26px color-mix(in srgb,var(--good) 55%,transparent)}
 #wmsg.pop b,#wmsg.pop .num{display:inline-block;animation:ptsPop .45s cubic-bezier(.2,1.7,.4,1) both}
 @media (prefers-reduced-motion:no-preference){
-  .tile.found{animation:tileFound .45s cubic-bezier(.2,1.6,.4,1) both}
+  .tile.found{animation:tileFound .22s ease-out both}
   .opt.right{animation:optRight .5s cubic-bezier(.2,1.5,.4,1) both}
   .opt.wrong.mine{animation:optWrong .4s ease both}
   .pts.on{display:inline-block;animation:ptsPop .55s cubic-bezier(.2,1.7,.4,1) both}
@@ -1649,7 +1649,7 @@ ol.lb>li .lb-nm>.lb-you{vertical-align:2px}
 @keyframes optWrong{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}60%{transform:translateX(4px)}}
 @keyframes ptsPop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes scoreIn{0%{transform:translateY(12px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
-@keyframes tileFound{0%{transform:scale(1)}45%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes tileFound{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
 @keyframes wIn{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 .opt.right{box-shadow:0 0 0 1.5px var(--good),0 10px 30px -14px var(--good)!important}
 
@@ -9812,6 +9812,7 @@ function paintTiles(){
 }
 var dragging=false;
 function gridNow(){ if(app.view==="dgrid") return DG.phase==="play"?DG.grid:null; return (S && S.phase==="q" && S.q && S.q.t==="grid" && !myAns) ? S.q.grid : null; }
+let lastWordPath=null; /* the tiles the player actually dragged through, so the right ones flash when a word is found */
 function curWord(){ const g=gridNow(); return g ? gridPath.map(j=>g[j]).join("").toLowerCase() : ""; }
 function showCur(){ const m=$("#wmsg"); if(m && gridPath.length){ m.classList.remove("nope"); } if(m && gridPath.length) m.innerHTML=`<b style="color:var(--ink);font-size:18px;letter-spacing:.08em">${esc(curWord().toUpperCase())}</b>`; }
 function tileAt(x, y){
@@ -9838,7 +9839,7 @@ document.addEventListener("pointermove", e=>{
 }, {passive:false});
 document.addEventListener("pointerup", ()=>{
   if(!dragging) return; dragging=false; afterDrag();
-  const w=gridNow() ? curWord() : ""; gridPath=[]; paintTiles();
+  const w=gridNow() ? curWord() : ""; lastWordPath=gridPath.slice(); gridPath=[]; paintTiles();
   if(w.length>=3) addWord(w); else { const m=$("#wmsg"); if(m) m.textContent = w ? "Words need at least 3 letters." : ""; if(w){ MUSIC.sting("nope"); gridNope(); } }
 });
 document.addEventListener("pointercancel", ()=>{ if(!dragging) return; dragging=false; gridPath=[]; paintTiles(); afterDrag(); });
@@ -10898,7 +10899,10 @@ function dgBegin(){ if(DG.phase!=="intro") return; if(LS.get(DG_LS+DG.key)){ sta
   LS.set(DG_LS+DG.key, {inProgress:1, score:0, n:0, words:[], at:Date.now(), ...playFlags()});
   if(app.acct) window.SQ_AUTH.saveProfile({dg:{[DG.key]:{score:0}}}).catch(()=>{}); DG.phase="play"; DG.end=Date.now()+DG_SECS*1000; DG.lastTick=0; renderDGrid(); MUSIC.sting("go"); const i=$("#wordin"); if(i && !matchMedia("(pointer:coarse)").matches) i.focus({preventScroll:true}); }
 function flashWord(w){ /* the found word's tiles flash green and the word pops */
-  try{ const p=DG.grid&&findPath(DG.grid,w), ts=document.querySelectorAll("#wg .tile"); if(p){ p.forEach(i=>ts[i]&&ts[i].classList.add("found")); setTimeout(()=>p.forEach(i=>ts[i]&&ts[i].classList.remove("found")),520); } }catch(e){}
+  try{ const g=DG.grid, lp=lastWordPath; lastWordPath=null;
+    const usedOwn=lp && lp.length && g && lp.map(j=>g[j]).join("").toLowerCase()===String(w).toLowerCase(); /* the exact tiles they dragged, not another copy of the same letter */
+    const p=usedOwn?lp:(g&&findPath(g,w)), ts=document.querySelectorAll("#wg .tile");
+    if(p){ p.forEach(i=>{ const t=ts[i]; if(t){ t.classList.remove("found"); void t.offsetWidth; t.classList.add("found"); } }); setTimeout(()=>p.forEach(i=>ts[i]&&ts[i].classList.remove("found")),240); } }catch(e){}
   const m0=$("#wmsg"); if(m0){ m0.classList.remove("pop","nope"); void m0.offsetWidth; m0.classList.add("pop"); }
   const m=$("#wmsg"); if(m) m.innerHTML=`<b style="color:var(--ink);font-size:18px">${esc(w.toUpperCase())}</b> <span class="num" style="color:var(--accent)">+${wordPts(w.length)}</span>`; }
 async function dgFinish(){
@@ -11231,7 +11235,7 @@ document.addEventListener("submit", e=>{
   const f=e.target; e.preventDefault();
   if(f.dataset.form && f.dataset.form.startsWith("acct-")){ acctSubmit(f.dataset.form.slice(5)); return; }
   if(f.dataset.form==="mm"){ submitMM(($("#ansin").value||"").trim()); return; }
-  if(f.dataset.form==="word"){ addWord($("#wordin").value); return; }
+  if(f.dataset.form==="word"){ lastWordPath=(gridPath&&gridPath.length)?gridPath.slice():null; addWord($("#wordin").value); return; }
   if(f.dataset.form==="tp"){ sendTopic(); return; }
   if(f.dataset.form==="ans"){ const v=($("#ansin").value||"").trim(); if(!v) return; if(S&&S.q&&S.q.t==="est"&&parseNum(v)==null){ toast("Type a number, like 1200 or 1.2m"); return; } submitAnswer(v); }
   if(f.dataset.form==="dans"){ const v=($("#dansin").value||"").trim(); if(!v) return; if(parseNum(v)==null){ toast("Type a number, like 1200 or 1.2m"); return; } dailyAnswer(v); }
