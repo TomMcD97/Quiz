@@ -346,8 +346,10 @@ function pageV(kind0) { const door = (kind0 === "daily" || kind0 === "grid") ? a
   const body = Buffer.from(html);
   PAGEV[kind] = { m: base.m, body, br: z.brotliCompressSync(body), gz: z.gzipSync(body, { level: 9 }), etag: '"' + kind + "-" + crypto.createHash("sha1").update(body).digest("hex").slice(0, 20) + '"' };
   return PAGEV[kind]; }
-function pageC() { const z = require("zlib"), st = fs.statSync(PAGE); if (PAGEC && PAGEC.m === st.mtimeMs) return PAGEC; const body = fs.readFileSync(PAGE);
-  PAGEC = { m: st.mtimeMs, body, br: z.brotliCompressSync(body, { params: { [z.constants.BROTLI_PARAM_QUALITY]: 11, [z.constants.BROTLI_PARAM_SIZE_HINT]: body.length } }), gz: z.gzipSync(body, { level: 9 }), etag: '"' + crypto.createHash("sha1").update(body).digest("base64").replace(/[^A-Za-z0-9]/g, "").slice(0, 20) + '"' }; return PAGEC; }
+function pageC() { const z = require("zlib"), st = fs.statSync(PAGE); if (PAGEC && PAGEC.m === st.mtimeMs) return PAGEC; const raw = fs.readFileSync(PAGE);
+  /* the page carries its own version, so an old copy left open on a phone can tell a newer one is live (see /ver) */
+  const ver = crypto.createHash("sha1").update(raw).digest("hex").slice(0, 16), body = Buffer.from(raw.toString("utf8").replace('const DV="__DV__"', 'const DV="' + ver + '"'));
+  PAGEC = { ver, m: st.mtimeMs, body, br: z.brotliCompressSync(body, { params: { [z.constants.BROTLI_PARAM_QUALITY]: 11, [z.constants.BROTLI_PARAM_SIZE_HINT]: body.length } }), gz: z.gzipSync(body, { level: 9 }), etag: '"' + crypto.createHash("sha1").update(body).digest("base64").replace(/[^A-Za-z0-9]/g, "").slice(0, 20) + '"' }; return PAGEC; }
 /* the word grid dictionary: its own file, so it isn't part of the first download and phones keep it */
 let DICTC = null; function dictC() { if (!DICTC) DICTC = fs.readFileSync(path.join(__dirname, "dict.gz")); return DICTC; }
 setTimeout(() => { try { pageC(); } catch (e) {} }, 100);
@@ -586,6 +588,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, h); return res.end(pc.body);
     }
     if (url.pathname === "/healthz") return json(res, 200, { ok: true });
+    if (req.method === "GET" && url.pathname === "/ver") { res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }); return res.end(JSON.stringify({ v: pageC().ver })); }
     if (req.method === "GET" && url.pathname === "/advent.ics") return adventICS(req, res);
     if (req.method === "GET" && (url.pathname === "/privacy" || url.pathname === "/terms")) { res.writeHead(302, { location: "/?privacy" }); return res.end(); }
     if (req.method === "GET" && (url.pathname === "/geo/low.json" || url.pathname === "/geo/high.json")) {

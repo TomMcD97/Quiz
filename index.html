@@ -8212,6 +8212,24 @@ const DQ_REDO={"2026-11-20":1,"2026-11-23":5}; /* 23 Nov 2026: easier set swappe
 const DQ_RV=5; const dqValid=(d,a)=>{ const n=DQ_REDO[d]; if(!n||!a) return true; return n===1?!!a.r4:(+a.rv||0)>=n; }; /* 20 Nov 2026: today's daily swapped for an easier new set; goes on the earlier sets are wiped (r3 marks a go on the current set) */
 const DQP_LS="sq-dqp-"; /* catch-up goes at missed advent doors: kept apart, never posted */
 const dLS=()=>(D.practice?DQP_LS:DQ_LS)+D.key;
+/* stay up to date: phones keep Dougle open in memory for days, so a tab opened yesterday still runs yesterday's code
+   (and would build yesterday's quiz). Whenever Dougle comes back on screen, or the date changes, ask the server which
+   version is live; if it's newer, reload, but never in the middle of a quiz, a grid or a party game (we wait until they're done). */
+const DV="__DV__";
+(function(){ const DAY0=todayKey(); let waiting=false, last=0;
+  const busy=()=>{ try{ return (app.view==="daily" && (D.phase==="q"||D.phase==="fb")) || (app.view==="dgrid" && DG.phase==="play") || app.view==="party"; }catch(e){ return false; } };
+  async function check(force){ if(DV.indexOf("__")===0) return; const now=Date.now(); if(!force && now-last<15000) return; last=now;
+    let stale=todayKey()!==DAY0;
+    if(!stale){ try{ const r=await fetch("/ver",{cache:"no-store"}); const j=await r.json(); stale=!!(j && j.v && j.v!==DV); }catch(e){ return; } }
+    if(!stale) return;
+    if(busy()){ waiting=true; return; }
+    location.reload(); }
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
+  window.addEventListener("focus",()=>check());
+  window.addEventListener("pageshow",e=>{ if(e.persisted) check(true); });
+  setInterval(()=>{ if(document.visibilityState==="visible" && (waiting || todayKey()!==DAY0)) { last=0; check(true); } },30000);
+  setInterval(()=>{ if(document.visibilityState==="visible") check(); },10*60000);
+})();
 const DQ_LS="sq-dq12-", DG_LS="sq-grid2-", DQ_DB="dq12", DG_DB="dg2", DQ_RESET_DAY="2026-11-19"; /* 16 Nov 2026: fresh keys for the new 15-question daily */ /* daily questions replaced on 14 Nov 2026 */ /* fresh keys: the daily quiz and grid were reset on 14 Nov 2026 */
 /* days whose quiz and grid were swapped after people had played. Every result for such a day saved by this version
    carries rs:1; anything for that day without it (on this phone, in an account, or on the leaderboard) is from the
