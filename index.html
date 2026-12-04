@@ -1614,7 +1614,7 @@ ol.lb>li .lb-nm>.lb-you{vertical-align:2px}
 .ab-segs i.now{background:var(--acc);box-shadow:0 0 10px var(--acc-glow);animation:abNow 1.6s ease-in-out infinite}
 @keyframes abNow{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.ab-segs i.now{animation:none}}
-.adv-res{margin:12px 0 0}.adv-bar.big .ab-segs i{height:10px}
+.adv-res{margin:0 0 14px}.adv-bar.big .ab-segs i{height:10px}
 .advsheet .rep-card{gap:12px}.as-head{display:flex;justify-content:space-between;align-items:center}.as-head b{font-family:var(--f-display);font-size:22px;letter-spacing:-.02em}
 .advsheet .adv{border:0;background:none;padding:0;margin:0}.advsheet .adv-g{display:grid!important;grid-template-columns:repeat(6,1fr);gap:6px;overflow:visible;-webkit-mask:none;mask:none}
 .advsheet .adv-d{aspect-ratio:1/1.05!important;height:auto!important;flex:none}
@@ -10859,7 +10859,7 @@ function renderDaily(){
     const M=resMax(r), f=r.score/M;
     if(f>=0.6) setTimeout(()=>confetti(f>=0.8?180:90), 400);
     const txt=shareText(r);
-    h=`<div class="intro scorecard"><div class="eyebrow">${advDoor(D.key)?`Door ${advDoor(D.key)} · `:""}Today's quiz</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${doneLine(r)} ${calcStreak()>1?`You're on a ${calcStreak()}-day streak.`:""} Come back tomorrow for a new set.</p>${dougVs("q", r.score, D.key)}</div>${guestDone(r)?acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device."):""}${advDoor(D.key)?`<div class="adv-res">${advBarHTML(true)}</div>`:""}<div id="donerank" class="donerank"></div><div class="sharecard" id="sharecard"></div><div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>${advDoor(D.key)?advRemindHTML():""}<div style="margin-top:18px">${statsCardHTML("dq")}${subjCardHTML()}</div>`;
+    h=`<div class="intro scorecard"><div class="eyebrow">${advDoor(D.key)?`Door ${advDoor(D.key)} · `:""}Today's quiz</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${doneLine(r)} ${calcStreak()>1?`You're on a ${calcStreak()}-day streak.`:""} Come back tomorrow for a new set.</p>${dougVs("q", r.score, D.key)}</div>${guestDone(r)?acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device."):""}<div id="donerank" class="donerank"></div>${advDoor(D.key)?`<div class="adv-res">${advBarHTML(true)}</div>`:""}<div class="sharecard" id="sharecard"></div><div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>${advDoor(D.key)?advRemindHTML():""}<div style="margin-top:18px">${statsCardHTML("dq")}${subjCardHTML()}</div>`;
   }
   el.innerHTML=h; if(D.phase==="done") countUpScore(el);
   if(D.phase==="intro" && D.land) fillLandTop();
