@@ -10815,6 +10815,7 @@ function acctApply(p, quiet){
   const pend=LS.get("sq-av-sync");
   if(pend && validAv(pend)){ if(p.av===pend) LS.set("sq-av-sync",null); else { p.av=pend; avPush(); } }
   if(p.av && validAv(p.av) && p.av!==me.av){ me.av=p.av; LS.set("sq-av",p.av); if(isToonAv(p.av)) LS.set("sq-av-custom",p.av); avEverywhere(); }
+  for(const [d,t] of Object.entries(p.dgr||{})){ const a=LS.get(DG_LS+d); if(a && (a.at||0)<t && !LS.get("sq-dgr-"+d+"-"+t)){ try{ localStorage.removeItem(DG_LS+d); }catch(e){} LS.set("sq-dgr-"+d+"-"+t,1); } } /* a Word Grid go that was reset for this account */
   for(const [d,t] of Object.entries(p.dqr||{})){ const a=LS.get(DQ_LS+d); if(a && (a.at||0)<t && !LS.get("sq-dqr-"+d+"-"+t)){ try{ localStorage.removeItem(DQ_LS+d); }catch(e){} LS.set("sq-dqr-"+d+"-"+t,1); } } /* a daily go that was reset for this account */
   for(const [d,v] of Object.entries(p.dq||{})) if(!LS.get(DQ_LS+d) && !resetStale(d,v) && !(d===DQ_RESET_DAY && !v.v12) && dqValid(d,v)) LS.set(DQ_LS+d, v.ip && d===todayKey() && !v.guest
       ? {inProgress:1, score:v.score||0, pts:Array.isArray(v.pts)?v.pts:[], seen:+v.seen||0, at:Date.now(), acct:p.id, guest:0, r4:1, rv:+v.rv||0} /* started on another browser: carry on here */

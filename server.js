@@ -54,7 +54,8 @@ const FIXES = [
   { id: "easier-set-2026-11-20", day: "2026-11-20", kind: "dqresetall" }, /* and again for the easier replacement set */
   { id: "mix-set-2026-11-20", day: "2026-11-20", kind: "dqresetall" },
   { id: "easier-mix-2026-11-23", day: "2026-11-23", kind: "dqresetall" },
-  { id: "new-set-and-grid-2026-12-04", day: "2026-12-04", kind: "dayresetall" } /* 4 Dec: new quiz (old one gave answers away) and an easier grid: every go at both is wiped so everyone can play again */ /* 23 Nov: everyone's go wiped for the easier 3/4/3 set */ /* and again for the 2 easy / 5 medium / 3 hard set */
+  { id: "new-set-and-grid-2026-12-04", day: "2026-12-04", kind: "dayresetall" },
+  { id: "lizzie-grid-2026-12-04", nick: "Lizzie", day: "2026-12-04", kind: "dgreset" } /* Lizzie's Word Grid crashed: her go is wiped so she can play again */ /* 4 Dec: new quiz (old one gave answers away) and an easier grid: every go at both is wiped so everyone can play again */ /* 23 Nov: everyone's go wiped for the easier 3/4/3 set */ /* and again for the 2 easy / 5 medium / 3 hard set */
 ];
 ready.then(() => {
   for (const f of FIXES) {
@@ -77,6 +78,15 @@ ready.then(() => {
         const p = Object.assign({}, store[k]); p.dq = Object.assign({}, p.dq); delete p.dq[f.day]; p.dqr = Object.assign({}, p.dqr || {}, { [f.day]: Date.now() }); store[k] = p; save(k); u++; }
       store[mark] = { at: Date.now(), day: f.day, scores: n, users: u }; save(mark);
       console.log(`Fix ${f.id}: ${f.day} daily wiped (${n} items, ${u} accounts)`); continue;
+    }
+    if (f.kind === "dgreset") { /* wipe one player's go at a day's Word Grid (account and any guest score under that name) so they can play again */
+      const nk = f.nick.toLowerCase(); let n = 0;
+      const uk = Object.keys(store).filter(k => /^users\/[^/]+$/.test(k) && String((store[k] || {}).name || "").toLowerCase() === nk);
+      for (const k of uk) { const p = Object.assign({}, store[k]); if (p.dg) { p.dg = Object.assign({}, p.dg); delete p.dg[f.day]; } p.dgr = Object.assign({}, p.dgr || {}, { [f.day]: Date.now() }); store[k] = p; save(k); }
+      const ids = new Set(uk.map(k => k.slice(6)));
+      for (const sk of Object.keys(store)) { const m = new RegExp("^dg\\d*/" + f.day + "/scores/([^/]+)$").exec(sk); if (m && (ids.has(m[1]) || String((store[sk] || {}).nick || "").toLowerCase() === nk)) { delete store[sk]; gone.add(sk); dirty.delete(sk); n++; } }
+      store[mark] = { at: Date.now(), day: f.day, accounts: uk.length, scores: n }; save(mark);
+      console.log(`Fix ${f.id}: ${f.nick}'s ${f.day} Word Grid reset (${uk.length} accounts, ${n} scores)`); continue;
     }
     if (f.kind === "dqreset") { /* wipe one player's go at a daily quiz so they can play it again */
       const uk = Object.keys(store).filter(k => /^users\/[^/]+$/.test(k) && String((store[k] || {}).name || "").toLowerCase() === f.nick.toLowerCase());
@@ -193,7 +203,7 @@ function nameTaken(n, exceptId) { // leaderboard names are unique, ignoring case
   return false;
 }
 const TAKEN = "That name's already taken. Try another.";
-function profileOut(user) { const p = store["users/" + user.id] || {}; return { id: user.id, email: user.email, name: p.name || user.name || "", av: p.av || null, dq: p.dq || {}, dg: p.dg || {}, dqr: p.dqr || {}, sj: p.sj || {} }; }
+function profileOut(user) { const p = store["users/" + user.id] || {}; return { id: user.id, email: user.email, name: p.name || user.name || "", av: p.av || null, dq: p.dq || {}, dg: p.dg || {}, dqr: p.dqr || {}, dgr: p.dgr || {}, sj: p.sj || {} }; }
 function sessOut(j) { return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || (Math.floor(Date.now() / 1000) + (j.expires_in || 3600)) }; }
 const authTries = new Map();
 function authAllowed(ip) { const now = Date.now(), a = (authTries.get(ip) || []).filter(t => now - t < 600000); if (a.length >= 30) return false; a.push(now); authTries.set(ip, a); return true; }
