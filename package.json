@@ -4,6 +4,6 @@
   "private": true,
   "description": "Dougle: a live party quiz",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
+  "scripts": { "start": "node server.js", "check": "node tools/check_giveaways.js" },
   "engines": { "node": ">=18" }
 }
