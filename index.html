@@ -1114,7 +1114,7 @@ body.tvmode .lb-invite{max-width:520px}body.tvmode .inv-qr{width:220px;height:22
 .home2d{margin-top:18px;border:1px solid var(--line);border-radius:var(--r,16px);height:200px;display:grid;place-items:center;background:radial-gradient(circle at 50% 70%,rgba(255,255,255,.08),transparent 60%),#050507}.h2-av{width:120px;height:120px;border-radius:50%;overflow:hidden;border:3px solid var(--acc)}.h2-av svg,.h2-av img,.h2-av .avimg{width:100%;height:100%}
 .htabs{display:flex!important}.htabs>button{flex:1 0 auto}.htabs button{font-size:clamp(12px,3.4vw,14px)!important;letter-spacing:-.01em;padding:0 8px!important;white-space:nowrap}.htabs{gap:2px!important;padding:3px!important}
 .rep-btn[hidden],[hidden].rep-btn{display:none!important}
-.dc-teaser{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+.dc-teaser:empty{display:none}.dc-teaser{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--line);padding-top:12px}
 .dc-go{background:transparent;border:0;color:var(--acc);font:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:6px 0;touch-action:manipulation}
 .lbtab{padding:16px!important;display:grid;gap:12px}
 .lbt-seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
@@ -1524,7 +1524,7 @@ h1,h2,h3,.land-h,.qtext,.scoreline,.dc-title,.ri,.readout,.tile,.adv-d b,.brand 
 .daily-card .dc-tiles{gap:12px}
 .daily-card .dc-tile{background:rgba(255,245,235,.035);border:1px solid rgba(255,245,235,.08);border-radius:18px;padding:14px}
 .daily-card .dc-tile>b{font-family:var(--f-display);font-size:20px;letter-spacing:-.03em;line-height:1}
-.daily-card .dc-tile>small{font-size:12.5px}
+.daily-card .dc-tile>small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .daily-card .btn.spot{box-shadow:0 10px 24px -12px color-mix(in srgb,var(--acc) 90%,#000)}
 /* the same soft light on the game stage and the party panel, so the whole site reads as one lit room */
 .show .stage,.hero-main,.hjoin,.panel:not(.daily-card){background:#191411!important;border-color:rgba(255,235,220,.08)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)} /* plain panels stay calm: the light is saved for the tickets */
@@ -1600,7 +1600,7 @@ ol.lb>li .lb-nm>.lb-you{vertical-align:2px}
   .daily-card .dc-teaser{margin-top:8px;font-size:13.5px}
   .htabs{margin-bottom:12px!important}
 }
-@media (max-width:520px) and (max-height:720px){ .daily-card .dc-tile>small{display:none} .daily-card .dc-mast .dc-title{font-size:32px!important} .daily-card .adv-h small{display:none} } /* small phones (iPhone SE): still one screen */
+@media (max-width:520px) and (max-height:720px){ .daily-card .dc-mast .dc-title{font-size:32px!important} .daily-card .adv-h small{display:none} } /* small phones (iPhone SE): still one screen */
 /* advent: the slim bar on home and results, and the full calendar in a sheet */
 .adv-bar{display:grid;gap:8px;width:100%;margin-top:14px;padding:12px 14px;border-radius:16px;border:1px solid rgba(255,245,235,.08);background:rgba(255,245,235,.035);color:var(--ink);font:inherit;text-align:left;cursor:pointer;position:relative;z-index:1}
 .adv-bar:hover{background:rgba(255,245,235,.06)}
@@ -8053,7 +8053,7 @@ function miniBoardHTML(L, i, kind){ const row=(r,k)=>`<li class="mb-r${k===i?" m
 async function fillHomePlaces(){ if(!app.db) return; for(const [kind,id] of [["q","#dqplace"],["g","#dgplace"]]){ const el=$(id); if(!el || !lbPlayed(kind)) continue;
   try{ const L=await scoresOf(kind, todayKey()), i=L.findIndex(r=>r.id===myScoreId()), e2=$(id); if(e2 && i>=0) e2.innerHTML=`<b class="dc-rank">${i===0?"🥇":i===1?"🥈":i===2?"🥉":"🏅"} ${ORD(i+1)}</b> of ${L.length}${L.length>=100?"+":""} today`; }catch(e){} } }
 async function loadTeaser(){ fillHomePlaces(); const el=$("#dcteaser"); if(!el) return; const go=`<button type="button" class="dc-go" data-act="htab" data-v="lb">Leaderboards →</button>`;
-  if(!lbPlayed("q")){ el.innerHTML=`<span class="muted">🔒 Play today's quiz to unlock the leaderboard.</span>`; return; }
+  if(!lbPlayed("q")){ el.innerHTML=""; return; } /* nothing until you've played: the Play buttons already say it */
   if(ACCT.on && !app.acct){ el.innerHTML=`<span class="muted">🔒 Log in to see where you rank today.</span><button type="button" class="dc-go" data-act="acct">Log in →</button>`; return; }
   if(!app.db){ el.innerHTML=go; return; } const L=await scoresOf("q", todayKey()); if(!$("#dcteaser")) return;
   if(!L.length){ el.innerHTML=`<span class="muted">Nobody's on today's leaderboard yet. Be first.</span>${go}`; return; }
@@ -8152,8 +8152,8 @@ function homeDailyHTML(tabs){ return `
     <section class="panel daily-card dc-compact" id="dailycard">
       <div class="dc-head dc-mast"><span class="dc-title">The Daily Dougle</span><span class="dc-date">${new Date().toLocaleDateString("en-GB",{weekday:"long", day:"numeric", month:"long"})} · Today's edition</span></div>
       <div class="dc-tiles">
-        <div class="dc-tile"><b>The Quiz</b><small>${advDoor()?`Door ${advDoor()} · 15 questions, 2 festive`:`15 questions`}</small><div id="dailyinfo"></div></div>
-        <div class="dc-tile"><b>The Word Grid</b><small>60 seconds · find as many words as you can</small><div id="gridinfo"></div></div>
+        <div class="dc-tile"><b>The Quiz</b><small>15 questions · 3 min</small><div id="dailyinfo"></div></div>
+        <div class="dc-tile"><b>The Word Grid</b><small>60 seconds · words</small><div id="gridinfo"></div></div>
       </div>
       ${advBarHTML()}
       ${tabs?`<div class="dc-teaser" id="dcteaser"></div>`:`      <div class="dc-lb"><button type="button" class="bigtog dc-lbtog" data-act="dclbshow" aria-pressed="${!LS.get("sq-dclb-off")}"><span class="sw" aria-hidden="true"></span>Show leaderboard</button><div class="dc-lbin"${LS.get("sq-dclb-off")?" hidden":""}>${dcTabsHTML()}<div id="homelb"${dcT()!=="q"?" hidden":""}></div><div id="homegridlb"${dcT()!=="g"?" hidden":""}></div><div id="homeweek"${dcT()!=="w"?" hidden":""}></div><div id="homeleague"${dcT()!=="l"?" hidden":""}></div></div></div>`}
