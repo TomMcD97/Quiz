@@ -7471,13 +7471,10 @@ const MUSIC=(()=>{
       if(L>=5) snap(t,.09);
       if(L>=6){ k808(t,.7,.35,150); pump(t,.6,.15); sub(b-24,t,.5,.22); clap(t+.02,.16); }
       if(L>=7){ stab(voice(b-12,"add9",64),t,1.1,.035); [0,1,2,3].forEach(i=>hat(t+.3+i*.06,.04)); } }
-    if(kind==="nope"){ /* a clear "wah-wah": two buzzy notes sliding down, plus a low thud */
-      [[64,61,0],[60,55,.17]].forEach(([a,z,d])=>{ const o2=ctx.createOscillator(), o3=ctx.createOscillator(), f=ctx.createBiquadFilter(), g=ctx.createGain();
-        o2.type="sawtooth"; o3.type="square"; o2.frequency.setValueAtTime(N(a-12),t+d); o2.frequency.exponentialRampToValueAtTime(N(z-12),t+d+.16); o3.frequency.setValueAtTime(N(a-12),t+d); o3.frequency.exponentialRampToValueAtTime(N(z-12),t+d+.16); o3.detune.value=-12;
-        f.type="lowpass"; f.frequency.setValueAtTime(1800,t+d); f.frequency.exponentialRampToValueAtTime(500,t+d+.18); f.Q.value=4;
-        g.gain.setValueAtTime(0,t+d); g.gain.linearRampToValueAtTime(.16,t+d+.01); g.gain.setValueAtTime(.16,t+d+.12); g.gain.exponentialRampToValueAtTime(.001,t+d+(d?.32:.18));
-        o2.connect(f); o3.connect(f); f.connect(g); g.connect(bus); o2.start(t+d); o3.start(t+d); o2.stop(t+d+.36); o3.stop(t+d+.36); });
-      k808(t,.35,.18,90); }
+    if(kind==="nope"){ /* a word that doesn't count: just a faint, soft tap (players found the old buzzer jarring) */
+      const o2=ctx.createOscillator(), g=ctx.createGain(), f=ctx.createBiquadFilter(); o2.type="sine"; o2.frequency.setValueAtTime(N(52),t); o2.frequency.exponentialRampToValueAtTime(N(47),t+.09);
+      f.type="lowpass"; f.frequency.value=900; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.045,t+.008); g.gain.exponentialRampToValueAtTime(.001,t+.12);
+      o2.connect(f); f.connect(g); g.connect(bus); o2.start(t); o2.stop(t+.14); }
     if(kind==="tick"){ const hi=(o.s|0)<=3; mallet(hi?96:88,t,hi?.09:.06); }
     if(kind==="go"){ k808(t,.8,.4,150); pump(t,.7,.15); [60,64,67,72].forEach((m,i)=>pluck(m+7,t+i*.05,.08,.15,6500,.4)); }
     if(kind==="end"){ k808(t,.9,.6,150); pump(t,.85,.2); stab(voice(60,"add9",64),t,1.4,.04); clap(t,.22); [79,76,72,67].forEach((m,i)=>pluck(m,t+.08+i*.08,.08,.2,6000,.5)); }
@@ -9633,7 +9630,7 @@ function gridTap(i){
 }
 function gridNope(){ /* make a word that doesn't count obvious: red message (plus the wah-wah sound) */
   const m=$("#wmsg"); if(m){ m.classList.remove("nope"); void m.offsetWidth; m.classList.add("nope"); }
-  try{ if(navigator.vibrate) navigator.vibrate(60); }catch(e){} }
+ }
 function addWord(raw){
   const G0=gridNow(); if(!G0) return; const daily=app.view==="dgrid";
   const w=String(raw||"").toLowerCase().replace(/[^a-z]/g,""); const m=$("#wmsg"); let say=t=>{ if(m) m.textContent=t; };
