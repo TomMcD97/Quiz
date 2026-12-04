@@ -1618,6 +1618,13 @@ ol.lb>li .lb-nm>.lb-you{vertical-align:2px}
 .advsheet .rep-card{gap:12px}.as-head{display:flex;justify-content:space-between;align-items:center}.as-head b{font-family:var(--f-display);font-size:22px;letter-spacing:-.02em}
 .advsheet .adv{border:0;background:none;padding:0;margin:0}.advsheet .adv-g{display:grid!important;grid-template-columns:repeat(6,1fr);gap:6px;overflow:visible;-webkit-mask:none;mask:none}
 .advsheet .adv-d{aspect-ratio:1/1.05!important;height:auto!important;flex:none}
+/* a past door's result inside the calendar */
+.advsheet .adv-d[data-act="advday"]{cursor:pointer}.advsheet .adv-d.sel{box-shadow:0 0 0 2px var(--acc)!important}
+.advday{border-radius:16px;background:rgba(255,245,235,.05);border:1px solid rgba(255,245,235,.08);padding:12px 14px;display:grid;gap:8px}
+.ad-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ad-h b{font-family:var(--f-display);font-size:18px}.ad-h span{font-size:12.5px;color:var(--muted)}
+.ad-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}.ad-k{font-size:14px;font-weight:600}.ad-row b{font-family:var(--f-display);font-weight:800;font-size:20px}
+.ad-d{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
+.ad-sq{display:grid;grid-template-columns:repeat(15,1fr);gap:3px}.ad-sq i{height:10px;border-radius:3px;background:rgba(255,245,235,.12)}.ad-sq i.t3{background:#2FB36B}.ad-sq i.t2{background:#F2B84B}.ad-sq i.t1{background:#FF8A4C}
 /* compact results: the score and your place on the board both fit on the first screen */
 .scorecard{padding:16px 18px 16px!important}
 .scorecard .scoreline{font-size:clamp(54px,16vw,84px)!important;margin:4px 0 12px!important;padding-bottom:14px!important}
@@ -10459,7 +10466,7 @@ function advHTML(){ const key=todayKey(), d=advDoor(key); if(!d) return ""; cons
   let cells="", missed=0; for(let n=1;n<=24;n++){ const k=advKey(n), r=n<=d?advPlayed(k):null, c=n<d&&!r?advCaught(k):null, st=n>d?"lock":r?"open":n===d?"today":c?"open caught":"miss";
     if(st==="miss") missed++;
     const lab=`Door ${n}`+(r?`, opened${r.score!=null?", "+r.score+" points":""}`:c?", caught up":st==="today"?", tap to open today's quiz":st==="miss"?", missed: tap to catch up":", opens on "+n+" December");
-    const act=st==="today"?'data-act="advopen"':(r&&n===d)?'data-act="dailyresult"':(c||st==="miss")?`data-act="advcatch" data-k="${k}"`:"disabled";
+    const act=st==="today"?'data-act="advopen"':(r&&n===d)?'data-act="dailyresult"':(r||c)?`data-act="advday" data-k="${k}"`:st==="miss"?`data-act="advcatch" data-k="${k}"`:"disabled"; /* opened doors show that day's result */
     cells+=`<button type="button" class="adv-d ${st} s${n%5}" ${act} aria-label="${lab}">${r||c?`<span class="adv-ic" aria-hidden="true">${c?"✨":ADV_ICONS[n%ADV_ICONS.length]}</span>`:`<b>${n}</b>`}</button>`; }
   const sub=today?(perfect&&d>1?`Perfect so far: every door opened on the day 🎄`:d<24?`Door ${d} opened. Door ${d+1} opens tomorrow`:"All 24 doors done. Merry Christmas!"):`Door ${d} is ready · 2 Christmas questions inside`;
   return `<div class="adv"><div class="adv-h"><b>🎄 Advent calendar</b><small>${sub}</small></div><div class="adv-g">${cells}</div>${missed?`<p class="adv-note">Missed a door? Tap it to catch up, just for fun.</p>`:""}${today?advRemindHTML():""}</div>`; }
@@ -10469,8 +10476,17 @@ function advBarHTML(big){ const key=todayKey(), d=advDoor(key); if(!d) return ""
   for(let n=1;n<=24;n++){ const k=advKey(n), r=n<=d?advPlayed(k):null, c=n<d&&!r?advCaught(k):null; if(r) got++;
     segs+=`<i class="${r?"on":c?"cu":n===d?"now":n<d?"miss":""}"></i>`; }
   return `<button type="button" class="adv-bar${big?" big":""}" data-act="advsheet" aria-label="Advent calendar: ${got} of 24 doors opened. Open the calendar"><span class="ab-top"><span class="ab-t">🎄 <b>Door ${d}</b> of 24</span><span class="ab-r">${got} opened <span aria-hidden="true">›</span></span></span><span class="ab-segs" aria-hidden="true">${segs}</span></button>`; }
+/* a past door's result, shown inside the calendar: quiz score and squares, the Word Grid that day, and Doug's scores */
+function advDayHTML(k){ const n=+String(k).slice(8,10), q=advPlayed(k), c=!q&&advCaught(k), g=LS.get(DG_LS+k), r=q||c;
+  const date=new Date(k+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  const T=r&&Array.isArray(r.pts)&&r.pts.length?r.pts.map((p,i)=>r.pmax?tier(p,r.pmax[i]):(p>=75?3:p>=40?2:p>0?1:0)):null;
+  const sq=T?`<div class="ad-sq" aria-label="${T.filter(t=>t===3).length} of ${T.length} spot on">${T.map(t=>`<i class="t${t}"></i>`).join("")}</div>`:"";
+  const dq=dougScore("q",k), dg=dougScore("g",k);
+  return `<div class="ad-h"><b>Door ${n}</b><span>${esc(date)}</span></div>
+    <div class="ad-row"><span class="ad-k">${c?"Quiz (caught up)":"The Quiz"}</span><b class="num">${r?Number(r.score||0).toLocaleString("en-GB"):"–"}</b><span class="ad-d">${r?(Number(r.score||0)>=dq?"beat":"missed")+" Doug's "+dq:""}</span></div>${sq}
+    <div class="ad-row"><span class="ad-k">The Word Grid</span><b class="num">${g&&!g.inProgress?Number(g.score||0).toLocaleString("en-GB"):"–"}</b><span class="ad-d">${g&&!g.inProgress?`${g.n||0} word${g.n===1?"":"s"} · ${(Number(g.score)||0)>=dg?"beat":"missed"} Doug's ${dg}`:"not played"}</span></div>`; }
 function openAdvSheet(){ const old=$("#advsheet"); if(old) old.remove();
-  document.body.insertAdjacentHTML("beforeend", `<div class="rep-sheet advsheet" id="advsheet" role="dialog" aria-label="Advent calendar"><div class="rep-card"><div class="as-head"><b>The Advent Dougle</b><button type="button" class="linkbtn" data-act="advsheetclose" aria-label="Close">Close</button></div>${advHTML()}</div></div>`);
+  document.body.insertAdjacentHTML("beforeend", `<div class="rep-sheet advsheet" id="advsheet" role="dialog" aria-label="Advent calendar"><div class="rep-card"><div class="as-head"><b>The Advent Dougle</b><button type="button" class="linkbtn" data-act="advsheetclose" aria-label="Close">Close</button></div>${advHTML()}<div id="advday" class="advday" hidden></div></div></div>`);
   const sh=$("#advsheet"); if(sh) sh.addEventListener("click", e=>{ if(e.target===sh) sh.remove(); }); }
 /* party mode: a Christmas theme swaps the Quiz and Beat the Leader rounds, and half of each Guesstimate round, for festive questions */
 BANK.gk_xmas=[
@@ -11208,6 +11224,8 @@ document.addEventListener("click", async e=>{
   if(a==="dpop"){ const h=$("#dpop"); if(h) h.remove(); if(b.dataset.v==="daily") startDaily(); else if(b.dataset.v==="dgrid") startDGrid(); return; }
   if(a==="howto"){ LS.set("sq-howto",null); maybeHowto(); return; }
   if(a==="advsheet"){ openAdvSheet(); return; }
+  if(a==="advday"){ const box=$("#advday"); if(!box) return; const t=b, k=t.dataset.k; if(box.dataset.k===k && !box.hidden){ box.hidden=true; box.dataset.k=""; document.querySelectorAll(".adv-d.sel").forEach(x=>x.classList.remove("sel")); return; }
+    box.innerHTML=advDayHTML(k); box.dataset.k=k; box.hidden=false; document.querySelectorAll(".adv-d.sel").forEach(x=>x.classList.remove("sel")); t.classList.add("sel"); return; }
   if((a==="advopen"||a==="advcatch"||a==="dailyresult") && $("#advsheet")) $("#advsheet").remove();
   if(a==="advsheetclose"){ const s2=$("#advsheet"); if(s2) s2.remove(); return; }
   if(a==="reportq"){ let q; if(b.dataset.src==="daily") q=D.qs&&D.qs[D.i]; else if(S&&S.q){ q=Object.assign({}, S.q, S.rev||{}, {text:S.q.text||(S.rev&&S.rev.text)||"", t:S.q.t}); } if(q) openReport(q, b.dataset.src); return; }
