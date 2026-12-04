@@ -8130,8 +8130,8 @@ function homeDailyHTML(tabs){ return `
     <section class="panel daily-card dc-compact" id="dailycard">
       <div class="dc-head dc-mast"><span class="dc-title">The Daily Dougle</span><span class="dc-date">${new Date().toLocaleDateString("en-GB",{weekday:"long", day:"numeric", month:"long"})} · Today's edition</span></div>
       <div class="dc-tiles">
-        <div class="dc-tile"><b>The Quiz</b><small>${advDoor()?`Door ${advDoor()} · 15 questions, 2 festive`:`15 questions`} · Doug scored ${dougScore("q")}</small><div id="dailyinfo"></div></div>
-        <div class="dc-tile"><b>The Word Grid</b><small>60 seconds · Doug scored ${dougScore("g")}</small><div id="gridinfo"></div></div>
+        <div class="dc-tile"><b>The Quiz</b><small>${advDoor()?`Door ${advDoor()} · 15 questions, 2 festive`:`15 questions`}</small><div id="dailyinfo"></div></div>
+        <div class="dc-tile"><b>The Word Grid</b><small>60 seconds · find as many words as you can</small><div id="gridinfo"></div></div>
       </div>
       ${advHTML()}
       ${tabs?`<div class="dc-teaser" id="dcteaser"></div>`:`      <div class="dc-lb"><button type="button" class="bigtog dc-lbtog" data-act="dclbshow" aria-pressed="${!LS.get("sq-dclb-off")}"><span class="sw" aria-hidden="true"></span>Show leaderboard</button><div class="dc-lbin"${LS.get("sq-dclb-off")?" hidden":""}>${dcTabsHTML()}<div id="homelb"${dcT()!=="q"?" hidden":""}></div><div id="homegridlb"${dcT()!=="g"?" hidden":""}></div><div id="homeweek"${dcT()!=="w"?" hidden":""}></div><div id="homeleague"${dcT()!=="l"?" hidden":""}></div></div></div>`}
