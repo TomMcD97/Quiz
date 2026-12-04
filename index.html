@@ -1563,11 +1563,27 @@ h1,h2,h3,.land-h,.qtext,.scoreline,.dc-title,.ri,.readout,.tile,.adv-d b,.brand 
 .lb-onair{border-radius:999px!important;padding:6px 12px!important}
 .lb-stat{background:var(--s2)!important;border-radius:14px}
 .lbstats{gap:8px!important;background:transparent!important;border:0!important}
-/* the full leaderboards use the same rows as the mini board on the results screen */
-ol.lb>li:not(.lb-gap),ul.lb>li:not(.lb-gap){background:rgba(255,245,235,.035);border-radius:12px!important;padding:9px 10px!important}
-ol.lb>li.me,ul.lb>li.me{background:color-mix(in srgb,var(--acc) 22%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 60%,transparent)}
-.lb li .rk{font-family:var(--f-display);font-weight:800;color:var(--muted)}
-.lb li.lb-bot{background:transparent!important;box-shadow:inset 0 0 0 1px rgba(255,245,235,.08)}
+/* leaderboards: medal badges for the top 3, your row marked with a bar and a "you" tag (no muddy fill), and Doug's
+   score as a dashed "line to beat" between rows rather than a fake player */
+ol.lb{gap:6px!important}
+ol.lb>li:not(.lb-gap):not(.lb-bot){grid-template-columns:34px 1fr auto!important;gap:10px!important;background:rgba(255,245,235,.04)!important;border-radius:14px!important;padding:11px 14px 11px 10px!important;box-shadow:none!important;font-size:16px}
+ol.lb>li .rk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:14px;color:var(--muted);justify-self:center}
+ol.lb>li.r1 .rk{background:#F2C14E;color:#2A1C05}ol.lb>li.r2 .rk{background:#C9CED6;color:#1B1E24}ol.lb>li.r3 .rk{background:#D08A57;color:#2A1407}
+ol.lb>li .lb-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+ol.lb>li>b.num{font-family:var(--f-display);font-weight:800;font-size:17px;letter-spacing:-.01em}
+ol.lb>li.me{background:rgba(255,245,235,.08)!important;box-shadow:inset 3px 0 0 var(--acc)!important}
+ol.lb>li.me .lb-nm{font-weight:800}
+.lb-you{font-style:normal;font-size:11px;font-weight:700;color:#140C06;background:var(--acc);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+ol.lb>li .rep-flag{opacity:.22;font-size:11px}
+ol.lb>li.lb-bot{display:flex!important;align-items:center;gap:10px;background:none!important;box-shadow:none!important;padding:4px 2px!important;color:var(--muted);font-size:13px}
+ol.lb>li.lb-bot::before,ol.lb>li.lb-bot::after{content:"";flex:1;border-top:1.5px dashed rgba(245,237,225,.18)}
+.lb-bot-in{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.lb-bot-in b{color:var(--ink);font-family:var(--f-display);font-weight:800}
+.lb-bot-in .doug-av{width:20px;height:20px}
+ol.lb>li.lb-gap{background:none!important;justify-content:center}
+ol.lb>li{margin:0!important}
+ol.lb>li .lb-nm{display:block!important}
+ol.lb>li .lb-nm>*{display:inline-block!important;width:auto!important;margin:0 0 0 6px!important}
+ol.lb>li .lb-nm>.lb-you{vertical-align:2px}
 /* compact results: the score and your place on the board both fit on the first screen */
 .scorecard{padding:16px 18px 16px!important}
 .scorecard .scoreline{font-size:clamp(54px,16vw,84px)!important;margin:4px 0 12px!important;padding-bottom:14px!important}
@@ -7935,7 +7951,7 @@ async function scoresOf(kind, day){ const db=kind==="g"?DG_DB:DQ_DB; if(!app.db)
 /* leaderboard names: rude ones show as "Player", and anyone can flag a name (three flags hide it for everyone) */
 const lbNick=n=>{ const v=String(n||"Player").slice(0,18); return badName(v)?"Player":v; };
 const repFlag=(id,nick)=>(!window.SQ_STANDALONE||id===myScoreId())?"":`<button type="button" class="rep-flag" data-act="repname" data-uid="${esc(id)}" data-n="${esc(lbNick(nick))}" aria-label="Report the name ${esc(lbNick(nick))}" title="Report this name">⚑</button>`;
-const lbRow=(i,id,nick,val,sub,xm)=>`<li class="${id===myScoreId()?"me":""}"><span class="rk">${i+1}</span><span>${esc(lbNick(nick))}${xm?` <span class="adv-badge" title="Opened every advent door on the day" aria-label="Perfect advent calendar">🎄</span>`:""}${sub?` <span class="muted" style="font-size:12px">· ${sub}</span>`:""}${repFlag(id,nick)}</span><b class="num">${val}</b></li>`;
+const lbRow=(i,id,nick,val,sub,xm)=>`<li class="${id===myScoreId()?"me ":""}${i<3?"top r"+(i+1):""}"><span class="rk">${i+1}</span><span class="lb-nm">${esc(lbNick(nick))}${id===myScoreId()?` <em class="lb-you">you</em>`:""}${xm?` <span class="adv-badge" title="Opened every advent door on the day" aria-label="Perfect advent calendar">🎄</span>`:""}${sub?` <span class="muted" style="font-size:12px">· ${sub}</span>`:""}${repFlag(id,nick)}</span><b class="num">${val}</b></li>`;
 /* leaderboard gate (28 Nov 2026): today's and this week's boards unlock once you've played today's game while logged in.
    Boards show everyone (past the top LB_TOP, you also see your own place). Leagues are never gated. */
 const LB_FULL=20, LB_TOP=50;
@@ -7959,7 +7975,7 @@ function lbTrim(rows, sub, dg){ /* rows: [{id,nick,score,sub}] best first; dg: D
   if(full) rows.forEach((r,i)=>items.push({s:Number(r.score)||0, h:li(r,i)}));
   else { const keep=new Set([...rows.slice(0,LB_TOP).map((_,i)=>i), mi-1, mi, mi+1].filter(i=>i>=0&&i<rows.length)); let last=-1;
     [...keep].sort((a,b)=>a-b).forEach(i=>{ if(i>last+1) items.push({s:null, h:`<li class="lb-gap" aria-hidden="true"><span></span><span>···</span><b></b></li>`}); items.push({s:Number(rows[i].score)||0, h:li(rows[i],i)}); last=i; }); }
-  if(dg!=null){ let k=items.findIndex(x=>x.s!=null && x.s<dg); if(k<0) k=items.length; items.splice(k,0,{s:dg, h:`<li class="lb-bot"><span class="rk" aria-hidden="true">${dougAv(22)}</span><span>Doug</span><b class="num">${dg.toLocaleString("en-GB")}</b></li>`}); }
+  if(dg!=null){ let k=items.findIndex(x=>x.s!=null && x.s<dg); if(k<0) k=items.length; items.splice(k,0,{s:dg, h:`<li class="lb-bot" aria-label="Doug scored ${dg}"><span class="lb-bot-in">${dougAv(20)}<span>Doug's score</span><b class="num">${dg.toLocaleString("en-GB")}</b></span></li>`}); }
   const ol=`<ol class="lb">${items.map(x=>x.h).join("")}</ol>`;
   return full ? ol : `<div class="lb-you">You're <b>${ORD(mi+1)}</b> of ${rows.length} ${sub}</div>${ol}`; }
 let lbSeq=0;
