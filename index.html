@@ -1601,6 +1601,23 @@ ol.lb>li .lb-nm>.lb-you{vertical-align:2px}
   .htabs{margin-bottom:12px!important}
 }
 @media (max-width:520px) and (max-height:720px){ .daily-card .dc-tile>small{display:none} .daily-card .dc-mast .dc-title{font-size:32px!important} .daily-card .adv-h small{display:none} } /* small phones (iPhone SE): still one screen */
+/* advent: the slim bar on home and results, and the full calendar in a sheet */
+.adv-bar{display:grid;gap:8px;width:100%;margin-top:14px;padding:12px 14px;border-radius:16px;border:1px solid rgba(255,245,235,.08);background:rgba(255,245,235,.035);color:var(--ink);font:inherit;text-align:left;cursor:pointer;position:relative;z-index:1}
+.adv-bar:hover{background:rgba(255,245,235,.06)}
+.ab-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ab-t{font-size:14.5px}.ab-t b{font-family:var(--f-display);font-weight:800;font-size:16px}
+.ab-r{font-size:12.5px;color:var(--muted);white-space:nowrap}.ab-r span{color:var(--acc);font-weight:800;margin-left:2px}
+.ab-segs{display:grid;grid-template-columns:repeat(24,1fr);gap:3px}
+.ab-segs i{height:8px;border-radius:3px;background:rgba(255,245,235,.10)}
+.ab-segs i.on{background:var(--good)}.ab-segs i.cu{background:color-mix(in srgb,var(--good) 45%,transparent)}
+.ab-segs i.miss{background:rgba(255,90,90,.35)}
+.ab-segs i.now{background:var(--acc);box-shadow:0 0 10px var(--acc-glow);animation:abNow 1.6s ease-in-out infinite}
+@keyframes abNow{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.ab-segs i.now{animation:none}}
+.adv-res{margin:12px 0 0}.adv-bar.big .ab-segs i{height:10px}
+.advsheet .rep-card{gap:12px}.as-head{display:flex;justify-content:space-between;align-items:center}.as-head b{font-family:var(--f-display);font-size:22px;letter-spacing:-.02em}
+.advsheet .adv{border:0;background:none;padding:0;margin:0}.advsheet .adv-g{display:grid!important;grid-template-columns:repeat(6,1fr);gap:6px;overflow:visible;-webkit-mask:none;mask:none}
+.advsheet .adv-d{aspect-ratio:1/1.05!important;height:auto!important;flex:none}
 /* compact results: the score and your place on the board both fit on the first screen */
 .scorecard{padding:16px 18px 16px!important}
 .scorecard .scoreline{font-size:clamp(54px,16vw,84px)!important;margin:4px 0 12px!important;padding-bottom:14px!important}
@@ -8131,7 +8148,7 @@ function homeDailyHTML(tabs){ return `
         <div class="dc-tile"><b>The Quiz</b><small>${advDoor()?`Door ${advDoor()} · 15 questions, 2 festive`:`15 questions`}</small><div id="dailyinfo"></div></div>
         <div class="dc-tile"><b>The Word Grid</b><small>60 seconds · find as many words as you can</small><div id="gridinfo"></div></div>
       </div>
-      ${advHTML()}
+      ${advBarHTML()}
       ${tabs?`<div class="dc-teaser" id="dcteaser"></div>`:`      <div class="dc-lb"><button type="button" class="bigtog dc-lbtog" data-act="dclbshow" aria-pressed="${!LS.get("sq-dclb-off")}"><span class="sw" aria-hidden="true"></span>Show leaderboard</button><div class="dc-lbin"${LS.get("sq-dclb-off")?" hidden":""}>${dcTabsHTML()}<div id="homelb"${dcT()!=="q"?" hidden":""}></div><div id="homegridlb"${dcT()!=="g"?" hidden":""}></div><div id="homeweek"${dcT()!=="w"?" hidden":""}></div><div id="homeleague"${dcT()!=="l"?" hidden":""}></div></div></div>`}
     </section>`; }
 function homeRoundsHTML(){ return `<div class="rounds-preview">${ROUND_ORDER.map(t=>`<div class="rp">${ICON[t]}<b>${RT[t].name}</b><span>${esc(RT[t].short)}</span></div>`).join("")}</div>`; }
@@ -10446,6 +10463,15 @@ function advHTML(){ const key=todayKey(), d=advDoor(key); if(!d) return ""; cons
     cells+=`<button type="button" class="adv-d ${st} s${n%5}" ${act} aria-label="${lab}">${r||c?`<span class="adv-ic" aria-hidden="true">${c?"✨":ADV_ICONS[n%ADV_ICONS.length]}</span>`:`<b>${n}</b>`}</button>`; }
   const sub=today?(perfect&&d>1?`Perfect so far: every door opened on the day 🎄`:d<24?`Door ${d} opened. Door ${d+1} opens tomorrow`:"All 24 doors done. Merry Christmas!"):`Door ${d} is ready · 2 Christmas questions inside`;
   return `<div class="adv"><div class="adv-h"><b>🎄 Advent calendar</b><small>${sub}</small></div><div class="adv-g">${cells}</div>${missed?`<p class="adv-note">Missed a door? Tap it to catch up, just for fun.</p>`:""}${today?advRemindHTML():""}</div>`; }
+/* the advent calendar on home is one slim row: "Door 4 of 24" and a bar of 24 segments (played, today, missed, to come).
+   Tapping it opens the full calendar in a sheet, where missed doors can be caught up and the reminder set. */
+function advBarHTML(big){ const key=todayKey(), d=advDoor(key); if(!d) return ""; let segs="", got=0;
+  for(let n=1;n<=24;n++){ const k=advKey(n), r=n<=d?advPlayed(k):null, c=n<d&&!r?advCaught(k):null; if(r) got++;
+    segs+=`<i class="${r?"on":c?"cu":n===d?"now":n<d?"miss":""}"></i>`; }
+  return `<button type="button" class="adv-bar${big?" big":""}" data-act="advsheet" aria-label="Advent calendar: ${got} of 24 doors opened. Open the calendar"><span class="ab-top"><span class="ab-t">🎄 <b>Door ${d}</b> of 24</span><span class="ab-r">${got} opened <span aria-hidden="true">›</span></span></span><span class="ab-segs" aria-hidden="true">${segs}</span></button>`; }
+function openAdvSheet(){ const old=$("#advsheet"); if(old) old.remove();
+  document.body.insertAdjacentHTML("beforeend", `<div class="rep-sheet advsheet" id="advsheet" role="dialog" aria-label="Advent calendar"><div class="rep-card"><div class="as-head"><b>The Advent Dougle</b><button type="button" class="linkbtn" data-act="advsheetclose" aria-label="Close">Close</button></div>${advHTML()}</div></div>`);
+  const sh=$("#advsheet"); if(sh) sh.addEventListener("click", e=>{ if(e.target===sh) sh.remove(); }); }
 /* party mode: a Christmas theme swaps the Quiz and Beat the Leader rounds, and half of each Guesstimate round, for festive questions */
 BANK.gk_xmas=[
 ["What's traditionally hidden inside a Christmas pudding?","A silver coin","A sprout","A cracker joke","A sugar mouse"],
@@ -10833,7 +10859,7 @@ function renderDaily(){
     const M=resMax(r), f=r.score/M;
     if(f>=0.6) setTimeout(()=>confetti(f>=0.8?180:90), 400);
     const txt=shareText(r);
-    h=`<div class="intro scorecard"><div class="eyebrow">${advDoor(D.key)?`Door ${advDoor(D.key)} · `:""}Today's quiz</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${doneLine(r)} ${calcStreak()>1?`You're on a ${calcStreak()}-day streak.`:""} Come back tomorrow for a new set.</p>${dougVs("q", r.score, D.key)}</div>${guestDone(r)?acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device."):""}<div id="donerank" class="donerank"></div><div class="sharecard" id="sharecard"></div><div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>${advDoor(D.key)?advRemindHTML():""}<div style="margin-top:18px">${statsCardHTML("dq")}${subjCardHTML()}</div>`;
+    h=`<div class="intro scorecard"><div class="eyebrow">${advDoor(D.key)?`Door ${advDoor(D.key)} · `:""}Today's quiz</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${doneLine(r)} ${calcStreak()>1?`You're on a ${calcStreak()}-day streak.`:""} Come back tomorrow for a new set.</p>${dougVs("q", r.score, D.key)}</div>${guestDone(r)?acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device."):""}${advDoor(D.key)?`<div class="adv-res">${advBarHTML(true)}</div>`:""}<div id="donerank" class="donerank"></div><div class="sharecard" id="sharecard"></div><div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>${advDoor(D.key)?advRemindHTML():""}<div style="margin-top:18px">${statsCardHTML("dq")}${subjCardHTML()}</div>`;
   }
   el.innerHTML=h; if(D.phase==="done") countUpScore(el);
   if(D.phase==="intro" && D.land) fillLandTop();
@@ -11181,6 +11207,9 @@ document.addEventListener("click", async e=>{
   if(a==="howtoclose"){ const ni=$("#htnick"), v=ni?ni.value.trim().slice(0,18):""; if(v && badName(v)){ toast(BADNAME_MSG); ni.focus(); ni.select(); return; } LS.set("sq-howto",1); const h=$("#howto"); if(h) h.remove(); if(v){ me.nick=v; LS.set("sq-nick",v); if(app.view==="home") render(); } setTimeout(maybeDailyPop,400); return; }
   if(a==="dpop"){ const h=$("#dpop"); if(h) h.remove(); if(b.dataset.v==="daily") startDaily(); else if(b.dataset.v==="dgrid") startDGrid(); return; }
   if(a==="howto"){ LS.set("sq-howto",null); maybeHowto(); return; }
+  if(a==="advsheet"){ openAdvSheet(); return; }
+  if((a==="advopen"||a==="advcatch"||a==="dailyresult") && $("#advsheet")) $("#advsheet").remove();
+  if(a==="advsheetclose"){ const s2=$("#advsheet"); if(s2) s2.remove(); return; }
   if(a==="reportq"){ let q; if(b.dataset.src==="daily") q=D.qs&&D.qs[D.i]; else if(S&&S.q){ q=Object.assign({}, S.q, S.rev||{}, {text:S.q.text||(S.rev&&S.rev.text)||"", t:S.q.t}); } if(q) openReport(q, b.dataset.src); return; }
   if(a==="repsend"){ sendReport(b.dataset.r); return; }
   if(a==="repclose"){ repQ=null; const el=$("#repsheet"); if(el) el.remove(); return; }
