@@ -120,6 +120,7 @@
     logout(){ keep(null); try{ localStorage.removeItem("sq-prof"); }catch(e){} },
     async deleteAccount(){ const j=await post("/api/auth/delete",{}); keep(null); try{ localStorage.removeItem("sq-prof"); }catch(e){} return j; }
   };
+  { const sp=A.saveProfile; A.saveProfile=function(patch){ try{ const R=window.DAY_RESETS_LIST||{}; for(const kind of ["dq","dg"]) for(const d in (patch&&patch[kind])||{}) if(R[d] && patch[kind][d] && typeof patch[kind][d]==="object") patch[kind][d].rs=1; }catch(e){} return sp.call(this,patch); }; } /* results for a reset day carry the new-set tag */
   window.SQ_AUTH=A;
   let lobby=null;
   window.SQ_STANDALONE=true;
@@ -7707,7 +7708,7 @@ function dcT(){ const t=app.dcTab||"q"; if(t==="w"&&!FEAT.weekly) return "q"; if
 function dcTabsHTML(){ const tabs=[["q","Quiz"],["g","Grid"]].concat(FEAT.weekly?[["w","Week"]]:[]).concat(FEAT.leagues?[["l","Leagues"]]:[]);
   return `<div class="dc-tabs" role="tablist" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([k,l])=>`<button type="button" role="tab" data-act="dclb" data-v="${k}" aria-selected="${dcT()===k}">${l}</button>`).join("")}</div>`; }
 function weekDays(){ const out=[], d=new Date(), dow=(d.getDay()+6)%7; for(let i=dow;i>=0;i--){ const t=new Date(d); t.setDate(d.getDate()-i); out.push(t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")); } return out; }
-async function dayScores(day){ if(!app.db) return []; try{ const snap=await app.db.collection(`${DQ_DB}/${day}/scores`).orderBy("score","desc").limit(100).get(); return snap.docs.map(d=>({id:d.id, ...(d.data()||{})})); }catch(e){ return []; } }
+async function dayScores(day){ if(!app.db) return []; try{ const snap=await app.db.collection(`${DQ_DB}/${day}/scores`).orderBy("score","desc").limit(100).get(); return snap.docs.map(d=>({id:d.id, ...(d.data()||{})})).filter(r=>!resetStale(day,r)); }catch(e){ return []; } }
 let weekBusy=false;
 async function loadWeekLB(){ const el=$("#homeweek"); if(!el||weekBusy) return; { const lock=lbLock("q"); if(lock){ el.innerHTML=lock; return; } } if(!app.db){ el.innerHTML=`<p class="muted" style="font-size:13px;margin:0">The leaderboard can't be reached right now.</p>`; return; }
   weekBusy=true; el.innerHTML=`<p class="muted" style="font-size:13px;margin:0">Adding up this week…</p>`;
@@ -7759,7 +7760,7 @@ function lbTabHTML(){ const what=app.lbWhat==="g"?"g":"q", Ls=FEAT.leagues?myLea
     ${lgCode?`<div class="row lbt-lgact"><button class="btn small" data-act="lgshare" data-code="${esc(lgCode)}" data-name="${esc(N[lgCode]||lgCode)}">Invite to this league</button><button class="btn ghost small" data-act="lgleave" data-code="${esc(lgCode)}">Leave</button><span class="muted" style="font-size:12px">Code ${esc(lgCode)}</span></div>`:""}
     ${FEAT.leagues?`<details class="lbt-lg"${Ls.length?"":" open"}><summary>${Ls.length?"Create or join another league":"Play against your friends: create or join a league"}</summary>${Ls.length?"":`<p class="muted" style="font-size:13px;margin:8px 0">Make a league for your friends, family or office and see who wins the Daily Dougle, today and every week.</p>`}${form}</details>`:""}
   </section>`; }
-async function scoresOf(kind, day){ const db=kind==="g"?DG_DB:DQ_DB; if(!app.db) return []; try{ const snap=await app.db.collection(`${db}/${day}/scores`).orderBy("score","desc").limit(100).get(); return snap.docs.map(d=>({id:d.id, ...(d.data()||{})})); }catch(e){ return []; } }
+async function scoresOf(kind, day){ const db=kind==="g"?DG_DB:DQ_DB; if(!app.db) return []; try{ const snap=await app.db.collection(`${db}/${day}/scores`).orderBy("score","desc").limit(100).get(); return snap.docs.map(d=>({id:d.id, ...(d.data()||{})})).filter(r=>!resetStale(day,r)); }catch(e){ return []; } }
 /* leaderboard names: rude ones show as "Player", and anyone can flag a name (three flags hide it for everyone) */
 const lbNick=n=>{ const v=String(n||"Player").slice(0,18); return badName(v)?"Player":v; };
 const repFlag=(id,nick)=>(!window.SQ_STANDALONE||id===myScoreId())?"":`<button type="button" class="rep-flag" data-act="repname" data-uid="${esc(id)}" data-n="${esc(lbNick(nick))}" aria-label="Report the name ${esc(lbNick(nick))}" title="Report this name">⚑</button>`;
@@ -7948,8 +7949,8 @@ async function loadHomeDaily(){
   const key=todayKey(); const mine=LS.get(DQ_LS+key);
   /* played on another device or browser? the leaderboard knows, so pick the score up from there */
   if(app.db && app._lbChecked!==key+"|"+myScoreId()){ app._lbChecked=key+"|"+myScoreId(); const id=myScoreId(); Promise.all([app.db.doc(`${DQ_DB}/${key}/scores/${id}`).get().catch(()=>null), app.db.doc(`${DG_DB}/${key}/scores/${id}`).get().catch(()=>null)]).then(([q,g])=>{ let ch=false;
-      if(q && q.exists && !LS.get(DQ_LS+key)){ const d=q.data()||{}; LS.set(DQ_LS+key,{score:Number(d.score)||0, pts:d.pts||[], posted:1, at:d.at||Date.now(), acct:app.acct?app.acct.id:null, r4:1, rv:DQ_RV}); ch=true; }
-      if(g && g.exists && !LS.get(DG_LS+key)){ const d=g.data()||{}; LS.set(DG_LS+key,{score:Number(d.score)||0, n:Number(d.n)||(d.words||[]).length||0, words:d.words||[], posted:1}); ch=true; }
+      if(q && q.exists && !resetStale(key, q.data()) && !LS.get(DQ_LS+key)){ const d=q.data()||{}; LS.set(DQ_LS+key,{score:Number(d.score)||0, pts:d.pts||[], posted:1, at:d.at||Date.now(), acct:app.acct?app.acct.id:null, r4:1, rv:DQ_RV}); ch=true; }
+      if(g && g.exists && !resetStale(key, g.data()) && !LS.get(DG_LS+key)){ const d=g.data()||{}; LS.set(DG_LS+key,{score:Number(d.score)||0, n:Number(d.n)||(d.words||[]).length||0, words:d.words||[], posted:1}); ch=true; }
       if(ch && app.view==="home") loadHomeDaily(); }); }
   const streak=calcStreak();
   let h = "";
@@ -7970,12 +7971,14 @@ const DQ_RV=5; const dqValid=(d,a)=>{ const n=DQ_REDO[d]; if(!n||!a) return true
 const DQP_LS="sq-dqp-"; /* catch-up goes at missed advent doors: kept apart, never posted */
 const dLS=()=>(D.practice?DQP_LS:DQ_LS)+D.key;
 const DQ_LS="sq-dq12-", DG_LS="sq-grid2-", DQ_DB="dq12", DG_DB="dg2", DQ_RESET_DAY="2026-11-19"; /* 16 Nov 2026: fresh keys for the new 15-question daily */ /* daily questions replaced on 14 Nov 2026 */ /* fresh keys: the daily quiz and grid were reset on 14 Nov 2026 */
-/* days whose quiz and grid were swapped after people had played: a go saved on this phone before the swap is cleared
-   (once per phone), so everyone can play the new set. The server wipes the same day's scores and profiles. */
-const DAY_RESETS={"2026-12-04":Date.UTC(2026,11,4,0,30)};
-(function(){ for(const [d,t] of Object.entries(DAY_RESETS)){ const mk="sq-dayreset-"+d+"-"+t; if(LS.get(mk)) continue;
-  for(const pre of [DQ_LS, DG_LS]){ const r=LS.get(pre+d); if(r && (r.at||0)<t){ try{ localStorage.removeItem(pre+d); }catch(e){} } }
-  LS.set(mk,1); } })();
+/* days whose quiz and grid were swapped after people had played. Every result for such a day saved by this version
+   carries rs:1; anything for that day without it (on this phone, in an account, or on the leaderboard) is from the
+   old set and is ignored, so everyone can play the new one. Checked on every load, so timing can't let an old go through. */
+const DAY_RESETS={"2026-12-04":1}; window.DAY_RESETS_LIST=DAY_RESETS;
+function resetStale(day, r){ return !!DAY_RESETS[day] && !!r && !r.rs; }
+(function(){ const set0=LS.set.bind(LS);
+  LS.set=function(k,v){ if(v && typeof v==="object" && !Array.isArray(v) && typeof k==="string"){ for(const d in DAY_RESETS) if(k===DQ_LS+d || k===DG_LS+d){ v.rs=1; } } return set0(k,v); };
+  for(const d in DAY_RESETS) for(const pre of [DQ_LS, DG_LS]){ const r=LS.get(pre+d); if(resetStale(d, r)){ try{ localStorage.removeItem(pre+d); }catch(e){} } } })();
 for(const d in DQ_REDO){ const a=LS.get(DQ_LS+d); if(a && !dqValid(d,a)){ try{ localStorage.removeItem(DQ_LS+d); }catch(e){} } }
 function calcStreak(){ let n=0; const d=new Date(); for(let i=0;i<400;i++){ const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); if(LS.get(DQ_LS+k)||DQ_OLD.some(p=>LS.get(p+k))||(app.acct&&app.acct.dq&&app.acct.dq[k]&&!app.acct.dq[k].guest)) n++; else if(i>0) break; d.setDate(d.getDate()-1); } return n; }
 
@@ -10526,6 +10529,7 @@ async function postScore(kind, key, res){
   if(asGuest && !String(me.nick||"").trim()) return; /* guests need a name to go on the board */
   const path=`${kind==="dq"?DQ_DB:DG_DB}/${key}/scores/${asGuest?guestScoreId():myScoreId()}`;
   const data = kind==="dq" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now(), ...(advPerfect(key)?{xm:1}:{})} : {nick:me.nick||"Player", score:res.score, n:res.n||0, best:(res.words||[]).slice(0,3), at:res.at||Date.now()};
+  if(DAY_RESETS[key]) data.rs=1;
   try{ await app.db.doc(path).set(data); res.posted=1; LS.set((kind==="dq"?DQ_LS:DG_LS)+key, res); }
   catch(e){ const L=(kind==="dq"?DQ_LS:DG_LS)+key;
     if(e && e.code==="already_played"){ if(asGuest) res.blocked=1; else res.posted=1; LS.set(L, res); } /* a guest's second go on this phone today stays off the board */
@@ -10629,7 +10633,7 @@ function subscribeLB(col, sel, lim, title){
       if(!snap.metadata.fromCache) clearTimeout(t);
       const el=$(sel); if(!el) return; el.dataset.got="1";
       if(snap.empty){ el.innerHTML=`<div class="eyebrow" style="margin:6px 0">${esc(title)}</div>${lbTrim([],"today",dougScore(col.startsWith(DG_DB+"/")?"g":"q",col.split("/").slice(-2)[0]))}<p class="muted lb-note">Nobody else has played yet. Be the first to beat Doug.</p>`; return; }
-      el.innerHTML=`<div class="eyebrow" style="margin:6px 0">${esc(title)}</div>${lbTrim(snap.docs.map(d=>{ const x=d.data()||{}; return {id:d.id, nick:x.nick, score:x.score, xm:x.xm&&advDoor(col.split("/").slice(-2)[0])?1:0}; }),"today",dougScore(col.startsWith(DG_DB+"/")?"g":"q",col.split("/").slice(-2)[0]))}`;
+      el.innerHTML=`<div class="eyebrow" style="margin:6px 0">${esc(title)}</div>${lbTrim(snap.docs.filter(d=>!resetStale(col.split("/").slice(-2)[0], d.data()||{})).map(d=>{ const x=d.data()||{}; return {id:d.id, nick:x.nick, score:x.score, xm:x.xm&&advDoor(col.split("/").slice(-2)[0])?1:0}; }),"today",dougScore(col.startsWith(DG_DB+"/")?"g":"q",col.split("/").slice(-2)[0]))}`;
     }, ()=>{ clearTimeout(t); const el=$(sel); if(el) el.innerHTML=""; });
     lbUnsub=stopLBs;
   }catch(e){ clearTimeout(t); }
@@ -10815,13 +10819,13 @@ function acctApply(p, quiet){
   if(pend && validAv(pend)){ if(p.av===pend) LS.set("sq-av-sync",null); else { p.av=pend; avPush(); } }
   if(p.av && validAv(p.av) && p.av!==me.av){ me.av=p.av; LS.set("sq-av",p.av); if(isToonAv(p.av)) LS.set("sq-av-custom",p.av); avEverywhere(); }
   for(const [d,t] of Object.entries(p.dqr||{})){ const a=LS.get(DQ_LS+d); if(a && (a.at||0)<t && !LS.get("sq-dqr-"+d+"-"+t)){ try{ localStorage.removeItem(DQ_LS+d); }catch(e){} LS.set("sq-dqr-"+d+"-"+t,1); } } /* a daily go that was reset for this account */
-  for(const [d,v] of Object.entries(p.dq||{})) if(!LS.get(DQ_LS+d) && !(d===DQ_RESET_DAY && !v.v12) && dqValid(d,v)) LS.set(DQ_LS+d, v.ip && d===todayKey() && !v.guest
+  for(const [d,v] of Object.entries(p.dq||{})) if(!LS.get(DQ_LS+d) && !resetStale(d,v) && !(d===DQ_RESET_DAY && !v.v12) && dqValid(d,v)) LS.set(DQ_LS+d, v.ip && d===todayKey() && !v.guest
       ? {inProgress:1, score:v.score||0, pts:Array.isArray(v.pts)?v.pts:[], seen:+v.seen||0, at:Date.now(), acct:p.id, guest:0, r4:1, rv:+v.rv||0} /* started on another browser: carry on here */
       : {score:v.score, pts:[], posted:1, acct:p.id, guest:v.guest||0, r4:1, rv:+v.rv||0});
-  for(const [d,v] of Object.entries(p.dg||{})) if(!LS.get(DG_LS+d)) LS.set(DG_LS+d,{score:v.score, n:v.n, words:[], posted:1, acct:p.id, guest:v.guest||0});
+  for(const [d,v] of Object.entries(p.dg||{})) if(!LS.get(DG_LS+d) && !resetStale(d,v)) LS.set(DG_LS+d,{score:v.score, n:v.n, words:[], posted:1, acct:p.id, guest:v.guest||0});
   const up={dq:{},dg:{}}; let any=false; /* results from before logging in, so streaks follow you */
   for(let i=0;i<60;i++){ const k=dayKeyBack(i); const a=LS.get(DQ_LS+k), g=LS.get(DG_LS+k);
-    if(a && !(p.dq||{})[k]){ up.dq[k]={score:a.score, guest:a.acct===p.id?0:1, r4:a.r4?1:0, rv:+a.rv||0}; any=true; } if(g && !(p.dg||{})[k]){ up.dg[k]={score:g.score, n:g.n, guest:g.acct===p.id?0:1}; any=true; } }
+    if(a && (!(p.dq||{})[k] || resetStale(k,(p.dq||{})[k]))){ up.dq[k]={score:a.score, guest:a.acct===p.id?0:1, r4:a.r4?1:0, rv:+a.rv||0, ...(DAY_RESETS[k]?{rs:1}:{})}; any=true; } if(g && (!(p.dg||{})[k] || resetStale(k,(p.dg||{})[k]))){ up.dg[k]={score:g.score, n:g.n, guest:g.acct===p.id?0:1, ...(DAY_RESETS[k]?{rs:1}:{})}; any=true; } }
   if(any) window.SQ_AUTH.saveProfile(up).catch(()=>{});
   if(!p.av && me.av) window.SQ_AUTH.saveProfile({av:me.av}).catch(()=>{});
   if(!quiet) postPending();

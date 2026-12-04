@@ -122,6 +122,10 @@ function prune() { // keep only the last 30 days of daily quizzes and grids (acc
   for (const k of keys) if (!days.includes(k.split("/")[1])) { delete store[k]; gone.add(k); }
 }
 const SCORE = /^(daily|dq\d*|dg\d*)\/[^/]+\/scores\/([^/]+)$/;
+/* days whose quiz and grid were swapped: a score for that day without the new-set tag (rs) is from the old set, so it
+   never blocks posting a new one (matches DAY_RESETS in index.html) */
+const RESET_DAYS = { "2026-12-04": 1 };
+const staleScore = (p, v) => { const day = p.split("/")[1]; return !!RESET_DAYS[day] && !!v && !v.rs; };
 function dbOp(b, user, dev) {
   const p = b.path;
   if (!okPath(p)) return { error: "bad_path" };
@@ -133,10 +137,10 @@ function dbOp(b, user, dev) {
     if (m) {
       if (!user) { /* guests: no account needed, one score per phone per day under a g_ id, and at most 2 guest scores per phone (same address and browser) per day */
         if (!/^g_[A-Za-z0-9_\-.~:@+]{4,60}$/.test(m[2])) return { error: "login_required", code: "login_required" };
-        if (store[p]) return { error: "You've already played this one today.", code: "already_played" };
+        if (store[p] && !staleScore(p, store[p])) return { error: "You've already played this one today.", code: "already_played" };
         const gn = String((b.data || {}).nick || "").replace(/\s+/g, " ").trim().slice(0, 18);
         if (!gn || gn === "Player") return { error: "Add a name to post your score.", code: "name_required" }; /* names are required on the boards */
-        const day = p.split("/")[1], kind = /^dg/.test(p) ? "dg" : "dq", ck = "gcap/" + day + "/" + kind + "/" + (dev || "x");
+        const day = p.split("/")[1], kind = /^dg/.test(p) ? "dg" : "dq", ck = "gcap/" + day + (RESET_DAYS[day] ? "-new" : "") + "/" + kind + "/" + (dev || "x");
         if ((store[ck] || 0) >= 2) return { error: "This phone has already played today.", code: "already_played" };
         store[ck] = (store[ck] || 0) + 1; save(ck);
         const d = b.data || {}; b.data = Object.assign({}, d, { nick: gn, guest: 1, uid: undefined });
@@ -144,9 +148,9 @@ function dbOp(b, user, dev) {
       if (m[2] !== user.id) return { error: "not_allowed" };
       const prof = store["users/" + user.id] || {};
       // one go per day: the first score stands, and a game played as a guest before logging in doesn't count
-      if (store[p]) return { error: "You've already played this one today.", code: "already_played" };
+      if (store[p] && !staleScore(p, store[p])) return { error: "You've already played this one today.", code: "already_played" };
       const day = p.split("/")[1], kind = /^dg/.test(p) ? "dg" : "dq", ent = (prof[kind] || {})[day];
-      if (ent && ent.guest) return { error: "Games played before logging in don't go on the leaderboard.", code: "already_played" };
+      if (ent && ent.guest && !(RESET_DAYS[day] && !ent.rs)) return { error: "Games played before logging in don't go on the leaderboard.", code: "already_played" };
       b.data = Object.assign({}, b.data || {}, { nick: String(prof.name || user.name || "Player").slice(0, 18), uid: user.id });
       }
     }
@@ -263,11 +267,12 @@ async function authRoute(req, res, url) {
       for (const f of ["dq", "dg"]) if (b[f] && typeof b[f] === "object") { // daily results by date, for streaks on every device
         p[f] = Object.assign({}, p[f] || {});
         for (const [d, v] of Object.entries(b[f])) if (/^\d{4}-\d{2}-\d{2}$/.test(d) && v && typeof v === "object") {
-          const old = p[f][d] || {}; // once a day is marked as started or played, it stays that way
+          const old = (RESET_DAYS[d] && v.rs && !(p[f][d] || {}).rs) ? {} : (p[f][d] || {}); // once a day is marked as started or played, it stays that way (except an old-set go on a reset day)
           p[f][d] = { score: Math.max(+old.score || 0, +v.score || 0), n: Math.max(+old.n || 0, +v.n || 0), started: 1, guest: old.guest || (v.guest ? 1 : 0) || undefined, r4: old.r4 || (v.r4 ? 1 : 0) || undefined, rv: Math.max(+old.rv || 0, +v.rv || 0) || undefined };
           /* a quiz still being played: its points so far and the last question shown, so it can carry on from another browser; cleared when it's finished */
           if (!v.fin && (v.ip || old.ip)) { const cl = a => (Array.isArray(a) ? a.slice(0, 15).map(x => Math.max(0, Math.min(1000, +x || 0))) : []); const a1 = cl(old.pts), a2 = cl(v.pts);
             p[f][d].ip = 1; p[f][d].pts = a2.length >= a1.length ? a2 : a1; p[f][d].seen = Math.max(+old.seen || 0, +v.seen || 0, p[f][d].pts.length - 1); }
+          if (v.rs || old.rs) p[f][d].rs = 1;
           if (!p[f][d].guest) delete p[f][d].guest; if (!p[f][d].r4) delete p[f][d].r4; if (!p[f][d].rv) delete p[f][d].rv;
         }
         const ks = Object.keys(p[f]).sort(); ks.slice(0, Math.max(0, ks.length - 120)).forEach(d => delete p[f][d]);
