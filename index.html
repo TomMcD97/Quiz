@@ -1584,6 +1584,25 @@ ol.lb>li{margin:0!important}
 ol.lb>li .lb-nm{display:block!important}
 ol.lb>li .lb-nm>*{display:inline-block!important;width:auto!important;margin:0 0 0 6px!important}
 ol.lb>li .lb-nm>.lb-you{vertical-align:2px}
+/* home after playing: your placing on each tile, and the whole daily card fits a phone screen without scrolling */
+.dc-place{font-size:13px!important;line-height:1.3}
+.dc-place .dc-rank{color:var(--ink);font-family:var(--f-display);font-weight:800;font-size:15px}
+@media (max-width:520px){
+  .daily-card{padding:14px 14px 12px!important}
+  .daily-card .dc-mast .dc-title{font-size:clamp(34px,10vw,46px)!important;padding-bottom:8px!important}
+  .daily-card .dc-tiles{margin-top:12px!important;gap:10px!important}
+  .daily-card .dc-tile{padding:12px!important}
+  .daily-card .dc-tile .scoreline{font-size:30px!important}
+  .daily-card .dc-tile .row{margin-top:4px!important}
+  .daily-card .dc-tile .btn{padding:9px 12px!important}
+  .daily-card .adv{margin-top:12px!important;padding-top:12px!important}
+  .daily-card .adv-note{display:none}
+  .daily-card .adv-rem{display:inline-flex!important;align-items:center;gap:6px;border:0!important;padding:4px 0 0!important;margin:6px 0 0!important;background:none!important;font-size:13px!important;font-weight:600;color:var(--acc)!important}
+  .daily-card .adv-rem small{display:none!important}
+  .daily-card .dc-teaser{margin-top:8px;font-size:13.5px}
+  .htabs{margin-bottom:12px!important}
+}
+@media (max-width:520px) and (max-height:720px){ .daily-card .dc-tile>small{display:none} .daily-card .dc-mast .dc-title{font-size:32px!important} .daily-card .adv-h small{display:none} } /* small phones (iPhone SE): still one screen */
 /* compact results: the score and your place on the board both fit on the first screen */
 .scorecard{padding:16px 18px 16px!important}
 .scorecard .scoreline{font-size:clamp(54px,16vw,84px)!important;margin:4px 0 12px!important;padding-bottom:14px!important}
@@ -8008,7 +8027,10 @@ function miniBoardHTML(L, i, kind){ const row=(r,k)=>`<li class="mb-r${k===i?" m
   for(const k of idx){ if(prev>=0 && k>prev+1) h+=`<li class="mb-gap" aria-hidden="true">···</li>`; h+=row(L[k],k); prev=k; }
   return `<div class="mb"><div class="mb-h"><span>You're <b>${ORD(i+1)}</b> of ${L.length}${L.length>=100?"+":""} today${i===0?" 🥇":i<3?" 🏅":""}</span><button type="button" class="dc-go" data-act="golb">Full leaderboard →</button></div><ol class="mb-l">${h}</ol></div>`; }
 /* the teaser line on the Daily tab: who's top today, and where you are */
-async function loadTeaser(){ const el=$("#dcteaser"); if(!el) return; const go=`<button type="button" class="dc-go" data-act="htab" data-v="lb">Leaderboards →</button>`;
+/* the home tiles say where you placed today, as soon as the boards load */
+async function fillHomePlaces(){ if(!app.db) return; for(const [kind,id] of [["q","#dqplace"],["g","#dgplace"]]){ const el=$(id); if(!el || !lbPlayed(kind)) continue;
+  try{ const L=await scoresOf(kind, todayKey()), i=L.findIndex(r=>r.id===myScoreId()), e2=$(id); if(e2 && i>=0) e2.innerHTML=`<b class="dc-rank">${i===0?"🥇":i===1?"🥈":i===2?"🥉":"🏅"} ${ORD(i+1)}</b> of ${L.length}${L.length>=100?"+":""} today`; }catch(e){} } }
+async function loadTeaser(){ fillHomePlaces(); const el=$("#dcteaser"); if(!el) return; const go=`<button type="button" class="dc-go" data-act="htab" data-v="lb">Leaderboards →</button>`;
   if(!lbPlayed("q")){ el.innerHTML=`<span class="muted">🔒 Play today's quiz to unlock the leaderboard.</span>`; return; }
   if(ACCT.on && !app.acct){ el.innerHTML=`<span class="muted">🔒 Log in to see where you rank today.</span><button type="button" class="dc-go" data-act="acct">Log in →</button>`; return; }
   if(!app.db){ el.innerHTML=go; return; } const L=await scoresOf("q", todayKey()); if(!$("#dcteaser")) return;
@@ -8154,12 +8176,12 @@ async function loadHomeDaily(){
   let h = "";
   if(mine && mine.inProgress){ const nq=Math.min(15,Math.max((mine.pts||[]).length,(mine.seen==null?-1:+mine.seen)+1)+1); /* left part-way through: invite them back in, don't make it look finished (same next question as the resume screen) */
     h += `<div class="row"><div class="muted">You're part-way through: on question ${nq} of 15 with <b class="num">${Number(mine.score||0).toLocaleString("en-GB")}</b> pts so far.</div></div><div class="row"><button class="btn spot" data-act="daily">Continue quiz</button>${streak?`<span class="muted dc-streak">${streak}-day streak</span>`:""}</div>`; }
-  else if(mine){ h += `<div class="row"><div class="scoreline num">${mine.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><div class="muted">${streak>1?`🔥 ${streak}-day streak`:"Played today"}</div></div><div class="row"><button class="btn" data-act="dailyresult">See results</button></div>`; }
+  else if(mine){ h += `<div class="row"><div class="scoreline num">${mine.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><div class="muted dc-place" id="dqplace">${streak>1?`🔥 ${streak}-day streak`:"Played today"}</div></div><div class="row"><button class="btn" data-act="dailyresult">See results</button></div>`; }
   else h += `<div class="row"><button class="btn spot" data-act="daily">Play</button>${streak?`<span class="muted dc-streak">${streak}-day streak</span>`:""}</div>`;
   el.innerHTML = h;
   if(app.db) subscribeDailyLB(key, "#homelb", 10);
   const gi=$("#gridinfo"); if(gi){ const g=LS.get(DG_LS+key);
-    gi.innerHTML = (g ? `<div class="row"><div class="scoreline num">${Number(g.score||0).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><div class="muted">${g.n} word${g.n===1?"":"s"} found</div></div><div class="row"><button class="btn" data-act="dgrid">See results</button></div>` : `<div class="row"><button class="btn spot" data-act="dgrid">Play</button></div>`);
+    gi.innerHTML = (g ? `<div class="row"><div class="scoreline num">${Number(g.score||0).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><div class="muted dc-place" id="dgplace">${g.n} word${g.n===1?"":"s"} found</div></div><div class="row"><button class="btn" data-act="dgrid">See results</button></div>` : `<div class="row"><button class="btn spot" data-act="dgrid">Play</button></div>`);
     if(app.db) subscribeLB(`${DG_DB}/${key}/scores`, "#homegridlb", 10, "Today's grid leaderboard"); }
 }
 const DQ_SALT=131; const DAY0=Math.floor(Date.UTC(2026,10,19)/864e5)+DQ_SALT; /* 19 Nov 2026: fresh daily pack starts today */ /* -1: the 16 Nov afternoon reset moves every pool on one step */ /* 16 Nov 2026: start of the current daily pack order */ /* moves every pool's daily position on, so a reset gives a completely fresh set */
