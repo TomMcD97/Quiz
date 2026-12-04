@@ -1541,6 +1541,27 @@ h1,h2,h3,.land-h,.qtext,.scoreline,.dc-title,.ri,.readout,.tile,.adv-d b,.brand 
 .scorecard p{font-size:16px;line-height:1.45}
 .sharecard img{border-radius:20px;display:block;width:100%;height:auto}
 
+/* compact results: the score and your place on the board both fit on the first screen */
+.scorecard{padding:16px 18px 16px!important}
+.scorecard .scoreline{font-size:clamp(54px,16vw,84px)!important;margin:4px 0 12px!important;padding-bottom:14px!important}
+.scorecard .scoreline::before,.scorecard .scoreline::after{bottom:-12px;width:22px;height:22px}
+.scorecard .scoreline::before{left:-30px}.scorecard .scoreline::after{right:-30px}
+.scorecard p{font-size:15px!important;margin:0 0 6px}
+.scorecard .dougvs,.scorecard p+div{font-size:14px}
+.donerank{margin:12px 0 14px!important;background:transparent!important;border:0!important;padding:0!important}
+.mb{border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:18px;background:radial-gradient(120% 80% at 0 0,rgba(255,138,76,.12),transparent 60%),#1D1713;padding:12px 12px 8px}
+.mb-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:0 4px 8px;font-size:15px}
+.mb-h .dc-go{font-size:13px}
+.mb-l{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.mb-r{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,245,235,.035);font-size:14.5px}
+.mb-r .mb-n{font-family:var(--f-display);font-weight:800;color:var(--muted);text-align:center}
+.mb-r .mb-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.mb-r .mb-nm em{font-style:normal;font-size:11px;font-weight:700;color:#140C06;background:var(--acc);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.mb-r .mb-s{font-family:var(--f-display);font-weight:800;font-size:16px}
+.mb-r.me{background:color-mix(in srgb,var(--acc) 22%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 60%,transparent)}
+.mb-r.me .mb-n{color:var(--acc)}
+.mb-gap{text-align:center;color:var(--muted);font-size:12px;letter-spacing:2px;line-height:1}
+.sharecard{max-width:300px;margin:6px auto 4px}
 /* ---- results: rank, stats and words in the house style ---- */
 .donerank{border-radius:16px!important;border-color:color-mix(in srgb,var(--acc) 60%,transparent)!important;background:color-mix(in srgb,var(--acc) 8%,var(--s1))}
 .stat-grid{gap:8px!important;background:transparent!important;border:0!important}
@@ -7929,7 +7950,7 @@ async function loadLBTab(){ const el=$("#lbmain"); if(!el) return; const what=ap
   el.innerHTML=`<div class="eyebrow" style="margin:0 0 6px">${esc(L.name)} · ${ids.length} player${ids.length===1?"":"s"}</div><div class="lg-cols muted"><span></span><span>Today</span><span>Week</span></div>${rows.map((r,i)=>`<div class="lg-r ${r.id===myScoreId()?"me":""}"><span><span class="rk">${i+1}</span>${esc(lbNick(r.nick))}</span><b class="num">${r.td==null?`<span class="muted">–</span>`:r.td.toLocaleString("en-GB")}</b><span class="num">${r.wk.toLocaleString("en-GB")}</span></div>`).join("")}`; }
 /* results screen: where you finished today, with a jump to the leaderboards */
 /* where you came on today's word grid, for the share card */
-async function gridRankFill(){ if(!app.db || DG.rank || !DG.key) return; try{ const L=await scoresOf("g", DG.key), i=L.findIndex(r=>r.id===myScoreId()); if(i>=0){ DG.rank=[i+1,L.length]; showShareCard("g"); } }catch(e){} }
+async function gridRankFill(){ if(!app.db || !DG.key) return; try{ await new Promise(r=>setTimeout(r,1200)); const L=await scoresOf("g", DG.key), i=L.findIndex(r=>r.id===myScoreId()); const el=$("#gridrank"); if(i>=0){ const first=!DG.rank; DG.rank=[i+1,L.length]; if(first) showShareCard("g"); if(el) el.innerHTML=miniBoardHTML(L, i, "g"); } else if(el) el.innerHTML=`<button type="button" class="dc-go" data-act="golb">See today's leaderboard →</button>`; }catch(e){} }
 async function fillDoneRank(){ const el=$("#donerank"); if(!el || !app.db) return; await new Promise(r=>setTimeout(r,1500)); const L=await scoresOf("q", todayKey()); const e2=$("#donerank"); if(!e2) return;
   const i=L.findIndex(r=>r.id===myScoreId());
   if(i<0 && D.result && guestDone(D.result)){ /* a guest's second go on this phone: show where it would have landed */
@@ -7937,7 +7958,12 @@ async function fillDoneRank(){ const el=$("#donerank"); if(!el || !app.db) retur
     { const c=e2.parentNode&&e2.parentNode.querySelector('.acct-cta'); if(c) c.remove(); }
     e2.innerHTML=`<div class="dr-in"><span>That would put you <b>${ORD(would)}</b> of ${L.length+1} today${would===1?" 🥇":would<=3?" 🏅":""}. Log in so tomorrow's score counts.</span><button type="button" class="dc-go" data-act="acct">Log in →</button></div>`; return; }
   if(i<0){ e2.innerHTML=`<button type="button" class="dc-go" data-act="golb">See today's leaderboard →</button>`; return; }
-  D.rank=[i+1,L.length]; showShareCard("q"); e2.innerHTML=`<div class="dr-in"><span>You're <b>${ORD(i+1)}</b> of ${L.length}${L.length>=100?"+":""} today${i===0?" 🥇":i<3?" 🏅":""}</span><button type="button" class="dc-go" data-act="golb">See leaderboards →</button></div>`; }
+  D.rank=[i+1,L.length]; showShareCard("q"); e2.innerHTML=miniBoardHTML(L, i, "q"); }
+/* a small leaderboard on the results screen: the top 3, then the person just above you and you, your row lit */
+function miniBoardHTML(L, i, kind){ const row=(r,k)=>`<li class="mb-r${k===i?" me":""}"><span class="mb-n">${k+1}</span><span class="mb-nm">${esc(String(r.nick||"Player"))}${k===i?" <em>you</em>":""}</span><b class="mb-s num">${Number(r.score||0).toLocaleString("en-GB")}</b></li>`;
+  const idx=[...new Set([0,1,2, i-1, i].filter(k=>k>=0 && k<L.length))].sort((a,b)=>a-b); let h="", prev=-1;
+  for(const k of idx){ if(prev>=0 && k>prev+1) h+=`<li class="mb-gap" aria-hidden="true">···</li>`; h+=row(L[k],k); prev=k; }
+  return `<div class="mb"><div class="mb-h"><span>You're <b>${ORD(i+1)}</b> of ${L.length}${L.length>=100?"+":""} today${i===0?" 🥇":i<3?" 🏅":""}</span><button type="button" class="dc-go" data-act="golb">Full leaderboard →</button></div><ol class="mb-l">${h}</ol></div>`; }
 /* the teaser line on the Daily tab: who's top today, and where you are */
 async function loadTeaser(){ const el=$("#dcteaser"); if(!el) return; const go=`<button type="button" class="dc-go" data-act="htab" data-v="lb">Leaderboards →</button>`;
   if(!lbPlayed("q")){ el.innerHTML=`<span class="muted">🔒 Play today's quiz to unlock the leaderboard.</span>`; return; }
@@ -10846,6 +10872,7 @@ function renderDGrid(){
     const missed=(DG.all||[]).filter(w=>!mine.has(w) && !badName(w)).slice(0,8); /* don't show off rude words the player didn't find */
     if(r.score>=600) setTimeout(()=>confetti(r.score>=1200?160:80), 400);
     h=`<div class="intro scorecard"><div class="eyebrow">Today's Word Grid</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div><p>${r.n} word${r.n===1?"":"s"}${DG.all?` out of ${DG.all.length} in the grid`:""}. Come back tomorrow for a new grid.</p>${dougVs("g", Number(r.score)||0, DG.key)}</div>`;
+    h+=`<div id="gridrank" class="donerank"></div>`;
     if(DG.grid) h+=`<div class="wgwrap"><div class="wg" style="max-width:220px">${DG.grid.map(c=>`<div class="tile" style="font-size:22px">${esc(c)}</div>`).join("")}</div><div style="display:grid;gap:10px;min-width:0">${(r.words||[]).length?`<div><div class="eyebrow" style="margin-bottom:6px">Your words</div><div class="words">${r.words.map(w=>`<span class="w">${esc(w.toUpperCase())}<sup>${wordPts(w.length)}</sup></span>`).join("")}</div></div>`:""}${missed.length?`<div><div class="eyebrow" style="margin-bottom:6px">Longest words you missed</div><div class="words">${missed.map(w=>`<span class="w pend">${esc(w.toUpperCase())}<sup>${wordPts(w.length)}</sup></span>`).join("")}</div></div>`:""}</div></div>`;
     if(guestDone(r)) h+=acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device.");
     h+=`<div class="sharecard" id="sharecard"></div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nsharegrid">Share</button>`:""}<button class="btn" data-act="copygrid">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>`;
