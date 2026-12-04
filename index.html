@@ -1483,10 +1483,10 @@ body.tvmode .lb-invite{max-width:520px}body.tvmode .inv-qr{width:220px;height:22
 /* the game's side boards only appear once you've played, so the game has the screen to itself */
 #dboard[hidden],#gboard[hidden]{display:none!important}
 /* ===================== REDESIGN (Dec 2026) =====================
-   The idea: a warm late-night quiz table. Play happens on a dark, warm stage; the daily edition and your
-   scorecard are printed on cream paper, like the Daily Dougle is a real front page and your result a real card.
+   The idea: a warm late-night quiz table. Everything sits on a dark, warm stage; the daily edition and your
+   scorecard are lit tickets on it (warm gradient, orange light, a tear line with notches, the Dougle ring as a watermark).
    Type: Bricolage Grotesque ("Dougle Display") for headlines, numbers and letter tiles; Inter for everything else.
-   Colours: stage #120F0D, panel #1B1714, raised #262019, cream #F4ECDF, ink-on-cream #1E1712, Doug orange (the --acc hue). */
+   Colours: stage #120F0D, panel #1B1714, raised #262019, ink #F5EDE1, muted #A8998A, Doug orange (the --acc hue). */
 :root,:root[data-theme="dark"],:root[data-theme="light"]{
   --f-display:"Dougle Display","Inter Display","Inter",system-ui,sans-serif;
   --bg:#120F0D;--panel:#1B1714;--panel-2:#211C18;--s1:#1B1714;--s2:#262019;--s3:#30281F;
@@ -1505,44 +1505,41 @@ h1,h2,h3,.land-h,.qtext,.scoreline,.dc-title,.ri,.readout,.tile,.adv-d b,.brand 
 .scoreline{font-weight:800;letter-spacing:-.05em}
 .tile{font-weight:700!important;letter-spacing:-.02em}
 
-/* ---- the front page: the Daily Dougle printed on cream ---- */
-.daily-card{background:var(--cream)!important;color:var(--cream-ink);border:0!important;
-  --ink:var(--cream-ink);--muted:var(--cream-muted);--line:rgba(30,23,18,.14);--line2:rgba(30,23,18,.28);--s2:#EAE0D0;--s3:#E1D5C2;
-  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 40px 80px -50px color-mix(in srgb,var(--acc) 70%,transparent)!important;border-radius:22px!important}
-.daily-card::before,.daily-card::after{display:none!important}
-.daily-card .dc-mast .dc-title{font-size:clamp(38px,11vw,54px);font-weight:800;letter-spacing:-.045em;line-height:.95;padding-bottom:10px;color:var(--cream-ink)}
-.daily-card .dc-mast .dc-date{font-family:var(--f-body)!important;font-size:11px;letter-spacing:.12em;border-top:3px double rgba(30,23,18,.5)!important;border-bottom:1px solid rgba(30,23,18,.5)!important;color:var(--cream-ink)}
-.daily-card .adv{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 0 14px;margin-bottom:12px}
-.daily-card .adv-h b{font-family:var(--f-display);font-size:18px;letter-spacing:-.02em}
-.daily-card .adv-d{box-shadow:none}
-.daily-card .adv-d.open{background:#2a1a12!important}
-.daily-card .adv-d.lock{opacity:.28}
+/* ---- the front page: the Daily Dougle as a lit ticket on the dark table ----
+   warm gradient card, a soft orange light from the top corner, the Dougle ring as a watermark, a tear line between
+   the calendar and today's two games */
+.daily-card{background:radial-gradient(120% 60% at 100% 0%,rgba(255,138,76,.18),transparent 60%),linear-gradient(180deg,#221A15,#17120F)!important;
+  border:1px solid rgba(255,180,140,.16)!important;border-radius:26px!important;position:relative;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 50px 100px -60px rgba(255,120,60,.6)!important}
+.daily-card::before{display:none!important}
+.daily-card::after{content:""!important;display:block!important;position:absolute!important;inset:auto -70px auto auto!important;top:-70px!important;width:240px;height:240px;border:0!important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%23FF8A4C'%3E%3Ccircle cx='100' cy='100' r='96' stroke-width='4'/%3E%3Ccircle cx='100' cy='100' r='70' stroke-width='4'/%3E%3Ccircle cx='100' cy='100' r='44' stroke-width='4'/%3E%3Ccircle cx='100' cy='100' r='16' fill='%23FF8A4C' stroke='none'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.09;pointer-events:none;z-index:0}
+.daily-card .dc-mast{position:relative;z-index:1}
+.daily-card .dc-mast .dc-title{font-size:clamp(40px,11.5vw,56px);font-weight:800;letter-spacing:-.045em;line-height:.95;padding-bottom:12px;color:var(--ink)}
+.daily-card .dc-mast .dc-date{font-family:var(--f-body)!important;font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--muted)!important;
+  border-top:1px solid rgba(245,237,225,.14)!important;border-bottom:1px solid rgba(245,237,225,.14)!important;padding:7px 0!important}
+.daily-card .adv{background:transparent;border:0;border-radius:0;padding:6px 0 18px;margin-bottom:16px;position:relative;
+  background-image:linear-gradient(90deg,rgba(245,237,225,.16) 50%,transparent 0)!important;background-size:12px 2px!important;background-repeat:repeat-x!important;background-position:0 100%!important}
+.daily-card .adv-h b{font-family:var(--f-display);font-size:19px;letter-spacing:-.02em}
 .daily-card .dc-tiles{gap:12px}
-.daily-card .dc-tile{background:var(--cream-2);border:0;border-radius:16px;padding:14px;box-shadow:0 1px 0 rgba(30,23,18,.06),0 10px 24px -16px rgba(30,23,18,.35)}
-.daily-card .dc-tile>b{font-family:var(--f-display);font-size:21px;letter-spacing:-.03em;line-height:1}
+.daily-card .dc-tile{background:rgba(255,245,235,.035);border:1px solid rgba(255,245,235,.08);border-radius:18px;padding:14px}
+.daily-card .dc-tile>b{font-family:var(--f-display);font-size:20px;letter-spacing:-.03em;line-height:1}
 .daily-card .dc-tile>small{font-size:12.5px}
-.daily-card .dc-tile .scoreline{color:var(--cream-ink)}
-.daily-card .btn:not(.spot):not(.primary){background:var(--cream-ink)!important;color:var(--cream)!important}
-.daily-card .btn.spot{box-shadow:0 6px 16px -8px color-mix(in srgb,var(--acc) 90%,#000)}
-.daily-card .dc-lb,.daily-card .dc-teaser{color:var(--cream-muted)}
-.daily-card .muted{color:var(--cream-muted)!important}
-
-.daily-card .adv-d.s2{background:#fff;color:#7A1A2A;box-shadow:inset 0 0 0 1.5px rgba(30,23,18,.14)}
-.daily-card .adv-d.lock{opacity:.42}
-.daily-card .dc-tile>b{font-size:19px}
-/* ---- the scorecard: your result, printed ---- */
-.scorecard{background:var(--cream)!important;color:var(--cream-ink);border-radius:22px;padding:22px 20px 20px!important;position:relative;
-  --ink:var(--cream-ink);--muted:var(--cream-muted);--line:rgba(30,23,18,.14);--s2:#EAE0D0;
-  box-shadow:0 40px 80px -50px color-mix(in srgb,var(--acc) 70%,transparent)}
-.scorecard::after{content:"";position:absolute;left:18px;right:18px;bottom:-1px;height:0;border-bottom:2px dashed rgba(30,23,18,.18)}
-.scorecard .eyebrow{color:var(--cream-muted)!important}
-.scorecard .eyebrow::before{background:var(--acc)}
-.scorecard .scoreline{font-size:clamp(68px,21vw,112px);line-height:.85;margin:6px 0 4px;color:var(--cream-ink);white-space:nowrap}
-.scorecard .scoreline .muted{font-size:.26em!important;margin-left:6px}
-.scorecard .scoreline .muted{color:var(--cream-muted)!important;font-family:var(--f-body);font-weight:600;letter-spacing:0}
+.daily-card .btn.spot{box-shadow:0 10px 24px -12px color-mix(in srgb,var(--acc) 90%,#000)}
+/* the same soft light on the game stage and the party panel, so the whole site reads as one lit room */
+.show .stage,.hero-main,.hjoin{background:radial-gradient(120% 45% at 100% 0%,rgba(255,138,76,.10),transparent 60%),linear-gradient(180deg,#1E1814,#17130F)!important;border-color:rgba(255,190,150,.11)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+/* ---- the scorecard: your result as a ticket with a tear line and notches ---- */
+.scorecard{background:radial-gradient(110% 70% at 0% 0%,rgba(255,138,76,.22),transparent 60%),linear-gradient(180deg,#2A201A,#1C1612)!important;
+  border:1px solid rgba(255,170,120,.24);border-radius:24px;padding:22px 22px 20px!important;position:relative;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 40px 90px -50px rgba(255,120,60,.6)}
+.scorecard .eyebrow{color:var(--muted)!important}
+.scorecard .scoreline{font-size:clamp(68px,21vw,112px);line-height:.85;margin:8px 0 16px;padding-bottom:20px;color:var(--ink);white-space:nowrap;position:relative;
+  background-image:linear-gradient(90deg,rgba(245,237,225,.18) 50%,transparent 0);background-size:12px 2px;background-repeat:repeat-x;background-position:0 100%}
+.scorecard .scoreline::before,.scorecard .scoreline::after{content:"";position:absolute;bottom:-12px;width:24px;height:24px;border-radius:50%;background:var(--s1)}
+.scorecard .scoreline::before{left:-35px}.scorecard .scoreline::after{right:-35px}
+.scorecard .scoreline .muted{font-size:.24em!important;margin-left:8px;color:var(--acc)!important;font-family:var(--f-body);font-weight:700;letter-spacing:0}
+.scorecard p{font-size:16px;line-height:1.45}
 .sharecard img{border-radius:20px;display:block;width:100%;height:auto}
-.scorecard p{color:var(--cream-ink);font-size:16px;line-height:1.45}
-.scorecard .muted{color:var(--cream-muted)!important}
 
 /* ---- results: rank, stats and words in the house style ---- */
 .donerank{border-radius:16px!important;border-color:color-mix(in srgb,var(--acc) 60%,transparent)!important;background:color-mix(in srgb,var(--acc) 8%,var(--s1))}
@@ -7977,35 +7974,38 @@ function maybeDailyPop(){ try{ if(!DAILY_POP || app.view!=="home" || $("#howto")
 function lowEnd(){ if(!FEAT.lowend) return false; try{ const m=navigator.deviceMemory, c=navigator.hardwareConcurrency; return (m && m<=2) || (c && c<=2) || LS.get("sq-lowend")===1; }catch(e){ return false; } }
 /* a picture of your result to share: draws a card on a canvas, so it looks good in any chat */
 async function shareCard(kind, r){ try{ await Promise.all([document.fonts.load('800 80px "Dougle Display"'), document.fonts.load('600 30px "Inter"')]); }catch(e){}
-  /* the result as a printed scorecard: cream card on the warm dark table, masthead, big score, the day's squares */
+  /* the result as a lit ticket on the warm dark table: masthead, big score, the day's squares, tear line with notches */
   const W=1080, H=1080, c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d"), D_="\"Dougle Display\", \"Inter Display\", \"Inter\", system-ui, sans-serif", B_="\"Inter\", system-ui, sans-serif", F=(w,s,f)=>`${w} ${s}px ${f||D_}`;
   const rr=(x,y,w,h,r)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
-  const INK="#1E1712", MUT="#6F6257", CREAM="#F4ECDF", ORG="#FF8A4C";
+  const INK="#F5EDE1", MUT="#A8998A", ORG="#FF8A4C";
   g.fillStyle="#120F0D"; g.fillRect(0,0,W,H);
   const glow=g.createRadialGradient(W/2,H*.55,60,W/2,H*.55,620); glow.addColorStop(0,"rgba(255,138,76,.32)"); glow.addColorStop(1,"rgba(255,138,76,0)"); g.fillStyle=glow; g.fillRect(0,0,W,H);
   const cx=70, cy=56, cw=W-140, ch=H-200;
-  g.save(); g.shadowColor="rgba(0,0,0,.5)"; g.shadowBlur=60; g.shadowOffsetY=24; rr(cx,cy,cw,ch,44); g.fillStyle=CREAM; g.fill(); g.restore();
+  g.save(); g.shadowColor="rgba(0,0,0,.5)"; g.shadowBlur=60; g.shadowOffsetY=24; rr(cx,cy,cw,ch,44); const cg=g.createLinearGradient(0,cy,0,cy+ch); cg.addColorStop(0,"#2A201A"); cg.addColorStop(1,"#1C1612"); g.fillStyle=cg; g.fill(); g.restore();
+  g.save(); rr(cx,cy,cw,ch,44); g.clip(); const hl=g.createRadialGradient(cx,cy,10,cx,cy,700); hl.addColorStop(0,"rgba(255,138,76,.30)"); hl.addColorStop(1,"rgba(255,138,76,0)"); g.fillStyle=hl; g.fillRect(cx,cy,cw,ch);
+  g.strokeStyle="rgba(255,138,76,.10)"; g.lineWidth=10; [120,88,56].forEach(r=>{ g.beginPath(); g.arc(cx+cw-60,cy+70,r,0,Math.PI*2); g.stroke(); }); g.restore();
+  g.save(); rr(cx,cy,cw,ch,44); g.strokeStyle="rgba(255,170,120,.30)"; g.lineWidth=3; g.stroke(); g.restore();
   /* ticket notches + tear line */
   const ty=cy+ch-150; g.fillStyle="#120F0D"; g.beginPath(); g.arc(cx,ty,26,0,Math.PI*2); g.fill(); g.beginPath(); g.arc(cx+cw,ty,26,0,Math.PI*2); g.fill();
-  g.strokeStyle="rgba(30,23,18,.25)"; g.lineWidth=4; g.setLineDash([14,12]); g.beginPath(); g.moveTo(cx+44,ty); g.lineTo(cx+cw-44,ty); g.stroke(); g.setLineDash([]);
+  g.strokeStyle="rgba(245,237,225,.22)"; g.lineWidth=4; g.setLineDash([14,12]); g.beginPath(); g.moveTo(cx+44,ty); g.lineTo(cx+cw-44,ty); g.stroke(); g.setLineDash([]);
   g.textAlign="center"; g.textBaseline="alphabetic";
   g.fillStyle=INK; g.font=F(800,76); g.fillText("The Daily Dougle",W/2,cy+112);
-  g.strokeStyle="rgba(30,23,18,.55)"; g.lineWidth=3; g.beginPath(); g.moveTo(cx+60,cy+142); g.lineTo(cx+cw-60,cy+142); g.moveTo(cx+60,cy+150); g.lineTo(cx+cw-60,cy+150); g.stroke(); g.lineWidth=2; g.beginPath(); g.moveTo(cx+60,cy+196); g.lineTo(cx+cw-60,cy+196); g.stroke();
-  const dd=advDoor(kind==="g"?DG.key:D.key); g.fillStyle=INK; g.font=F(700,26,B_); 
+  g.strokeStyle="rgba(245,237,225,.18)"; g.lineWidth=2; g.beginPath(); g.moveTo(cx+60,cy+146); g.lineTo(cx+cw-60,cy+146); g.stroke(); g.lineWidth=2; g.beginPath(); g.moveTo(cx+60,cy+196); g.lineTo(cx+cw-60,cy+196); g.stroke();
+  const dd=advDoor(kind==="g"?DG.key:D.key); g.fillStyle=MUT; g.font=F(700,26,B_); 
   const dl=(new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+" · "+(kind==="g"?"Word Grid":dd?"Door "+dd:"The Quiz")).toUpperCase(); g.save(); if("letterSpacing" in g) g.letterSpacing="4px"; g.fillText(dl,W/2,cy+182); g.restore();
-  g.fillStyle=INK; g.font=F(800,210); g.fillText(Number(r.score).toLocaleString("en-GB"),W/2,cy+400); g.fillStyle=MUT; g.font=F(600,34,B_); g.fillText(kind==="g"?"points":"points",W/2,cy+448);
-  const cols={3:"#2FB36B",2:"#F2B84B",1:ORG,0:"#E1D5C2"};
+  g.fillStyle=INK; g.font=F(800,210); g.fillText(Number(r.score).toLocaleString("en-GB"),W/2,cy+400); g.fillStyle=ORG; g.font=F(700,34,B_); g.fillText("points",W/2,cy+448);
+  const cols={3:"#2FB36B",2:"#F2B84B",1:ORG,0:"#3A2F27"};
   if(kind!=="g"){ const T=(r.pts||[]).map((p,i)=>r.pmax?tier(p,r.pmax[i]):p), n=T.length||15, per=Math.min(15,n), sz=Math.min(50,Math.floor((cw-140-(per-1)*10)/per)), gap=10, x0=W/2-(per*sz+(per-1)*gap)/2, y=cy+500;
     for(let i=0;i<n;i++){ rr(x0+i*(sz+gap),y,sz,sz,12); g.fillStyle=cols[T[i]||0]; g.fill(); }
     const good=T.filter(t=>t===3).length; g.fillStyle=MUT; g.font=F(600,30,B_); g.fillText(`${good} of ${n} spot on`,W/2,y+sz+52);
   } else { const by={}; for(const w of (r.words||[])) by[w.length]=(by[w.length]||0)+1; const L=Object.keys(by).map(Number).sort((a,b)=>b-a).slice(0,4);
     if(!L.length){ g.fillStyle=MUT; g.font=F(600,34,B_); g.fillText("No words this time!",W/2,cy+560); }
     else { const items=L.map(n=>`${by[n]} × ${n}-letter`); g.font=F(700,32,B_); const ws=items.map(t=>g.measureText(t).width+44), tot=ws.reduce((a,b)=>a+b,0)+(items.length-1)*14; let x=W/2-tot/2;
-      items.forEach((t,i)=>{ rr(x,cy+500,ws[i],62,31); g.fillStyle=i===0?ORG:"#E7DCCB"; g.fill(); g.fillStyle=INK; g.fillText(t,x+ws[i]/2,cy+542); x+=ws[i]+14; });
+      items.forEach((t,i)=>{ rr(x,cy+500,ws[i],62,31); g.fillStyle=i===0?ORG:"#3A2F27"; g.fill(); g.fillStyle=i===0?"#140C06":INK; g.fillText(t,x+ws[i]/2,cy+542); x+=ws[i]+14; });
       g.fillStyle=MUT; g.font=F(600,30,B_); g.fillText(`${r.n} word${r.n===1?"":"s"} found`,W/2,cy+614); } }
   const chips=[]; const st=kind==="g"?(()=>{ try{ const x=statsOf("dg"); return x?x.cur:0; }catch(e){ return 0; } })():calcStreak(); if(st>1) chips.push(`🔥 ${st}-day streak`); const rk=kind==="g"?DG.rank:D.rank; if(rk) chips.push(`🏆 ${ORD(rk[0])} of ${rk[1]}${rk[1]>=100?"+":""} today`);
   g.fillStyle=INK; g.font=F(800,48); g.fillText(chips.length?chips.join("   "):"Can you beat me?",W/2,ty+92);
-  g.fillStyle="#F4ECDF"; g.font=F(800,46); g.fillText(chips.length?"Can you beat me?":"",W/2,H-82); g.fillStyle=ORG; g.font=F(700,40,B_); g.fillText(SITE_URL.replace(/^https?:\/\//,"")+(kind==="g"?"/grid":"/daily"),W/2,H-(chips.length?32:60));
+  g.fillStyle=INK; g.font=F(800,46); g.fillText(chips.length?"Can you beat me?":"",W/2,H-82); g.fillStyle=ORG; g.font=F(700,40,B_); g.fillText(SITE_URL.replace(/^https?:\/\//,"")+(kind==="g"?"/grid":"/daily"),W/2,H-(chips.length?32:60));
   return new Promise(res=>c.toBlob(b=>res(b),"image/png")); }
 async function shareResult(kind){ const r=kind==="g"?(DG.result||{score:0,n:0,words:[]}):(D.result||{score:0,pts:[]}), txt=kind==="g"?gridShareText(r):shareText(r);
   if(canNativeShare()){ try{ const b=await shareCard(kind,r), f=b&&new File([b],kind==="g"?"daily-dougle-word-grid.png":"daily-dougle-quiz.png",{type:"image/png"});
