@@ -53,11 +53,23 @@ const FIXES = [
   { id: "new-set-2026-11-20", day: "2026-11-20", kind: "dqresetall" } /* today's daily swapped for a new set: everyone's go on the old set (Tom and Lizzie included) is wiped */,
   { id: "easier-set-2026-11-20", day: "2026-11-20", kind: "dqresetall" }, /* and again for the easier replacement set */
   { id: "mix-set-2026-11-20", day: "2026-11-20", kind: "dqresetall" },
-  { id: "easier-mix-2026-11-23", day: "2026-11-23", kind: "dqresetall" } /* 23 Nov: everyone's go wiped for the easier 3/4/3 set */ /* and again for the 2 easy / 5 medium / 3 hard set */
+  { id: "easier-mix-2026-11-23", day: "2026-11-23", kind: "dqresetall" },
+  { id: "new-set-and-grid-2026-12-04", day: "2026-12-04", kind: "dayresetall" } /* 4 Dec: new quiz (old one gave answers away) and an easier grid: every go at both is wiped so everyone can play again */ /* 23 Nov: everyone's go wiped for the easier 3/4/3 set */ /* and again for the 2 easy / 5 medium / 3 hard set */
 ];
 ready.then(() => {
   for (const f of FIXES) {
     const mark = "fix/" + f.id; if (store[mark]) continue;
+    if (f.kind === "dayresetall") { /* wipe every go at one day's quiz AND grid: scores, saved questions, guest limits and account records */
+      let n = 0, u = 0;
+      for (const sk of Object.keys(store)) if (new RegExp("^(dq\\d*|dg\\d*)/" + f.day + "(/scores/[^/]+)?$").test(sk) || sk.startsWith("gcap/" + f.day + "/")) { delete store[sk]; gone.add(sk); dirty.delete(sk); n++; }
+      for (const k of Object.keys(store)) if (/^users\/[^/]+$/.test(k) && store[k] && ((store[k].dq && store[k].dq[f.day]) || (store[k].dg && store[k].dg[f.day]))) {
+        const p = Object.assign({}, store[k]);
+        if (p.dq) { p.dq = Object.assign({}, p.dq); delete p.dq[f.day]; }
+        if (p.dg) { p.dg = Object.assign({}, p.dg); delete p.dg[f.day]; }
+        p.dqr = Object.assign({}, p.dqr || {}, { [f.day]: Date.now() }); store[k] = p; save(k); u++; }
+      store[mark] = { at: Date.now(), day: f.day, items: n, users: u }; save(mark);
+      console.log(`Fix ${f.id}: ${f.day} quiz and grid wiped (${n} items, ${u} accounts)`); continue;
+    }
     if (f.kind === "dqresetall") { /* wipe every go at one day's daily quiz, plus any saved copy of its questions */
       let n = 0, u = 0;
       for (const sk of Object.keys(store)) if (new RegExp("^dq\\d*/" + f.day + "(/scores/[^/]+)?$").test(sk)) { delete store[sk]; gone.add(sk); dirty.delete(sk); n++; }

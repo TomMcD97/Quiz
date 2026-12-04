@@ -7970,6 +7970,12 @@ const DQ_RV=5; const dqValid=(d,a)=>{ const n=DQ_REDO[d]; if(!n||!a) return true
 const DQP_LS="sq-dqp-"; /* catch-up goes at missed advent doors: kept apart, never posted */
 const dLS=()=>(D.practice?DQP_LS:DQ_LS)+D.key;
 const DQ_LS="sq-dq12-", DG_LS="sq-grid2-", DQ_DB="dq12", DG_DB="dg2", DQ_RESET_DAY="2026-11-19"; /* 16 Nov 2026: fresh keys for the new 15-question daily */ /* daily questions replaced on 14 Nov 2026 */ /* fresh keys: the daily quiz and grid were reset on 14 Nov 2026 */
+/* days whose quiz and grid were swapped after people had played: a go saved on this phone before the swap is cleared
+   (once per phone), so everyone can play the new set. The server wipes the same day's scores and profiles. */
+const DAY_RESETS={"2026-12-04":Date.UTC(2026,11,4,0,30)};
+(function(){ for(const [d,t] of Object.entries(DAY_RESETS)){ const mk="sq-dayreset-"+d+"-"+t; if(LS.get(mk)) continue;
+  for(const pre of [DQ_LS, DG_LS]){ const r=LS.get(pre+d); if(r && (r.at||0)<t){ try{ localStorage.removeItem(pre+d); }catch(e){} } }
+  LS.set(mk,1); } })();
 for(const d in DQ_REDO){ const a=LS.get(DQ_LS+d); if(a && !dqValid(d,a)){ try{ localStorage.removeItem(DQ_LS+d); }catch(e){} } }
 function calcStreak(){ let n=0; const d=new Date(); for(let i=0;i<400;i++){ const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); if(LS.get(DQ_LS+k)||DQ_OLD.some(p=>LS.get(p+k))||(app.acct&&app.acct.dq&&app.acct.dq[k]&&!app.acct.dq[k].guest)) n++; else if(i>0) break; d.setDate(d.getDate()-1); } return n; }
 
@@ -10632,7 +10638,17 @@ function subscribeLB(col, sel, lim, title){
 /* ---------------- daily word grid: one grid for everyone each day, 60 seconds ---------------- */
 const DG={ key:null, grid:null, phase:"loading", end:0, result:null, all:null };
 const DG_SECS=60;
+/* from 4 Dec 2026 the daily grid is picked to be friendlier: no Qu, and of 40 shuffles the one closest to about 135 findable
+   words (old grids had 70–120), favouring plenty of 4–6 letter words, so more people get a good score */
+const GRID_EASY_FROM="2026-12-04";
+function dailyGridEasy(key){ let best=null, bestS=-1;
+  for(let k=0;k<40;k++){ const rnd=mulberry(hashStr("grid2-"+key+"-"+k)); const g=shuffle(DICE.slice(), rnd).map(d=>{ const c=d[Math.floor(rnd()*6)]; return c==="Q"?"Qu":c; });
+    if(g.includes("Qu")) continue; const ws=solveGrid(g), n=ws.length, mid=ws.filter(w=>w.length>=4&&w.length<=6).length;
+    const sc=(n>=115&&n<=165?1000:0)-Math.abs(n-135)+mid*0.5; /* a good handful more words than before (about 135, was about 70–120), not a giveaway */
+    if(sc>bestS){ best=g; bestS=sc; } }
+  return best; }
 function dailyGridFor(key){
+  if(DICT && String(key)>=GRID_EASY_FROM){ const g=dailyGridEasy(key); if(g) return g; }
   let best=null, bestN=-1;
   for(let k=0;k<12;k++){ const rnd=mulberry(hashStr("grid-"+key+"-"+k)); const g=shuffle(DICE.slice(), rnd).map(d=>{ const c=d[Math.floor(rnd()*6)]; return c==="Q"?"Qu":c; });
     const n=DICT?solveGrid(g).length:0; if(!DICT) return g; if(n>=70) return g; if(n>bestN){ best=g; bestN=n; } }
