@@ -1057,6 +1057,7 @@ button.opt:hover:not(:disabled),.opts button.opt:hover:not(:disabled){background
 .dc-mast .dc-title{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,7.4vw,38px);line-height:1.05;letter-spacing:-.015em;padding-bottom:8px;text-wrap:balance}
 .dc-mast .dc-date{width:100%;border-top:3px double var(--line);border-bottom:1px solid var(--line);padding:5px 0;font-family:var(--f-mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .dc-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dc-tile.dc-pl{grid-column:1/-1}.dc-tile.dc-pl .row{flex-direction:row;align-items:center;flex-wrap:wrap}.dc-tile.dc-pl .row .btn{flex:0 0 auto}
 .dc-tile{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .dc-tile>b{font-size:16px}.dc-tile>small{font-size:12px;color:var(--muted);line-height:1.3}
 .dc-tile>div[id]{margin-top:auto}.dc-tile .row{flex-direction:column;align-items:stretch;gap:6px;margin-top:6px}
@@ -7988,7 +7989,7 @@ function lbTabHTML(){ const what=app.lbWhat==="g"?"g":"q", Ls=FEAT.leagues?myLea
     ${lgCode?`<div class="row lbt-lgact"><button class="btn small" data-act="lgshare" data-code="${esc(lgCode)}" data-name="${esc(N[lgCode]||lgCode)}">Invite to this league</button><button class="btn ghost small" data-act="lgleave" data-code="${esc(lgCode)}">Leave</button><span class="muted" style="font-size:12px">Code ${esc(lgCode)}</span></div>`:""}
     ${FEAT.leagues?`<details class="lbt-lg"${Ls.length?"":" open"}><summary>${Ls.length?"Create or join another league":"Play against your friends: create or join a league"}</summary>${Ls.length?"":`<p class="muted" style="font-size:13px;margin:8px 0">Make a league for your friends, family or office and see who wins the Daily Dougle, today and every week.</p>`}${form}</details>`:""}
   </section>`; }
-async function scoresOf(kind, day){ const db=kind==="g"?DG_DB:DQ_DB; if(!app.db) return []; try{ const snap=await app.db.collection(`${db}/${day}/scores`).orderBy("score","desc").limit(100).get(); return snap.docs.map(d=>({id:d.id, ...(d.data()||{})})).filter(r=>!resetStale(day,r)); }catch(e){ return []; } }
+async function scoresOf(kind, day){ const db=kind==="g"?DG_DB:kind==="pl"?PL_DB:DQ_DB; if(!app.db) return []; try{ const snap=await app.db.collection(`${db}/${day}/scores`).orderBy("score","desc").limit(100).get(); return snap.docs.map(d=>({id:d.id, ...(d.data()||{})})).filter(r=>!resetStale(day,r)); }catch(e){ return []; } }
 /* leaderboard names: rude ones show as "Player", and anyone can flag a name (three flags hide it for everyone) */
 const lbNick=n=>{ const v=String(n||"Player").slice(0,18); return badName(v)?"Player":v; };
 const repFlag=(id,nick)=>(!window.SQ_STANDALONE||id===myScoreId())?"":`<button type="button" class="rep-flag" data-act="repname" data-uid="${esc(id)}" data-n="${esc(lbNick(nick))}" aria-label="Report the name ${esc(lbNick(nick))}" title="Report this name">⚑</button>`;
@@ -8035,19 +8036,19 @@ async function loadLBTab(){ const el=$("#lbmain"); if(!el) return; const what=ap
 /* results screen: where you finished today, with a jump to the leaderboards */
 /* where you came on today's word grid, for the share card */
 async function gridRankFill(){ if(!app.db || !DG.key) return; try{ await new Promise(r=>setTimeout(r,1200)); const L=await scoresOf("g", DG.key), i=L.findIndex(r=>r.id===myScoreId()); const el=$("#gridrank"); if(i>=0){ const first=!DG.rank; DG.rank=[i+1,L.length]; if(first) showShareCard("g"); if(el) el.innerHTML=miniBoardHTML(L, i, "g"); } else if(el) el.innerHTML=`<button type="button" class="dc-go" data-act="golb">See today's leaderboard →</button>`; }catch(e){} }
-async function fillDoneRank(){ const el=$("#donerank"); if(!el || !app.db) return; await new Promise(r=>setTimeout(r,1500)); const L=await scoresOf("q", todayKey()); const e2=$("#donerank"); if(!e2) return;
+async function fillDoneRank(){ const el=$("#donerank"); if(!el || !app.db) return; await new Promise(r=>setTimeout(r,1500)); const L=plOn()?await scoresOf("pl", D.key):await scoresOf("q", todayKey()); const e2=$("#donerank"); if(!e2) return;
   const i=L.findIndex(r=>r.id===myScoreId());
   if(i<0 && D.result && guestDone(D.result)){ /* a guest's second go on this phone: show where it would have landed */
     const would=L.filter(r=>(r.score||0)>D.result.score).length+1;
     { const c=e2.parentNode&&e2.parentNode.querySelector('.acct-cta'); if(c) c.remove(); }
     e2.innerHTML=`<div class="dr-in"><span>That would put you <b>${ORD(would)}</b> of ${L.length+1} today${would===1?" 🥇":would<=3?" 🏅":""}. Log in so tomorrow's score counts.</span><button type="button" class="dc-go" data-act="acct">Log in →</button></div>`; return; }
-  if(i<0){ e2.innerHTML=`<button type="button" class="dc-go" data-act="golb">See today's leaderboard →</button>`; return; }
-  D.rank=[i+1,L.length]; showShareCard("q"); e2.innerHTML=miniBoardHTML(L, i, "q"); }
+  if(i<0){ e2.innerHTML=plOn()?"":`<button type="button" class="dc-go" data-act="golb">See today's leaderboard →</button>`; return; }
+  D.rank=[i+1,L.length]; if(!plOn()) showShareCard("q"); else { const t=$("#sharetxt"); if(t) t.textContent=plShareText(D.result||{score:0,pts:[]}); } e2.innerHTML=miniBoardHTML(L, i, plOn()?"pl":"q"); }
 /* a small leaderboard on the results screen: the top 3, then the person just above you and you, your row lit */
 function miniBoardHTML(L, i, kind){ const row=(r,k)=>`<li class="mb-r${k===i?" me":""}"><span class="mb-n">${k+1}</span><span class="mb-nm">${esc(String(r.nick||"Player"))}${k===i?" <em>you</em>":""}</span><b class="mb-s num">${Number(r.score||0).toLocaleString("en-GB")}</b></li>`;
   const idx=[...new Set([0,1,2, i-1, i].filter(k=>k>=0 && k<L.length))].sort((a,b)=>a-b); let h="", prev=-1;
   for(const k of idx){ if(prev>=0 && k>prev+1) h+=`<li class="mb-gap" aria-hidden="true">···</li>`; h+=row(L[k],k); prev=k; }
-  return `<div class="mb"><div class="mb-h"><span>You're <b>${ORD(i+1)}</b> of ${L.length}${L.length>=100?"+":""} today${i===0?" 🥇":i<3?" 🏅":""}</span><button type="button" class="dc-go" data-act="golb">Full leaderboard →</button></div><ol class="mb-l">${h}</ol></div>`; }
+  return `<div class="mb"><div class="mb-h"><span>You're <b>${ORD(i+1)}</b> of ${L.length}${L.length>=100?"+":""} ${kind==="pl"?"this week":"today"}${i===0?" 🥇":i<3?" 🏅":""}</span>${kind==="pl"?"":`<button type="button" class="dc-go" data-act="golb">Full leaderboard →</button>`}</div><ol class="mb-l">${h}</ol></div>`; }
 /* the teaser line on the Daily tab: who's top today, and where you are */
 /* the home tiles say where you placed today, as soon as the boards load */
 async function fillHomePlaces(){ if(!app.db) return; for(const [kind,id] of [["q","#dqplace"],["g","#dgplace"]]){ const el=$(id); if(!el || !lbPlayed(kind)) continue;
@@ -8120,7 +8121,7 @@ async function shareCard(kind, r){ try{ await Promise.all([document.fonts.load('
   g.fillStyle=INK; g.font=F(800,48); g.fillText(chips.length?chips.join("   "):"Can you beat me?",W/2,ty+92);
   g.fillStyle=INK; g.font=F(800,46); g.fillText(chips.length?"Can you beat me?":"",W/2,H-82); g.fillStyle=ORG; g.font=F(700,40,B_); g.fillText(SITE_URL.replace(/^https?:\/\//,"")+(kind==="g"?"/grid":"/daily"),W/2,H-(chips.length?32:60));
   return new Promise(res=>c.toBlob(b=>res(b),"image/png")); }
-async function shareResult(kind){ const r=kind==="g"?(DG.result||{score:0,n:0,words:[]}):(D.result||{score:0,pts:[]}), txt=kind==="g"?gridShareText(r):shareText(r);
+async function shareResult(kind){ const r=kind==="g"?(DG.result||{score:0,n:0,words:[]}):(D.result||{score:0,pts:[]}), txt=kind==="g"?gridShareText(r):plOn()?plShareText(r):shareText(r);
   if(canNativeShare()){ try{ const b=await shareCard(kind,r), f=b&&new File([b],kind==="g"?"daily-dougle-word-grid.png":"daily-dougle-quiz.png",{type:"image/png"});
       if(f && navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], text:txt}); return; } }catch(e){ if(e && e.name==="AbortError") return; } }
   shareOrCopy(txt); }
@@ -8154,6 +8155,7 @@ function homeDailyHTML(tabs){ return `
       <div class="dc-tiles">
         <div class="dc-tile"><b>The Quiz</b><small>15 questions · 3 min</small><div id="dailyinfo"></div></div>
         <div class="dc-tile"><b>The Word Grid</b><small>60 seconds · words</small><div id="gridinfo"></div></div>
+        <div class="dc-tile dc-pl"><b>⚽ The Weekly Premier League Quiz</b><small>10 questions · new every Saturday</small><div id="plinfo"></div></div>
       </div>
       ${advBarHTML()}
       ${tabs?`<div class="dc-teaser" id="dcteaser"></div>`:`      <div class="dc-lb"><button type="button" class="bigtog dc-lbtog" data-act="dclbshow" aria-pressed="${!LS.get("sq-dclb-off")}"><span class="sw" aria-hidden="true"></span>Show leaderboard</button><div class="dc-lbin"${LS.get("sq-dclb-off")?" hidden":""}>${dcTabsHTML()}<div id="homelb"${dcT()!=="q"?" hidden":""}></div><div id="homegridlb"${dcT()!=="g"?" hidden":""}></div><div id="homeweek"${dcT()!=="w"?" hidden":""}></div><div id="homeleague"${dcT()!=="l"?" hidden":""}></div></div></div>`}
@@ -8205,13 +8207,97 @@ async function loadHomeDaily(){
   const gi=$("#gridinfo"); if(gi){ const g=LS.get(DG_LS+key);
     gi.innerHTML = (g ? `<div class="row"><div class="scoreline num">${Number(g.score||0).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><div class="muted dc-place" id="dgplace">${g.n} word${g.n===1?"":"s"} found</div></div><div class="row"><button class="btn" data-act="dgrid">See results</button></div>` : `<div class="row"><button class="btn spot" data-act="dgrid">Play</button></div>`);
     if(app.db) subscribeLB(`${DG_DB}/${key}/scores`, "#homegridlb", 10, "Today's grid leaderboard"); }
+  loadHomePL();
 }
+async function loadHomePL(){ const el=$("#plinfo"); if(!el) return; const key=plKey(), mine=LS.get(PL_LS+key);
+  if(app.db && app._plChecked!==key+"|"+myScoreId() && !mine){ app._plChecked=key+"|"+myScoreId(); app.db.doc(`${PL_DB}/${key}/scores/${myScoreId()}`).get().then(q=>{ if(q && q.exists && !LS.get(PL_LS+key)){ const d=q.data()||{}; LS.set(PL_LS+key,{score:Number(d.score)||0, pts:d.pts||[], max:d.max||null, posted:1, at:d.at||Date.now()}); if(app.view==="home") loadHomePL(); } }).catch(()=>{}); }
+  if(mine && mine.inProgress) el.innerHTML=`<div class="row"><button class="btn spot" data-act="plquiz">Continue quiz</button><span class="muted">You're part-way through this week's set.</span></div>`;
+  else if(mine) el.innerHTML=`<div class="row"><div class="scoreline num">${Number(mine.score||0).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><span class="muted dc-place" id="plplace">Played this week</span><button class="btn" data-act="plquiz">See results</button></div>`;
+  else el.innerHTML=`<div class="row"><button class="btn spot" data-act="plquiz">Play</button><span class="muted" id="plplace"></span></div>`;
+  if(!app.db) return; const L=await scoresOf("pl", key), pl=$("#plplace"); if(!pl) return;
+  const i=L.findIndex(r=>r.id===myScoreId()); if(i>=0) pl.textContent=`${ORD(i+1)} of ${L.length} this week`; else if(!mine) pl.textContent=L.length?`${L.length} played · top score ${Number(L[0].score||0).toLocaleString("en-GB")}`:"Be the first to play this week"; }
 const DQ_SALT=131; const DAY0=Math.floor(Date.UTC(2026,10,19)/864e5)+DQ_SALT; /* 19 Nov 2026: fresh daily pack starts today */ /* -1: the 16 Nov afternoon reset moves every pool on one step */ /* 16 Nov 2026: start of the current daily pack order */ /* moves every pool's daily position on, so a reset gives a completely fresh set */
 var DQ_OLD=["sq-dq11-","sq-dq10-","sq-dq9-","sq-dq8-","sq-dq7-","sq-dq6-","sq-dq5-","sq-dq4-","sq-dq3-","sq-dq2-","sq-daily-"];
 const DQ_REDO={"2026-11-20":1,"2026-11-23":5}; /* 23 Nov 2026: easier set swapped in; goes need rv>=5 */
 const DQ_RV=5; const dqValid=(d,a)=>{ const n=DQ_REDO[d]; if(!n||!a) return true; return n===1?!!a.r4:(+a.rv||0)>=n; }; /* 20 Nov 2026: today's daily swapped for an easier new set; goes on the earlier sets are wiped (r3 marks a go on the current set) */
 const DQP_LS="sq-dqp-"; /* catch-up goes at missed advent doors: kept apart, never posted */
-const dLS=()=>(D.practice?DQP_LS:DQ_LS)+D.key;
+/* ---------------- The Weekly Premier League quiz: 10 questions, new every Saturday at 6am ---------------- */
+const PL_LS="sq-pl1-", PL_DB="pl1", PL_FROM="2026-12-05";
+function plKey(d){ d=new Date((d?+d:Date.now())-6*3600e3); /* the week turns over at 6am on Saturday */ while(d.getDay()!==6) d.setDate(d.getDate()-1); return "w"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+const plNum=key=>Math.max(0, Math.round((Date.UTC(+key.slice(1,5), +key.slice(6,8)-1, +key.slice(9,11)) - Date.UTC(2026,11,5))/6048e5));
+/* each week: [type, ...]. gk: question, right answer, 3 wrong. pin: player, country, lat, lng. est: question, answer, unit. rank: season, top four in order, their points */
+const PL_WEEKS=[
+ [["gk","Who scored the first ever Premier League goal, in August 1992?","Brian Deane","Alan Shearer","Eric Cantona","Teddy Sheringham"],
+  ["gk","Which club won the Premier League in 1994/95?","Blackburn Rovers","Newcastle United","Manchester United","Nottingham Forest"],
+  ["pin","Yaya Touré","Ivory Coast",7.6,-5.5],
+  ["est","How many Premier League goals did Alan Shearer score?",260,"goals"],
+  ["gk","Who managed Leicester to the 2015/16 title?","Claudio Ranieri","Nigel Pearson","Brendan Rodgers","Craig Shakespeare"],
+  ["rank","2003/04",["Arsenal","Chelsea","Manchester United","Liverpool"],[90,79,75,60]],
+  ["gk","Which club plays home games at Craven Cottage?","Fulham","Brentford","QPR","Crystal Palace"],
+  ["pin","Son Heung-min","South Korea",36.4,127.8],
+  ["est","How many Premier League assists did Ryan Giggs make?",162,"assists"],
+  ["gk","Sergio Agüero's last-minute title winner in May 2012 came against which club?","QPR","Sunderland","Newcastle United","Stoke City"]],
+ [["gk","Who scored the fastest goal in Premier League history, after 7.69 seconds?","Shane Long","Ledley King","Alan Shearer","Christian Eriksen"],
+  ["gk","Which club is nicknamed the Cherries?","Bournemouth","Brentford","Burnley","Sheffield United"],
+  ["pin","Jay-Jay Okocha","Nigeria",9.6,8.1],
+  ["est","How many points did Derby County finish with in 2007/08?",11,"points"],
+  ["gk","Which goalkeeper scored a headed winner at West Brom in May 2021?","Alisson Becker","Ederson","David de Gea","Jordan Pickford"],
+  ["rank","2015/16",["Leicester City","Arsenal","Tottenham Hotspur","Manchester City"],[81,71,70,66]],
+  ["gk","Which manager has won the most Premier League titles?","Sir Alex Ferguson","Pep Guardiola","Arsène Wenger","José Mourinho"],
+  ["pin","Erling Haaland","Norway",61.5,9],
+  ["est","How many Premier League games did Gareth Barry play, the all-time record?",653,"games"],
+  ["gk","Which club did Jamie Vardy join Leicester from in 2012?","Fleetwood Town","Stocksbridge Park Steels","FC Halifax Town","Burton Albion"]],
+ [["gk","Who has won the most Premier League titles as a player?","Ryan Giggs","Paul Scholes","Gary Neville","John Terry"],
+  ["gk","Which club plays home games at the City Ground?","Nottingham Forest","Leicester City","Derby County","Sheffield United"],
+  ["pin","Luis Suárez","Uruguay",-32.8,-56],
+  ["est","How many Premier League goals did Erling Haaland score in 2022/23?",36,"goals"],
+  ["gk","Which club were the first to reach 100 points in a Premier League season?","Manchester City","Liverpool","Chelsea","Arsenal"],
+  ["rank","2018/19",["Manchester City","Liverpool","Chelsea","Tottenham Hotspur"],[98,97,72,71]],
+  ["gk","Which club did Thierry Henry join Arsenal from in 1999?","Juventus","Monaco","Barcelona","Inter Milan"],
+  ["pin","Sadio Mané","Senegal",14.5,-14.5],
+  ["est","What's the most red cards one player has had in the Premier League?",8,"red cards"],
+  ["gk","Who set a new Premier League record for assists in a season in 2025/26?","Bruno Fernandes","Mohamed Salah","Bukayo Saka","Cole Palmer"]],
+ [["gk","Which was the first club to be relegated from the Premier League after winning it?","Blackburn Rovers","Leeds United","Leicester City","Aston Villa"],
+  ["gk","Which club is nicknamed the Seagulls?","Brighton","Southampton","Swansea City","Hull City"],
+  ["pin","Riyad Mahrez","Algeria",28,2.6],
+  ["est","How many Premier League goals did Wayne Rooney score?",208,"goals"],
+  ["gk","Manchester City signed Jack Grealish for £100m in 2021 from which club?","Aston Villa","Leicester City","West Ham United","Everton"],
+  ["rank","2004/05",["Chelsea","Arsenal","Manchester United","Everton"],[95,83,77,61]],
+  ["gk","Who managed Arsenal for 22 years until 2018?","Arsène Wenger","George Graham","Unai Emery","Bruce Rioch"],
+  ["pin","Moisés Caicedo","Ecuador",-1.5,-78.4],
+  ["est","How many Premier League clean sheets did Petr Čech keep, the all-time record?",202,"clean sheets"],
+  ["gk","Which club plays home games at the Gtech Community Stadium?","Brentford","Fulham","QPR","Watford"]],
+ [["gk","Who scored the fastest hat-trick in Premier League history, in 2 minutes 56 seconds?","Sadio Mané","Robbie Fowler","Sergio Agüero","Jermain Defoe"],
+  ["gk","Which club plays home games at Selhurst Park?","Crystal Palace","Fulham","Brentford","West Ham United"],
+  ["pin","Kevin De Bruyne","Belgium",50.6,4.6],
+  ["est","How many Premier League goals did Thierry Henry score?",175,"goals"],
+  ["gk","Who won the first Premier League title, in 1992/93?","Manchester United","Aston Villa","Blackburn Rovers","Norwich City"],
+  ["rank","2013/14",["Manchester City","Liverpool","Chelsea","Arsenal"],[86,84,82,79]],
+  ["gk","Who captained Liverpool to the 2019/20 title?","Jordan Henderson","Virgil van Dijk","James Milner","Mohamed Salah"],
+  ["pin","Dimitar Berbatov","Bulgaria",42.7,25.3],
+  ["est","In 2015, Jamie Vardy scored in how many Premier League games in a row, a record?",11,"games"],
+  ["gk","Which ground is known as the Theatre of Dreams?","Old Trafford","Anfield","Etihad Stadium","Stamford Bridge"]],
+ [["gk","Who won the Golden Boot in Leicester's title season, 2015/16?","Harry Kane","Jamie Vardy","Sergio Agüero","Romelu Lukaku"],
+  ["gk","Which club is nicknamed the Toffees?","Everton","Wolves","Southampton","Burnley"],
+  ["pin","Peter Schmeichel","Denmark",56,9.5],
+  ["est","How many Premier League goals did Manchester City score in 2017/18?",106,"goals"],
+  ["gk","Which club won the 2019/20 title, their first league title in 30 years?","Liverpool","Leicester City","Chelsea","Arsenal"],
+  ["rank","2016/17",["Chelsea","Tottenham Hotspur","Manchester City","Liverpool"],[93,86,78,76]],
+  ["gk","Manchester United signed Cristiano Ronaldo from which club in 2003?","Sporting CP","Benfica","Porto","Real Madrid"],
+  ["pin","Michael Essien","Ghana",7.9,-1],
+  ["est","How many Premier League goals did Frank Lampard score, a record for a midfielder?",177,"goals"],
+  ["gk","Which club plays home games at Molineux?","Wolves","West Brom","Stoke City","Birmingham City"]]
+];
+async function getPL(key){ const rnd=mulberry(hashStr("pl|"+key)), W=PL_WEEKS[plNum(key)%PL_WEEKS.length];
+  return {src:"pl", qs:W.map(x=>{
+    if(x[0]==="gk") return {t:"gk", ...fromBank("gk", x.slice(1), rnd)};
+    if(x[0]==="est") return {t:"est", text:x[1], ans:x[2], unit:x[3]};
+    if(x[0]==="pin") return {t:"ctry", cat:"Pin drop · nationality", text:"Drop a pin on "+x[1]+"'s country", place:x[2], lat:x[3], lng:x[4]};
+    if(x[0]==="rank") return {t:"rank", cat:"Rank it · top four", ...fromBank("rank", ["Rank the top four from the "+x[1]+" season", x[2], x[3].map(p=>p+" pts"), "Champions", "4th place"], rnd)};
+  })}; }
+const plOn=()=>D.mode==="pl";
+function startPL(){ startDaily.pl=true; return startDaily(); }
+const dLS=()=>(plOn()?PL_LS:D.practice?DQP_LS:DQ_LS)+D.key;
 /* stay up to date: phones keep Dougle open in memory for days, so a tab opened yesterday still runs yesterday's code
    (and would build yesterday's quiz). Whenever Dougle comes back on screen, or the date changes, ask the server which
    version is live; if it's newer, reload, but never in the middle of a quiz, a grid or a party game (we wait until they're done). */
@@ -10727,16 +10813,17 @@ Reply with only JSON: {"gk":[{"q":"...","options":["a","b","c","d"],"answer":0}]
 }
 async function startDaily(pkey){
   await Promise.race([userReady, new Promise(r=>setTimeout(r,3000))]);
+  D.mode=startDaily.pl?"pl":null; startDaily.pl=false; if(plOn()) pkey=null;
   D.practice=!!(pkey && advDoor(pkey) && pkey<todayKey()); /* a missed advent door, played just for fun */
   D.fromLink=!!startDaily.land; startDaily.land=false; D.land=!D.practice; /* the short intro for everyone (catch-up doors keep the old one); the name comes at the end */
   D.needName=false;
-  D.key=D.practice?pkey:todayKey(); app.view="daily"; D.phase="loading"; D.result=null; render();
+  D.key=plOn()?plKey():D.practice?pkey:todayKey(); app.view="daily"; D.phase="loading"; D.result=null; render();
   await acctRecheck();
   let prev=LS.get(dLS()), resume=null;
-  if(prev && prev.inProgress){ if(D.key===todayKey() || D.practice){ resume=prev; prev=null; } else prev=await dailyFinishStale(prev); } /* left part-way through today: carry on from the next question */
+  if(prev && prev.inProgress){ if(D.key===todayKey() || D.key===plKey() || D.practice){ resume=prev; prev=null; } else prev=await dailyFinishStale(prev); } /* left part-way through today: carry on from the next question */
   if(prev){ D.phase="done"; D.result=prev; D.needName=!D.practice && !me.nick && !!app.db && !prev.posted && !app.acct; renderDaily(); return; }
   GeoData.load();
-  const r=await getDaily(D.key);
+  const r=plOn()?await getPL(D.key):await getDaily(D.key);
   if(app.view!=="daily") return;
   D.qs=r.qs.slice(0,15); D.src=r.src;
   D.qs.forEach(q=>{ if(q.t==="est") Object.assign(q, estRange(q.ans, q.unit, mulberry(hashStr(D.key+q.text)))); }); D.i=0; D.pts=[]; D.answers=[]; D.secs=[]; D.resume=false;
@@ -10797,6 +10884,7 @@ async function dailyFinishStale(prev){ /* left part-way through: it ends with th
   const pts=(prev.pts||[]).map(x=>x||0), score=pts.reduce((a,b)=>a+b,0);
   const res={score, pts, at:prev.at||Date.now(), acct:prev.acct||null, guest:prev.guest||0, unfinished:1, r4:1, rv:DQ_RV};
   LS.set(dLS(), res);
+  if(plOn()){ await postScore("pl", D.key, res); return res; }
   if(!D.practice){ if(app.acct && res.acct===app.acct.id) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score, fin:1, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{}); await postScore("dq", D.key, res); }
   return res;
 }
@@ -10806,27 +10894,29 @@ async function postScore(kind, key, res){
   const asGuest=ACCT.on && (res.guest || (!res.acct && !app.acct));
   if(ACCT.on && !asGuest && (!app.acct || res.acct!==app.acct.id)) return;
   if(asGuest && !String(me.nick||"").trim()) return; /* guests need a name to go on the board */
-  const path=`${kind==="dq"?DQ_DB:DG_DB}/${key}/scores/${asGuest?guestScoreId():myScoreId()}`;
-  const data = kind==="dq" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now(), ...(advPerfect(key)?{xm:1}:{})} : {nick:me.nick||"Player", score:res.score, n:res.n||0, best:(res.words||[]).slice(0,3), at:res.at||Date.now()};
+  const KDB={dq:DQ_DB, pl:PL_DB}[kind]||DG_DB, KLS={dq:DQ_LS, pl:PL_LS}[kind]||DG_LS;
+  const path=`${KDB}/${key}/scores/${asGuest?guestScoreId():myScoreId()}`;
+  const data = kind==="pl" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now()} : kind==="dq" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now(), ...(advPerfect(key)?{xm:1}:{})} : {nick:me.nick||"Player", score:res.score, n:res.n||0, best:(res.words||[]).slice(0,3), at:res.at||Date.now()};
   if(DAY_RESETS[key]) data.rs=1;
-  try{ await app.db.doc(path).set(data); res.posted=1; LS.set((kind==="dq"?DQ_LS:DG_LS)+key, res); }
-  catch(e){ const L=(kind==="dq"?DQ_LS:DG_LS)+key;
+  try{ await app.db.doc(path).set(data); res.posted=1; LS.set(KLS+key, res); }
+  catch(e){ const L=KLS+key;
     if(e && e.code==="already_played"){ if(asGuest) res.blocked=1; else res.posted=1; LS.set(L, res); } /* a guest's second go on this phone today stays off the board */
     else if(e&&e.code==="invalid_argument") toast("Your score is saved here, but you can't post to the shared leaderboard");
     else { res.postFail=1; LS.set(L, res); toast("Couldn't put your score on the leaderboard just now. It'll try again next time you open Dougle."); try{ ev("post_fail"); }catch(_){} }
-    if(kind==="dq" && app.view==="daily" && D.result===res) renderDaily(); if(kind==="dg" && app.view==="dgrid" && DG.result===res) renderDGrid(); }
+    if((kind==="dq"||kind==="pl") && app.view==="daily" && D.result===res) renderDaily(); if(kind==="dg" && app.view==="dgrid" && DG.result===res) renderDGrid(); }
 }
-async function fillLandTop(kind){ const el=$("#landtop"); if(!el || !app.db) return; const L=await scoresOf(kind||"q", todayKey()); const e2=$("#landtop"); if(!e2) return;
-  const top=L.filter(x=>!x.unfinished)[0]; e2.innerHTML=top?`🏆 Top score today: <b class="num">${Number(top.score).toLocaleString("en-GB")}</b>. Can you beat it?`:`🏆 Nobody's on today's leaderboard yet. Be the first.`; e2.hidden=false; }
-async function dqPostNamed(){ if(!D.needName) return; D.needName=false; const r=D.result; renderDaily(); if(r){ await postScore("dq", D.key, r); fillDoneRank(); } }
+async function fillLandTop(kind){ const el=$("#landtop"); if(!el || !app.db) return; const L=plOn()?await scoresOf("pl", D.key):await scoresOf(kind||"q", todayKey()); const e2=$("#landtop"); if(!e2) return;
+  const top=L.filter(x=>!x.unfinished)[0]; e2.innerHTML=plOn()?(top?`🏆 Top score this week: <b class="num">${Number(top.score).toLocaleString("en-GB")}</b>. Can you beat it?`:`🏆 Nobody's played this week's quiz yet. Be the first.`):top?`🏆 Top score today: <b class="num">${Number(top.score).toLocaleString("en-GB")}</b>. Can you beat it?`:`🏆 Nobody's on today's leaderboard yet. Be the first.`; e2.hidden=false; }
+async function dqPostNamed(){ if(!D.needName) return; D.needName=false; const r=D.result; renderDaily(); if(r){ await postScore(plOn()?"pl":"dq", D.key, r); fillDoneRank(); } }
 async function dgPostNamed(){ if(!DG.needName) return; DG.needName=false; const r=DG.result; renderDGrid(); if(r){ await postScore("dg", DG.key, r); try{ gridRankFill(); }catch(e){} } }
 function dailyNext(){ D.i++; if(D.i>=D.qs.length) return dailyFinish(); dailyBegin(); }
 async function dailyFinish(){
   const score=D.pts.reduce((a,b)=>a+b,0);
   const st=LS.get(dLS())||{}, fl=st.inProgress?{acct:st.acct||null, guest:st.guest||0, r4:1, rv:DQ_RV}:playFlags();
   const res={score, max:dailyMax(D.qs), pts:D.pts, pmax:D.qs.map(q=>DMAX[q.t]||3), right:D.qs.filter((q,i)=>D.answers[i]!=null ? dailyAcc(q,D.answers[i])>=0.5 : (D.pts[i]||0)>=50).length, src:D.src, at:Date.now(), ...fl};
-  LS.set(dLS(), res); D.result=res; D.phase="done"; ev(D.practice?"adv_catch":"dq_done"); renderDaily();
+  LS.set(dLS(), res); D.result=res; D.phase="done"; ev(D.practice?"adv_catch":plOn()?"pl_done":"dq_done"); renderDaily();
   if(D.practice) return;
+  if(plOn()){ if(!me.nick && app.db){ D.needName=true; renderDaily(); return; } await postScore("pl", D.key, res); return; }
   if(app.acct) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score, fin:1, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{});
   if(!me.nick && app.db){ D.needName=true; renderDaily(); return; } /* a name is needed to go on the board; if they leave, they're asked again when they come back */
   await postScore("dq", D.key, res); return;
@@ -10852,12 +10942,14 @@ function countUpScore(root){ const n=root&&root.querySelector(".scorecard .score
   if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const t0=performance.now(), dur=Math.min(1400,500+to/2); const step=now=>{ const u=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-u,3); t.nodeValue=Math.round(to*e).toLocaleString("en-GB"); if(u<1) requestAnimationFrame(step); }; t.nodeValue="0"; requestAnimationFrame(step); }
 function renderDaily(){
-  { const bd=$("#dboard"); if(bd) bd.hidden = D.phase!=="done"; } /* keep the screen on the quiz until it's finished */
+  { const bd=$("#dboard"); if(bd) bd.hidden = D.phase!=="done" || plOn(); } /* keep the screen on the quiz until it's finished */
   const el=$("#dstage"); if(!el) return;
   if(mapView){ mapView.destroy(); mapView=null; }
   const prog = D.qs ? `<div class="progress">${D.qs.map((_,i)=>`<i class="${i<D.i||(i===D.i&&D.phase==="fb")?"done":i===D.i&&D.phase==="q"?"cur":""}"></i>`).join("")}</div>` : "";
   let h="";
-  if(D.phase==="loading") h=`<div class="intro"><div class="spinner"></div><h2>Loading today's quiz</h2><p>Everyone gets the same set today.</p></div>`;
+  if(D.phase==="loading") h=plOn()?`<div class="intro"><div class="spinner"></div><h2>Loading this week's quiz</h2><p>Everyone gets the same set this week.</p></div>`:`<div class="intro"><div class="spinner"></div><h2>Loading today's quiz</h2><p>Everyone gets the same set today.</p></div>`;
+  else if(D.phase==="intro" && plOn() && !D.resume){ const wk=new Date(D.key.slice(1)+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+    h=`<div class="intro land"><div class="eyebrow">⚽ The Weekly Premier League Quiz · w/c ${esc(wk)}</div><h2 class="land-h">This week's quiz is ready.</h2><p class="land-sub">${D.qs.length} questions on the Premier League: rank the top four, pin a player's country and guess the stats.</p><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="dbegin">▶ Start the quiz</button><p class="land-small">Same questions for everyone · one go a week · new every Saturday at 6am</p></div>`; }
   else if(D.phase==="intro" && D.land){ const d=advDoor(D.key);
     if(D.resume){ const sc=D.pts.reduce((a,b)=>a+(b||0),0);
       h=`<div class="intro land"><div class="eyebrow">${d?`🎄 Door ${d} · `:""}Welcome back</div><h2 class="land-h">Carry on where you left off.</h2><p class="land-sub">You're on question ${D.i+1} of ${D.qs.length} with <b class="num">${sc.toLocaleString("en-GB")}</b> points so far.</p><button class="btn spot land-go" data-act="dbegin">▶ Carry on</button></div>`;
@@ -10886,7 +10978,13 @@ function renderDaily(){
   }
   else if(D.phase==="done" && D.needName){
     const r=D.result||{score:0,pts:[]};
-    h=`<div class="intro land scorecard"><div class="eyebrow">${advDoor(D.key)?`Door ${advDoor(D.key)} done`:"Quiz done"}</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p class="land-sub">Add your name to put it on today's leaderboard.</p><div class="field" style="max-width:360px"><label for="nick">Your name</label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" autocomplete="nickname" enterkeyhint="done"></div><button class="btn spot land-go" data-act="dqpost">Post my score</button></div>`;
+    h=`<div class="intro land scorecard"><div class="eyebrow">${advDoor(D.key)?`Door ${advDoor(D.key)} done`:"Quiz done"}</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p class="land-sub">Add your name to put it on ${plOn()?"this week's":"today's"} leaderboard.</p><div class="field" style="max-width:360px"><label for="nick">Your name</label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" autocomplete="nickname" enterkeyhint="done"></div><button class="btn spot land-go" data-act="dqpost">Post my score</button></div>`;
+  }
+  else if(D.phase==="done" && plOn()){
+    const r=D.result||{score:0,pts:[]}, M=resMax(r), f=r.score/M;
+    if(f>=0.6) setTimeout(()=>confetti(f>=0.8?180:90), 400);
+    const txt=plShareText(r);
+    h=`<div class="intro scorecard"><div class="eyebrow">⚽ This week's Premier League quiz</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${doneLine(r).replace("Tomorrow's another quiz.","Next week's another go.")} A new set lands on Saturday at 6am.</p></div>${guestDone(r)?acctCTA("This one isn't on the leaderboard: only one go per phone counts each week. Log in to keep your scores on every device."):""}<div id="donerank" class="donerank"></div><div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn" data-act="home">Home</button></div><div id="pllb" class="lbwrap"></div>`;
   }
   else if(D.phase==="done"){
     const r=D.result||{score:0,pts:[]};
@@ -10897,7 +10995,8 @@ function renderDaily(){
   }
   el.innerHTML=h; if(D.phase==="done") countUpScore(el);
   if(D.phase==="intro" && D.land) fillLandTop();
-  if(D.phase==="done" && !D.practice && !D.needName){ fillDoneRank(); showShareCard("q"); if(app.db && $("#dailylb")) subscribeDailyLB(todayKey(), "#dailylb", 15); /* unlock the board below now they've played */ }
+  if(D.phase==="done" && plOn() && !D.needName){ fillDoneRank(); if(app.db && $("#pllb")) subscribePLLB(D.key, "#pllb", 15); }
+  else if(D.phase==="done" && !D.practice && !D.needName){ fillDoneRank(); showShareCard("q"); if(app.db && $("#dailylb")) subscribeDailyLB(todayKey(), "#dailylb", 15); /* unlock the board below now they've played */ }
   if((D.phase==="q"||D.phase==="fb") && (D.qs[D.i].t==="pin"||D.qs[D.i].t==="ctry")){
     const q=D.qs[D.i], ct=q.t==="ctry";
     if(D.phase==="q") mapView=new MapView($("#map"),{labels:ct?false:undefined, pick:ll=>{ D.draft=ll; mapView.setPins([{...ll,color:pcol(me.pid),label:"You",av:me.av}]); const b=$("#dlockpin"); if(b) b.disabled=false; }});
@@ -10907,18 +11006,24 @@ function renderDaily(){
 }
 let lbUnsub=null; const LBS={};
 function stopLBs(){ for(const k in LBS){ try{ LBS[k](); }catch(e){} delete LBS[k]; } lbUnsub=null; }
+function subscribePLLB(key, sel, lim){ return subscribeLB(`${PL_DB}/${key}/scores`, sel, lim, "This week's leaderboard"); }
+function plShareText(res){ const T=(res.pts||[]).map((p,i)=>res.pmax?tier(p,res.pmax[i]):p), sq=T.map(t=>["⬜","🟧","🟨","🟩"][t]||"⬜"), rk=D.rank;
+  const l1=[`⭐ ${res.score.toLocaleString("en-GB")}`]; if(rk && rk[0]<=3) l1.push(`🏆 ${ORD(rk[0])}`);
+  return [`⚽ WEEKLY PREMIER LEAGUE QUIZ · ${new Date(D.key.slice(1)+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}).toUpperCase()}`, sq.slice(0,5).join(""), sq.slice(5).join(""), l1.join(" · "), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/pl`]:[])].join("\n"); }
 function subscribeDailyLB(key, sel, lim){ return subscribeLB(`${DQ_DB}/${key}/scores`, sel, lim, "Today's leaderboard"); }
 function subscribeLB(col, sel, lim, title){
   if(LBS[sel]){ try{ LBS[sel](); }catch(e){} delete LBS[sel]; }
-  { const lock=lbLock(col.startsWith(DG_DB+"/")?"g":"q"); if(lock){ const el=$(sel); if(el) el.innerHTML=lock; return; } }
+  if(!col.startsWith(PL_DB+"/")){ const lock=lbLock(col.startsWith(DG_DB+"/")?"g":"q"); if(lock){ const el=$(sel); if(el) el.innerHTML=lock; return; } }
   if(!app.db) return;
   const t=setTimeout(()=>{ const el=$(sel); if(el && !el.dataset.got) el.innerHTML=`<p class="muted" style="font-size:13px">The leaderboard can't be reached right now.</p>`; }, 10000);
   try{
     LBS[sel]=app.db.collection(col).orderBy("score","desc").limit(lim).onSnapshot(snap=>{
       if(!snap.metadata.fromCache) clearTimeout(t);
       const el=$(sel); if(!el) return; el.dataset.got="1";
+      const isPL=col.startsWith(PL_DB+"/");
+      if(snap.empty && isPL){ el.innerHTML=`<div class="eyebrow" style="margin:6px 0">${esc(title)}</div><p class="muted lb-note">Nobody's played this week's quiz yet. Be the first.</p>`; return; }
       if(snap.empty){ el.innerHTML=`<div class="eyebrow" style="margin:6px 0">${esc(title)}</div>${lbTrim([],"today",dougScore(col.startsWith(DG_DB+"/")?"g":"q",col.split("/").slice(-2)[0]))}<p class="muted lb-note">Nobody else has played yet. Be the first to beat Doug.</p>`; return; }
-      el.innerHTML=`<div class="eyebrow" style="margin:6px 0">${esc(title)}</div>${lbTrim(snap.docs.filter(d=>!resetStale(col.split("/").slice(-2)[0], d.data()||{})).map(d=>{ const x=d.data()||{}; return {id:d.id, nick:x.nick, score:x.score, xm:x.xm&&advDoor(col.split("/").slice(-2)[0])?1:0}; }),"today",dougScore(col.startsWith(DG_DB+"/")?"g":"q",col.split("/").slice(-2)[0]))}`;
+      el.innerHTML=`<div class="eyebrow" style="margin:6px 0">${esc(title)}</div>${lbTrim(snap.docs.filter(d=>!resetStale(col.split("/").slice(-2)[0], d.data()||{})).map(d=>{ const x=d.data()||{}; return {id:d.id, nick:x.nick, score:x.score, xm:x.xm&&advDoor(col.split("/").slice(-2)[0])?1:0}; }),isPL?"this week":"today",isPL?null:dougScore(col.startsWith(DG_DB+"/")?"g":"q",col.split("/").slice(-2)[0]))}`;
     }, ()=>{ clearTimeout(t); const el=$(sel); if(el) el.innerHTML=""; });
     lbUnsub=stopLBs;
   }catch(e){ clearTimeout(t); }
@@ -11229,6 +11334,7 @@ document.addEventListener("click", async e=>{
   if(a==="pickav"){ const v=b.dataset.av; if(!validAv(v)) return; setMyAv(v); return; }
   if(a==="advcatch" && b.dataset.k){ if(b.classList.contains("opening")) return; const k=b.dataset.k, done=advCaught(k); if(!done) b.classList.add("opening"); setTimeout(()=>startDaily(k), RM||done?0:650); return; }
   if(a==="advopen"){ if(b.classList.contains("opening")) return; b.classList.add("opening"); setTimeout(startDaily, RM?0:650); return; }
+  if(a==="plquiz"){ startPL(); return; }
   if(a==="daily"||a==="dailyresult"){ startDaily(); return; }
   if(a==="dgrid"){ startDGrid(); return; }
   if(a==="acct"){ openAcct(); return; }
@@ -11253,7 +11359,7 @@ document.addEventListener("click", async e=>{
   if(a==="nshare"){ shareResult("q"); return; }
   if(a==="nsharegrid"){ shareResult("g"); return; }
   if(a==="copygrid"){ const txt=gridShareText(DG.result||{score:0,n:0}); try{ await navigator.clipboard.writeText(txt); toast("Copied"); }catch(err){ toast("Select the text above to copy it"); } return; }
-  if(a==="copycode"||a==="copyshare"){ const txt = a==="copycode" ? app.code : shareText(D.result||{score:0,pts:[]}); try{ await navigator.clipboard.writeText(txt); toast("Copied"); }catch(err){ toast(a==="copycode"?"Code: "+txt:"Select the text above to copy it"); const s=$("#sharetxt"); if(s){ const r=document.createRange(); r.selectNodeContents(s); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } } return; }
+  if(a==="copycode"||a==="copyshare"){ const txt = a==="copycode" ? app.code : (plOn()?plShareText:shareText)(D.result||{score:0,pts:[]}); try{ await navigator.clipboard.writeText(txt); toast("Copied"); }catch(err){ toast(a==="copycode"?"Code: "+txt:"Select the text above to copy it"); const s=$("#sharetxt"); if(s){ const r=document.createRange(); r.selectNodeContents(s); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } } return; }
   if(a==="savetopic"){ const v=($("#topic").value||"").trim().slice(0,60); me.topic=v; LS.set("sq-topic", v); setMyPresence({topic:v}); toast(v?"Subject saved":"Subject cleared"); renderBoard(); return; }
   // host lobby config
   if(app.isHost && G && G.phase==="lobby"){
@@ -11287,7 +11393,7 @@ document.addEventListener("click", async e=>{
   if(a==="opt"){ submitAnswer(+b.dataset.i); return; }
   if(a==="rklock"){ if(!S||S.phase!=="q"||S.q.t!=="rank"||myAns) return; if(Array.isArray(draft) && draft.length===S.q.items.length) submitAnswer(draft.join(",")); return; }
   if(a==="lockpin"){ if(draft) submitAnswer(draft); return; }
-  if(a==="dbegin"){ if($("#nick") && $("#nick").value.trim() && !readNick()) return; /* the name is optional: new players can start straight away */ if(!D.practice && D.i===0) ev(D.fromLink?"dq_begin_link":"dq_begin"); dailyBegin(); return; }
+  if(a==="dbegin"){ if($("#nick") && $("#nick").value.trim() && !readNick()) return; /* the name is optional: new players can start straight away */ if(!D.practice && D.i===0) ev(plOn()?"pl_start":D.fromLink?"dq_begin_link":"dq_begin"); dailyBegin(); return; }
   if(a==="dgpost"){ if(!readNick()) return; dgPostNamed(); return; }
   if(a==="dqpost"){ if(!readNick()) return; dqPostNamed(); return; }
   if(a==="dopt"){ dailyAnswer(+b.dataset.i); return; }
@@ -11328,13 +11434,13 @@ ev("visit"); if(/[?&]privacy\b/.test(location.search)) setTimeout(openPrivacy, 7
 (function(){ try{ const ua=navigator.userAgent||"", s=(new URLSearchParams(location.search).get("s")||"").toLowerCase();
   if(/musical_ly|bytedance|tiktok/i.test(ua) || s==="tt" || s==="tiktok") ev("v_tiktok"); else if(/instagram/i.test(ua) || s==="ig" || s==="insta") ev("v_insta"); }catch(e){} })();
 /* direct links: dougle.app/grid and dougle.app/daily (or ?play=grid / ?play=daily) open that game straight away, with no welcome pop-up first */
-const LAND=(function(){ try{ const p=location.pathname.replace(/\/+$/,"").toLowerCase(), q=(new URLSearchParams(location.search).get("play")||"").toLowerCase(), k=p==="/grid"||q==="grid"?"grid":(p==="/daily"||p==="/quiz"||q==="daily"||q==="quiz")?"daily":"";
+const LAND=(function(){ try{ const p=location.pathname.replace(/\/+$/,"").toLowerCase(), q=(new URLSearchParams(location.search).get("play")||"").toLowerCase(), k=p==="/grid"||q==="grid"?"grid":p==="/pl"||q==="pl"?"pl":(p==="/daily"||p==="/quiz"||q==="daily"||q==="quiz")?"daily":"";
   if(k){ try{ history.replaceState(null,"","/"+location.hash); }catch(e){} } return k; }catch(e){ return ""; } })();
 (function(){ if(!FEAT.errlog || !window.SQ_STANDALONE) return; let n=0; const send=(msg,src,line)=>{ if(n++>=8) return; try{ fetch("/api/log",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({msg:String(msg||"").slice(0,300),src:String(src||"").slice(-120),line:line||0,v:"2026-11-20"}),keepalive:true}).catch(()=>{}); }catch(e){} };
   window.addEventListener("error", e=>{ if(e && e.message) send(e.message, e.filename, e.lineno); });
   window.addEventListener("unhandledrejection", e=>{ const r=e&&e.reason; send("Unhandled: "+(r&&r.message||r), r&&r.stack&&String(r.stack).split("\n")[1], 0); }); })();
 boot();
-if(LAND){ ev(LAND==="grid"?"land_grid":"land_daily"); setTimeout(()=>{ try{ if(LAND==="grid") startDGrid(); else { startDaily.land=true; startDaily(); } }catch(e){} }, 50); }
+if(LAND){ ev(LAND==="grid"?"land_grid":LAND==="pl"?"land_pl":"land_daily"); setTimeout(()=>{ try{ if(LAND==="grid") startDGrid(); else if(LAND==="pl") startPL(); else { startDaily.land=true; startDaily(); } }catch(e){} }, 50); }
 else setTimeout(()=>{ try{ handleJoinLink(); }catch(e){} try{ handleLeagueLink(); }catch(e){} /* no welcome pop-up on arrival (29 Nov 2026): most first-time visitors left at it; "How to play" still opens it */ setTimeout(maybeDailyPop, 1800); }, 400);
 </script>
 

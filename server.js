@@ -131,7 +131,7 @@ function prune() { // keep only the last 30 days of daily quizzes and grids (acc
   const days = [...new Set(keys.map(k => k.split("/")[1]))].sort().reverse().slice(0, 30);
   for (const k of keys) if (!days.includes(k.split("/")[1])) { delete store[k]; gone.add(k); }
 }
-const SCORE = /^(daily|dq\d*|dg\d*)\/[^/]+\/scores\/([^/]+)$/;
+const SCORE = /^(daily|dq\d*|dg\d*|pl\d*)\/[^/]+\/scores\/([^/]+)$/;
 /* days whose quiz and grid were swapped: a score for that day without the new-set tag (rs) is from the old set, so it
    never blocks posting a new one (matches DAY_RESETS in index.html) */
 const RESET_DAYS = { "2026-12-04": 1 };
@@ -150,7 +150,7 @@ function dbOp(b, user, dev) {
         if (store[p] && !staleScore(p, store[p])) return { error: "You've already played this one today.", code: "already_played" };
         const gn = String((b.data || {}).nick || "").replace(/\s+/g, " ").trim().slice(0, 18);
         if (!gn || gn === "Player") return { error: "Add a name to post your score.", code: "name_required" }; /* names are required on the boards */
-        const day = p.split("/")[1], kind = /^dg/.test(p) ? "dg" : "dq", ck = "gcap/" + day + (RESET_DAYS[day] ? "-new" : "") + "/" + kind + "/" + (dev || "x");
+        const day = p.split("/")[1], kind = /^dg/.test(p) ? "dg" : /^pl/.test(p) ? "pl" : "dq", ck = "gcap/" + day + (RESET_DAYS[day] ? "-new" : "") + "/" + kind + "/" + (dev || "x");
         if ((store[ck] || 0) >= 2) return { error: "This phone has already played today.", code: "already_played" };
         store[ck] = (store[ck] || 0) + 1; save(ck);
         const d = b.data || {}; b.data = Object.assign({}, d, { nick: gn, guest: 1, uid: undefined });
@@ -159,7 +159,7 @@ function dbOp(b, user, dev) {
       const prof = store["users/" + user.id] || {};
       // one go per day: the first score stands, and a game played as a guest before logging in doesn't count
       if (store[p] && !staleScore(p, store[p])) return { error: "You've already played this one today.", code: "already_played" };
-      const day = p.split("/")[1], kind = /^dg/.test(p) ? "dg" : "dq", ent = (prof[kind] || {})[day];
+      const day = p.split("/")[1], kind = /^dg/.test(p) ? "dg" : /^pl/.test(p) ? "pl" : "dq", ent = (prof[kind] || {})[day];
       if (ent && ent.guest && !(RESET_DAYS[day] && !ent.rs)) return { error: "Games played before logging in don't go on the leaderboard.", code: "already_played" };
       b.data = Object.assign({}, b.data || {}, { nick: String(prof.name || user.name || "Player").slice(0, 18), uid: user.id });
       }
@@ -374,7 +374,7 @@ function hiddenName(uid) { return !!(uid && store["hidden/" + uid]); }
 function cleanNick(d) { if (d && typeof d === "object" && d.nick && (badName(d.nick) || hiddenName(d.uid))) return Object.assign({}, d, { nick: "Player" }); return d; }
 
 /* ---------- anonymous counts: no cookies, no IDs, nothing stored on the phone. Each event just adds 1 to today's tally. ---------- */
-const EVENTS = new Set(["visit", "dq_start", "dq_done", "dg_start", "dg_done", "party_host", "party_join", "bots", "finale", "share", "invite", "league", "rematch", "avatar", "face", "feedback", "install", "v_tiktok", "v_insta", "land_grid", "land_daily", "adv_catch", "remind", "dq_begin", "dq_begin_link", "dq_q1", "dq_q5", "dq_q10", "post_fail"]);
+const EVENTS = new Set(["visit", "dq_start", "dq_done", "pl_start", "pl_done", "land_pl", "dg_start", "dg_done", "party_host", "party_join", "bots", "finale", "share", "invite", "league", "rematch", "avatar", "face", "feedback", "install", "v_tiktok", "v_insta", "land_grid", "land_daily", "adv_catch", "remind", "dq_begin", "dq_begin_link", "dq_q1", "dq_q5", "dq_q10", "post_fail"]);
 async function evRoute(req, res) {
   if (tooMany(req, "ev", 400)) return json(res, 200, { ok: true });
   let b = {}; try { b = await readBody(req, 600); } catch (e) {}
@@ -438,7 +438,7 @@ function adminRoute(req, res, url) {
   const hu = url.searchParams.get("hide"), uh = url.searchParams.get("unhide");
   if (hu && /^[\w-]{3,80}$/.test(hu)) { store["hidden/" + hu] = { at: Date.now() }; save("hidden/" + hu); }
   if (uh && /^[\w-]{3,80}$/.test(uh)) { delete store["hidden/" + uh]; gone.add("hidden/" + uh); save(); }
-  const EVL = [["visit", "Visits"], ["v_tiktok", "From TikTok"], ["v_insta", "From Instagram"], ["land_grid", "Opened /grid"], ["land_daily", "Opened /daily"], ["remind", "Advent reminders"], ["adv_catch", "Catch-up doors"], ["dq_start", "Quiz started"], ["dq_begin_link", "Pressed Start (from link)"], ["dq_begin", "Pressed Start (from home)"], ["dq_q1", "Answered Q1"], ["dq_q5", "Answered Q5"], ["dq_q10", "Answered Q10"], ["post_fail", "Score post failed"], ["dq_done", "Quiz finished"], ["dg_start", "Grid started"], ["dg_done", "Grid finished"], ["party_host", "Parties hosted"], ["party_join", "Party joins"], ["bots", "Vs bots"], ["finale", "Games finished"], ["share", "Results shared"], ["invite", "Invites sent"], ["league", "Leagues made"], ["face", "Faces made"], ["feedback", "Feedback"]];
+  const EVL = [["visit", "Visits"], ["v_tiktok", "From TikTok"], ["v_insta", "From Instagram"], ["land_grid", "Opened /grid"], ["land_daily", "Opened /daily"], ["land_pl", "Opened /pl"], ["pl_start", "Started the PL quiz"], ["pl_done", "Finished the PL quiz"], ["remind", "Advent reminders"], ["adv_catch", "Catch-up doors"], ["dq_start", "Quiz started"], ["dq_begin_link", "Pressed Start (from link)"], ["dq_begin", "Pressed Start (from home)"], ["dq_q1", "Answered Q1"], ["dq_q5", "Answered Q5"], ["dq_q10", "Answered Q10"], ["post_fail", "Score post failed"], ["dq_done", "Quiz finished"], ["dg_start", "Grid started"], ["dg_done", "Grid finished"], ["party_host", "Parties hosted"], ["party_join", "Party joins"], ["bots", "Vs bots"], ["finale", "Games finished"], ["share", "Results shared"], ["invite", "Invites sent"], ["league", "Leagues made"], ["face", "Faces made"], ["feedback", "Feedback"]];
   const evRows = days.map(d => ({ d, v: store["ev/" + d] || {} }));
   const fbs = keys.filter(k => k.startsWith("feedback/")).map(k => store[k]).sort((a, b) => b.at - a.at).slice(0, 60);
   const hidden = keys.filter(k => k.startsWith("hidden/")).map(k => k.slice(7));
@@ -577,9 +577,9 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   try {
     if (moveIfOld(req, res, url)) return;
-    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html" || /^\/(grid|daily|quiz)\/?$/i.test(url.pathname))) {
+    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html" || /^\/(grid|daily|quiz|pl)\/?$/i.test(url.pathname))) {
       /* the page is sent compressed (about a third of the size), and a phone that already has this version is told "no change" instead of downloading it again */
-      const pm = /^\/(grid|daily|quiz)\/?$/i.exec(url.pathname), pk = pm ? (pm[1].toLowerCase() === "grid" ? "grid" : "daily") : null;
+      const pm = /^\/(grid|daily|quiz|pl)\/?$/i.exec(url.pathname), pk = pm && pm[1].toLowerCase() !== "pl" ? (pm[1].toLowerCase() === "grid" ? "grid" : "daily") : null;
       const pc = pk ? pageV(pk) : pageC(), ae = req.headers["accept-encoding"] || "";
       const h = { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "etag": pc.etag, "vary": "accept-encoding" };
       if ((req.headers["if-none-match"] || "") === pc.etag) { res.writeHead(304, h); return res.end(); }
