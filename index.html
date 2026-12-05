@@ -1057,7 +1057,7 @@ button.opt:hover:not(:disabled),.opts button.opt:hover:not(:disabled){background
 .dc-mast .dc-title{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,7.4vw,38px);line-height:1.05;letter-spacing:-.015em;padding-bottom:8px;text-wrap:balance}
 .dc-mast .dc-date{width:100%;border-top:3px double var(--line);border-bottom:1px solid var(--line);padding:5px 0;font-family:var(--f-mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .dc-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.dc-tile.dc-pl{grid-column:1/-1}.dc-tile.dc-pl .row{flex-direction:row;align-items:center;flex-wrap:wrap}.dc-tile.dc-pl .row .btn{flex:0 0 auto}
+.dc-tile.dc-pl{grid-column:1/-1}.pl-lb:empty{display:none}.pl-lb{margin-top:8px}.dc-tile.dc-pl .row{flex-direction:row;align-items:center;flex-wrap:wrap}.dc-tile.dc-pl .row .btn{flex:0 0 auto}
 .dc-tile{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .dc-tile>b{font-size:16px}.dc-tile>small{font-size:12px;color:var(--muted);line-height:1.3}
 .dc-tile>div[id]{margin-top:auto}.dc-tile .row{flex-direction:column;align-items:stretch;gap:6px;margin-top:6px}
@@ -1118,7 +1118,7 @@ body.tvmode .lb-invite{max-width:520px}body.tvmode .inv-qr{width:220px;height:22
 .dc-teaser:empty{display:none}.dc-teaser{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--line);padding-top:12px}
 .dc-go{background:transparent;border:0;color:var(--acc);font:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:6px 0;touch-action:manipulation}
 .lbtab{padding:16px!important;display:grid;gap:12px}
-.lbt-seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.lbt-seg{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
 .lbt-seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:700;min-height:42px;border-radius:999px;cursor:pointer;touch-action:manipulation}.lbt-seg button[aria-selected="true"]{background:var(--acc);color:#000}
 .lbt-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.lbt-chips::-webkit-scrollbar{display:none}
 .lbc{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;touch-action:manipulation}.lbc[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
@@ -7979,15 +7979,15 @@ async function loadLeagues(){ const el=$("#homeleague"); if(!el||lgBusy) return;
 const ORD=n=>{ const s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); };
 function lgNames(){ return LS.get("sq-lgnames")||{}; }
 function lgNameSet(code,name){ const m=lgNames(); if(m[code]!==name){ m[code]=name; LS.set("sq-lgnames",m); } }
-function lbTabHTML(){ const what=app.lbWhat==="g"?"g":"q", Ls=FEAT.leagues?myLeagues():[]; let when=app.lbWhen||"t"; if(when.startsWith("L:") && !Ls.includes(when.slice(2))) when="t"; if(when==="w"&&!FEAT.weekly) when="t";
+function lbTabHTML(){ const what=app.lbWhat==="g"?"g":app.lbWhat==="pl"?"pl":"q", Ls=FEAT.leagues?myLeagues():[]; let when=app.lbWhen||"t"; if(when.startsWith("L:") && !Ls.includes(when.slice(2))) when="t"; if(when==="w"&&!FEAT.weekly) when="t";
   const chip=(k,l)=>`<button type="button" class="lbc" data-act="lbwhen" data-v="${k}" aria-pressed="${when===k}">${esc(l)}</button>`, N=lgNames();
   const lgCode=when.startsWith("L:")?when.slice(2):null;
   const form=`<div class="lg-form">${(me.nick||app.acct)?"":`<input class="input" id="lgnick" maxlength="18" placeholder="Your name" aria-label="Your name" autocomplete="nickname">`}<div class="lg-f"><input class="input" id="lgcode" maxlength="5" placeholder="League code" aria-label="League code"><button class="btn small" data-act="lgjoin">Join</button></div><div class="lg-f"><input class="input" id="lgname" maxlength="30" placeholder="New league, e.g. The Office" aria-label="New league name"><button class="btn small" data-act="lgcreate">Create</button></div>${leagueNeedsLogin()?`<p class="muted" style="font-size:12px;margin:0">You'll need to log in so your scores count for your league.</p>`:""}</div>`;
-  return `<section class="panel lbtab"><div class="lbt-seg" role="tablist" aria-label="Which game"><button type="button" role="tab" data-act="lbwhat" data-v="q" aria-selected="${what==="q"}">The Quiz</button><button type="button" role="tab" data-act="lbwhat" data-v="g" aria-selected="${what==="g"}">The Word Grid</button></div>
-    <div class="lbt-chips">${chip("t","Today")}${FEAT.weekly?chip("w","This week"):""}${Ls.map(c=>chip("L:"+c, N[c]||c)).join("")}</div>
+  return `<section class="panel lbtab"><div class="lbt-seg" role="tablist" aria-label="Which game"><button type="button" role="tab" data-act="lbwhat" data-v="q" aria-selected="${what==="q"}">The Quiz</button><button type="button" role="tab" data-act="lbwhat" data-v="g" aria-selected="${what==="g"}">The Word Grid</button><button type="button" role="tab" data-act="lbwhat" data-v="pl" aria-selected="${what==="pl"}">⚽ PL Quiz</button></div>
+    ${what==="pl"?"":`<div class="lbt-chips">${chip("t","Today")}${FEAT.weekly?chip("w","This week"):""}${Ls.map(c=>chip("L:"+c, N[c]||c)).join("")}</div>`}
     <div id="lbmain"><p class="muted" style="font-size:13px;margin:0">Loading…</p></div>
     ${lgCode?`<div class="row lbt-lgact"><button class="btn small" data-act="lgshare" data-code="${esc(lgCode)}" data-name="${esc(N[lgCode]||lgCode)}">Invite to this league</button><button class="btn ghost small" data-act="lgleave" data-code="${esc(lgCode)}">Leave</button><span class="muted" style="font-size:12px">Code ${esc(lgCode)}</span></div>`:""}
-    ${FEAT.leagues?`<details class="lbt-lg"${Ls.length?"":" open"}><summary>${Ls.length?"Create or join another league":"Play against your friends: create or join a league"}</summary>${Ls.length?"":`<p class="muted" style="font-size:13px;margin:8px 0">Make a league for your friends, family or office and see who wins the Daily Dougle, today and every week.</p>`}${form}</details>`:""}
+    ${FEAT.leagues&&what!=="pl"?`<details class="lbt-lg"${Ls.length?"":" open"}><summary>${Ls.length?"Create or join another league":"Play against your friends: create or join a league"}</summary>${Ls.length?"":`<p class="muted" style="font-size:13px;margin:8px 0">Make a league for your friends, family or office and see who wins the Daily Dougle, today and every week.</p>`}${form}</details>`:""}
   </section>`; }
 async function scoresOf(kind, day){ const db=kind==="g"?DG_DB:kind==="pl"?PL_DB:DQ_DB; if(!app.db) return []; try{ const snap=await app.db.collection(`${db}/${day}/scores`).orderBy("score","desc").limit(100).get(); return snap.docs.map(d=>({id:d.id, ...(d.data()||{})})).filter(r=>!resetStale(day,r)); }catch(e){ return []; } }
 /* leaderboard names: rude ones show as "Player", and anyone can flag a name (three flags hide it for everyone) */
@@ -8021,7 +8021,7 @@ function lbTrim(rows, sub, dg){ /* rows: [{id,nick,score,sub}] best first; dg: D
   const ol=`<ol class="lb">${items.map(x=>x.h).join("")}</ol>`;
   return full ? ol : `<div class="lb-you">You're <b>${ORD(mi+1)}</b> of ${rows.length} ${sub}</div>${ol}`; }
 let lbSeq=0;
-async function loadLBTab(){ const el=$("#lbmain"); if(!el) return; const what=app.lbWhat==="g"?"g":"q", Ls=myLeagues(); let when=app.lbWhen||"t"; if(when.startsWith("L:")&&!Ls.includes(when.slice(2))) when="t"; const my=++lbSeq;
+async function loadLBTab(){ const el=$("#lbmain"); if(!el) return; if(app.lbWhat==="pl"){ if(!app.db){ el.innerHTML=`<p class="muted" style="font-size:13px;margin:0">The leaderboard can't be reached right now.</p>`; return; } subscribeLB(`${PL_DB}/${plKey()}/scores`, "#lbmain", 50, "This week's Premier League quiz"); return; } const what=app.lbWhat==="g"?"g":"q", Ls=myLeagues(); let when=app.lbWhen||"t"; if(when.startsWith("L:")&&!Ls.includes(when.slice(2))) when="t"; const my=++lbSeq;
   if(!app.db){ el.innerHTML=`<p class="muted" style="font-size:13px;margin:0">The leaderboard can't be reached right now.</p>`; return; }
   const today=todayKey(), title=what==="g"?"Today's Word Grid":"Today's Quiz";
   if(when==="t"){ subscribeLB(`${what==="g"?DG_DB:DQ_DB}/${today}/scores`, "#lbmain", 20, title); return; }
@@ -8155,7 +8155,7 @@ function homeDailyHTML(tabs){ return `
       <div class="dc-tiles">
         <div class="dc-tile"><b>The Quiz</b><small>15 questions · 3 min</small><div id="dailyinfo"></div></div>
         <div class="dc-tile"><b>The Word Grid</b><small>60 seconds · words</small><div id="gridinfo"></div></div>
-        <div class="dc-tile dc-pl"><b>⚽ The Weekly Premier League Quiz</b><small>10 questions · new every Saturday</small><div id="plinfo"></div></div>
+        <div class="dc-tile dc-pl"><b>⚽ The Weekly Premier League Quiz</b><small>10 questions · new every Saturday</small><div id="plinfo"></div><div id="homepllb" class="pl-lb"></div></div>
       </div>
       ${advBarHTML()}
       ${tabs?`<div class="dc-teaser" id="dcteaser"></div>`:`      <div class="dc-lb"><button type="button" class="bigtog dc-lbtog" data-act="dclbshow" aria-pressed="${!LS.get("sq-dclb-off")}"><span class="sw" aria-hidden="true"></span>Show leaderboard</button><div class="dc-lbin"${LS.get("sq-dclb-off")?" hidden":""}>${dcTabsHTML()}<div id="homelb"${dcT()!=="q"?" hidden":""}></div><div id="homegridlb"${dcT()!=="g"?" hidden":""}></div><div id="homeweek"${dcT()!=="w"?" hidden":""}></div><div id="homeleague"${dcT()!=="l"?" hidden":""}></div></div></div>`}
@@ -8212,8 +8212,10 @@ async function loadHomeDaily(){
 async function loadHomePL(){ const el=$("#plinfo"); if(!el) return; const key=plKey(), mine=LS.get(PL_LS+key);
   if(app.db && app._plChecked!==key+"|"+myScoreId() && !mine){ app._plChecked=key+"|"+myScoreId(); app.db.doc(`${PL_DB}/${key}/scores/${myScoreId()}`).get().then(q=>{ if(q && q.exists && !LS.get(PL_LS+key)){ const d=q.data()||{}; LS.set(PL_LS+key,{score:Number(d.score)||0, pts:d.pts||[], max:d.max||null, posted:1, at:d.at||Date.now()}); if(app.view==="home") loadHomePL(); } }).catch(()=>{}); }
   if(mine && mine.inProgress) el.innerHTML=`<div class="row"><button class="btn spot" data-act="plquiz">Continue quiz</button><span class="muted">You're part-way through this week's set.</span></div>`;
-  else if(mine) el.innerHTML=`<div class="row"><div class="scoreline num">${Number(mine.score||0).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><span class="muted dc-place" id="plplace">Played this week</span><button class="btn" data-act="plquiz">See results</button></div>`;
-  else el.innerHTML=`<div class="row"><button class="btn spot" data-act="plquiz">Play</button><span class="muted" id="plplace"></span></div>`;
+  else if(mine) el.innerHTML=`<div class="row"><div class="scoreline num">${Number(mine.score||0).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><span class="muted dc-place" id="plplace">Played this week</span><button class="btn" data-act="plquiz">See results</button><button class="btn ghost" data-act="pllb">Leaderboard</button></div>`;
+  else el.innerHTML=`<div class="row"><button class="btn spot" data-act="plquiz">Play</button><button class="btn ghost" data-act="pllb">Leaderboard</button><span class="muted" id="plplace"></span></div>`;
+  el.querySelectorAll('[data-act="pllb"]').forEach(b=>{ b.textContent=app.plLbOpen?"Hide leaderboard":"Leaderboard"; b.setAttribute("aria-expanded", app.plLbOpen?"true":"false"); });
+  const lb=$("#homepllb"); if(lb){ if(app.plLbOpen && app.db){ if(!lb.dataset.on){ lb.dataset.on=1; lb.innerHTML=`<p class="muted" style="font-size:13px;margin:8px 0 0">Loading…</p>`; subscribePLLB(key, "#homepllb", 10); } } else { if(LBS["#homepllb"]){ try{ LBS["#homepllb"](); }catch(e){} delete LBS["#homepllb"]; } lb.innerHTML=""; delete lb.dataset.on; } }
   if(!app.db) return; const L=await scoresOf("pl", key), pl=$("#plplace"); if(!pl) return;
   const i=L.findIndex(r=>r.id===myScoreId()); if(i>=0) pl.textContent=`${ORD(i+1)} of ${L.length} this week`; else if(!mine) pl.textContent=L.length?`${L.length} played · top score ${Number(L[0].score||0).toLocaleString("en-GB")}`:"Be the first to play this week"; }
 const DQ_SALT=131; const DAY0=Math.floor(Date.UTC(2026,10,19)/864e5)+DQ_SALT; /* 19 Nov 2026: fresh daily pack starts today */ /* -1: the 16 Nov afternoon reset moves every pool on one step */ /* 16 Nov 2026: start of the current daily pack order */ /* moves every pool's daily position on, so a reset gives a completely fresh set */
@@ -11336,6 +11338,7 @@ document.addEventListener("click", async e=>{
   if(a==="advcatch" && b.dataset.k){ if(b.classList.contains("opening")) return; const k=b.dataset.k, done=advCaught(k); if(!done) b.classList.add("opening"); setTimeout(()=>startDaily(k), RM||done?0:650); return; }
   if(a==="advopen"){ if(b.classList.contains("opening")) return; b.classList.add("opening"); setTimeout(startDaily, RM?0:650); return; }
   if(a==="plquiz"){ startPL(); return; }
+  if(a==="pllb"){ app.plLbOpen=!app.plLbOpen; loadHomePL(); return; }
   if(a==="daily"||a==="dailyresult"){ startDaily(); return; }
   if(a==="dgrid"){ startDGrid(); return; }
   if(a==="acct"){ openAcct(); return; }
