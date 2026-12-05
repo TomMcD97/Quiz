@@ -8225,7 +8225,7 @@ const DQP_LS="sq-dqp-"; /* catch-up goes at missed advent doors: kept apart, nev
 const PL_LS="sq-pl1-", PL_DB="pl1", PL_FROM="2026-12-05";
 function plKey(d){ d=new Date((d?+d:Date.now())-6*3600e3); /* the week turns over at 6am on Saturday */ while(d.getDay()!==6) d.setDate(d.getDate()-1); return "w"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 const plNum=key=>Math.max(0, Math.round((Date.UTC(+key.slice(1,5), +key.slice(6,8)-1, +key.slice(9,11)) - Date.UTC(2026,11,5))/6048e5));
-/* each week: [type, ...]. gk: question, right answer, 3 wrong. pin: player, country, lat, lng. est: question, answer, unit. rank: season, top four in order, their points */
+/* each week: [type, ...]. gk: question, right answer, 3 wrong. pin: player, country, lat, lng. hl: stat, player A, value, player B, value. est: question, answer, unit. rank: season, top four in order, their points */
 const PL_WEEKS=[
  [["gk","Who scored the first ever Premier League goal, in August 1992?","Brian Deane","Alan Shearer","Eric Cantona","Teddy Sheringham"],
   ["gk","Which club won the Premier League in 1994/95?","Blackburn Rovers","Newcastle United","Manchester United","Nottingham Forest"],
@@ -8234,7 +8234,7 @@ const PL_WEEKS=[
   ["gk","Who managed Leicester to the 2015/16 title?","Claudio Ranieri","Nigel Pearson","Brendan Rodgers","Craig Shakespeare"],
   ["rank","2003/04",["Arsenal","Chelsea","Manchester United","Liverpool"],[90,79,75,60]],
   ["gk","Which club plays home games at Craven Cottage?","Fulham","Brentford","QPR","Crystal Palace"],
-  ["pin","Son Heung-min","South Korea",36.4,127.8],
+  ["hl","Premier League goals","Robbie Fowler",163,"Michael Owen",150],
   ["est","How many Premier League assists did Ryan Giggs make?",162,"assists"],
   ["gk","Sergio Agüero's last-minute title winner in May 2012 came against which club?","QPR","Sunderland","Newcastle United","Stoke City"]],
  [["gk","Who scored the fastest goal in Premier League history, after 7.69 seconds?","Shane Long","Ledley King","Alan Shearer","Christian Eriksen"],
@@ -8244,7 +8244,7 @@ const PL_WEEKS=[
   ["gk","Which goalkeeper scored a headed winner at West Brom in May 2021?","Alisson Becker","Ederson","David de Gea","Jordan Pickford"],
   ["rank","2015/16",["Leicester City","Arsenal","Tottenham Hotspur","Manchester City"],[81,71,70,66]],
   ["gk","Which manager has won the most Premier League titles?","Sir Alex Ferguson","Pep Guardiola","Arsène Wenger","José Mourinho"],
-  ["pin","Erling Haaland","Norway",61.5,9],
+  ["hl","Premier League goals","Jermain Defoe",162,"Robbie Keane",126],
   ["est","How many Premier League games did Gareth Barry play, the all-time record?",653,"games"],
   ["gk","Which club did Jamie Vardy join Leicester from in 2012?","Fleetwood Town","Stocksbridge Park Steels","FC Halifax Town","Burton Albion"]],
  [["gk","Who has won the most Premier League titles as a player?","Ryan Giggs","Paul Scholes","Gary Neville","John Terry"],
@@ -8254,7 +8254,7 @@ const PL_WEEKS=[
   ["gk","Which club were the first to reach 100 points in a Premier League season?","Manchester City","Liverpool","Chelsea","Arsenal"],
   ["rank","2018/19",["Manchester City","Liverpool","Chelsea","Tottenham Hotspur"],[98,97,72,71]],
   ["gk","Which club did Thierry Henry join Arsenal from in 1999?","Juventus","Monaco","Barcelona","Inter Milan"],
-  ["pin","Sadio Mané","Senegal",14.5,-14.5],
+  ["hl","Premier League appearances","Ryan Giggs",632,"Frank Lampard",609],
   ["est","What's the most red cards one player has had in the Premier League?",8,"red cards"],
   ["gk","Who set a new Premier League record for assists in a season in 2025/26?","Bruno Fernandes","Mohamed Salah","Bukayo Saka","Cole Palmer"]],
  [["gk","Which was the first club to be relegated from the Premier League after winning it?","Blackburn Rovers","Leeds United","Leicester City","Aston Villa"],
@@ -8264,7 +8264,7 @@ const PL_WEEKS=[
   ["gk","Manchester City signed Jack Grealish for £100m in 2021 from which club?","Aston Villa","Leicester City","West Ham United","Everton"],
   ["rank","2004/05",["Chelsea","Arsenal","Manchester United","Everton"],[95,83,77,61]],
   ["gk","Who managed Arsenal for 22 years until 2018?","Arsène Wenger","George Graham","Unai Emery","Bruce Rioch"],
-  ["pin","Moisés Caicedo","Ecuador",-1.5,-78.4],
+  ["hl","Premier League goals","Andy Cole",187,"Sergio Agüero",184],
   ["est","How many Premier League clean sheets did Petr Čech keep, the all-time record?",202,"clean sheets"],
   ["gk","Which club plays home games at the Gtech Community Stadium?","Brentford","Fulham","QPR","Watford"]],
  [["gk","Who scored the fastest hat-trick in Premier League history, in 2 minutes 56 seconds?","Sadio Mané","Robbie Fowler","Sergio Agüero","Jermain Defoe"],
@@ -8274,7 +8274,7 @@ const PL_WEEKS=[
   ["gk","Who won the first Premier League title, in 1992/93?","Manchester United","Aston Villa","Blackburn Rovers","Norwich City"],
   ["rank","2013/14",["Manchester City","Liverpool","Chelsea","Arsenal"],[86,84,82,79]],
   ["gk","Who captained Liverpool to the 2019/20 title?","Jordan Henderson","Virgil van Dijk","James Milner","Mohamed Salah"],
-  ["pin","Dimitar Berbatov","Bulgaria",42.7,25.3],
+  ["hl","Points in a title-winning season","Chelsea 2004/05",95,"Liverpool 2019/20",99],
   ["est","In 2015, Jamie Vardy scored in how many Premier League games in a row, a record?",11,"games"],
   ["gk","Which ground is known as the Theatre of Dreams?","Old Trafford","Anfield","Etihad Stadium","Stamford Bridge"]],
  [["gk","Who won the Golden Boot in Leicester's title season, 2015/16?","Harry Kane","Jamie Vardy","Sergio Agüero","Romelu Lukaku"],
@@ -8284,7 +8284,7 @@ const PL_WEEKS=[
   ["gk","Which club won the 2019/20 title, their first league title in 30 years?","Liverpool","Leicester City","Chelsea","Arsenal"],
   ["rank","2016/17",["Chelsea","Tottenham Hotspur","Manchester City","Liverpool"],[93,86,78,76]],
   ["gk","Manchester United signed Cristiano Ronaldo from which club in 2003?","Sporting CP","Benfica","Porto","Real Madrid"],
-  ["pin","Michael Essien","Ghana",7.9,-1],
+  ["hl","Goals in one Premier League season","Mohamed Salah 2017/18",32,"Luis Suárez 2013/14",31],
   ["est","How many Premier League goals did Frank Lampard score, a record for a midfielder?",177,"goals"],
   ["gk","Which club plays home games at Molineux?","Wolves","West Brom","Stoke City","Birmingham City"]]
 ];
@@ -8292,6 +8292,7 @@ async function getPL(key){ const rnd=mulberry(hashStr("pl|"+key)), W=PL_WEEKS[pl
   return {src:"pl", qs:W.map(x=>{
     if(x[0]==="gk") return {t:"gk", ...fromBank("gk", x.slice(1), rnd)};
     if(x[0]==="est") return {t:"est", text:x[1], ans:x[2], unit:x[3]};
+    if(x[0]==="hl") return {t:"hl", cat:"Higher or lower", text:"Higher or lower?", fam:"pl", famName:x[1], opts:["Higher","Lower"], a:{l:x[2], v:x[3], f:x[3].toLocaleString("en-GB")}, b:{l:x[4], v:x[5], f:x[5].toLocaleString("en-GB")}, ans:x[5]>x[3]?0:1};
     if(x[0]==="pin") return {t:"ctry", cat:"Pin drop · nationality", text:"Drop a pin on "+x[1]+"'s country", place:x[2], lat:x[3], lng:x[4]};
     if(x[0]==="rank") return {t:"rank", cat:"Rank it · top four", ...fromBank("rank", ["Rank the top four from the "+x[1]+" season", x[2], x[3].map(p=>p+" pts"), "Champions", "4th place"], rnd)};
   })}; }
@@ -10949,7 +10950,7 @@ function renderDaily(){
   let h="";
   if(D.phase==="loading") h=plOn()?`<div class="intro"><div class="spinner"></div><h2>Loading this week's quiz</h2><p>Everyone gets the same set this week.</p></div>`:`<div class="intro"><div class="spinner"></div><h2>Loading today's quiz</h2><p>Everyone gets the same set today.</p></div>`;
   else if(D.phase==="intro" && plOn() && !D.resume){ const wk=new Date(D.key.slice(1)+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
-    h=`<div class="intro land"><div class="eyebrow">⚽ The Weekly Premier League Quiz · w/c ${esc(wk)}</div><h2 class="land-h">This week's quiz is ready.</h2><p class="land-sub">${D.qs.length} questions on the Premier League: rank the top four, pin a player's country and guess the stats.</p><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="dbegin">▶ Start the quiz</button><p class="land-small">Same questions for everyone · one go a week · new every Saturday at 6am</p></div>`; }
+    h=`<div class="intro land"><div class="eyebrow">⚽ The Weekly Premier League Quiz · w/c ${esc(wk)}</div><h2 class="land-h">This week's quiz is ready.</h2><p class="land-sub">${D.qs.length} questions on the Premier League: rank the top four, pin a player's country, higher or lower and guess the stats.</p><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="dbegin">▶ Start the quiz</button><p class="land-small">Same questions for everyone · one go a week · new every Saturday at 6am</p></div>`; }
   else if(D.phase==="intro" && D.land){ const d=advDoor(D.key);
     if(D.resume){ const sc=D.pts.reduce((a,b)=>a+(b||0),0);
       h=`<div class="intro land"><div class="eyebrow">${d?`🎄 Door ${d} · `:""}Welcome back</div><h2 class="land-h">Carry on where you left off.</h2><p class="land-sub">You're on question ${D.i+1} of ${D.qs.length} with <b class="num">${sc.toLocaleString("en-GB")}</b> points so far.</p><button class="btn spot land-go" data-act="dbegin">▶ Carry on</button></div>`;
