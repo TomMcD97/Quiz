@@ -10839,7 +10839,10 @@ async function startDaily(pkey){
   if(D.qs.some(q=>q.t==="pin"||q.t==="ctry")) loadMap();
 }
 /* every question starts at 100 and counts down to 10 as the timer runs; how right you are scales it */
-function dailyAvail(q, ms){ const f=Math.max(0, Math.min(1, ms/(DDUR[q.t]*1000))); return Math.round(100-90*f); }
+/* From 6 Dec (daily) and 12 Dec (PL): 5 seconds to read at full points, then 3 points a second, never below 50. Earlier days keep the old rule so their leaderboards stay fair. */
+const GRACE_FROM="2026-12-06", PL_GRACE_FROM="w2026-12-12";
+const graceOn=()=>!!D.key && (D.key.startsWith("w") ? D.key>=PL_GRACE_FROM : D.key>=GRACE_FROM);
+function dailyAvail(q, ms){ if(graceOn()){ const s=Math.max(0, ms/1000-5); return Math.round(Math.max(50, 100-3*s)); } const f=Math.max(0, Math.min(1, ms/(DDUR[q.t]*1000))); return Math.round(100-90*f); }
 function dailyAcc(q, v){
   if(v==null) return 0;
   if(q.t==="gk"||q.t==="hl") return Number(v)===q.ans ? 1 : 0;
