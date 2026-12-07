@@ -136,6 +136,7 @@ const SCORE = /^(daily|dq\d*|dg\d*|pl\d*)\/[^/]+\/scores\/([^/]+)$/;
    never blocks posting a new one (matches DAY_RESETS in index.html) */
 const RESET_DAYS = { "2026-12-04": 1 };
 const staleScore = (p, v) => { const day = p.split("/")[1]; return !!RESET_DAYS[day] && !!v && !v.rs; };
+const GUEST_CAP = 25;
 function dbOp(b, user, dev) {
   const p = b.path;
   if (!okPath(p)) return { error: "bad_path" };
@@ -145,13 +146,14 @@ function dbOp(b, user, dev) {
   if (b.op === "set" && SB_ON) { // with accounts on, a leaderboard score must come from that player's own account
     const m = SCORE.exec(p);
     if (m) {
-      if (!user) { /* guests: no account needed, one score per phone per day under a g_ id, and at most 2 guest scores per phone (same address and browser) per day */
+      if (!user) { /* guests: no account needed, one score per phone per day under a g_ id, and at most GUEST_CAP guest scores per network address + browser per day */
         if (!/^g_[A-Za-z0-9_\-.~:@+]{4,60}$/.test(m[2])) return { error: "login_required", code: "login_required" };
         if (store[p] && !staleScore(p, store[p])) return { error: "You've already played this one today.", code: "already_played" };
         const gn = String((b.data || {}).nick || "").replace(/\s+/g, " ").trim().slice(0, 18);
         if (!gn || gn === "Player") return { error: "Add a name to post your score.", code: "name_required" }; /* names are required on the boards */
         const day = p.split("/")[1], kind = /^dg/.test(p) ? "dg" : /^pl/.test(p) ? "pl" : "dq", ck = "gcap/" + day + (RESET_DAYS[day] ? "-new" : "") + "/" + kind + "/" + (dev || "x");
-        if ((store[ck] || 0) >= 2) return { error: "This phone has already played today.", code: "already_played" };
+        /* this key is shared by everyone on the same network address and browser (mobile networks and identical iPhones share both), so it's only a spam guard: each phone's own id already allows one score */
+        if ((store[ck] || 0) >= GUEST_CAP) return { error: "Too many scores from this network today.", code: "already_played" };
         store[ck] = (store[ck] || 0) + 1; save(ck);
         const d = b.data || {}; b.data = Object.assign({}, d, { nick: gn, guest: 1, uid: undefined });
       } else {
