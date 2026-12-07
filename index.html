@@ -287,6 +287,7 @@ header.top{display:flex;align-items:center;gap:12px;justify-content:space-betwee
 .chair{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:14px;background:linear-gradient(90deg,var(--spot-soft),transparent);border:1px solid var(--line)}
 .chair svg{width:40px;height:40px;color:var(--spot);flex:none}
 .map{width:100%;height:min(56vh,440px);border-radius:12px;overflow:hidden;background:var(--sea);border:1px solid var(--line);position:relative;touch-action:none}
+@media (max-width:520px){.map{width:calc(100% - 16px);margin-inline:auto;overscroll-behavior:contain}}
 .map canvas{display:block}
 .map .ml{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
 .maphint{font-size:13px;color:var(--muted)}
@@ -10378,7 +10379,8 @@ class MapView{
     /* phones: two-finger pinch handled from touch events so the page itself never zooms instead of the map */
     let tp=null; const tpos=t=>{ const r=el.getBoundingClientRect(); return [t.clientX-r.left, t.clientY-r.top]; };
     const tpinch=e=>{ const a=tpos(e.touches[0]), b=tpos(e.touches[1]); return {d:Math.max(8,Math.hypot(a[0]-b[0],a[1]-b[1])), mx:(a[0]+b[0])/2, my:(a[1]+b[1])/2}; };
-    el.addEventListener("touchstart", e=>{ if(e.touches.length>=2){ e.preventDefault(); const q=tpinch(e); tp={d:q.d, z:this.view.z, mx:q.mx, my:q.my}; moved=99; pinch=null; } }, {passive:false});
+    el.addEventListener("touchstart", e=>{ if(e.touches.length>=2){ e.preventDefault(); const q=tpinch(e); tp={d:q.d, z:this.view.z, mx:q.mx, my:q.my}; moved=99; pinch=null; }
+      else if(e.cancelable && !e.target.closest(".mzoom")) e.preventDefault(); /* claim the drag so iPhone Safari doesn't treat it as a back/forward page swipe */ }, {passive:false});
     el.addEventListener("touchmove", e=>{ if(e.touches.length>=2){ e.preventDefault(); const q=tpinch(e); if(!tp){ tp={d:q.d, z:this.view.z, mx:q.mx, my:q.my}; return; }
         this.view.cx-=(q.mx-tp.mx)/this.view.z; this.view.cy+=(q.my-tp.my)/this.view.z; tp.mx=q.mx; tp.my=q.my; this.zoomAt(tp.z*q.d/tp.d/this.view.z, q.mx, q.my); moved=99; }
       else if(e.cancelable && pts.size) e.preventDefault(); }, {passive:false});
