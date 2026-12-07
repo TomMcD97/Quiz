@@ -7909,7 +7909,7 @@ function privacyHTML(){ const signed=!!(window.SQ_AUTH && window.SQ_AUTH.signedI
     <li><b>On your device:</b> your name, avatar, face photo (if you use one), daily results and settings. They stay in your browser and you can clear them above.</li>
     <li><b>If you make an account:</b> your email, name, avatar, daily scores and streaks, any leagues you join, and a list of which questions you've been asked (stored as short codes, not your answers), so they work on all your devices, appear on leaderboards, and you don't get the same questions again.</li>
     <li><b>Things you send us:</b> feedback, question reports and name reports.</li>
-    <li><b>Counts:</b> simple totals, like how many quizzes were played today. No cookies, no tracking IDs and no advertising. If something crashes, we receive the error message and your device type, nothing that identifies you.</li>
+    <li><b>Counts:</b> simple totals, like how many quizzes were played today, and with your leaderboard scores, the app or site that first brought you here (like "TikTok" or "Reddit"). No cookies, no tracking IDs and no advertising. If something crashes, we receive the error message and your device type, nothing that identifies you.</li>
   </ul>
   <h4>Your face photo</h4>
   <p>Your photo is cut out and lined up on your own device. We don't store it on our servers. In a party, it's sent to the other players in that party so your bobblehead appears on their screens, and it isn't kept after the party ends.</p>
@@ -10906,6 +10906,7 @@ async function postScore(kind, key, res){
   const path=`${KDB}/${key}/scores/${asGuest?guestScoreId():myScoreId()}`;
   const data = kind==="pl" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now()} : kind==="dq" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now(), ...(advPerfect(key)?{xm:1}:{})} : {nick:me.nick||"Player", score:res.score, n:res.n||0, best:(res.words||[]).slice(0,3), at:res.at||Date.now()};
   if(DAY_RESETS[key]) data.rs=1;
+  try{ data.src=FIRST_SRC; }catch(_){}
   try{ await app.db.doc(path).set(data); res.posted=1; LS.set(KLS+key, res); try{ refreshLBs(`${KDB}/${key}/`); }catch(_){} }
   catch(e){ const L=KLS+key;
     if(e && e.code==="already_played"){ if(asGuest) res.blocked=1; else res.posted=1; LS.set(L, res); } /* a guest's second go on this phone today stays off the board */
@@ -11445,6 +11446,18 @@ document.addEventListener("input", e=>{
 /* error log: on the website, send script errors to the server so the owner can see them on /admin (max 8 per visit) */
 ev("visit"); if(/[?&]privacy\b/.test(location.search)) setTimeout(openPrivacy, 700);
 /* where a visit came from: inside the TikTok or Instagram app, or a link tagged ?s=tt / ?s=ig (anonymous counts only) */
+/* the app or site that first brought this player here, saved with their leaderboard scores (just the source, e.g. "tiktok") */
+function srcOf(){ try{ const ua=navigator.userAgent||"", s=(new URLSearchParams(location.search).get("s")||"").toLowerCase(); let h=""; try{ h=new URL(document.referrer).hostname.replace(/^www\./,""); }catch(_){}
+  if(/musical_ly|bytedance|tiktok/i.test(ua) || s==="tt" || s==="tiktok" || /tiktok/.test(h)) return "tiktok";
+  if(/instagram/i.test(ua) || s==="ig" || s==="insta" || /instagram/.test(h)) return "instagram";
+  if(/FBAN|FBAV/i.test(ua) || /facebook|fb\.com/.test(h)) return "facebook";
+  if(/reddit/.test(h) || s==="rd" || s==="reddit") return "reddit";
+  if(/^(t\.co|x\.com|twitter\.com)$/.test(h) || s==="x") return "x";
+  if(/google\./.test(h)) return "google"; if(/bing\.|duckduckgo|yahoo\./.test(h)) return "search";
+  if(/[?&](league|room|join)=|#league-/.test(location.search+location.hash)) return "invite";
+  if(h && !/dougle/.test(h)) return h.slice(0,40);
+  return "direct"; }catch(e){ return "unknown"; } }
+const FIRST_SRC=(()=>{ try{ let v=localStorage.getItem("sq-src"); if(!v){ v=srcOf(); localStorage.setItem("sq-src",v); } return v; }catch(e){ return srcOf(); } })();
 (function(){ try{ const ua=navigator.userAgent||"", s=(new URLSearchParams(location.search).get("s")||"").toLowerCase();
   if(/musical_ly|bytedance|tiktok/i.test(ua) || s==="tt" || s==="tiktok") ev("v_tiktok"); else if(/instagram/i.test(ua) || s==="ig" || s==="insta") ev("v_insta"); }catch(e){} })();
 /* direct links: dougle.app/grid and dougle.app/daily (or ?play=grid / ?play=daily) open that game straight away, with no welcome pop-up first */
