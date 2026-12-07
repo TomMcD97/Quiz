@@ -10827,7 +10827,7 @@ async function startDaily(pkey){
   await acctRecheck();
   let prev=LS.get(dLS()), resume=null;
   if(prev && prev.inProgress){ if(D.key===todayKey() || D.key===plKey() || D.practice){ resume=prev; prev=null; } else prev=await dailyFinishStale(prev); } /* left part-way through today: carry on from the next question */
-  if(prev){ D.phase="done"; D.result=prev; D.needName=!D.practice && !me.nick && !!app.db && !prev.posted && !app.acct; renderDaily(); return; }
+  if(prev){ D.phase="done"; D.result=prev; D.needName=!D.practice && !hasName() && !!app.db && !prev.posted && !app.acct; renderDaily(); return; }
   GeoData.load();
   const r=plOn()?await getPL(D.key):await getDaily(D.key);
   if(app.view!=="daily") return;
@@ -10902,7 +10902,8 @@ async function postScore(kind, key, res){
   /* a guest go: flagged as one, or played with no account (also covers a go started before the page knew accounts were on) */
   const asGuest=ACCT.on && (res.guest || (!res.acct && !app.acct));
   if(ACCT.on && !asGuest && (!app.acct || res.acct!==app.acct.id)) return;
-  if(asGuest && !String(me.nick||"").trim()) return; /* guests need a name to go on the board */
+  if(asGuest && !hasName()) return; /* guests need a name to go on the board */
+
   const KDB={dq:DQ_DB, pl:PL_DB}[kind]||DG_DB, KLS={dq:DQ_LS, pl:PL_LS}[kind]||DG_LS;
   const path=`${KDB}/${key}/scores/${asGuest?guestScoreId():myScoreId()}`;
   const data = kind==="pl" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now()} : kind==="dq" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now(), ...(advPerfect(key)?{xm:1}:{})} : {nick:me.nick||"Player", score:res.score, n:res.n||0, best:(res.words||[]).slice(0,3), at:res.at||Date.now()};
@@ -10911,7 +10912,7 @@ async function postScore(kind, key, res){
   catch(e){ const L=KLS+key;
     if(e && e.code==="already_played"){ if(asGuest) res.blocked=1; else res.posted=1; LS.set(L, res); } /* a guest's second go on this phone today stays off the board */
     else if(e&&e.code==="invalid_argument") toast("Your score is saved here, but you can't post to the shared leaderboard");
-    else { res.postFail=1; LS.set(L, res); toast("Couldn't put your score on the leaderboard just now. It'll try again next time you open Dougle."); try{ ev("post_fail"); }catch(_){} }
+    else { res.postFail=1; LS.set(L, res); toast("Couldn't put your score on the leaderboard just now. It'll try again next time you open Dougle."); try{ ev(e && e.code==="name_required" ? "post_fail_name" : e && e.code ? "post_fail_rule" : "post_fail"); }catch(_){} }
     if((kind==="dq"||kind==="pl") && app.view==="daily" && D.result===res) renderDaily(); if(kind==="dg" && app.view==="dgrid" && DG.result===res) renderDGrid(); }
 }
 async function fillLandTop(kind){ const el=$("#landtop"); if(!el || !app.db) return; const L=plOn()?await scoresOf("pl", D.key):await scoresOf(kind||"q", todayKey()); const e2=$("#landtop"); if(!e2) return;
@@ -10925,9 +10926,9 @@ async function dailyFinish(){
   const res={score, max:dailyMax(D.qs), pts:D.pts, pmax:D.qs.map(q=>DMAX[q.t]||3), right:D.qs.filter((q,i)=>D.answers[i]!=null ? dailyAcc(q,D.answers[i])>=0.5 : (D.pts[i]||0)>=50).length, src:D.src, at:Date.now(), ...fl};
   LS.set(dLS(), res); D.result=res; D.phase="done"; ev(D.practice?"adv_catch":plOn()?"pl_done":"dq_done"); renderDaily();
   if(D.practice) return;
-  if(plOn()){ if(!me.nick && app.db){ D.needName=true; renderDaily(); return; } await postScore("pl", D.key, res); return; }
+  if(plOn()){ if(!hasName() && app.db && !app.acct){ D.needName=true; renderDaily(); return; } await postScore("pl", D.key, res); return; }
   if(app.acct) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score, fin:1, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{});
-  if(!me.nick && app.db){ D.needName=true; renderDaily(); return; } /* a name is needed to go on the board; if they leave, they're asked again when they come back */
+  if(!hasName() && app.db && !app.acct){ D.needName=true; renderDaily(); return; } /* a name is needed to go on the board; if they leave, they're asked again when they come back */
   await postScore("dq", D.key, res); return;
 }
 function safeSeg(s){ return String(s).replace(/[^A-Za-z0-9_\-.~:@+]/g,"_").slice(0,120); }
@@ -11065,7 +11066,7 @@ async function startDGrid(){
   if(DG.result && DG.result.inProgress){ const r=DG.result, ws=(r.words||[]).slice().sort((a,b)=>b.length-a.length||a.localeCompare(b)), score=ws.reduce((t,w)=>t+wordPts(w.length),0);
     DG.result={score, n:ws.length, words:ws, at:r.at||Date.now(), acct:r.acct||null, guest:r.guest||0, unfinished:1}; LS.set(DG_LS+DG.key, DG.result);
     if(app.acct && DG.result.acct===app.acct.id) window.SQ_AUTH.saveProfile({dg:{[DG.key]:{score, n:ws.length}}}).catch(()=>{}); await postScore("dg", DG.key, DG.result); }
-  if(DG.result){ DG.phase="done"; DG.needName=!me.nick && !!app.db && !DG.result.posted && !app.acct ; }
+  if(DG.result){ DG.phase="done"; DG.needName=!hasName() && !!app.db && !DG.result.posted && !app.acct ; }
   DG.grid=dailyGridFor(DG.key); DG.all=solveGrid(DG.grid).sort((a,b)=>b.length-a.length||a.localeCompare(b));
   if(!DG.result) DG.phase="intro"; renderDGrid();
 }
@@ -11085,7 +11086,7 @@ async function dgFinish(){
   const score=ws.reduce((t,w)=>t+wordPts(w.length),0);
   const st=LS.get(DG_LS+DG.key)||{}, fl=st.inProgress?{acct:st.acct||null, guest:st.guest||0}:playFlags();
   const res={score, n:ws.length, words:ws.slice(0,60), at:Date.now(), ...fl};
-  LS.set(DG_LS+DG.key, res); DG.result=res; DG.phase="done"; MUSIC.sting("end"); DG.needName=!me.nick && !!app.db; ev("dg_done"); gridPath=[]; renderDGrid();
+  LS.set(DG_LS+DG.key, res); DG.result=res; DG.phase="done"; MUSIC.sting("end"); DG.needName=!hasName() && !!app.db && !app.acct; ev("dg_done"); gridPath=[]; renderDGrid();
   if(app.acct) window.SQ_AUTH.saveProfile({dg:{[DG.key]:{score, n:ws.length}}}).catch(()=>{});
   if(DG.needName) return; /* a name is needed first; asked again if they come back without one */
   await postScore("dg", DG.key, res);
@@ -11238,11 +11239,13 @@ function acctApply(p, quiet){
   if(!p.av && me.av) window.SQ_AUTH.saveProfile({av:me.av}).catch(()=>{});
   if(!quiet) postPending();
 }
+const hasName=()=>{ const n=String(me.nick||"").trim(); return !!n && n.toLowerCase()!=="player"; };
 async function postPending(){ /* retry a score that was played logged in but didn't reach the server */
   if(!app.db) return; const key=todayKey(); /* guests too: postScore decides whose score it is */
   const a=LS.get(DQ_LS+key), g=LS.get(DG_LS+key);
   if(a && !a.inProgress && !a.posted) await postScore("dq", key, a);
   if(g && !g.inProgress && !g.posted) await postScore("dg", key, g);
+  const pk=plKey(), p=LS.get(PL_LS+pk); if(p && !p.inProgress && !p.posted && !p.blocked) await postScore("pl", pk, p);
 }
 function openAcct(view){
   ACCT.view=view||(app.acct?"account":"login"); ACCT.err=""; ACCT.msg=""; ACCT.busy=false;
