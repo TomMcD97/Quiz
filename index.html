@@ -10908,7 +10908,7 @@ async function postScore(kind, key, res){
   const path=`${KDB}/${key}/scores/${asGuest?guestScoreId():myScoreId()}`;
   const data = kind==="pl" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now()} : kind==="dq" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now(), ...(advPerfect(key)?{xm:1}:{})} : {nick:me.nick||"Player", score:res.score, n:res.n||0, best:(res.words||[]).slice(0,3), at:res.at||Date.now()};
   if(DAY_RESETS[key]) data.rs=1;
-  try{ await app.db.doc(path).set(data); res.posted=1; LS.set(KLS+key, res); }
+  try{ await app.db.doc(path).set(data); res.posted=1; LS.set(KLS+key, res); try{ refreshLBs(`${KDB}/${key}/`); }catch(_){} }
   catch(e){ const L=KLS+key;
     if(e && e.code==="already_played"){ if(asGuest) res.blocked=1; else res.posted=1; LS.set(L, res); } /* a guest's second go on this phone today stays off the board */
     else if(e&&e.code==="invalid_argument") toast("Your score is saved here, but you can't post to the shared leaderboard");
@@ -11021,7 +11021,10 @@ function plShareText(res){ const T=(res.pts||[]).map((p,i)=>res.pmax?tier(p,res.
   const l1=[`⭐ ${res.score.toLocaleString("en-GB")}`]; if(rk && rk[0]<=3) l1.push(`🏆 ${ORD(rk[0])}`);
   return [`⚽ WEEKLY PREMIER LEAGUE QUIZ · ${new Date(D.key.slice(1)+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}).toUpperCase()}`, sq.slice(0,5).join(""), sq.slice(5).join(""), l1.join(" · "), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/pl`]:[])].join("\n"); }
 function subscribeDailyLB(key, sel, lim){ return subscribeLB(`${DQ_DB}/${key}/scores`, sel, lim, "Today's leaderboard"); }
+const LBARGS={};
+function refreshLBs(prefix){ for(const sel in LBARGS){ const a=LBARGS[sel]; if(LBS[sel] && a[0].startsWith(prefix) && $(sel)) subscribeLB(...a); } } /* re-read boards straight away after a score lands, instead of waiting for the next poll */
 function subscribeLB(col, sel, lim, title){
+  LBARGS[sel]=[col, sel, lim, title];
   if(LBS[sel]){ try{ LBS[sel](); }catch(e){} delete LBS[sel]; }
   if(!col.startsWith(PL_DB+"/")){ const lock=lbLock(col.startsWith(DG_DB+"/")?"g":"q"); if(lock){ const el=$(sel); if(el) el.innerHTML=lock; return; } }
   if(!app.db) return;
