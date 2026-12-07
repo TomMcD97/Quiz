@@ -8012,7 +8012,6 @@ function lbPlayed(kind){ const r=LS.get((kind==="g"?DG_LS:DQ_LS)+todayKey()); re
 function lbLock(kind){ const g=kind==="g", r=lbPlayed(kind), name=g?"Word Grid":"Daily Dougle";
   const card=(t,m,act,btn)=>`<div class="lb-lock"><div class="lb-lock-i" aria-hidden="true">🔒</div><div class="lb-lock-t"><b>${t}</b><p class="muted">${m}</p></div><button type="button" class="btn small spot" data-act="${act}">${btn}</button></div>`;
   if(!r) return card(`Today's ${g?"grid":"quiz"} leaderboard`, `Play today's ${name} to see where you rank.`, g?"dgrid":"daily", "Play now");
-  if(ACCT.on && !app.acct && !r.posted) return card("Log in to see where you rank", `Your score of ${(Number(r.score)||0).toLocaleString("en-GB")} would be on it. Log in before tomorrow's to get ranked.`, "acct", "Log in");
   return ""; }
 function lbTrim(rows, sub, dg){ /* rows: [{id,nick,score,sub}] best first; dg: Doug's score, shown unranked where it falls */
   const mi=rows.findIndex(r=>r.id===myScoreId()), li=(r,i)=>lbRow(i,r.id,r.nick,(Number(r.score)||0).toLocaleString("en-GB"),r.sub,r.xm), full=rows.length<=LB_TOP || mi<LB_TOP, items=[]; /* everyone is shown; past the top 50 you also see your own place */
@@ -8057,7 +8056,6 @@ async function fillHomePlaces(){ if(!app.db) return; for(const [kind,id] of [["q
   try{ const L=await scoresOf(kind, todayKey()), i=L.findIndex(r=>r.id===myScoreId()), e2=$(id); if(e2 && i>=0) e2.innerHTML=`<b class="dc-rank">${i===0?"🥇":i===1?"🥈":i===2?"🥉":"🏅"} ${ORD(i+1)}</b> of ${L.length}${L.length>=100?"+":""} today`; }catch(e){} } }
 async function loadTeaser(){ fillHomePlaces(); const el=$("#dcteaser"); if(!el) return; const go=`<button type="button" class="dc-go" data-act="htab" data-v="lb">Leaderboards →</button>`;
   if(!lbPlayed("q")){ el.innerHTML=""; return; } /* nothing until you've played: the Play buttons already say it */
-  if(ACCT.on && !app.acct){ el.innerHTML=`<span class="muted">🔒 Log in to see where you rank today.</span><button type="button" class="dc-go" data-act="acct">Log in →</button>`; return; }
   if(!app.db){ el.innerHTML=go; return; } const L=await scoresOf("q", todayKey()); if(!$("#dcteaser")) return;
   if(!L.length){ el.innerHTML=`<span class="muted">Nobody's on today's leaderboard yet. Be first.</span>${go}`; return; }
   const top=L[0], mine=L.findIndex(r=>r.id===myScoreId());
@@ -11022,7 +11020,7 @@ function plShareText(res){ const T=(res.pts||[]).map((p,i)=>res.pmax?tier(p,res.
   return [`⚽ WEEKLY PREMIER LEAGUE QUIZ · ${new Date(D.key.slice(1)+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}).toUpperCase()}`, sq.slice(0,5).join(""), sq.slice(5).join(""), l1.join(" · "), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/pl`]:[])].join("\n"); }
 function subscribeDailyLB(key, sel, lim){ return subscribeLB(`${DQ_DB}/${key}/scores`, sel, lim, "Today's leaderboard"); }
 const LBARGS={};
-function refreshLBs(prefix){ for(const sel in LBARGS){ const a=LBARGS[sel]; if(LBS[sel] && a[0].startsWith(prefix) && $(sel)) subscribeLB(...a); } } /* re-read boards straight away after a score lands, instead of waiting for the next poll */
+function refreshLBs(prefix){ for(const sel in LBARGS){ const a=LBARGS[sel]; if(a[0].startsWith(prefix) && $(sel)) subscribeLB(...a); } } /* re-read boards straight away after a score lands, instead of waiting for the next poll */
 function subscribeLB(col, sel, lim, title){
   LBARGS[sel]=[col, sel, lim, title];
   if(LBS[sel]){ try{ LBS[sel](); }catch(e){} delete LBS[sel]; }
