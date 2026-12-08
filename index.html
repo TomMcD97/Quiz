@@ -5438,7 +5438,11 @@ const PCOL = ["#FFFFFF","#B9B9BF","#8C8C93","#E2E2E0","#6E6E75","#CFCFD4","#A2A2
 function pcol(pid){ let h=0; for(const c of String(pid)) h=(h*31+c.charCodeAt(0))>>>0; return PCOL[h%PCOL.length]; }
 function mulberry(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function hashStr(s){ let h=2166136261; for(const c of s){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
-function todayKey(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+/* Dougle runs on UK time for everyone: the daily quiz and grid change at midnight UK time, wherever the phone is or whatever its clock says about time zones.
+   ukNow() is a Date whose ordinary getters (getDate, getDay...) read the current UK wall clock. Use it for anything that decides which day it is. */
+const UK_FMT=(()=>{ try{ return new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}); }catch(e){ return null; } })();
+function ukNow(){ if(!UK_FMT) return new Date(); try{ const p={}; for(const x of UK_FMT.formatToParts(new Date())) p[x.type]=x.value; return new Date(+p.year, +p.month-1, +p.day, +p.hour%24, +p.minute, +p.second); }catch(e){ return new Date(); } }
+function todayKey(){ const d=ukNow(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function km(a, b){ const R=6371, r=Math.PI/180; const dLa=(b.lat-a.lat)*r, dLo=(b.lng-a.lng)*r; const x=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.min(1,Math.sqrt(x))); }
 function norm(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," and ").replace(/[^a-z0-9 ]/g," ").replace(/\b(the|a|an|mount|mt|saint|st)\b/g," ").replace(/\s+/g," ").trim(); }
 function lev(a,b){ if(a===b) return 0; const m=a.length, n=b.length; if(!m||!n) return m||n; let prev=Array.from({length:n+1},(_,i)=>i); for(let i=1;i<=m;i++){ const cur=[i]; for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur; } return prev[n]; }
@@ -7085,7 +7089,7 @@ function recentTexts(t,n){ return (seenTexts[t]||[]).slice(-n); }
 
 /* ---------- nobody gets the same question twice in a day: every player keeps a list of what they were asked today
    and shares it with the host, who leaves those questions out when picking ---------- */
-function dayYmd(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function dayYmd(){ const d=ukNow(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
 function dayKey(s){ return (hashStr(norm(String(s||"")))%60466176).toString(36); }
 let daySeen=(()=>{ const o=LS.get("sq-day"); return (o && o.d===dayYmd() && Array.isArray(o.h)) ? o.h : []; })();
 let dayBan=new Set();
@@ -7938,7 +7942,7 @@ async function reportName(uid, nick){ try{ await fetch("/api/report",{method:"PO
 function dcT(){ const t=app.dcTab||"q"; if(t==="w"&&!FEAT.weekly) return "q"; if(t==="l"&&!FEAT.leagues) return "q"; return t; }
 function dcTabsHTML(){ const tabs=[["q","Quiz"],["g","Grid"]].concat(FEAT.weekly?[["w","Week"]]:[]).concat(FEAT.leagues?[["l","Leagues"]]:[]);
   return `<div class="dc-tabs" role="tablist" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([k,l])=>`<button type="button" role="tab" data-act="dclb" data-v="${k}" aria-selected="${dcT()===k}">${l}</button>`).join("")}</div>`; }
-function weekDays(){ const out=[], d=new Date(), dow=(d.getDay()+6)%7; for(let i=dow;i>=0;i--){ const t=new Date(d); t.setDate(d.getDate()-i); out.push(t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")); } return out; }
+function weekDays(){ const out=[], d=ukNow(), dow=(d.getDay()+6)%7; for(let i=dow;i>=0;i--){ const t=new Date(d); t.setDate(d.getDate()-i); out.push(t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")); } return out; }
 async function dayScores(day){ if(!app.db) return []; try{ const snap=await app.db.collection(`${DQ_DB}/${day}/scores`).orderBy("score","desc").limit(100).get(); return snap.docs.map(d=>({id:d.id, ...(d.data()||{})})).filter(r=>!resetStale(day,r)); }catch(e){ return []; } }
 let weekBusy=false;
 async function loadWeekLB(){ const el=$("#homeweek"); if(!el||weekBusy) return; { const lock=lbLock("q"); if(lock){ el.innerHTML=lock; return; } } if(!app.db){ el.innerHTML=`<p class="muted" style="font-size:13px;margin:0">The leaderboard can't be reached right now.</p>`; return; }
@@ -8106,7 +8110,7 @@ async function shareCard(kind, r){ try{ await Promise.all([document.fonts.load('
   g.fillStyle=INK; g.font=F(800,76); g.fillText("The Daily Dougle",W/2,cy+112);
   g.strokeStyle="rgba(245,237,225,.18)"; g.lineWidth=2; g.beginPath(); g.moveTo(cx+60,cy+146); g.lineTo(cx+cw-60,cy+146); g.stroke(); g.lineWidth=2; g.beginPath(); g.moveTo(cx+60,cy+196); g.lineTo(cx+cw-60,cy+196); g.stroke();
   const dd=advDoor(kind==="g"?DG.key:D.key); g.fillStyle=MUT; g.font=F(700,26,B_); 
-  const dl=(new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+" · "+(kind==="g"?"Word Grid":dd?"Door "+dd:"The Quiz")).toUpperCase(); g.save(); if("letterSpacing" in g) g.letterSpacing="4px"; g.fillText(dl,W/2,cy+182); g.restore();
+  const dl=(ukNow().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+" · "+(kind==="g"?"Word Grid":dd?"Door "+dd:"The Quiz")).toUpperCase(); g.save(); if("letterSpacing" in g) g.letterSpacing="4px"; g.fillText(dl,W/2,cy+182); g.restore();
   g.fillStyle=INK; g.font=F(800,210); g.fillText(Number(r.score).toLocaleString("en-GB"),W/2,cy+400); g.fillStyle=ORG; g.font=F(700,34,B_); g.fillText("points",W/2,cy+448);
   const cols={3:"#2FB36B",2:"#F2B84B",1:ORG,0:"#3A2F27"};
   if(kind!=="g"){ const T=(r.pts||[]).map((p,i)=>r.pmax?tier(p,r.pmax[i]):p), n=T.length||15, per=Math.min(15,n), sz=Math.min(50,Math.floor((cw-140-(per-1)*10)/per)), gap=10, x0=W/2-(per*sz+(per-1)*gap)/2, y=cy+500;
@@ -8151,7 +8155,7 @@ function homePartyHTML(){ return `
     </section>`; }
 function homeDailyHTML(tabs){ return `
     <section class="panel daily-card dc-compact" id="dailycard">
-      <div class="dc-head dc-mast"><span class="dc-title">The Daily Dougle</span><span class="dc-date">${new Date().toLocaleDateString("en-GB",{weekday:"long", day:"numeric", month:"long"})} · Today's edition</span></div>
+      <div class="dc-head dc-mast"><span class="dc-title">The Daily Dougle</span><span class="dc-date">${ukNow().toLocaleDateString("en-GB",{weekday:"long", day:"numeric", month:"long"})} · Today's edition</span></div>
       <div class="dc-tiles">
         <div class="dc-tile"><b>The Quiz</b><small>15 questions · 3 min</small><div id="dailyinfo"></div></div>
         <div class="dc-tile"><b>The Word Grid</b><small>60 seconds · words</small><div id="gridinfo"></div></div>
@@ -8225,7 +8229,7 @@ const DQ_RV=5; const dqValid=(d,a)=>{ const n=DQ_REDO[d]; if(!n||!a) return true
 const DQP_LS="sq-dqp-"; /* catch-up goes at missed advent doors: kept apart, never posted */
 /* ---------------- The Weekly Premier League quiz: 10 questions, new every Saturday at 6am ---------------- */
 const PL_LS="sq-pl1-", PL_DB="pl1", PL_FROM="2026-12-05";
-function plKey(d){ d=new Date((d?+d:Date.now())-6*3600e3); /* the week turns over at 6am on Saturday */ while(d.getDay()!==6) d.setDate(d.getDate()-1); return "w"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function plKey(d){ d=new Date((d?+d:+ukNow())-6*3600e3); /* the week turns over at 6am on Saturday */ while(d.getDay()!==6) d.setDate(d.getDate()-1); return "w"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 const plNum=key=>Math.max(0, Math.round((Date.UTC(+key.slice(1,5), +key.slice(6,8)-1, +key.slice(9,11)) - Date.UTC(2026,11,5))/6048e5));
 /* each week: [type, ...]. gk: question, right answer, 3 wrong. pin: player, country, lat, lng. hl: stat, player A, value, player B, value. est: question, answer, unit. rank: season, top four in order, their points */
 const PL_WEEKS=[
@@ -8329,7 +8333,7 @@ function resetStale(day, r){ return !!DAY_RESETS[day] && !!r && !r.rs; }
   LS.set=function(k,v){ if(v && typeof v==="object" && !Array.isArray(v) && typeof k==="string"){ for(const d in DAY_RESETS) if(k===DQ_LS+d || k===DG_LS+d){ v.rs=1; } } return set0(k,v); };
   for(const d in DAY_RESETS) for(const pre of [DQ_LS, DG_LS]){ const r=LS.get(pre+d); if(resetStale(d, r)){ try{ localStorage.removeItem(pre+d); }catch(e){} } } })();
 for(const d in DQ_REDO){ const a=LS.get(DQ_LS+d); if(a && !dqValid(d,a)){ try{ localStorage.removeItem(DQ_LS+d); }catch(e){} } }
-function calcStreak(){ let n=0; const d=new Date(); for(let i=0;i<400;i++){ const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); if(LS.get(DQ_LS+k)||DQ_OLD.some(p=>LS.get(p+k))||(app.acct&&app.acct.dq&&app.acct.dq[k]&&!app.acct.dq[k].guest)) n++; else if(i>0) break; d.setDate(d.getDate()-1); } return n; }
+function calcStreak(){ let n=0; const d=ukNow(); for(let i=0;i<400;i++){ const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); if(LS.get(DQ_LS+k)||DQ_OLD.some(p=>LS.get(p+k))||(app.acct&&app.acct.dq&&app.acct.dq[k]&&!app.acct.dq[k].guest)) n++; else if(i>0) break; d.setDate(d.getDate()-1); } return n; }
 
 /* ---------------- party join / host ---------------- */
 function localParty(){
@@ -10938,7 +10942,7 @@ function dailyTick(now){
 }
 /* a different link each day (?d=1201), so X, WhatsApp and iMessage fetch a fresh preview instead of reusing an old one */
 function dayTag(key, k){ key=String(key||todayKey()); return "?"+(k||"d")+"="+key.slice(5,7)+key.slice(8,10); }
-function shareDate(){ return new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}); }
+function shareDate(){ return ukNow().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}); }
 /* short share text, Wordle-style: title, squares, one stats line, link. Rank only when it's top 3. */
 function shareText(res){ const T=(res.pts||[]).map((p,i)=>res.pmax?tier(p,res.pmax[i]):p), sq=T.map(t=>["⬜","🟧","🟨","🟩"][t]||"⬜"), st=calcStreak(), rk=D.rank, d=advDoor(D.key);
   const grid=[]; for(let i=0;i<sq.length;i+=5) grid.push(sq.slice(i,i+5).join(""));
@@ -10963,7 +10967,7 @@ function renderDaily(){
     if(D.resume){ const sc=D.pts.reduce((a,b)=>a+(b||0),0);
       h=`<div class="intro land"><div class="eyebrow">${d?`🎄 Door ${d} · `:""}Welcome back</div><h2 class="land-h">Carry on where you left off.</h2><p class="land-sub">You're on question ${D.i+1} of ${D.qs.length} with <b class="num">${sc.toLocaleString("en-GB")}</b> points so far.</p><button class="btn spot land-go" data-act="dbegin">▶ Carry on</button></div>`;
     } else
-    h=`<div class="intro land"><div class="eyebrow">${d?`🎄 Advent Dougle · Door ${d}`:"The Daily Dougle"} · ${esc(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}</div><h2 class="land-h">${d?`Door ${d} is open.`:"Today's quiz is ready."}</h2><p class="land-sub">${D.qs.length} quick questions · about 4 mins · free</p><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="dbegin">▶ Start the quiz</button><p class="land-small">Same questions for everyone · one go a day</p>${ACCT.on&&!app.acct?`<p class="land-small">No sign-up needed. Got an account? <button type="button" class="linkbtn" data-act="acct">Log in</button></p>`:""}</div>`;
+    h=`<div class="intro land"><div class="eyebrow">${d?`🎄 Advent Dougle · Door ${d}`:"The Daily Dougle"} · ${esc(ukNow().toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}</div><h2 class="land-h">${d?`Door ${d} is open.`:"Today's quiz is ready."}</h2><p class="land-sub">${D.qs.length} quick questions · about 4 mins · free</p><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="dbegin">▶ Start the quiz</button><p class="land-small">Same questions for everyone · one go a day</p>${ACCT.on&&!app.acct?`<p class="land-small">No sign-up needed. Got an account? <button type="button" class="linkbtn" data-act="acct">Log in</button></p>`:""}</div>`;
   }
   else if(D.phase==="intro") h=`${prog}<div class="intro"><div class="eyebrow">${D.practice?`🎄 Catch-up · Door ${advDoor(D.key)} ·`:advDoor(D.key)?`🎄 Advent Dougle · Door ${advDoor(D.key)} ·`:"The Daily Dougle · Quiz ·"} ${esc((D.practice?new Date(D.key+"T12:00:00"):new Date()).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))}</div><div class="ri">${D.qs.length} questions</div><ul class="intro-pts"><li>Ten topics from easy to tough${advDoor(D.key)?", two of them Christmas":""}, plus maps, guesses and a ranking</li><li>Points count down from <b>100</b>, so be quick</li><li>${D.practice?"A catch-up door: just for fun, it doesn't go on the leaderboard":"One go a day, same questions for everyone"}</li></ul>${dougIntro("q", D.key)}${acctPromptHTML()}<div class="row"><button class="btn spot" data-act="dbegin">Start</button></div></div>`;
   else if(D.phase==="q"||D.phase==="fb"){
@@ -11102,10 +11106,10 @@ function gridShareText(r){ const rows=gridLenRows(r), st=(()=>{ try{ const x=sta
 function renderDGrid(){
   { const bd=$("#gboard"); if(bd) bd.hidden = DG.phase!=="done"; }
   const el=$("#gstage"); if(!el) return;
-  const date=esc(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}));
+  const date=esc(ukNow().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}));
   let h="";
   if(DG.phase==="loading") h=`<div class="intro"><div class="spinner"></div><h2>Loading today's grid</h2></div>`;
-  else if(DG.phase==="intro") h=`<div class="intro land"><div class="eyebrow">The Daily Dougle · Word Grid · ${esc(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}</div><h2 class="land-h">60 seconds. How many words?</h2><p class="land-sub">Drag across touching letters to make words${DG.all?` · ${DG.all.length} hidden today`:""}</p><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="dgstart">▶ Start the clock</button><p class="land-small">Longer words score more · one go a day</p><details class="land-how"><summary>How it works</summary><p>Go across, down or diagonally, 3 letters or more. You can also type words. Real dictionary words only: no names or abbreviations.</p><p class="num">3 letters <b>10</b> · 4 <b>20</b> · 5 <b>40</b> · 6 <b>100</b> · 7 <b>150</b> · 8 <b>200</b>, then +50 a letter</p></details>${ACCT.on&&!app.acct?`<p class="land-small">No sign-up needed. Got an account? <button type="button" class="linkbtn" data-act="acct">Log in</button></p>`:""}</div>`;
+  else if(DG.phase==="intro") h=`<div class="intro land"><div class="eyebrow">The Daily Dougle · Word Grid · ${esc(ukNow().toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}</div><h2 class="land-h">60 seconds. How many words?</h2><p class="land-sub">Drag across touching letters to make words${DG.all?` · ${DG.all.length} hidden today`:""}</p><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="dgstart">▶ Start the clock</button><p class="land-small">Longer words score more · one go a day</p><details class="land-how"><summary>How it works</summary><p>Go across, down or diagonally, 3 letters or more. You can also type words. Real dictionary words only: no names or abbreviations.</p><p class="num">3 letters <b>10</b> · 4 <b>20</b> · 5 <b>40</b> · 6 <b>100</b> · 7 <b>150</b> · 8 <b>200</b>, then +50 a letter</p></details>${ACCT.on&&!app.acct?`<p class="land-small">No sign-up needed. Got an account? <button type="button" class="linkbtn" data-act="acct">Log in</button></p>`:""}</div>`;
   else if(DG.phase==="play") h=`<div class="stagehead"><div><div class="eyebrow">The Daily Dougle · Word Grid</div><div class="muted num" style="font-size:14px">${date}</div></div>${timerHTML(DG.end, DG_SECS)}</div>`+gridAreaHTML({grid:DG.grid}, false);
   else if(DG.phase==="done" && DG.needName){
     const r=DG.result||{score:0,n:0};
@@ -11209,7 +11213,7 @@ function subjCardHTML(){ const o=subjLoad(), list=Object.entries(o).map(([k,[r,t
   const head = best ? `<div class="subj-top"><div><span class="eyebrow">Best</span><b>${esc(best.k)}</b><span class="num">${pc(best)} right</span></div>${worst?`<div><span class="eyebrow">Worst</span><b>${esc(worst.k)}</b><span class="num">${pc(worst)} right</span></div>`:""}</div>` : `<p class="muted" style="margin:6px 0 0;font-size:13px">Answer at least ${SUBJ_MIN} questions in a subject to rank it.</p>`;
   return `<div class="stat-card">${title}${head}<div class="subj-list">${list.map(x=>`<div class="subj-row"><span class="subj-n">${esc(x.k)}</span><span class="subj-bar"><i style="width:${Math.round(x.p*100)}%"></i></span><span class="num subj-p">${pc(x)}</span><span class="muted num subj-c">${x.r}/${x.t}</span></div>`).join("")}</div></div>`; }
 function statsHTML(){ return `<section class="stats-sec"><h3 style="margin:0">Your stats</h3>${statsCardHTML("dq")}${subjCardHTML()}${statsCardHTML("dg")}</section>`; }
-function dayKeyBack(i){ const d=new Date(); d.setDate(d.getDate()-i); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function dayKeyBack(i){ const d=ukNow(); d.setDate(d.getDate()-i); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 async function acctInit(){
   const A=window.SQ_AUTH; if(!A) return;
   try{ ACCT.on=await A.enabled(); }catch(e){ ACCT.on=false; }

@@ -336,6 +336,7 @@ const PAGEV = {};
 /* preview images get a ?v= stamp from the file's date, so X and others fetch a new picture whenever one changes instead of reusing a saved copy */
 function imgV(f) { try { return f + "?v=" + Math.floor(fs.statSync(path.join(__dirname, f)).mtimeMs / 1000).toString(36); } catch (e) { return f; } }
 /* 1–24 Dec 2026: the daily is an advent calendar, so its link preview says which door is open */
+const ukDay = (t = Date.now()) => new Date(t).toLocaleDateString("en-CA", { timeZone: "Europe/London" }); /* the game's day: UK time */
 function advDoorNow() { const k = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" }); return k >= "2026-12-01" && k <= "2026-12-24" ? +k.slice(8, 10) : 0; }
 function pageV(kind0) { const door = (kind0 === "daily" || kind0 === "grid") ? advDoorNow() : 0, kind = door ? kind0 + door : kind0;
   const v = !door ? OGV[kind0] : kind0 === "grid" ? { t: "Today's Word Grid is live 🎄 Can you beat me?", d: "One grid, 60 seconds, same for everyone. Free, no download.", i: "og-grid-xmas.png", u: "grid" }
@@ -381,7 +382,7 @@ async function evRoute(req, res) {
   if (tooMany(req, "ev", 400)) return json(res, 200, { ok: true });
   let b = {}; try { b = await readBody(req, 600); } catch (e) {}
   const list = (Array.isArray(b.e) ? b.e : [b.e]).filter(x => EVENTS.has(x)).slice(0, 10); if (!list.length) return json(res, 200, { ok: true });
-  const day = new Date().toISOString().slice(0, 10), k = "ev/" + day, cur = store[k] || {};
+  const day = ukDay(), k = "ev/" + day, cur = store[k] || {};
   for (const x of list) cur[x] = (cur[x] || 0) + 1; store[k] = cur; save(k); return json(res, 200, { ok: true });
 }
 /* ---------------- questions each signed-in player has already been asked ----------------
@@ -422,17 +423,17 @@ async function logRoute(req, res) {
   if (tooMany(req, "log", 60)) return json(res, 429, { error: "slow_down" });
   const b = await readBody(req, 4000); const e = { msg: clip(b.msg, 300), src: clip(b.src, 120), line: +b.line || 0, ua: clip(req.headers["user-agent"], 120), at: Date.now(), v: clip(b.v, 20) };
   errRing.push(e); if (errRing.length > 300) errRing.shift();
-  const day = new Date().toISOString().slice(0, 10), k = "errlog/" + day, cur = store[k] || { items: [] };
+  const day = ukDay(), k = "errlog/" + day, cur = store[k] || { items: [] };
   if (cur.items.length < 200) { cur.items.push(e); store[k] = cur; save(k); }
   return json(res, 200, { ok: true });
 }
 /* count parties per day: a live party is a room called sq-xxxx */
-function noteParty(name, isNew) { if (!/^(p:)?sq-[a-z]{4}$/.test(name)) return; const day = new Date().toISOString().slice(0, 10), k = "stats/" + day, s = store[k] || { parties: 0, joins: 0 };
+function noteParty(name, isNew) { if (!/^(p:)?sq-[a-z]{4}$/.test(name)) return; const day = ukDay(), k = "stats/" + day, s = store[k] || { parties: 0, joins: 0 };
   if (isNew) s.parties++; s.joins++; store[k] = s; save(k); }
 function adminRoute(req, res, url) {
   const key = process.env.ADMIN_KEY || "";
   if (!key || url.searchParams.get("key") !== key) { res.writeHead(403, { "content-type": "text/plain" }); return res.end(key ? "Wrong key" : "Set ADMIN_KEY in Render's environment settings to use this page."); }
-  const days = []; for (let i = 0; i < 14; i++) days.push(new Date(Date.now() - i * 864e5).toISOString().slice(0, 10));
+  const days = []; for (let i = 0; i < 14; i++) days.push(ukDay(Date.now() - i * 864e5));
   const keys = Object.keys(store), count = re => keys.filter(k => re.test(k)).length;
   const rows = days.map(d => { const st = store["stats/" + d] || {}; return { d, dq: count(new RegExp("^dq\\d*/" + d + "/scores/")), dg: count(new RegExp("^dg\\d*/" + d + "/scores/")), parties: st.parties || 0, joins: st.joins || 0 }; });
   const users = count(/^users\/[^/]+$/), reps = keys.filter(k => k.startsWith("reports/")).map(k => store[k]).sort((a, b) => b.at - a.at).slice(0, 60);
