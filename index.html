@@ -1176,6 +1176,9 @@ body.tvmode .lb-invite{max-width:520px}body.tvmode .inv-qr{width:220px;height:22
 .lenpick .seg{display:inline-flex;background:#151518;border:1px solid var(--line);border-radius:999px;padding:3px}
 .lenpick .seg button{background:transparent;border:0;color:var(--muted);font:inherit;font-weight:600;font-size:14px;padding:8px 16px;border-radius:999px;cursor:pointer}
 .lenpick .seg button.on{background:var(--ink);color:#000}
+.lenpick .seg{max-width:100%;min-width:0}.lenpick .seg button{min-width:0}
+@media (max-width:420px){.lenpick .seg button{padding:8px 11px}}
+#stage{min-width:0} /* never let one wide control push the party panel past the screen edge */
 .lenpick .seg button:hover:not(.on){color:var(--ink)}
 .lenpick.ro b{font-size:14px}
 .maker .pv svg{width:100%;height:100%;display:block}
@@ -8542,6 +8545,8 @@ async function buildRound(r, ps){
   if(r.t==="pin") return {t:"pin", qs:pinRound(r.n)};
   if(r.t==="hl") return {t:"hl", qs:hlBuild(r.n)};
   let qs=[];
+  /* Film & TV theme: every question round comes from its own bank (Great Minds only lists long enough for the party size) */
+  if(G && G.ftv && BANK[r.t+"_ftv"]){ const uM=Math.max(6, (ps&&ps.length||players().length)*2); qs=bankPick(r.t+"_ftv", r.n, Math.random, true, r.t==="uniq"?(x=>x[1].length>=uM):null); if(qs.length>=r.n) return {t:r.t, qs}; }
   /* Christmas theme: the Quiz (and Beat the Leader) rounds are all festive, Guesstimates half festive */
   if(G && G.xmas && BANK[r.t+"_xmas"]){ qs=bankPick(r.t+"_xmas", Math.min(BANK[r.t+"_xmas"].length, r.t==="gk"?r.n:Math.ceil(r.n/2))); if(qs.length>=r.n) return {t:r.t, qs}; }
   /* Great Minds: there must be plenty more valid answers than players, so a clash isn't forced */
@@ -10693,7 +10698,7 @@ HL_BANK.ftv={name:"Which came first?", yr:true, theme:true, items:[["Toy Story r
 function xmasPickHTML(){ const on=!!S.xmas, ftv=!!S.ftv;
   const note=ftv?"Pixar, DreamWorks, Marvel and The Masked Singer UK in every question round":on?"General Knowledge and Beat the Leader rounds are all Christmas questions, plus festive Guesstimates":"The usual mix of questions";
   if(!app.isHost) return on||ftv?`<div class="lenpick ro"><span class="lp-l">Theme</span><b>${ftv?"🍿 Film & TV":"🎄 Christmas"}</b><span class="muted">${note}</span></div>`:"";
-  const b=(v,lab,sel)=>`<button type="button" role="radio" aria-checked="${sel}" class="${sel?"on":""}" data-act="xmas" data-v="${v}" style="white-space:nowrap">${lab}</button>`;
+  const b=(v,lab,sel)=>`<button type="button" role="radio" aria-checked="${sel}" class="${sel?"on":""}" data-act="xmas" data-v="${v}">${lab}</button>`;
   let h=`<div class="lenpick" role="radiogroup" aria-label="Theme"><span class="lp-l">Theme</span><div class="seg">${b(0,"Normal",!on&&!ftv)}${b(1,"🎄 Christmas",on)}${b(3,"🍿 Film & TV",ftv)}</div><span class="muted">${note}</span></div>`;
   return h; }
 const DCATS=[
