@@ -1498,6 +1498,9 @@ body.tvmode .lb-invite{max-width:520px}body.tvmode .inv-qr{width:220px;height:22
 html,body{background:#120F0D!important}
 .panel,.daily-card,.show .stage,.rp,.rp-fold>summary{background:var(--s1)!important;border-color:var(--line)!important}
 .opt,.input,.tile,.mf-tile{background:var(--s2)!important}
+.mine-ed{margin:10px 0 16px;padding:14px;border:1px solid var(--line,#3a302a);border-radius:16px;background:var(--s2,#251f1b)}
+.mine-ed textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#3a302a);background:var(--bg,#121010);color:var(--ink);resize:vertical}
+.mine-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .mf-tile.r{background:var(--good-soft)!important;border-color:var(--good);color:var(--ink)} /* picked-right Minefield tiles: light text on the dark tile (was black on dark) */
 button.opt:hover:not(:disabled),.opts button.opt:hover:not(:disabled){background:var(--s3)!important}
 .opt .k,.opts .opt:nth-child(n) .k{background:var(--s3)!important}
@@ -8542,6 +8545,8 @@ async function buildRound(r, ps){
   if(r.t==="pin") return {t:"pin", qs:pinRound(r.n)};
   if(r.t==="hl") return {t:"hl", qs:hlBuild(r.n)};
   let qs=[];
+  /* "Your questions": the Quiz (and Beat the Leader) rounds come from the host's private pack, topped up from the bank if it runs short */
+  if(G && G.mine && r.t==="gk"){ qs=minePick(r.n); if(qs.length>=r.n) return {t:r.t, qs}; }
   /* Christmas theme: the Quiz (and Beat the Leader) rounds are all festive, Guesstimates half festive */
   if(G && G.xmas && BANK[r.t+"_xmas"]){ qs=bankPick(r.t+"_xmas", Math.min(BANK[r.t+"_xmas"].length, r.t==="gk"?r.n:Math.ceil(r.n/2))); if(qs.length>=r.n) return {t:r.t, qs}; }
   /* Great Minds: there must be plenty more valid answers than players, so a clash isn't forced */
@@ -9288,7 +9293,7 @@ function mmFinish(){
   G.rev={t:"mmsim", rows:Object.entries(G.mm).map(([p,m])=>{ const c=m.res.split("").filter(x=>x==="1").length; return {p, topic:m.topic, c, n:m.n, done:m.res.length, pts:c*100}; }).sort((a,b)=>b.c-a.c)};
   G.phase="reveal"; G.adv=12; hostAdvAt=Date.now()+12000; pushState();
 }
-function hostReset(){ mmSets={}; const keep={rounds:G.rounds, names:G.names, avs:G.avs}; const kp={pub:G.pub, pname:G.pname, bots:G.bots||[], xmas:G.xmas}; G=newGame(G.code); Object.assign(G,kp); G.rounds=keep.rounds; G.names=keep.names; G.avs=keep.avs||{}; plan=null; ansCache={}; pushState(); }
+function hostReset(){ mmSets={}; const keep={rounds:G.rounds, names:G.names, avs:G.avs}; const kp={pub:G.pub, pname:G.pname, bots:G.bots||[], xmas:G.xmas, mine:G.mine}; G=newGame(G.code); Object.assign(G,kp); G.rounds=keep.rounds; G.names=keep.names; G.avs=keep.avs||{}; plan=null; ansCache={}; pushState(); }
 
 /* ---------------- party rendering ---------------- */
 function nameOf(pid){ const p=players().find(x=>x.pid===pid), n=(p&&p.nick) || (S&&S.names&&S.names[pid]) || "Player"; return badName(n)?"Player":n; }
@@ -10654,9 +10659,27 @@ BANK.gk_xmas=[
 ["Who first recorded 'White Christmas', in 1942?","Bing Crosby","Frank Sinatra","Dean Martin","Perry Como"],
 ["Counting Rudolph, how many reindeer pull Santa's sleigh?","9","8","10","12"]];
 BANK.est_xmas=[["In what year was 'Home Alone' released?",1990,"year"],["In what year did Band Aid release 'Do They Know It's Christmas?'",1984,"year"],["In what year was 'A Christmas Carol' first published?",1843,"year"],["In what year was 'Elf' released?",2003,"year"],["In what year was 'The Snowman' first shown on TV?",1982,"year"],["In what year was 'It's a Wonderful Life' released?",1946,"year"],["In what year did 'Fairytale of New York' come out?",1987,"year"],["In what year did Wham! release 'Last Christmas'?",1984,"year"],["In what year did Mariah Carey release 'All I Want for Christmas Is You'?",1994,"year"],["In what year did Slade release 'Merry Xmas Everybody'?",1973,"year"],["In what year was 'Die Hard' released?",1988,"year"],["In what year was 'The Muppet Christmas Carol' released?",1992,"year"]];
-function xmasPickHTML(){ const on=!!S.xmas, note=on?"General Knowledge and Beat the Leader rounds are all Christmas questions, plus festive Guesstimates":"The usual mix of questions";
-  if(!app.isHost) return on?`<div class="lenpick ro"><span class="lp-l">Theme</span><b>🎄 Christmas</b><span class="muted">${note}</span></div>`:"";
-  return `<div class="lenpick" role="radiogroup" aria-label="Theme"><span class="lp-l">Theme</span><div class="seg"><button type="button" role="radio" aria-checked="${!on}" class="${!on?"on":""}" data-act="xmas" data-v="0">Normal</button><button type="button" role="radio" aria-checked="${on}" class="${on?"on":""}" data-act="xmas" data-v="1">🎄 Christmas</button></div><span class="muted">${note}</span></div>`; }
+/* "Your questions": a private pack the host writes. It's kept only in this phone's storage (never on the server or in the site's code);
+   players only ever receive one question at a time while the game runs, like any other question. */
+const MINE_LS="sq-mine";
+function minePack(){ const v=LS.get(MINE_LS); return Array.isArray(v)?v.filter(x=>Array.isArray(x)&&x.length===5):[]; }
+function mineParse(txt){ const out=[], bad=[]; String(txt||"").split(/\r?\n/).forEach((line,i)=>{ const l=line.trim(); if(!l) return; const parts=l.split("|").map(x=>x.trim()).filter(Boolean);
+  if(parts.length!==5 || new Set(parts.slice(1).map(x=>x.toLowerCase())).size!==4) bad.push(i+1); else out.push(parts.map(x=>x.slice(0,120))); }); return {out, bad}; }
+function mineText(){ return minePack().map(x=>x.join(" | ")).join("\n"); }
+function minePick(n){ const pk=minePack(); if(!pk.length) return []; const used=LS.get(MINE_LS+"-used")||{};
+  const key=x=>hashStr(x[0]).toString(36); const fresh=shuffle(pk.filter(x=>!used[key(x)])), old=shuffle(pk.filter(x=>used[key(x)]));
+  const pick=fresh.concat(old).slice(0,n); pick.forEach(x=>{ used[key(x)]=Date.now(); }); LS.set(MINE_LS+"-used",used); return pick.map(x=>fromBank("gk",x)); }
+function xmasPickHTML(){ const on=!!S.xmas, mine=!!S.mine, n=app.isHost?minePack().length:0;
+  const note=mine?(n?`General Knowledge and Beat the Leader rounds use your ${n} question${n===1?"":"s"}`:"Add your questions below"):on?"General Knowledge and Beat the Leader rounds are all Christmas questions, plus festive Guesstimates":"The usual mix of questions";
+  if(!app.isHost) return on?`<div class="lenpick ro"><span class="lp-l">Theme</span><b>🎄 Christmas</b><span class="muted">${note}</span></div>`:mine?`<div class="lenpick ro"><span class="lp-l">Theme</span><b>⭐ The host's own questions</b></div>`:"";
+  const b=(v,lab,sel)=>`<button type="button" role="radio" aria-checked="${sel}" class="${sel?"on":""}" data-act="xmas" data-v="${v}">${lab}</button>`;
+  let h=`<div class="lenpick" role="radiogroup" aria-label="Theme"><span class="lp-l">Theme</span><div class="seg">${b(0,"Normal",!on&&!mine)}${b(1,"🎄 Christmas",on)}${b(2,"⭐ Yours",mine)}</div><span class="muted">${note}</span></div>`;
+  if(mine){ const draft=app.mineDraft!=null?app.mineDraft:mineText();
+    h+=`<div class="mine-ed"><label for="mineta"><b>Your questions</b> <span class="muted">· private, saved only on this phone</span></label>
+      <p class="muted" style="margin:4px 0 8px;font-size:14px">One per line: <b>Question | Right answer | Wrong | Wrong | Wrong</b></p>
+      <textarea id="mineta" rows="7" spellcheck="false" placeholder="Who voices Woody in Toy Story? | Tom Hanks | Tim Allen | Tom Cruise | Bill Murray" oninput="app.mineDraft=this.value">${esc(draft)}</textarea>
+      <div class="mine-row"><button type="button" class="btn primary" data-act="minesave">Save questions</button>${n?`<button type="button" class="btn" data-act="mineclear">Delete all</button>`:""}<span class="muted">${n} saved</span></div></div>`; }
+  return h; }
 const DCATS=[
   {ai:"Sport", topics:["Football","Football Legends","Premier League","The World Cup","Sport","Tennis","The Olympics","Formula 1","Cricket","Rugby","Boxing","Golf","Darts and Snooker","Horse Racing"]},
   {ai:"Music", topics:["Music","Pop Music","The Beatles","Eurovision","Musicals","Rap and Hip Hop"]},
@@ -11385,7 +11408,10 @@ document.addEventListener("click", async e=>{
   if(app.isHost && G && G.phase==="lobby"){
     const r = b.dataset.t ? G.rounds.find(x=>x.t===b.dataset.t) : null;
     if(a==="diff" && DIFF_LAB[b.dataset.diff]) G.diff=b.dataset.diff;
-    if(a==="xmas") G.xmas=b.dataset.v==="1";
+    if(a==="xmas"){ G.xmas=b.dataset.v==="1"; G.mine=b.dataset.v==="2"; app.mineDraft=null; }
+    if(a==="minesave"){ const ta=$("#mineta"), r2=mineParse(ta?ta.value:app.mineDraft); if(r2.bad.length){ toast(`Check line${r2.bad.length>1?"s":""} ${r2.bad.slice(0,5).join(", ")}: each needs a question and 4 different answers, split by |`); return; }
+      LS.set(MINE_LS, r2.out); LS.set(MINE_LS+"-used", {}); app.mineDraft=null; toast(r2.out.length?`Saved ${r2.out.length} question${r2.out.length===1?"":"s"} on this phone`:"Cleared"); pushState(); render(); return; }
+    if(a==="mineclear"){ LS.set(MINE_LS, []); LS.set(MINE_LS+"-used", {}); app.mineDraft=null; toast("Your questions were deleted"); pushState(); render(); return; }
     if(a==="lmode" && (b.dataset.m==="heist"||b.dataset.m==="bounty")) G.lmode=b.dataset.m;
     if(a==="pub"){ G.pub=b.dataset.pub==="1"; LS.set("sq-pub",G.pub); pushState(); render(); return; }
     if(a==="len" && LEN[b.dataset.len]){ const P=LEN[b.dataset.len]; for(const x of G.rounds) x.n=Math.max(RT[x.t].min,Math.min(RT[x.t].max,P[x.t]||x.n)); }
