@@ -1498,6 +1498,7 @@ body.tvmode .lb-invite{max-width:520px}body.tvmode .inv-qr{width:220px;height:22
 html,body{background:#120F0D!important}
 .panel,.daily-card,.show .stage,.rp,.rp-fold>summary{background:var(--s1)!important;border-color:var(--line)!important}
 .opt,.input,.tile,.mf-tile{background:var(--s2)!important}
+.mf-tile.r{background:var(--good-soft)!important;border-color:var(--good);color:var(--ink)} /* picked-right Minefield tiles: light text on the dark tile (was black on dark) */
 button.opt:hover:not(:disabled),.opts button.opt:hover:not(:disabled){background:var(--s3)!important}
 .opt .k,.opts .opt:nth-child(n) .k{background:var(--s3)!important}
 .site-head,header{border-color:var(--line)!important}
@@ -11465,13 +11466,13 @@ const FIRST_SRC=(()=>{ try{ let v=localStorage.getItem("sq-src"); if(!v){ v=srcO
 (function(){ try{ const ua=navigator.userAgent||"", s=(new URLSearchParams(location.search).get("s")||"").toLowerCase();
   if(/musical_ly|bytedance|tiktok/i.test(ua) || s==="tt" || s==="tiktok") ev("v_tiktok"); else if(/instagram/i.test(ua) || s==="ig" || s==="insta") ev("v_insta"); }catch(e){} })();
 /* direct links: dougle.app/grid and dougle.app/daily (or ?play=grid / ?play=daily) open that game straight away, with no welcome pop-up first */
-const LAND=(function(){ try{ const p=location.pathname.replace(/\/+$/,"").toLowerCase(), q=(new URLSearchParams(location.search).get("play")||"").toLowerCase(), k=p==="/grid"||q==="grid"?"grid":p==="/pl"||q==="pl"?"pl":(p==="/daily"||p==="/quiz"||q==="daily"||q==="quiz")?"daily":"";
+const LAND=(function(){ try{ const p=location.pathname.replace(/\/+$/,"").toLowerCase(), q=(new URLSearchParams(location.search).get("play")||"").toLowerCase(), k=p==="/grid"||q==="grid"?"grid":p==="/pl"||q==="pl"?"pl":p==="/party"||q==="party"?"party":(p==="/daily"||p==="/quiz"||q==="daily"||q==="quiz")?"daily":"";
   if(k){ try{ history.replaceState(null,"","/"+location.hash); }catch(e){} } return k; }catch(e){ return ""; } })();
 (function(){ if(!FEAT.errlog || !window.SQ_STANDALONE) return; let n=0; const send=(msg,src,line)=>{ if(n++>=8) return; try{ fetch("/api/log",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({msg:String(msg||"").slice(0,300),src:String(src||"").slice(-120),line:line||0,v:"2026-11-20"}),keepalive:true}).catch(()=>{}); }catch(e){} };
   window.addEventListener("error", e=>{ if(e && e.message) send(e.message, e.filename, e.lineno); });
   window.addEventListener("unhandledrejection", e=>{ const r=e&&e.reason; send("Unhandled: "+(r&&r.message||r), r&&r.stack&&String(r.stack).split("\n")[1], 0); }); })();
 boot();
-if(LAND){ ev(LAND==="grid"?"land_grid":LAND==="pl"?"land_pl":"land_daily"); setTimeout(()=>{ try{ if(LAND==="grid") startDGrid(); else if(LAND==="pl") startPL(); else { startDaily.land=true; startDaily(); } }catch(e){} }, 50); }
+if(LAND){ ev(LAND==="grid"?"land_grid":LAND==="pl"?"land_pl":LAND==="party"?"land_party":"land_daily"); setTimeout(()=>{ try{ if(LAND==="grid") startDGrid(); else if(LAND==="pl") startPL(); else if(LAND==="party"){ app.homeTab="party"; render(); window.scrollTo(0,0); } else { startDaily.land=true; startDaily(); } }catch(e){} }, 50); } /* dougle.app/party opens the home page on the Party tab */
 else setTimeout(()=>{ try{ handleJoinLink(); }catch(e){} try{ handleLeagueLink(); }catch(e){} /* no welcome pop-up on arrival (29 Nov 2026): most first-time visitors left at it; "How to play" still opens it */ setTimeout(maybeDailyPop, 1800); }, 400);
 </script>
 
