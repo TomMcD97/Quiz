@@ -889,7 +889,7 @@ p{color:#B8B8BE}
 .tile.last{box-shadow:0 0 0 2px var(--ink)}
 .w{font-family:var(--f-mono);border-radius:0}
 .mf-tile{background:#070708;border:1px solid var(--line);border-radius:0;color:var(--ink);font-family:var(--f-body)}
-button.mf-tile:hover:not(:disabled){border-color:var(--ink);background:#0E0E10}
+button.mf-tile:hover:not(:disabled){border-color:var(--ink);background:#0E0E10;color:var(--ink)}
 .mf-tile.r{background:var(--acc);border-color:var(--acc);color:#000}
 .mf-tile.w,.mf-tile.trap{background:transparent;border-color:var(--bad);color:var(--bad);text-decoration:line-through}
 .mf-tile.miss{opacity:.4}
@@ -1498,6 +1498,8 @@ body.tvmode .lb-invite{max-width:520px}body.tvmode .inv-qr{width:220px;height:22
 html,body{background:#120F0D!important}
 .panel,.daily-card,.show .stage,.rp,.rp-fold>summary{background:var(--s1)!important;border-color:var(--line)!important}
 .opt,.input,.tile,.mf-tile{background:var(--s2)!important}
+.seg.th{display:grid!important;grid-template-columns:1fr 1fr;gap:4px;border-radius:22px;width:100%}
+.seg.th button{white-space:nowrap;border-radius:18px}
 .mine-ed{margin:10px 0 16px;padding:14px;border:1px solid var(--line,#3a302a);border-radius:16px;background:var(--s2,#251f1b)}
 .mine-ed textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#3a302a);background:var(--bg,#121010);color:var(--ink);resize:vertical}
 .mine-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
@@ -7118,7 +7120,7 @@ function qClash(f){ if(!gameQ) return false;
     let sh=0; for(const c of f.caps) if(g.caps.has(c) && ++sh>=2) return true; }
   return false; }
 function qClaim(f){ if(gameQ) gameQ.push(f); }
-function bankFacts(type, x){ const b=type.replace(/_(pop|hard|xmas)$/,"");
+function bankFacts(type, x){ const b=type.replace(/_(pop|hard|xmas|ftv)$/,"");
   if(b==="gk"||b==="est") return qFacts(x[0], x[1]); if(b==="pin") return qFacts("Where is "+x[0], x[0]); if(b==="rank") return qFacts(x[0]+" "+(x[1]||[]).join(" "), ""); return qFacts(x[0], ""); }
 function qFactsOf(q){ return qFacts(q.text+(q.items?" "+q.items.join(" "):""), q.place!=null?q.place : (q.opts&&q.ans!=null)?q.opts[q.ans] : q.ans); }
 /* a quarter of the question bank is kept back for the daily quiz only, so party games never repeat a daily question (and vice versa) */
@@ -7151,7 +7153,7 @@ function bankPick(type, n, rnd=Math.random, track=true, keep=null){
   else { const fresh=shuffle(all.filter(o=>!seenAt[o.k]),rnd); const old=all.filter(o=>seenAt[o.k]).sort((a,b)=>seenAt[a.k]-seenAt[b.k]); const ord=fresh.concat(old);
     if(gameQ){ pick=[]; const tmp=[]; for(const o of ord){ if(pick.length>=n) break; if(!qClash(o.f)){ pick.push(o); gameQ.push(o.f); tmp.push(o.f); } } gameQ.splice(gameQ.length-tmp.length, tmp.length); for(const o of ord){ if(pick.length>=n) break; if(!pick.includes(o)) pick.push(o); } }
     else pick=ord.slice(0,n); }
-  const base=type.replace(/_(pop|hard|xmas)$/,""); const out = pick.map(o=>{ if(track && gameQ) qClaim(o.f||bankFacts(type,o.x)); if(track){ seenAt[o.k]=Date.now(); noteText(base,o.x[0]); } return fromBank(base, o.x, rnd); });
+  const base=type.replace(/_(pop|hard|xmas|ftv)$/,""); const out = pick.map(o=>{ if(track && gameQ) qClaim(o.f||bankFacts(type,o.x)); if(track){ seenAt[o.k]=Date.now(); noteText(base,o.x[0]); } return fromBank(base, o.x, rnd); });
   if(track) saveSeen();
   return out;
 }
@@ -8384,7 +8386,7 @@ const DIFF_LAB={easy:"Easy",medium:"Medium",hard:"Hard"};
 const diffOf=x=>(x&&DIFF_LAB[x.diff])?x.diff:"medium";
 function newGame(code){
   return { v:1, gid:rid(5), code, phase:"lobby", ri:-1, qi:-1, seq:0, q:null, rev:null, scores:{}, rs:{}, names:{}, avs:{}, msg:"", adv:0,
-    diff:"medium", xmas: false, rounds: ROUND_ORDER.map(t=>({t, n:Math.max(RT[t].min,Math.min(RT[t].max,(LEN.medium[t]||RT[t].def))), on: t!=="uniq"})), active:[], sp:{} };
+    diff:"medium", xmas: false, ftv: false, rounds: ROUND_ORDER.map(t=>({t, n:Math.max(RT[t].min,Math.min(RT[t].max,(LEN.medium[t]||RT[t].def))), on: t!=="uniq"})), active:[], sp:{} };
 }
 let myPres = {};
 function setMyPresence(patch){ Object.assign(myPres, patch); for(const k in patch) if(patch[k]===null) delete myPres[k]; if(app.party) app.party.presence(patch).catch(e=>console.warn("presence", e)); }
@@ -8546,6 +8548,8 @@ async function buildRound(r, ps){
   if(r.t==="hl") return {t:"hl", qs:hlBuild(r.n)};
   let qs=[];
   /* "Your questions": the Quiz (and Beat the Leader) rounds come from the host's private pack, topped up from the bank if it runs short */
+  /* Film & TV theme: every question round comes from its own bank (Great Minds only lists long enough for the party size) */
+  if(G && G.ftv && BANK[r.t+"_ftv"]){ const uM=Math.max(6, (ps&&ps.length||players().length)*2); qs=bankPick(r.t+"_ftv", r.n, Math.random, true, r.t==="uniq"?(x=>x[1].length>=uM):null); if(qs.length>=r.n) return {t:r.t, qs}; }
   if(G && G.mine && r.t==="gk"){ qs=minePick(r.n); if(qs.length>=r.n) return {t:r.t, qs}; }
   /* Christmas theme: the Quiz (and Beat the Leader) rounds are all festive, Guesstimates half festive */
   if(G && G.xmas && BANK[r.t+"_xmas"]){ qs=bankPick(r.t+"_xmas", Math.min(BANK[r.t+"_xmas"].length, r.t==="gk"?r.n:Math.ceil(r.n/2))); if(qs.length>=r.n) return {t:r.t, qs}; }
@@ -8882,6 +8886,8 @@ function spFromBank(topic, n){
 }
 async function buildSpeed(NT=4){
   let sets=[];
+  if(G && G.ftv){ const out=[]; Object.keys(SP_FTV).slice(0,NT).forEach((t,ti)=>{ const key=q=>"sp:"+(hashStr(norm(q))%1e9).toString(36); const pick=SP_FTV[t].map(x=>({x,s:seenAt[key(x[0])]||0})).sort((a,b)=>a.s-b.s||Math.random()-.5).slice(0,3).map(o=>o.x);
+    pick.forEach(([q,r,...w],qi)=>{ seenAt[key(q)]=Date.now(); const opts=shuffle([r,...w]); out.push({text:q, opts, ans:opts.indexOf(r), topic:t, tn:ti+1, tq:qi+1, tof:NT}); }); }); saveSeen(); return out; }
   if(aiOn()){ try{
     const popT=Math.max(1,NT-1), topics=spPickTopics(SP_TOPICS.filter(t=>SP_POP.includes(t)),popT).concat(spPickTopics(SP_TOPICS.filter(t=>!SP_POP.includes(t)),NT-popT)), hard=G&&G.diff==="hard", avoid=recentTexts("sp",40);
     const arr=await ask(`Write a quick-fire speed round for a party quiz: exactly 3 multiple-choice questions on each of these ${NT} topics: ${JSON.stringify(topics)}. Players race the clock, so keep every question short (under 90 characters) and every option 1 to 4 words. Each question has exactly 4 options with exactly one correct. ${hard?"Make them medium to hard.":diffOf(G)==="medium"?"Make them medium: mostly well-known, some trickier.":"Make them easy: well-known facts."} In every topic include at least one niche, surprising question from an unusual angle, not the obvious headline fact. ${AI_RULES}${avoid.length?`\nDo NOT repeat any of these: ${JSON.stringify(avoid)}`:""}\nVariety code: ${rid(6)}\nReply with only JSON like [{"topic":"Space","questions":[{"q":"Which planet is closest to the Sun?","options":["Mercury","Venus","Mars","Earth"],"answer":0}]}].`, "default", 60000);
@@ -9183,7 +9189,7 @@ const LEAD_PICK=false; /* Heist is the live style; set true to let hosts choose 
 const leadMode=()=>LEAD_PICK?((S&&S.lmode)||(G&&G.lmode)||"heist"):"heist";
 
 function pickLeader(){ const here=players().map(p=>p.pid), mx=Math.max(...here.map(p=>G.scores[p]||0)), tops=here.filter(p=>(G.scores[p]||0)===mx); return {p:tops[Math.floor(Math.random()*tops.length)], tie:tops.length>1}; }
-function mfTopics(){ const bt=[...new Set(BANK.mf.map(b=>b[0]))]; return aiOn() ? [...new Set([...bt, ...MF_EXTRA])] : bt; }
+function mfTopics(){ if(G && G.ftv) return BANK.mf_ftv.map(b=>b[0]); const bt=[...new Set(BANK.mf.map(b=>b[0]))]; return aiOn() ? [...new Set([...bt, ...MF_EXTRA])] : bt; }
 function mfPrompt(topic){ return `Create a board for a party quiz game called Minefield on the topic ${JSON.stringify(topic)}. Write one specific category for the board (for example "Clubs that have won the Premier League"), then exactly ${Math.round(mfSize()*.62)} correct answers that clearly belong in that category and exactly ${mfSize()-Math.round(mfSize()*.62)} believable wrong answers that clearly do not belong but could fool people. Every answer must be factually certain and not time-sensitive, at most 28 characters, and well known to a friendly group. British English. Variety code: ${rid(5)}\nReply with only JSON like {"prompt":"Clubs that have won the Premier League","right":["Arsenal","Chelsea"],"wrong":["Everton","Leeds United"]}`; }
 function cleanMF(j){
   if(!j || typeof j!=="object" || !j.prompt) return null;
@@ -9214,10 +9220,11 @@ async function mfChoose(idx){
   mfH.used.add(topic); seenAt["mf:"+topic]=Date.now(); saveSeen();
   G.q={...G.q, k:`${G.gid}-${G.ri}-${G.qi}-load`, pick:false, loading:true, topic}; pushState();
   let board=null;
-  if(aiOn()){ try{ board=cleanMF(await ask(mfPrompt(topic), "default", 60000)); if(board) board.topic=topic; }catch(e){} }
+  const MFB=G&&G.ftv?BANK.mf_ftv:BANK.mf;
+  if(aiOn() && !(G&&G.ftv)){ try{ board=cleanMF(await ask(mfPrompt(topic), "default", 60000)); if(board) board.topic=topic; }catch(e){} }
   if(!board){
-    let b=BANK.mf.find(x=>x[0]===topic);
-    if(!b){ const fresh=BANK.mf.filter(x=>!mfH.used.has(x[0])); b=(fresh.length?shuffle(fresh):shuffle(BANK.mf))[0]; mfH.used.add(b[0]); }
+    let b=MFB.find(x=>x[0]===topic);
+    if(!b){ const fresh=MFB.filter(x=>!mfH.used.has(x[0])); b=(fresh.length?shuffle(fresh):shuffle(MFB))[0]; mfH.used.add(b[0]); }
     board=fromMF(b); board.topic=b[0]; if(b[0]!==topic) board.note=`The ${topic} board couldn't be written, so here's ${b[0]} instead.`;
   }
   if(!G || G.phase!=="q") return;
@@ -9293,7 +9300,7 @@ function mmFinish(){
   G.rev={t:"mmsim", rows:Object.entries(G.mm).map(([p,m])=>{ const c=m.res.split("").filter(x=>x==="1").length; return {p, topic:m.topic, c, n:m.n, done:m.res.length, pts:c*100}; }).sort((a,b)=>b.c-a.c)};
   G.phase="reveal"; G.adv=12; hostAdvAt=Date.now()+12000; pushState();
 }
-function hostReset(){ mmSets={}; const keep={rounds:G.rounds, names:G.names, avs:G.avs}; const kp={pub:G.pub, pname:G.pname, bots:G.bots||[], xmas:G.xmas, mine:G.mine}; G=newGame(G.code); Object.assign(G,kp); G.rounds=keep.rounds; G.names=keep.names; G.avs=keep.avs||{}; plan=null; ansCache={}; pushState(); }
+function hostReset(){ mmSets={}; const keep={rounds:G.rounds, names:G.names, avs:G.avs}; const kp={pub:G.pub, pname:G.pname, bots:G.bots||[], xmas:G.xmas, mine:G.mine, ftv:G.ftv}; G=newGame(G.code); Object.assign(G,kp); G.rounds=keep.rounds; G.names=keep.names; G.avs=keep.avs||{}; plan=null; ansCache={}; pushState(); }
 
 /* ---------------- party rendering ---------------- */
 function nameOf(pid){ const p=players().find(x=>x.pid===pid), n=(p&&p.nick) || (S&&S.names&&S.names[pid]) || "Player"; return badName(n)?"Player":n; }
@@ -9443,7 +9450,7 @@ function lobbyHTML(){
     <div class="lb-beams" aria-hidden="true"><i></i><i></i></div>
     <div class="lb-mq-in">
       <div class="lb-onair"><i></i><span>${status}</span></div>
-      <div class="eyebrow lb-pre">${S.xmas?"🎄 Christmas on Dougle":"Tonight on Dougle"}</div>
+      <div class="eyebrow lb-pre">${S.xmas?"🎄 Christmas on Dougle":S.ftv?"🍿 Film & TV night on Dougle":"Tonight on Dougle"}</div>
       <h2 class="lb-title" data-t="${esc(title)}">${esc(title)}</h2>
       <div class="lb-coderow"><div class="lb-code"><span class="eyebrow">Party code</span><b class="code">${esc(S.code)}</b></div>
         <div class="lb-codeact">${!local?`<button class="btn small" data-act="copycode">Copy code</button>`:""}<span class="lb-chip">${local?"Solo vs bots":S.pub?"Public party":"Private party"}</span></div></div>
@@ -9651,13 +9658,14 @@ function hlFmt(fam, v){ if(fam==="garea") return `${v.toLocaleString("en-GB")} k
   if(fam==="height") return `${v.toLocaleString("en-GB")} m`; if(fam==="length") return `${v.toLocaleString("en-GB")} km`; if(fam==="age") return `${v} years old`; if(fam==="year") return String(v);
   return v>=1e6 ? `${(v/1e6).toFixed(v>=1e8?0:1).replace(/\.0$/,"")} million` : v.toLocaleString("en-GB"); }
 function hlBuild(n){
-  const fams=Object.keys(HL_BANK), last=LS.get("sq-hl-last")||""; const pool=fams.filter(f=>f!==last); const fam=pool[Math.floor(Math.random()*pool.length)]; LS.set("sq-hl-last",fam);
+  const fams=Object.keys(HL_BANK).filter(f=>!HL_BANK[f].theme), last=LS.get("sq-hl-last")||""; const pool=fams.filter(f=>f!==last); let fam=pool[Math.floor(Math.random()*pool.length)];
+  if(G && G.ftv) fam="ftv"; else LS.set("sq-hl-last",fam);
   const items=dayFilter(HL_BANK[fam].items.filter(x=>!dailyOnly(x[0])), n+1, x=>x[0]).map(x=>({x, s:seenAt["hl:"+norm(x[0])]||0})).sort((a,b)=>a.s-b.s||Math.random()-.5).map(o=>o.x);
   const gen=!!HL_BANK[fam].gen, chain=[items[0]]; for(const it of items.slice(1)){ if(chain.length>n) break; const pv=chain[chain.length-1][1]; if(gen ? geoPairOk(it[1],pv) : it[1]!==pv) chain.push(it); }
   const c=gen?chain:shuffle(chain); for(let i=1;i<c.length;i++) if(!gen && c[i][1]===c[i-1][1]){ const j=(i+1)%c.length; [c[i],c[j]]=[c[j],c[i]]; }
   c.forEach(x=>{ seenAt["hl:"+norm(x[0])]=Date.now(); }); saveSeen();
-  const yr=fam==="year", opts=yr?["Later","Earlier"]:["Higher","Lower"], qs=[];
-  for(let i=1;i<c.length && qs.length<n;i++){ const A=c[i-1], B=c[i]; qs.push({text: yr?`Did this happen later or earlier?`:`Higher or lower?`, fam, famName:HL_BANK[fam].name, opts, a:{l:A[0], v:A[1], f:hlFmt(fam,A[1])}, b:{l:B[0], v:B[1], f:hlFmt(fam,B[1])}, ans: B[1]>A[1]?0:1}); }
+  const yr=fam==="year"||!!HL_BANK[fam].yr, opts=yr?["Later","Earlier"]:["Higher","Lower"], qs=[]; const fk=fam; if(HL_BANK[fam].yr) fam="year";
+  for(let i=1;i<c.length && qs.length<n;i++){ const A=c[i-1], B=c[i]; qs.push({text: yr?`Did this happen later or earlier?`:`Higher or lower?`, fam, famName:HL_BANK[fk].name, opts, a:{l:A[0], v:A[1], f:hlFmt(fam,A[1])}, b:{l:B[0], v:B[1], f:hlFmt(fam,B[1])}, ans: B[1]>A[1]?0:1}); }
   return qs; }
 function hlCardsHTML(q, rev){ const b=rev?rev.b:q.b, up=rev? rev.ans===0 : null;
   return `<div class="hl-wrap"><div class="hl-card a"><span class="eyebrow">${esc(q.famName||"")}</span><b class="hl-l">${esc(q.a.l)}</b><span class="hl-v num">${esc(q.a.f)}</span></div>
@@ -10659,6 +10667,38 @@ BANK.gk_xmas=[
 ["Who first recorded 'White Christmas', in 1942?","Bing Crosby","Frank Sinatra","Dean Martin","Perry Como"],
 ["Counting Rudolph, how many reindeer pull Santa's sleigh?","9","8","10","12"]];
 BANK.est_xmas=[["In what year was 'Home Alone' released?",1990,"year"],["In what year did Band Aid release 'Do They Know It's Christmas?'",1984,"year"],["In what year was 'A Christmas Carol' first published?",1843,"year"],["In what year was 'Elf' released?",2003,"year"],["In what year was 'The Snowman' first shown on TV?",1982,"year"],["In what year was 'It's a Wonderful Life' released?",1946,"year"],["In what year did 'Fairytale of New York' come out?",1987,"year"],["In what year did Wham! release 'Last Christmas'?",1984,"year"],["In what year did Mariah Carey release 'All I Want for Christmas Is You'?",1994,"year"],["In what year did Slade release 'Merry Xmas Everybody'?",1973,"year"],["In what year was 'Die Hard' released?",1988,"year"],["In what year was 'The Muppet Christmas Carol' released?",1992,"year"]];
+BANK.gk_ftv=[["What was Pixar's first feature film?", "Toy Story", "A Bug's Life", "Monsters, Inc.", "Cars"], ["Who voices Woody in Toy Story?", "Tom Hanks", "Tim Allen", "Billy Crystal", "Tom Cruise"], ["What is the name of the rat in Ratatouille?", "Remy", "Emile", "Linguini", "Gusteau"], ["In Up, what lifts Carl's house into the sky?", "Balloons", "Kites", "A blimp", "Umbrellas"], ["Which Pixar film is set in the Land of the Dead?", "Coco", "Soul", "Onward", "Luca"], ["In WALL-E, what is the name of the robot sent to find plant life?", "EVE", "AUTO", "M-O", "BURN-E"], ["In Finding Nemo, which fish has short-term memory loss?", "Dory", "Marlin", "Gill", "Bloat"], ["In Inside Out, which emotion is blue?", "Sadness", "Fear", "Disgust", "Joy"], ["What is Lightning McQueen's racing number in Cars?", "95", "43", "86", "51"], ["In Toy Story, what's the name of the boy next door who wrecks toys?", "Sid", "Andy", "Bonnie", "Al"], ["Who designs the superhero suits in The Incredibles?", "Edna Mode", "Mirage", "Evelyn Deavor", "Frozone"], ["Who is Sulley's best friend in Monsters, Inc.?", "Mike Wazowski", "Randall Boggs", "Roz", "Henry Waternoose"], ["What was DreamWorks Animation's first film?", "Antz", "Shrek", "The Prince of Egypt", "Chicken Run"], ["Who voices Donkey in Shrek?", "Eddie Murphy", "Chris Rock", "Mike Myers", "Kevin Hart"], ["What is the name of Fiona's parents' kingdom in Shrek 2?", "Far Far Away", "Duloc", "Avalon", "Neverland"], ["Which actor voices Puss in Boots?", "Antonio Banderas", "Javier Bardem", "Gael Garcia Bernal", "Andy Garcia"], ["In Madagascar, what kind of animal is Alex?", "Lion", "Zebra", "Giraffe", "Hippo"], ["In Kung Fu Panda, what does Po's dad Mr Ping sell?", "Noodles", "Dumplings", "Tea", "Rice cakes"], ["What is Hiccup's dragon called in How to Train Your Dragon?", "Toothless", "Stormfly", "Hookfang", "Meatlug"], ["Who is the villain in the first Kung Fu Panda?", "Tai Lung", "Lord Shen", "Kai", "Master Oogway"], ["Who voices Oscar the fish in Shark Tale?", "Will Smith", "Jack Black", "Robert De Niro", "Eddie Murphy"], ["Who voices Princess Poppy in Trolls?", "Anna Kendrick", "Zooey Deschanel", "Gwen Stefani", "Ariana Grande"], ["Who voices The Boss Baby?", "Alec Baldwin", "Steve Buscemi", "Jack Black", "Seth Rogen"], ["Who is Shrek's wife?", "Fiona", "Felicia", "Freya", "Florence"], ["Who hosts The Masked Singer UK?", "Joel Dommett", "Dermot O'Leary", "Stephen Mulhern", "Rylan Clark"], ["Who won the first series of The Masked Singer UK as Queen Bee?", "Nicola Roberts", "Katherine Jenkins", "Jason Manford", "Charlotte Church"], ["Joss Stone won The Masked Singer UK dressed as what?", "Sausage", "Robin", "Badger", "Dragon"], ["Natalie Imbruglia won series three as which character?", "Panda", "Mushroom", "Robobunny", "Traffic Cone"], ["Who was the first man to win The Masked Singer UK?", "Charlie Simpson", "Ricky Wilson", "Danny Jones", "Aled Jones"], ["Charlie Simpson won series four dressed as what?", "Rhino", "Phoenix", "Fawn", "Jacket Potato"], ["McFly's Danny Jones won series five as which character?", "Piranha", "Phoenix", "Rhino", "Pufferfish"], ["Samantha Barks won series six as which character?", "Pufferfish", "Piranha", "Dressed Crab", "Panda"], ["Which former England manager was Grandfather Clock?", "Glenn Hoddle", "Sven-Goran Eriksson", "Gareth Southgate", "Steve McClaren"], ["Aled Jones was unmasked as which character?", "Traffic Cone", "Doughnuts", "Snow Leopard", "Mushroom"], ["Which footballer was Doughnuts?", "Michael Owen", "Peter Crouch", "Gary Lineker", "Alan Shearer"], ["Strictly judge Shirley Ballas was which character?", "Rat", "Weather", "Bubble Tea", "Fawn"], ["Who came second in series one as Hedgehog?", "Jason Manford", "Katherine Jenkins", "Alan Johnson", "Patsy Palmer"], ["Sophie Ellis-Bextor was which character in series two?", "Alien", "Swan", "Sea Horse", "Harlequin"], ["What was the first film in the Marvel Cinematic Universe?", "Iron Man", "The Incredible Hulk", "Thor", "Captain America: The First Avenger"], ["What is Black Panther's real name?", "T'Challa", "M'Baku", "N'Jadaka", "Shuri"], ["What is Thor's hammer called?", "Mjolnir", "Stormbreaker", "Gungnir", "Jarnbjorn"], ["Who played Tony Stark?", "Robert Downey Jr.", "Chris Evans", "Mark Ruffalo", "Jeremy Renner"], ["What metal is Captain America's shield made from?", "Vibranium", "Adamantium", "Uru", "Carbonadium"], ["How many Infinity Stones are there?", "6", "5", "7", "4"], ["What is Star-Lord's real name?", "Peter Quill", "Peter Parker", "Steve Rogers", "Scott Lang"], ["Who is the Hulk's alter ego?", "Bruce Banner", "Bruce Wayne", "Clint Barton", "Nick Fury"], ["What is Spider-Man's aunt called?", "May", "June", "April", "Mary"], ["What is Doctor Strange's first name?", "Stephen", "Steven", "Simon", "Samuel"], ["Who snaps his fingers to defeat Thanos in Avengers: Endgame?", "Tony Stark", "Thor", "Hulk", "Captain Marvel"], ["What is Black Widow's real name?", "Natasha Romanoff", "Wanda Maximoff", "Carol Danvers", "Maria Hill"]];
+/* Film & TV theme (Pixar, DreamWorks, Marvel, The Masked Singer UK): used only when the host picks it */
+BANK.est_ftv=[["In what year was 'Toy Story' released?",1995,"year"],["In what year was 'Shrek' released?",2001,"year"],["In what year was 'Iron Man', the first Marvel Cinematic Universe film, released?",2008,"year"],["In what year was 'Finding Nemo' released?",2003,"year"],["In what year did The Masked Singer UK first air?",2020,"year"],["In what year did Pixar become its own company, after splitting from Lucasfilm?",1986,"year"],["In what year was DreamWorks founded?",1994,"year"],["In what year did Spider-Man first appear in a comic?",1962,"year"],["In what year did Disney buy Pixar?",2006,"year"],["In what year did Disney buy Marvel?",2009,"year"],["In what year was 'Kung Fu Panda' released?",2008,"year"],["In what year was 'Avengers: Endgame' released?",2019,"year"],["In what year was 'Madagascar' released?",2005,"year"],["In what year was 'Up' released?",2009,"year"],["In what year was 'Black Panther' released?",2018,"year"],["How long is 'Avengers: Endgame', in minutes?",181,"minutes"],["How long is the original 'Toy Story', in minutes?",81,"minutes"],["How many celebrities took part in the first series of The Masked Singer UK?",12,"people"]];
+BANK.rank_ftv=[
+["Put these Pixar films in release order, oldest first",["Toy Story","A Bug's Life","Finding Nemo","Up","Coco"],["1995","1998","2003","2009","2017"],"Oldest","Newest"],
+["Put these DreamWorks films in release order, oldest first",["Antz","Shrek","Madagascar","Kung Fu Panda","How to Train Your Dragon"],["1998","2001","2005","2008","2010"],"Oldest","Newest"],
+["Put these Marvel films in release order, oldest first",["Iron Man","The Avengers","Guardians of the Galaxy","Black Panther","Avengers: Endgame"],["2008","2012","2014","2018","2019"],"Oldest","Newest"],
+["Put these films in release order, oldest first",["Toy Story","Toy Story 2","Toy Story 3","Toy Story 4","Lightyear"],["1995","1999","2010","2019","2022"],"Oldest","Newest"],
+["Put these films in release order, oldest first",["Shrek","Shrek 2","Shrek the Third","Shrek Forever After","Puss in Boots"],["2001","2004","2007","2010","2011"],"Oldest","Newest"],
+["Put these Masked Singer UK winners in series order, first series first",["Queen Bee","Sausage","Panda","Rhino","Piranha"],["Series 1","Series 2","Series 3","Series 4","Series 5"],"First","Latest"],
+["Put these Pixar films in release order, oldest first",["Cars","Ratatouille","WALL-E","Up","Toy Story 3"],["2006","2007","2008","2009","2010"],"Oldest","Newest"],
+["Put these Avengers films in release order, oldest first",["The Avengers","Avengers: Age of Ultron","Captain America: Civil War","Avengers: Infinity War","Avengers: Endgame"],["2012","2015","2016","2018","2019"],"Oldest","Newest"]];
+BANK.uniq_ftv=[
+["Name a Pixar film",["Toy Story","Toy Story 2","Toy Story 3","Toy Story 4","A Bug's Life|Bugs Life","Monsters, Inc.|Monsters Inc","Monsters University","Finding Nemo","Finding Dory","The Incredibles|Incredibles","Incredibles 2|The Incredibles 2","Cars","Cars 2","Cars 3","Ratatouille","WALL-E|Wall E|Walle","Up","Brave","Inside Out","Inside Out 2","The Good Dinosaur","Coco","Onward","Soul","Luca","Turning Red","Lightyear","Elemental","Elio"]],
+["Name a DreamWorks Animation film",["Antz","The Prince of Egypt|Prince of Egypt","The Road to El Dorado|Road to El Dorado","Shrek","Shrek 2","Shrek the Third|Shrek 3","Shrek Forever After|Shrek 4","Spirit: Stallion of the Cimarron|Spirit","Sinbad: Legend of the Seven Seas|Sinbad","Shark Tale","Madagascar","Madagascar: Escape 2 Africa|Madagascar 2","Madagascar 3: Europe's Most Wanted|Madagascar 3","Over the Hedge","Bee Movie","Kung Fu Panda","Kung Fu Panda 2","Kung Fu Panda 3","Kung Fu Panda 4","Monsters vs. Aliens|Monsters vs Aliens","How to Train Your Dragon","How to Train Your Dragon 2","How to Train Your Dragon: The Hidden World|How to Train Your Dragon 3","Megamind","Puss in Boots","Puss in Boots: The Last Wish|The Last Wish","Rise of the Guardians","The Croods|Croods","Turbo","Mr. Peabody & Sherman|Mr Peabody and Sherman","Penguins of Madagascar","Home","Trolls","Trolls World Tour","The Boss Baby|Boss Baby","Captain Underpants","Abominable","The Bad Guys|Bad Guys","The Wild Robot|Wild Robot"]],
+["Name a Toy Story character",["Woody","Buzz Lightyear|Buzz","Jessie","Bullseye","Rex","Hamm","Slinky Dog|Slinky","Mr. Potato Head|Mr Potato Head","Mrs. Potato Head|Mrs Potato Head","Bo Peep|Bo","Aliens|Little Green Men","Lotso|Lots-o'-Huggin' Bear","Ken","Barbie","Stinky Pete|The Prospector","Forky","Duke Caboom","Gabby Gabby","Andy","Sid","Bonnie","Al","Wheezy","Zurg|Emperor Zurg","Trixie","Buttercup","Mr. Pricklepants","Dolly","Chuckles","Big Baby","Ducky","Bunny","Sarge","RC"]],
+["Name a Shrek character",["Shrek","Donkey","Fiona|Princess Fiona","Puss in Boots|Puss","Lord Farquaad|Farquaad","Dragon","Gingy|Gingerbread Man","Pinocchio","Fairy Godmother","Prince Charming","King Harold","Queen Lillian","Three Little Pigs","Big Bad Wolf","Three Blind Mice","Magic Mirror","Rumpelstiltskin","Doris","Artie|Arthur","Merlin","Muffin Man","Cinderella","Snow White","Sleeping Beauty","Rapunzel","Captain Hook","Robin Hood","Mongo"]],
+["Name a villain from a Marvel Cinematic Universe film",["Thanos","Loki","Ultron","Red Skull","Killmonger|Erik Killmonger","Hela","Vulture","Mysterio","Obadiah Stane|Iron Monger","Abomination","Ego","Dormammu","Kang","Whiplash","Ronan|Ronan the Accuser","Yellowjacket","Malekith","Zemo|Baron Zemo","Ghost","Gorr","Kaecilius","Aldrich Killian|Mandarin","Arnim Zola","Crossbones","Taskmaster","Ebony Maw","Proxima Midnight","Corvus Glaive","Cull Obsidian","Ayesha","High Evolutionary","Wenwu","Klaue|Ulysses Klaue","Green Goblin","Doctor Octopus|Doc Ock","Electro","Sandman","Lizard","Grandmaster","Surtur"]],
+["Name a Marvel hero who has had a solo film in the Marvel Cinematic Universe",["Iron Man","Hulk|Incredible Hulk","Thor","Captain America","Ant-Man|Ant Man","Doctor Strange|Dr Strange","Spider-Man|Spiderman","Black Panther","Captain Marvel","Black Widow","Shang-Chi|Shang Chi","Deadpool","Wolverine"]]];
+BANK.mf_ftv=[
+["Pixar","Films made by Pixar",["Toy Story","Finding Nemo","Up","Coco","Ratatouille","WALL-E","Inside Out","Monsters, Inc.","Brave","The Incredibles","Cars","Soul","Luca","Onward"],["Frozen","Moana","Shrek","Zootropolis","Tangled","Despicable Me","Ice Age","Encanto","Madagascar","Big Hero 6"]],
+["DreamWorks","Films made by DreamWorks Animation",["Shrek","Madagascar","Kung Fu Panda","How to Train Your Dragon","Megamind","Trolls","The Boss Baby","Shark Tale","Bee Movie","The Croods","Over the Hedge","Puss in Boots","Antz","The Wild Robot"],["Ice Age","Despicable Me","Minions","Rio","Hotel Transylvania","Sing","The Lego Movie","Cloudy with a Chance of Meatballs","Rango","Finding Nemo"]],
+["Marvel","Marvel characters",["Iron Man","Thor","Hulk","Black Panther","Wolverine","Deadpool","Doctor Strange","Spider-Man","Captain America","Black Widow","Scarlet Witch","Hawkeye","Groot","Daredevil"],["Batman","Superman","Wonder Woman","The Flash","Aquaman","Green Lantern","Harley Quinn","Cyborg","Shazam","Robin"]],
+["The Masked Singer UK","Celebrities who have sung on The Masked Singer UK",["Nicola Roberts","Joss Stone","Natalie Imbruglia","Charlie Simpson","Danny Jones","Samantha Barks","Jason Manford","Katherine Jenkins","Sophie Ellis-Bextor","Mel B","Ne-Yo","Charlotte Church","Will Young","Michael Owen","Aled Jones","Ricky Wilson"],["Adele","Ed Sheeran","Harry Styles","Dua Lipa","David Beckham","Lewis Hamilton","Gordon Ramsay","Simon Cowell","Stormzy","Taylor Swift"]],
+["Toy Story","Characters from the Toy Story films",["Woody","Buzz Lightyear","Jessie","Rex","Hamm","Slinky Dog","Bo Peep","Lotso","Forky","Bullseye","Mr. Potato Head","Zurg","Wheezy","Stinky Pete"],["Lightning McQueen","Nemo","Sulley","Remy","Dory","Mater","Mike Wazowski","Joy","Russell","Merida"]],
+["Shrek","Characters from the Shrek films",["Donkey","Fiona","Puss in Boots","Lord Farquaad","Gingy","Pinocchio","Fairy Godmother","Prince Charming","Dragon","Rumpelstiltskin","Big Bad Wolf","Artie","Doris","Merlin"],["Po","Alex the Lion","Hiccup","Toothless","Megamind","Poppy","Oscar","Tigress","King Julien","Gru"]]];
+const SP_FTV={
+"Pixar":[["Which Pixar film stars Lightning McQueen?","Cars","Planes","Turbo","Up"],["Who is Woody's cowgirl friend?","Jessie","Bo Peep","Dolly","Trixie"],["What kind of fish is Nemo?","Clownfish","Angelfish","Pufferfish","Goldfish"],["What is the name of the young scout in Up?","Russell","Carl","Kevin","Dug"],["Which Pixar film is set inside a girl's head?","Inside Out","Soul","Onward","Elemental"],["What does Remy love doing in Ratatouille?","Cooking","Singing","Dancing","Painting"]],
+"DreamWorks":[["What colour is Shrek?","Green","Blue","Grey","Brown"],["Which film stars Po?","Kung Fu Panda","Madagascar","Shark Tale","Trolls"],["Which zoo do the Madagascar animals escape from?","Central Park Zoo","Bronx Zoo","London Zoo","San Diego Zoo"],["Who leads the penguins in Madagascar?","Skipper","Kowalski","Rico","Private"],["What is Gingy made of?","Gingerbread","Sponge cake","Shortbread","Marzipan"],["Who voices Branch in Trolls?","Justin Timberlake","Bruno Mars","Harry Styles","Ed Sheeran"]],
+"The Masked Singer UK":[["Which channel shows The Masked Singer UK?","ITV","BBC One","Channel 4","Sky One"],["What does the crowd chant before an unmasking?","Take it off!","Show your face!","Who are you?","Mask off!"],["Which Girls Aloud star won series one?","Nicola Roberts","Cheryl","Nadine Coyle","Sarah Harding"],["Which Busted star won as Rhino?","Charlie Simpson","James Bourne","Matt Willis","Tom Fletcher"],["Which chat show host has judged since series one?","Jonathan Ross","Graham Norton","Alan Carr","Michael McIntyre"],["Which TV presenter was one of the original judges?","Davina McCall","Holly Willoughby","Cat Deeley","Tess Daly"]],
+"Marvel":[["What is Iron Man's real name?","Tony Stark","Steve Rogers","Bruce Banner","Peter Parker"],["Who is Thor's adopted brother?","Loki","Odin","Heimdall","Hela"],["Which city is Spider-Man from?","New York","Chicago","Boston","Los Angeles"],["What does Groot always say?","I am Groot","We are Groot","Groot is me","Hello Groot"],["Which country does Black Panther rule?","Wakanda","Sokovia","Genosha","Latveria"],["Who hunts for the Infinity Stones?","Thanos","Ultron","Loki","Red Skull"]]};
+HL_BANK.ftv={name:"Which came first?", yr:true, theme:true, items:[["Toy Story released",1995],["A Bug's Life released",1998],["Toy Story 2 released",1999],["Monsters, Inc. released",2001],["Finding Nemo released",2003],["The Incredibles released",2004],["Cars released",2006],["Ratatouille released",2007],["WALL-E released",2008],["Up released",2009],["Toy Story 3 released",2010],["Brave released",2012],["Inside Out released",2015],["Coco released",2017],["Soul released",2020],["Antz released",1998],["Shrek released",2001],["Shrek 2 released",2004],["Madagascar released",2005],["Kung Fu Panda released",2008],["How to Train Your Dragon released",2010],["Puss in Boots released",2011],["Trolls released",2016],["The Boss Baby released",2017],["The Wild Robot released",2024],["Iron Man released",2008],["Thor released",2011],["The Avengers released",2012],["Guardians of the Galaxy released",2014],["Black Panther released",2018],["Avengers: Endgame released",2019],["Spider-Man: No Way Home released",2021],["The Masked Singer UK first aired",2020]]};
 /* "Your questions": a private pack the host writes. It's kept only in this phone's storage (never on the server or in the site's code);
    players only ever receive one question at a time while the game runs, like any other question. */
 const MINE_LS="sq-mine";
@@ -10669,11 +10709,11 @@ function mineText(){ return minePack().map(x=>x.join(" | ")).join("\n"); }
 function minePick(n){ const pk=minePack(); if(!pk.length) return []; const used=LS.get(MINE_LS+"-used")||{};
   const key=x=>hashStr(x[0]).toString(36); const fresh=shuffle(pk.filter(x=>!used[key(x)])), old=shuffle(pk.filter(x=>used[key(x)]));
   const pick=fresh.concat(old).slice(0,n); pick.forEach(x=>{ used[key(x)]=Date.now(); }); LS.set(MINE_LS+"-used",used); return pick.map(x=>fromBank("gk",x)); }
-function xmasPickHTML(){ const on=!!S.xmas, mine=!!S.mine, n=app.isHost?minePack().length:0;
-  const note=mine?(n?`General Knowledge and Beat the Leader rounds use your ${n} question${n===1?"":"s"}`:"Add your questions below"):on?"General Knowledge and Beat the Leader rounds are all Christmas questions, plus festive Guesstimates":"The usual mix of questions";
-  if(!app.isHost) return on?`<div class="lenpick ro"><span class="lp-l">Theme</span><b>🎄 Christmas</b><span class="muted">${note}</span></div>`:mine?`<div class="lenpick ro"><span class="lp-l">Theme</span><b>⭐ The host's own questions</b></div>`:"";
+function xmasPickHTML(){ const on=!!S.xmas, mine=!!S.mine, ftv=!!S.ftv, n=app.isHost?minePack().length:0;
+  const note=ftv?"Pixar, DreamWorks, Marvel and The Masked Singer UK in every question round":mine?(n?`General Knowledge and Beat the Leader rounds use your ${n} question${n===1?"":"s"}`:"Add your questions below"):on?"General Knowledge and Beat the Leader rounds are all Christmas questions, plus festive Guesstimates":"The usual mix of questions";
+  if(!app.isHost) return on||ftv?`<div class="lenpick ro"><span class="lp-l">Theme</span><b>${ftv?"🍿 Film & TV":"🎄 Christmas"}</b><span class="muted">${note}</span></div>`:mine?`<div class="lenpick ro"><span class="lp-l">Theme</span><b>⭐ The host's own questions</b></div>`:"";
   const b=(v,lab,sel)=>`<button type="button" role="radio" aria-checked="${sel}" class="${sel?"on":""}" data-act="xmas" data-v="${v}">${lab}</button>`;
-  let h=`<div class="lenpick" role="radiogroup" aria-label="Theme"><span class="lp-l">Theme</span><div class="seg">${b(0,"Normal",!on&&!mine)}${b(1,"🎄 Christmas",on)}${b(2,"⭐ Yours",mine)}</div><span class="muted">${note}</span></div>`;
+  let h=`<div class="lenpick" role="radiogroup" aria-label="Theme"><span class="lp-l">Theme</span><div class="seg th">${b(0,"Normal",!on&&!mine&&!ftv)}${b(1,"🎄 Christmas",on)}${b(3,"🍿 Film & TV",ftv)}${b(2,"⭐ Yours",mine)}</div><span class="muted">${note}</span></div>`;
   if(mine){ const draft=app.mineDraft!=null?app.mineDraft:mineText();
     h+=`<div class="mine-ed"><label for="mineta"><b>Your questions</b> <span class="muted">· private, saved only on this phone</span></label>
       <p class="muted" style="margin:4px 0 8px;font-size:14px">One per line: <b>Question | Right answer | Wrong | Wrong | Wrong</b></p>
@@ -11408,7 +11448,7 @@ document.addEventListener("click", async e=>{
   if(app.isHost && G && G.phase==="lobby"){
     const r = b.dataset.t ? G.rounds.find(x=>x.t===b.dataset.t) : null;
     if(a==="diff" && DIFF_LAB[b.dataset.diff]) G.diff=b.dataset.diff;
-    if(a==="xmas"){ G.xmas=b.dataset.v==="1"; G.mine=b.dataset.v==="2"; app.mineDraft=null; }
+    if(a==="xmas"){ G.xmas=b.dataset.v==="1"; G.mine=b.dataset.v==="2"; G.ftv=b.dataset.v==="3"; app.mineDraft=null; }
     if(a==="minesave"){ const ta=$("#mineta"), r2=mineParse(ta?ta.value:app.mineDraft); if(r2.bad.length){ toast(`Check line${r2.bad.length>1?"s":""} ${r2.bad.slice(0,5).join(", ")}: each needs a question and 4 different answers, split by |`); return; }
       LS.set(MINE_LS, r2.out); LS.set(MINE_LS+"-used", {}); app.mineDraft=null; toast(r2.out.length?`Saved ${r2.out.length} question${r2.out.length===1?"":"s"} on this phone`:"Cleared"); pushState(); render(); return; }
     if(a==="mineclear"){ LS.set(MINE_LS, []); LS.set(MINE_LS+"-used", {}); app.mineDraft=null; toast("Your questions were deleted"); pushState(); render(); return; }
