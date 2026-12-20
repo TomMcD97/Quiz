@@ -123,6 +123,14 @@ async function flush() {
     for (let i = 0; i < del.length; i += 50) await sbFetch("/rest/v1/kv?path=in.(" + del.slice(i, i + 50).map(p => '"' + p + '"').join(",") + ")", { method: "DELETE", headers: sbHead(SB_SERVICE, { prefer: "return=minimal" }) });
   } catch (e) { console.error("Supabase save failed, will retry:", e.message); up.forEach(r => dirty.add(r.path)); del.forEach(p => gone.add(p)); setTimeout(flush, 5000); }
 }
+/* the last refused score posts, with the reason, for the admin page (kept in memory and as a daily count in kv) */
+const rejRing = [];
+function noteReject(b, r, u, req) {
+  const tokSent = String(req.headers.authorization || "").startsWith("Bearer ");
+  rejRing.push({ at: Date.now(), path: String(b.path).slice(0, 120), nick: String(((b.data || {}).nick) || "").slice(0, 18), why: r.code || r.error, login: u ? "logged in" : tokSent ? "login sent but not accepted" : "no login" });
+  if (rejRing.length > 60) rejRing.shift();
+  const k = "rej/" + ukDay(), c = Object.assign({}, store[k] || {}); c[r.code || r.error] = (c[r.code || r.error] || 0) + 1; store[k] = c; save(k);
+}
 const leases = {};
 const okPath = p => typeof p === "string" && p.length < 300 && /^[A-Za-z0-9_.~:@+-]+(\/[A-Za-z0-9_.~:@+-]+)*$/.test(p) && p.split("/").length <= 8;
 const DAILY = /^(daily|dq\d*|dg\d*)\//;
@@ -141,13 +149,15 @@ function dbOp(b, user, dev) {
   const p = b.path;
   if (!okPath(p)) return { error: "bad_path" };
   /* the server's own records (accounts, question history, feedback, counts, name reports) are never read or written through here */
-  if (/^(users|seen|hidden|namerep|feedback|ev|stats|gcap)(\/|$)/.test(p)) return { error: "not_allowed" };
+  if (/^(users|seen|hidden|namerep|feedback|ev|stats|gcap|rej)(\/|$)/.test(p)) return { error: "not_allowed" };
   if (/^reports(\/|$)/.test(p) && b.op !== "set") return { error: "not_allowed" };
   if (b.op === "set" && SB_ON) { // with accounts on, a leaderboard score must come from that player's own account
     const m = SCORE.exec(p);
     if (m) {
-      if (!user) { /* guests: no account needed, one score per phone per day under a g_ id, and at most GUEST_CAP guest scores per network address + browser per day */
-        if (!/^g_[A-Za-z0-9_\-.~:@+]{4,60}$/.test(m[2])) return { error: "login_required", code: "login_required" };
+      /* a guest game is posted under its g_ id; that stays a guest score even if the player has logged in since they played it */
+      const guestId = /^g_[A-Za-z0-9_\-.~:@+]{4,60}$/.test(m[2]);
+      if (!user || guestId) { /* guests: no account needed, one score per phone per day under a g_ id, and at most GUEST_CAP guest scores per network address + browser per day */
+        if (!guestId) return { error: "login_required", code: "login_required" };
         if (store[p] && !staleScore(p, store[p])) return { error: "You've already played this one today.", code: "already_played" };
         const gn = String((b.data || {}).nick || "").replace(/\s+/g, " ").trim().slice(0, 18);
         if (!gn || gn === "Player") return { error: "Add a name to post your score.", code: "name_required" }; /* names are required on the boards */
@@ -157,7 +167,7 @@ function dbOp(b, user, dev) {
         store[ck] = (store[ck] || 0) + 1; save(ck);
         const d = b.data || {}; b.data = Object.assign({}, d, { nick: gn, guest: 1, uid: undefined });
       } else {
-      if (m[2] !== user.id) return { error: "not_allowed" };
+      if (m[2] !== user.id) return { error: "not_allowed", code: "not_allowed" };
       const prof = store["users/" + user.id] || {};
       // one go per day: the first score stands, and a game played as a guest before logging in doesn't count
       if (store[p] && !staleScore(p, store[p])) return { error: "You've already played this one today.", code: "already_played" };
@@ -459,6 +469,8 @@ function adminRoute(req, res, url) {
 <h2>Hidden names (${hidden.length})</h2><div class="box"><table><tr><th>Player</th><th>Name</th><th></th></tr>${hidden.map(u => `<tr><td class="m">${e(u)}</td><td>${e(((store["users/" + u] || {}).name) || "")}</td><td><a href="?key=${encodeURIComponent(key)}&unhide=${encodeURIComponent(u)}">Show again</a></td></tr>`).join("") || `<tr><td colspan="3" class="m">None</td></tr>`}</table></div>
 <p class="m">A name is hidden automatically after three different people report it. Reports with the reason "name" are in the list below; add <code>&amp;hide=PLAYER_ID</code> to this page's address to hide one yourself.</p>
 <h2>Reported questions and names (${reps.length})</h2><div class="box"><table><tr><th>When</th><th>Reason</th><th>Question</th><th>Answer given</th><th>Where</th></tr>${reps.map(r => `<tr><td class="m">${e(new Date(r.at).toLocaleString("en-GB", { timeZone: "Europe/London" }))}</td><td>${e(r.reason)}</td><td>${e(r.text)}</td><td>${e(r.answer)}</td><td class="m">${e(r.src)}${r.cat ? " · " + e(r.cat) : ""}${r.by ? " · " + e(r.by) : ""}${r.uid ? ` · <a href="?key=${encodeURIComponent(key)}&hide=${encodeURIComponent(r.uid)}">Hide this name</a>` : ""}</td></tr>`).join("") || `<tr><td colspan="5" class="m">None yet</td></tr>`}</table></div>
+<h2>Refused score posts since the last restart (${rejRing.length})</h2><div class="box"><table><tr><th>When</th><th>Name</th><th>Why</th><th>Login</th><th>Score</th></tr>${rejRing.slice().reverse().map(x => `<tr><td class="m">${e(new Date(x.at).toLocaleString("en-GB", { timeZone: "Europe/London" }))}</td><td>${e(x.nick)}</td><td>${e(x.why)}</td><td class="m">${e(x.login)}</td><td class="m">${e(x.path)}</td></tr>`).join("") || `<tr><td colspan="5" class="m">None</td></tr>`}</table></div>
+<p class="m">Daily counts of the reasons are kept in Supabase under rej/DATE.</p>
 <h2>Recent errors from players' phones (${errs.length})</h2><div class="box"><table><tr><th>When</th><th>Error</th><th>Device</th></tr>${errs.map(x => `<tr><td class="m">${e(new Date(x.at).toLocaleTimeString("en-GB", { timeZone: "Europe/London" }))}</td><td>${e(x.msg)}<div class="m">${e(x.src)}:${x.line}</div></td><td class="m">${e(x.ua)}</td></tr>`).join("") || `<tr><td colspan="3" class="m">None since the last restart</td></tr>`}</table></div>`;
   res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }); res.end(html);
 }
@@ -629,7 +641,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && url.pathname === "/dict.gz") { try { const body = dictC(); res.writeHead(200, { "content-type": "application/octet-stream", "cache-control": "public, max-age=31536000, immutable" }); return res.end(body); } catch (e) { return json(res, 404, { error: "no dictionary" }); } }
     if (req.method === "GET" && STATIC[url.pathname]) { const f = STATIC[url.pathname]; try { const body = fs.readFileSync(path.join(__dirname, f[0])); res.writeHead(200, { "content-type": f[1], "cache-control": "public, max-age=86400" }); return res.end(body); } catch (e) {} }
     if (url.pathname === "/api/db" && req.method === "POST") {
-      await ready; const b = await readBody(req, 100000); const r = dbOp(b, b.op === "set" ? await userOf(req) : null, b.op === "set" ? crypto.createHash("sha256").update(ipOf(req) + "|" + String(req.headers["user-agent"] || "")).digest("hex").slice(0, 20) : null);
+      await ready; const b = await readBody(req, 100000); const u = b.op === "set" ? await userOf(req) : null;
+      const r = dbOp(b, u, b.op === "set" ? crypto.createHash("sha256").update(ipOf(req) + "|" + String(req.headers["user-agent"] || "")).digest("hex").slice(0, 20) : null);
+      if (r.error && b.op === "set" && SCORE.test(String(b.path || ""))) noteReject(b, r, u, req);
       return json(res, r.error ? (r.code === "login_required" ? 401 : 400) : 200, r);
     }
     res.writeHead(404, { "content-type": "text/plain" }); res.end("Not found");

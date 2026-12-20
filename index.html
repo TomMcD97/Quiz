@@ -1107,7 +1107,7 @@ button.opt:hover:not(:disabled),.opts button.opt:hover:not(:disabled){background
 .lg-form{display:grid;gap:8px}.lg-f{display:flex;gap:8px}.lg-f .input{flex:1;min-width:0}.lg-more>summary{cursor:pointer;color:var(--muted);font-size:13px;padding:6px 0}
 .lb-x.sure{width:auto!important;padding:0 8px!important;font-size:12px!important;background:var(--bad)!important;color:#fff!important}
 /* TV mode: a big-screen spectator view of a party (no answering) */
-body.tvmode{zoom:1.2}
+body.tvmode{zoom:var(--tvz,1.2)} body.tvmode .show{min-height:calc((100vh - 150px) / var(--tvz,1.2));padding-bottom:210px} body.tvmode [data-act=lockpin],body.tvmode [data-act=lockest]{display:none!important} body.tvmode .contestants{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;justify-content:center;padding-bottom:18px}
 body.tvmode .emotes,body.tvmode .bigrow,body.tvmode .lb-go,body.tvmode .hostcfg,body.tvmode .pset,body.tvmode .lb-look,body.tvmode .rep-row,body.tvmode .answer-row,body.tvmode .hostbar,body.tvmode .lb-x{display:none!important}
 body.tvmode .opts,body.tvmode .hl-btns,body.tvmode .rk,body.tvmode .mf-grid,body.tvmode .map,body.tvmode input{pointer-events:none}
 body.tvmode .lb-invite{max-width:520px}body.tvmode .inv-qr{width:220px;height:220px;flex-basis:220px}
@@ -8367,7 +8367,7 @@ async function openParty(code, host, solo){
   myAns=null; draft=null; S=null;
   pr.onPeers(onPartyPeers, ()=>{ toast("Lost connection to the party"); });
   app.phRoom=null; if(app.room && !pr.local){ app.room.join("sq-"+code.toLowerCase()+"-ph").then(r=>{ if(app.party!==pr){ try{ r.leave(); }catch(e){} return; } app.phRoom=r; r.onPeers(c=>{ let ch=false; for(const p of c.peers||[]){ const q=p.presence||{}; if(!q.pid || p.isMe) continue; const ph=photoFromPres(q); if((PHOTOS[q.pid]||null)!==ph){ PHOTOS[q.pid]=ph; ch=true; } } if(ch){ renderBoard(); if(S && ["lobby","intro","roundEnd","final"].includes(S.phase)){ stageKey=""; renderStage(); } } }); sharePhoto(); }).catch(()=>{}); }
-  try{ document.body.classList.toggle("tvmode", !!app.tvMode); }catch(e){}
+  try{ document.body.classList.toggle("tvmode", !!app.tvMode); fitTV(); }catch(e){}
   setMyPresence({role: app.tvMode?"tv":(host?"host":"player"), pid:me.pid, uid:(app.acct&&app.acct.id)||null, nick:app.tvMode?"TV":me.nick, av:me.av, topic:null, wc:null, ans:null, emo:null, sd:dayList().slice(-220).join(".")||null});
   if(host){
     const saved = SS.get("sq-host-"+code);
@@ -8388,6 +8388,9 @@ function newGame(code){
 let myPres = {};
 function setMyPresence(patch){ Object.assign(myPres, patch); for(const k in patch) if(patch[k]===null) delete myPres[k]; if(app.party) app.party.presence(patch).catch(e=>console.warn("presence", e)); }
 
+/* TV mode: scale the page to the screen (1.2x on a 1080p TV, smaller on laptops and 720p) so the question and the players both fit */
+function fitTV(){ try{ const b=document.body; if(!b.classList.contains("tvmode")){ b.style.removeProperty("--tvz"); return; } const z=Math.max(.72, Math.min(1.2, innerHeight/880, innerWidth/1380)); b.style.setProperty("--tvz", z.toFixed(3)); }catch(e){} }
+addEventListener("resize", ()=>fitTV());
 function leaveParty(){
   if(app.tvMode){ app.tvMode=false; try{ document.body.classList.remove("tvmode"); }catch(e){} }
   if(app.party){ try{ app.party.leave(); }catch(e){} }
@@ -10943,7 +10946,7 @@ async function postScore(kind, key, res){
   catch(e){ const L=KLS+key;
     if(e && e.code==="already_played"){ if(asGuest) res.blocked=1; else res.posted=1; LS.set(L, res); } /* a guest's second go on this phone today stays off the board */
     else if(e&&e.code==="invalid_argument") toast("Your score is saved here, but you can't post to the shared leaderboard");
-    else { res.postFail=1; LS.set(L, res); toast("Couldn't put your score on the leaderboard just now. It'll try again next time you open Dougle."); try{ ev(e && e.code==="name_required" ? "post_fail_name" : e && e.code ? "post_fail_rule" : "post_fail"); }catch(_){} }
+    else if(e && e.code==="not_allowed"){ res.blocked=1; LS.set(L, res); try{ if(!res.pfLogged){ ev("post_fail_rule"); res.pfLogged=1; LS.set(L, res); } }catch(_){} } /* posted under someone else's id: retrying won't help */ else { const first=!res.postFail; res.postFail=1; LS.set(L, res); toast("Couldn't put your score on the leaderboard just now. It'll try again next time you open Dougle."); try{ if(first) ev(e && e.code==="name_required" ? "post_fail_name" : e && e.code ? "post_fail_rule" : "post_fail"); }catch(_){} } /* counted once per game, not on every retry */
     if((kind==="dq"||kind==="pl") && app.view==="daily" && D.result===res) renderDaily(); if(kind==="dg" && app.view==="dgrid" && DG.result===res) renderDGrid(); }
 }
 async function fillLandTop(kind){ const el=$("#landtop"); if(!el || !app.db) return; const L=plOn()?await scoresOf("pl", D.key):await scoresOf(kind||"q", todayKey()); const e2=$("#landtop"); if(!e2) return;
