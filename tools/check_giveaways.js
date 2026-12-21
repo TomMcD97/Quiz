@@ -15,6 +15,7 @@ function giveaway(q, ans, others){ const Q=" "+norm(q)+" ", A=norm(ans); if(!A) 
 let n=0; const out=[];
 function scan(label, list){ for(const x of list){ if(!Array.isArray(x)||typeof x[0]!=="string") continue; const r=giveaway(x[0], x[1], x.slice(2,5)); if(r){ n++; out.push(`${label}: ${x[0]}  ->  ${x[1]}  (${r})`); } } }
 const F2=grab("DAILY_FRESH2"); if(F2) for(const c in F2.gk) scan("FRESH2/"+c, F2.gk[c]);
+const F3=grab("DAILY_FRESH3"); if(F3) for(const c in F3.gk) scan("FRESH3/"+c, F3.gk[c]);
 const X=grab("XMAS_DAILY"); if(X) for(const lv in X) scan("XMAS/"+lv, X[lv]);
 const NP=grab("DAILY_PACK_NEW"); if(NP) for(const c in NP) scan("PACK_NEW/"+c, NP[c]);
 console.log(out.join("\n")); console.log(n+" suspect(s)"); process.exitCode=n?1:0;

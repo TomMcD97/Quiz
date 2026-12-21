@@ -21,6 +21,8 @@ for k,v in E["BANK"].items():
         for x in v: ex.append((k,x))
 for t,v in E["SP_BANK"].items():
     for x in v: ex.append(("sp",x))
+for c,v in E.get("DAILY",{}).items():          # the daily quiz's own pools, so a party question doesn't repeat a daily one
+    for x in v: ex.append(("gk",x))
 def qa(k,x):
     if k=="mf": return x[1],""
     if len(x)>1 and isinstance(x[1],(str,int,float)): return x[0],x[1]
@@ -63,7 +65,7 @@ for key,items in src.items():
             if t not in E["SP_BANK"]: report.append(f"sp topic {t} doesn't exist"); continue
             keep=[x for x in L if ok_item("sp",x) is None]; out["sp"][t]=keep; report.append(f"sp.{t}: {len(L)} -> {len(keep)}")
         continue
-    kind=re.sub(r"_(pop|hard)$","",key); keep=[]
+    kind=re.sub(r"(_ftv)?(_xmas)?(_pop|_hard)?$","",key); keep=[]
     for x in items:
         why=ok_item(kind,x)
         if why: report.append(f"  drop [{key}] {why}: {x[1] if kind=='mf' else x[0]}")

@@ -8,7 +8,7 @@ Each week a new pack of questions is written, checked against everything already
 1. `python3 tools/questions/dump_bank.py` writes `tools/questions/existing.json` (every current question).
 2. Write a candidate pack as JSON (format in `check_pack.py`). Read `existing.json` first to see what's covered.
 3. `python3 tools/questions/check_pack.py candidate.json filtered.json` drops duplicates, rewordings and malformed items.
-4. `python3 tools/questions/inject_pack.py filtered.json "short description"` adds it to the game.
+4. `python3 tools/questions/inject_pack.py filtered.json "short description"` adds it to the game (just before `xmasPickHTML`, after the Christmas and Film & TV banks, so `gk_xmas`, `*_ftv`, `sp_ftv` and `hl_ftv` keys work too).
 5. Load the game once and check the console has no errors.
 6. Commit on a branch named `questions-YYYY-MM-DD`. Don't merge to `main` (that deploys) until the owner says "push".
 
@@ -26,3 +26,7 @@ Each week a new pack of questions is written, checked against everything already
 - UK spelling and a UK slant (football, TV, places), but plenty of world knowledge too.
 - Topics to rotate through: music by decade, film, TV, sport, history, geography, science, nature, food and drink,
   literature, art, language, technology, games, the UK.
+
+## The daily quiz's pre-written pools
+
+`DAILY_FRESH2` ran from 24 Nov 2026 to 3 Jan 2027; `DAILY_FRESH3` (from `FRESH3_FROM`, 4 Jan 2027) has 30 days, so it runs out after 2 Feb 2027 and the daily falls back to the older bank. Each day takes one question from every category, so the shortest category sets the number of days. Add a `DAILY_FRESH4` with its own start date rather than appending to an older pool: appending reshuffles that pool and changes days already played.

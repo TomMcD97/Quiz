@@ -13,7 +13,8 @@ try:
         b=p.chromium.launch(executable_path=exe,args=["--no-sandbox"]) if exe else p.chromium.launch()
         pg=b.new_page(); pg.goto("http://localhost:5099/",wait_until="load"); pg.wait_for_timeout(2000)
         d=pg.evaluate("""()=>{ const strip=a=>a.filter(x=>!x.key); const B={}; for(const k in BANK) B[k]=Array.isArray(BANK[k])?strip(BANK[k]):BANK[k];
-          const H={}; for(const f in HL_BANK) if(!HL_BANK[f].gen) H[f]=HL_BANK[f]; return {BANK:B, SP_BANK, HL_BANK:H}; }""")
+          const H={}; for(const f in HL_BANK) if(!HL_BANK[f].gen) H[f]=HL_BANK[f]; const D={}; try{ for(const c in DAILY_FRESH2.gk) D["f2/"+c]=DAILY_FRESH2.gk[c]; }catch(e){} try{ for(const c in DAILY_FRESH3.gk) D["f3/"+c]=DAILY_FRESH3.gk[c]; }catch(e){} try{ D.pl=PL_WEEKS.flat().filter(x=>x[0]==="gk").map(x=>x.slice(1)); }catch(e){}
+          return {BANK:B, SP_BANK, HL_BANK:H, DAILY:D}; }""")
         b.close()
     json.dump(d,open(OUT,"w"),ensure_ascii=False)
     n=sum(len(v) for v in d["BANK"].values() if isinstance(v,list))+sum(len(v) for v in d["SP_BANK"].values())+sum(len(v["items"]) for v in d["HL_BANK"].values())
