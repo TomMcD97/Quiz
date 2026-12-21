@@ -1749,6 +1749,38 @@ ol.lb>li .lb-nm>.lb-you{vertical-align:2px}
 /* finale: "And the winner is…" and the champion are on the 3D screen above the podium */
 .fin-stage .fin-board{display:none!important}
 @media (max-width:620px){.fin-stage .room3d{height:min(112vw,560px)!important}} /* phones: the finale fills the width without a black gap above the stage */
+
+/* accolade cards before the podium: split screen, avatar left, accolades right */
+.accshow{position:absolute;inset:0 -24px;z-index:6;display:grid;place-items:center;background:radial-gradient(120% 90% at 30% 40%,#231a14 0%,#0d0b0a 70%);border-radius:inherit;overflow:hidden;cursor:pointer;transition:opacity .5s}
+.accshow.out{opacity:0}
+.acc-card{position:relative;width:100%;height:100%;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(10px,3vw,40px);padding:clamp(14px,4vw,56px)}
+.acc-l{display:flex;flex-direction:column;align-items:center;text-align:center;animation:accL .6s cubic-bezier(.2,1.2,.4,1) both}
+.acc-l .av.xl{width:clamp(110px,26vw,300px)!important;height:clamp(110px,26vw,300px)!important;box-shadow:0 0 0 4px var(--acc),0 18px 50px rgba(0,0,0,.6)}
+.acc-card.win .acc-l .av.xl{box-shadow:0 0 0 5px #FFD15C,0 0 60px rgba(255,190,70,.45)}
+.acc-crown{font-size:clamp(34px,7vw,72px);line-height:1;margin-bottom:-6px;animation:accCrown .8s .3s cubic-bezier(.2,1.6,.4,1) both}
+.acc-pl{margin-top:14px;font-family:var(--f-display);font-weight:800;font-size:clamp(14px,2.6vw,24px);color:var(--acc)}
+.acc-card.win .acc-pl{color:#FFD15C}
+.acc-nm{font-family:var(--f-display);font-weight:800;font-size:clamp(24px,5.4vw,58px);line-height:1.02;color:#fff;overflow-wrap:anywhere;text-wrap:balance}
+.acc-r{min-width:0;animation:accR .6s .15s cubic-bezier(.2,1.2,.4,1) both}
+.acc-sc{font-family:var(--f-display);font-weight:800;font-size:clamp(30px,6.4vw,72px);line-height:1;color:#fff}
+.acc-sc span{font-size:.38em;color:var(--muted);font-weight:700}
+.acc-list{list-style:none;margin:clamp(10px,2vw,22px) 0 0;padding:0;display:grid;gap:clamp(6px,1.2vw,12px)}
+.acc-list li{display:flex;gap:10px;align-items:flex-start;animation:accItem .45s calc(.45s + var(--i)*.35s) ease both}
+.acc-list .acc-i{font-size:clamp(16px,2.6vw,28px);line-height:1.1;flex:none}
+.acc-list b{display:block;font-weight:700;font-size:clamp(13px,2.2vw,22px);color:#fff;line-height:1.2}
+.acc-list small{display:block;font-size:clamp(11px,1.6vw,16px);color:var(--muted);line-height:1.35}
+.acc-list li.big{background:rgba(255,154,98,.1);border:1px solid rgba(255,154,98,.4);border-radius:12px;padding:clamp(8px,1.4vw,14px)}
+.acc-list li.big b{font-size:clamp(15px,2.8vw,28px);color:var(--acc)}
+.acc-card.win .acc-list li.big{background:rgba(255,209,92,.1);border-color:rgba(255,209,92,.55)}.acc-card.win .acc-list li.big b{color:#FFD15C}
+.acc-n{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:12px;color:rgba(255,255,255,.45)}
+.acc-wait{font-family:var(--f-display);font-weight:900;font-size:clamp(30px,7vw,72px);color:#fff;text-align:center;animation:pulseTxt 1.2s ease-in-out infinite}
+@keyframes accL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes accR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes accItem{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes accCrown{from{opacity:0;transform:translateY(-30px) scale(.6)}to{opacity:1;transform:none}}
+@media (max-width:620px){.accshow{inset:0 -16px}}
+@media (max-width:520px){.acc-card{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px;padding:14px 12px 26px}.acc-l .av.xl{width:min(30vw,120px)!important;height:min(30vw,120px)!important}.acc-nm{font-size:22px}.acc-sc{font-size:28px}.acc-list li.big{padding:7px 8px}}
+@media (prefers-reduced-motion:reduce){.acc-l,.acc-r,.acc-list li,.acc-crown{animation:none!important}}
 </style>
 
 
@@ -5302,6 +5334,8 @@ const Room={
     ids.forEach((p,i)=>{ const place=n-i; del[p]=place>3?1.0+i*step:T[place]; });
     const rank=ids.slice().reverse(), place={}; rank.forEach((p,i)=>{ place[p]=i>0 && sc[p]===sc[rank[i-1]] ? place[rank[i-1]] : i; });
     this.pod={key, sc, max, del, place, t0:this.time||0, made:this.time||0, started:false, fired:false, done:{}, rank}; this.layout(); },
+  /* after the accolade cards: everyone rises together, the champion a moment later */
+  quickPodium(){ const pod=this.pod; if(!pod) return; const n=pod.rank.length, del={}; pod.rank.forEach((p,i)=>{ del[p]=i===0?1.5:i===1?.7:i===2?.4:Math.min(.35,.06*(n-i)); }); pod.del=del; pod.hold=false; pod.started=false; },
   /* the podium's big 1, 2 and 3, in gold, silver and bronze */
   numTex(i){ this._nt=this._nt||{}; if(this._nt[i]) return this._nt[i]; const c=document.createElement("canvas"); c.width=256; c.height=320; const x=c.getContext("2d");
     x.textAlign="center"; x.textBaseline="middle"; x.font=`800 300px ${DISPLAY_FONT}`; const C=[["#FFF0B8","#E39A1E"],["#FFFFFF","#9EA6B4"],["#FBD2A6","#A3531F"]][Math.min(2,i)], g=x.createLinearGradient(0,40,0,290);
@@ -9463,7 +9497,7 @@ function renderLobbyStage(){
     let ps=players();
     if(S.phase==="final"){ const sc=S.scores||{}, sorted=ps.slice().sort((a,b)=>(sc[b.pid]||0)-(sc[a.pid]||0)), arr=[]; sorted.forEach((p,i)=>{ if(i%2) arr.unshift(p); else arr.push(p); }); ps=arr; }
     Room.sync(ps.map(p=>({pid:p.pid, av:p.av||avOf(p.pid), label:p.nick+(p.isMe?" (you)":""), me:!!p.isMe, color:pcol(p.pid), ph:photoOf(p.pid,p.av||avOf(p.pid))})));
-    if(S.phase==="final"){ noteFinale(); const sc={}; ps.forEach(p=>sc[p.pid]=(S.scores||{})[p.pid]||0); Room.setPodium(sc); if(Room.pod && !Room.pod.aw && S.gx){ try{ Room.pod.aw=RM?{}:awardList(); }catch(e){ Room.pod.aw={}; } } } else { Room.setPodium(null); Room.awFocus=null; const e=document.getElementById("awsplash"); if(e) e.remove(); }
+    if(S.phase==="final"){ noteFinale(); const sc={}; ps.forEach(p=>sc[p.pid]=(S.scores||{})[p.pid]||0); Room.setPodium(sc); if(Room.pod && !Room.pod.aw && S.gx){ try{ Room.pod.aw=RM?{}:awardList(); }catch(e){ Room.pod.aw={}; } } accShow(); } else { Room.setPodium(null); Room.awFocus=null; const e=document.getElementById("awsplash"); if(e) e.remove(); }
     const cap=($("#lcap")||{}).textContent||"";
     if(S.phase==="lobby") Room.setBoard(S.code, cap); else if(S.phase==="final") finalBoard(); else Room.setBoard("", cap, "Get ready");
     ps.forEach(p=>{ const em = p.isMe ? myPres.emo : p.emo; if(em && em.t && figEmo[p.pid]!==em.t){ figEmo[p.pid]=em.t; if(Date.now()-em.t<5000 || p.isMe) Room.emote(p.pid, em.e); } });
@@ -9942,6 +9976,35 @@ function gameSummaryHTML(ps, wait, D){
 }
 /* ---------- The Dougle Awards: a run of accolades splashed over the stage before the podium, a mix of proper ones and cheeky
    ones. Worked out from the shared end-of-game summary, so every phone shows the same awards in the same order. ---------- */
+/* ---------- The accolade cards: before the podium, a split-screen card for each player from last to first: their avatar and
+   place on the left, their points and accolades on the right. The winner's card comes after an "And the winner is…" beat.
+   Then the podium rises all at once. Every screen times it from the moment the final results arrive, so they stay together. ---------- */
+function accFor(p, aw){ const g=S.gx||{}, L=[], main=aw[p], seen=new Set();
+  if(main){ L.push({icon:main.icon, t:main.title, w:main.why, big:1}); seen.add(main.title); }
+  for(const c of (aw._all||[])){ if(c.p===p && !seen.has(c.title) && L.length<2){ L.push({icon:c.icon, t:c.title, w:c.why}); seen.add(c.title); } }
+  const a=(g.asked||{})[p]||0, r=(g.right||{})[p]||0; if(a>0) L.push({icon:"✅", t:`${r} of ${a} right`, w:`${Math.round(100*r/a)}% of the questions they answered`});
+  const b=(g.best||{})[p]||0; if(b>=2 && !(aw._all||[]).some(c=>c.p===p && c.k==="streak" && seen.has(c.title))) L.push({icon:"🔥", t:`Best run: ${b} in a row`});
+  if(g.h && g.hp){ const j=g.hp.indexOf(p); if(j>=0){ let best=null, prev=0; for(const row of g.h){ const v=row[j+1]||0, d=v-prev; prev=v; if(d>0 && (!best || d>best.d)) best={d, t:row[0]}; }
+    if(best && RT[best.t]) L.push({icon:"⭐", t:`Best round: ${RT[best.t].name}`, w:`+${best.d.toLocaleString("en-GB")} points`}); } }
+  return L.slice(0,5); }
+function accCardHTML(p, place, n, aw){ const sc=(S.scores||{})[p]||0, nm=p===me.pid?"You":nameOf(p), win=place===0;
+  return `<div class="acc-card${win?" win":""}"><div class="acc-l">${win?`<div class="acc-crown" aria-hidden="true">👑</div>`:""}${avatar(p,"xl")}<div class="acc-pl">${win?"Winner":ordinal(place+1)+" place"}</div><div class="acc-nm">${esc(nm)}</div></div>
+    <div class="acc-r"><div class="acc-sc num">${sc.toLocaleString("en-GB")}<span> points</span></div><ul class="acc-list">${accFor(p,aw).map((a,i)=>`<li class="${a.big?"big":""}" style="--i:${i}"><span class="acc-i" aria-hidden="true">${a.icon}</span><div><b>${esc(a.t)}</b>${a.w?`<small>${esc(a.w)}</small>`:""}</div></li>`).join("")}</ul></div></div>`; }
+let accRun=null;
+function accShow(){ const pod=Room.pod; if(!pod || pod.showing || pod.showDone || RM || !S || S.phase!=="final") return; const ids=Object.keys(S.scores||{}); if(ids.length<2){ pod.showDone=true; return; }
+  pod.showing=true; pod.hold=true; const aw=pod.aw&&Object.keys(pod.aw).length?pod.aw:(()=>{ try{ return awardList(); }catch(e){ return {}; } })();
+  const rank=ids.slice().sort((a,b)=>(S.scores[b]||0)-(S.scores[a]||0)||String(nameOf(a)).localeCompare(String(nameOf(b)))), n=rank.length, place={}; rank.forEach((p,i)=>{ place[p]=i>0&&S.scores[p]===S.scores[rank[i-1]]?place[rank[i-1]]:i; });
+  const per=Math.max(3,Math.min(4.6,32/Math.max(1,n-1))), steps=[]; let at=.4;
+  for(let i=n-1;i>=1;i--){ steps.push({at, p:rank[i]}); at+=per; }
+  steps.push({at, wait:1}); at+=2.2; steps.push({at, p:rank[0]}); at+=6.5; steps.push({at, end:1});
+  const t0=Date.now(), gid=S.gid; if(accRun) clearInterval(accRun); let k=0;
+  const end=()=>{ clearInterval(accRun); accRun=null; const el=$("#accshow"); if(el){ el.classList.add("out"); setTimeout(()=>{ const e2=$("#accshow"); if(e2){ e2.hidden=true; e2.innerHTML=""; e2.classList.remove("out"); } },600); }
+    if(Room.pod===pod){ pod.showing=false; pod.showDone=true; pod.aw={}; Room.quickPodium(); try{ finalBoard(); }catch(e){} } };
+  accRun=setInterval(()=>{ if(!S || S.phase!=="final" || S.gid!==gid || Room.pod!==pod){ clearInterval(accRun); accRun=null; return; }
+    const el=$("#accshow"); if(!el) return; const t=(Date.now()-t0)/1000;
+    while(k<steps.length && t>=steps[k].at){ const st=steps[k++]; if(st.end){ end(); return; }
+      el.hidden=false; el.innerHTML=st.wait?`<div class="acc-wait">And the winner is…</div>`:accCardHTML(st.p, place[st.p], n, aw); } },120);
+  const sk=$("#accshow"); if(sk) sk.onclick=()=>end(); }
 function awardList(){ const g=S.gx, sc=S.scores||{}; if(!g) return {};
   const ids=Object.keys(sc), n=ids.length, rank=ids.slice().sort((a,b)=>(sc[b]||0)-(sc[a]||0)); if(n<2) return {};
   const top=o=>{ let b=null; for(const p in o||{}) if(o[p]>0 && (!b || o[p]>o[b])) b=p; return b; }, km=v=>Math.round(v).toLocaleString("en-GB"), sec=ms=>(ms/1000).toFixed(1);
@@ -9963,6 +10026,7 @@ function awardList(){ const g=S.gx, sc=S.scores||{}; if(!g) return {};
   if(n>=2){ const a=sc[rank[0]]||0, s2=sc[rank[1]]||0; if(a>0 && a-s2>0 && (a-s2)<=a*.08) add("close",1,"😬","So Close",rank[1],`Missed the crown by just ${(a-s2).toLocaleString("en-GB")} points. Agonising.`); }
   const out={}, last=rank[n-1];
   for(const c of C){ if(!out[c.p] && !(c.p===last && n>=3 && !c.joke)) out[c.p]=c; }
+  Object.defineProperty(out,"_all",{value:C,enumerable:false}); /* every award, for the accolade cards */
   if(n>=3 && !out[last]) out[last]={icon:"🥄",title:"Wooden Spoon",why:"Finished last. Someone had to, and they did it with style.",joke:1};
   const fb=[{icon:"👑",title:"Quiz Champion",why:"Most points overall."},{icon:"🥈",title:"Silver Lining",why:"Second place, so close to the top."},{icon:"🥉",title:"Bronze Bomber",why:"Made it onto the podium."}];
   rank.forEach((p,i)=>{ if(!out[p]) out[p]=fb[i]||{icon:"🎉",title:"Here for the Vibes",why:"No trophies this time, but a good time was had.",joke:1}; });
@@ -9981,14 +10045,14 @@ Room.onRise=()=>{ finalBoard(); setTimeout(finalBoard, 3600); };
 let evFinale=""; function noteFinale(){ if(S && S.phase==="final" && evFinale!==String(S.gid)){ evFinale=String(S.gid); ev("finale"); } }
 function finalBoard(){ const fb=$("#finboard"); if(fb){ const h=finBoardHTML(); if(fb._h!==h){ fb._h=h; fb.innerHTML=h; } } if(!S || S.phase!=="final") return; const ps=Object.keys(S.scores||{}).sort((a,b)=>(S.scores[b]||0)-(S.scores[a]||0)), w=ps[0];
   if(!w) return Room.setBoard("", "Thanks for playing", "Well played!"); const co=ps.filter(p=>(S.scores[p]||0)===(S.scores[w]||0));
-  if(!(Room.pod && Room.pod.fired)) return Room.setBoard("", "", "And the winner is…");
+  if(!(Room.pod && (Room.pod.fired || Room.pod.showDone))) return Room.setBoard("", "", "And the winner is…"); /* after the accolade cards the winner is known, so the screen goes straight to them */
   Room.setBoard("", `${(S.scores[w]||0).toLocaleString("en-GB")} points · quiz champion${co.length>1?"s":""}`, "👑 "+(co.length>1?co.map(p=>nameOf(p)).join(" & "):nameOf(w))+"!"); }
 function finalHTML(){
   const ps=Object.keys(S.scores||{}).map(p=>({p, s:S.scores[p]||0, sp:(S.spDone||{})[p]||0})).sort((a,b)=>b.s-a.s);
   const three=Room.init(), top=ps.slice(0,3), win=top[0], ties=win?ps.filter(x=>x.s===win.s).length-1:0, D=(RM||three)?0:finalRevealDelay();
   const wait=three && !RM && !(Room.pod && Room.pod.fired);
   let h=three?`<div class="fin-top"><div class="eyebrow">Final results</div></div>`:`<div class="intro final-head${wait?" wait3d":""}" id="finalhead"><div class="eyebrow">Final results</div><div class="fh-stack"><div class="ri fh-wait" style="--d:${D}s">And the winner is…</div><div class="ri fh-win" style="--d:${D}s">${win?esc(nameOf(win.p))+(ties?` <span class="muted">and ${ties} more</span>`:"")+"!":"Game over"}</div></div></div>`;
-  if(three) h += `<div class="fin-stage"><div class="fin-board" id="finboard" aria-live="polite">${finBoardHTML()}</div>${stageHTML("")}</div>`;
+  if(three) h += `<div class="fin-stage"><div class="fin-board" id="finboard" aria-live="polite">${finBoardHTML()}</div><div class="accshow" id="accshow" aria-live="polite" hidden></div>${stageHTML("")}</div>`;
   else if(top.length){ const order=[top[1],top[0],top[2]], mx=Math.max(1,win.s); h += `<div class="podium">${order.map((x,i)=>x?`<div class="pod">${avatar(x.p, i===1?"xl":"lg")}<span class="nm">${esc(nameOf(x.p))}</span><div class="bar" style="height:${Math.round(40+150*Math.max(0,x.s)/mx)}px;background:${i===1?"var(--spot)":"var(--accent-soft)"};color:${i===1?"#1B1400":"var(--ink)"}">${x.s}</div></div>`:`<div></div>`).join("")}</div>`; }
   if(win){ const co=ps.filter(x=>x.s===win.s); h += `<div class="champ${wait?" wait3d":""}" style="--d:${D}s"><div class="ch-crown" aria-hidden="true">👑</div><div class="ch-avs">${co.slice(0,3).map(x=>avatar(x.p,"xl")).join("")}</div><div class="eyebrow ch-tag">🏆 Quiz champion${co.length>1?"s":""}</div><div class="ch-name">${co.map(x=>esc(x.p===me.pid?"You":nameOf(x.p))).join(" &amp; ")}</div><div class="ch-score num">${win.s.toLocaleString("en-GB")} <span>points</span></div></div>`; }
   const rkOf=x=>ps.findIndex(y=>y.s===x.s); /* ties share a place */
