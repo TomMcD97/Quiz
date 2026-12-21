@@ -1745,6 +1745,10 @@ ol.lb>li .lb-nm>.lb-you{vertical-align:2px}
 .rk-mini i.y{color:#4ADE80;border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.1)}
 .rk-mini i.n{color:#F87171;border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.08)}
 @media (max-width:520px){.rk-pool{grid-template-columns:1fr 1fr}.rk-item{font-size:14px;min-height:50px;padding:8px}}
+
+/* finale: "And the winner is…" and the champion are on the 3D screen above the podium */
+.fin-stage .fin-board{display:none!important}
+@media (max-width:620px){.fin-stage .room3d{height:min(112vw,560px)!important}} /* phones: the finale fills the width without a black gap above the stage */
 </style>
 
 
@@ -5217,10 +5221,13 @@ const Room={
     for(const side of [-1,1]) add(B,"#5A0913",M4.ch(M4.T(side*6.7,5.9,-4.2),M4.S(3.8,.9,.25)),{spec:.4,noCast:true});
     add(B,"#5A0913",M4.ch(M4.T(0,6.1,-4.35),M4.S(15,.8,.2)),{spec:.4,noCast:true});
     const bulb=(x,y,z)=>add(S,"#FFE7B0",M4.ch(M4.T(x,y,z),M4.S(.05,.05,.05)),{emit:3,spec:0,noCast:true,noRecv:true});
-    for(let i=0;i<=29;i++){ const x=-4.35+i*.3; bulb(x,4.55,-4.5); bulb(x,.55,-4.5); }
-    for(let j=1;j<13;j++){ const y=.55+j*.3333; bulb(-4.35,y,-4.5); bulb(4.35,y,-4.5); }
-    box(0,2.55,-4.53,8.5,3.8,.02,"#14141C",{noCast:true,spec:.3,gloss:40});
-    for(let j=0;j<7;j++) box(0,1.0+j*.5,-4.51,8.3,.012,.01,"#2A2A38",{noCast:true,emit:.6});
+    /* the finale screen, high above the podium so the champion never stands in front of their own name */
+    box(0,3.95,-4.56,6.5,2.72,.08,"#050507",{spec:1.2,gloss:90,noCast:true});
+    this.finBoardItem=box(0,3.95,-4.5,6.2,2.48,.02,"#FFFFFF",{tex:this.boardTex,emit:.95,spec:.6,gloss:90,noCast:true,noRecv:true});
+    for(let i=0;i<=22;i++){ const x=-3.3+i*.3; bulb(x,5.38,-4.48); bulb(x,2.52,-4.48); }
+    for(let j=1;j<10;j++){ const y=2.52+j*.286; bulb(-3.3,y,-4.48); bulb(3.3,y,-4.48); }
+    /* below it, dark slatted wall with a few warm strips */
+    for(let k=-11;k<=11;k++){ const x=k*.42, lit=(k%4===0); box(x,1.15,-4.52,.12,2.3,.05,lit?"#FFC873":"#15151C",lit?{emit:1.1,spec:0,noCast:true,noRecv:true}:{spec:.5,gloss:40,noCast:true}); }
     add(gx.mesh("ringA",()=>GEO.torus(1,.012,96,6)),"#FFD27A",M4.ch(M4.T(0,.008,.6),M4.S(4.4,1,2.5)),{emit:2.2,spec:0,noCast:true,noRecv:true});
     add(gx.mesh("ringA",()=>GEO.torus(1,.012,96,6)),"#FFD27A",M4.ch(M4.T(0,.008,.6),M4.S(4.7,1,2.75)),{emit:1.2,spec:0,noCast:true,noRecv:true});
     for(const side of [-1,1]) for(let k=0;k<3;k++){ const x=side*(1.4+k*1.2); add(CY,"#202024",M4.ch(M4.T(x,5.35,-1.5),M4.S(.12,.25,.12)),{spec:.8,noCast:true}); add(S,"#FFF2D0",M4.ch(M4.T(x,5.33,-1.5),M4.S(.09,.04,.09)),{emit:3,noCast:true}); }
@@ -5234,10 +5241,10 @@ const Room={
     x.fillStyle="#F4F1E8"; x.textAlign="center"; x.textBaseline="middle";
     if(b.code){ x.globalAlpha=.7; x.font=`600 40px ${MONO_FONT}`; x.fillText("PARTY CODE",W/2,60); x.globalAlpha=1; x.font=`800 280px ${DISPLAY_FONT}`; x.fillText(b.code,W/2,225);
       x.strokeStyle=ACC.css; x.lineWidth=12; x.lineCap="round"; x.beginPath(); x.moveTo(W/2-300,372); x.bezierCurveTo(W/2-100,390,W/2+120,360,W/2+300,376); x.stroke(); }
-    else { let fs=170; const tt=b.title||"Dougle"; x.font=`800 ${fs}px ${DISPLAY_FONT}`; while(x.measureText(tt).width>W-120 && fs>60){ fs-=8; x.font=`800 ${fs}px ${DISPLAY_FONT}`; } x.fillText(tt,W/2,280); } /* long names shrink to fit the screen */
-    let cap=b.cap||""; x.font=`500 50px ${DISPLAY_FONT}`; x.globalAlpha=.85; while(x.measureText(cap).width>W-180 && cap.length>4) cap=cap.slice(0,-2)+"…"; x.fillText(cap,W/2,b.code?450:560); x.globalAlpha=1;
+    else { let fs=170; const tt=b.title||"Dougle"; x.font=`800 ${fs}px ${DISPLAY_FONT}`; while(x.measureText(tt).width>W-120 && fs>60){ fs-=8; x.font=`800 ${fs}px ${DISPLAY_FONT}`; } x.fillText(tt,W/2,b.cap?250:280); } /* long names shrink to fit the screen */
+    let cap=b.cap||""; x.font=`500 50px ${DISPLAY_FONT}`; x.globalAlpha=.85; while(x.measureText(cap).width>W-180 && cap.length>4) cap=cap.slice(0,-2)+"…"; x.fillText(cap,W/2,b.code?450:400); x.globalAlpha=1;
     x.fillStyle="rgba(0,0,0,.28)"; for(let y=0;y<H;y+=6) x.fillRect(0,y,W,2);
-    this.boardTex=this.gx.texCanvas("board",c); if(this.boardItem) this.boardItem.tex=this.boardTex; this.boardHue=ACC.hue; },
+    this.boardTex=this.gx.texCanvas("board",c); if(this.boardItem) this.boardItem.tex=this.boardTex; if(this.finBoardItem) this.finBoardItem.tex=this.boardTex; this.boardHue=ACC.hue; },
   setBoard(code, cap, title){ if(!this.ok) return; if(this.board.code===code && this.board.cap===cap && this.board.title===title) return; this.board={code,cap,title}; this.drawBoard(); },
   attach(host){ if(!this.init()) return false; if(this.wrap!==host){ this.wrap=host; host.appendChild(this.cv); this.tags=document.createElement("div"); this.tags.className="room-tags"; host.appendChild(this.tags); this.loading=document.createElement("div"); this.loading.className="room-load"; host.appendChild(this.loading); for(const pid in this.chars) this.chars[pid].tag=null; } if(!this.raf) this.loop(); return true; },
   sync(list){
@@ -5293,7 +5300,19 @@ const Room={
        then a drumroll pause before the winner. Big games space the lower places a little tighter. */
     const n=ids.length, rest=Math.max(0,n-3), step=rest>4?Math.max(.9,6.4/rest):1.6, t3=1.0+rest*step, T={3:t3, 2:(n>=3?t3+1.6:1.0), 1:(n>=3?t3+1.6:n===2?1.0:-1.8)+2.8};
     ids.forEach((p,i)=>{ const place=n-i; del[p]=place>3?1.0+i*step:T[place]; });
-    this.pod={key, sc, max, del, t0:this.time||0, made:this.time||0, started:false, fired:false, done:{}, rank:ids.slice().reverse()}; this.layout(); },
+    const rank=ids.slice().reverse(), place={}; rank.forEach((p,i)=>{ place[p]=i>0 && sc[p]===sc[rank[i-1]] ? place[rank[i-1]] : i; });
+    this.pod={key, sc, max, del, place, t0:this.time||0, made:this.time||0, started:false, fired:false, done:{}, rank}; this.layout(); },
+  /* the podium's big 1, 2 and 3, in gold, silver and bronze */
+  numTex(i){ this._nt=this._nt||{}; if(this._nt[i]) return this._nt[i]; const c=document.createElement("canvas"); c.width=256; c.height=320; const x=c.getContext("2d");
+    x.textAlign="center"; x.textBaseline="middle"; x.font=`800 300px ${DISPLAY_FONT}`; const C=[["#FFF0B8","#E39A1E"],["#FFFFFF","#9EA6B4"],["#FBD2A6","#A3531F"]][Math.min(2,i)], g=x.createLinearGradient(0,40,0,290);
+    g.addColorStop(0,C[0]); g.addColorStop(1,C[1]); x.fillStyle=g; x.fillText(String(i+1),128,172); return this._nt[i]=this.gx.texCanvas("podnum"+i,c); },
+  /* confetti when the champion lands: paper pieces flutter down and settle on the stage */
+  confetti(t, items){ const pod=this.pod; if(!pod || !pod.fired) return;
+    if(!pod.conf){ const r=rng(7), n=(typeof AV_MOBILE!=="undefined"&&AV_MOBILE)?70:150, cols=[ACC.lin,[1,.76,.28],[1,1,1],[1,.9,.72],[.95,.42,.18]]; pod.conf=[];
+      for(let i=0;i<n;i++) pod.conf.push({x:(r()-.5)*5.6, z:-1.3+r()*2.7, y0:3.4+r()*3.2, vy:.5+r()*.55, ph:r()*6.28, sw:.12+r()*.22, rs:2+r()*5, c:cols[i%cols.length], d:r()*1.4}); }
+    const e=t-(pod.ft||t); for(const p of pod.conf){ if(e<p.d) continue; const tt=e-p.d; let y=p.y0-p.vy*tt; const land=y<=.012, tl=land?(p.y0-.012)/p.vy:tt; if(land) y=.012;
+      const x=p.x+Math.sin(p.ph+tl*1.3)*p.sw, a=p.ph+tl*p.rs;
+      items.push({mesh:this.boxM,m:M4.ch(M4.T(x,y,p.z),M4.RY(a*.7),M4.RX(land?0:a),M4.S(.075,.004,.048)),c:p.c,emit:.35,spec:.6,gloss:40,noCast:true,noRecv:true}); } },
   /* a gold crown that drops onto the winner's head with a little bounce, and keeps catching the light */
   crownItems(c, e, items, refl){ if(e<.25) return; const gx=this.gx;
     if(!this.crownM){ this.crownM={ band:gx.upload(GEO.lathe2([[.92,0],[1,.02],[1,.34],[1.06,.4],[1.02,.46],[.9,.44],[.9,.02]],40)), spike:gx.upload(GEO.lathe2([[.26,0],[.2,.25],[.1,.6],[0,.82]],16)), gem:gx.upload(GEO.sphere(10,16)) }; }
@@ -5310,12 +5329,16 @@ const Room={
   /* stage layout. Lobby: up to 4 across on a phone (8 on a wide screen); bigger groups get a second row standing on a riser
      behind, offset so everyone shows between the people in front. Podium: one row, winner in the middle, then outwards. */
   layout(){ const n=this.order.length, asp=(this.cv.clientWidth||800)/(this.cv.clientHeight||400), phone=asp<1.45;
-    if(this.pod && this.pod.rank){ const rk=this.pod.rank.filter(p=>this.order.includes(p)), slots=[], m=rk.length, mid=(m-1)/2;
-      /* evenly spaced and centred: the winner takes the middle spot, then the others fill outwards alternately */
-      const byCentre=[...Array(m).keys()].sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid) || b-a); rk.forEach((p,i)=>{ slots[i]=byCentre[i]-mid; });
-      const gap=phone?(n>6?.95:n>4?1.1:1.3):(n>8?1.15:n>5?1.35:1.55); this.rows=1;
-      this.order.forEach(pid=>{ const c=this.chars[pid]; if(!c) return; const i=rk.indexOf(pid), sl=i<0?0:slots[i]; c.row=0; c.baseLift=0; c.x=sl*gap; c.z=.55-Math.abs(sl)*.06; c.ry=-c.x*.07; });
-      const mn=Math.min(0,...slots), mx=Math.max(0,...slots); this.span=Math.max(1.8,(mx-mn)*gap+1.3); return; }
+    if(this.pod && this.pod.rank){ const rk=this.pod.rank.filter(p=>this.order.includes(p)), back=rk.slice(3), m=back.length, fx=[0,-1.2,1.2]; this.rows=1;
+      /* the champion in the middle, second on the left, third on the right; fourth and below in a row behind, best in the middle */
+      rk.slice(0,3).forEach((p,i)=>{ const c=this.chars[p]; if(!c) return; c.row=0; c.baseLift=0; c.x=fx[i]; c.z=.55; c.ry=-c.x*.1; });
+      /* 4th and below stand either side of the podium, nearest first (4th on the left, 5th on the right, and so on);
+         big games put the rest in a row behind, in the gaps between the steps */
+      const side=[[-2.2,.3],[2.2,.3],[-3.0,.05],[3.0,.05],[-3.8,-.2],[3.8,-.2]], behind=[-.6,.6,-1.8,1.8,0,-2.6,2.6];
+      let wide=2.2; back.forEach((p,i)=>{ const c=this.chars[p]; if(!c) return; c.row=1; c.baseLift=0;
+        if(i<side.length){ c.x=side[i][0]; c.z=side[i][1]; wide=Math.max(wide,Math.abs(c.x)); } else { c.x=behind[(i-side.length)%behind.length]; c.z=-1.0; }
+        c.ry=-c.x*.09; });
+      this.span=m?2*wide+1.0:3.7; return; }
     const per = phone ? (n<=4?Math.max(1,n):Math.ceil(n/2)) : (n<=8?Math.max(1,n):Math.ceil(n/2)); const rows=Math.ceil(n/per)||1; this.rows=rows;
     const gap = phone ? (per>=5?.88:per===4?1.0:1.12) : (per>6?.95:1.1);
     this.order.forEach((pid,i)=>{ const c=this.chars[pid]; if(!c) return; const r=Math.floor(i/per), inRow=Math.min(per, n-r*per), k=i-r*per; c.row=r;
@@ -5325,12 +5348,12 @@ const Room={
   frame(dt){ const cv=this.cv, dpr=Math.min((typeof AV_MOBILE!=="undefined"&&AV_MOBILE)?1.5:2,window.devicePixelRatio||1), W=Math.max(10,Math.round(cv.clientWidth*dpr)), H=Math.max(10,Math.round(cv.clientHeight*dpr)); if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; this.layout(); }
     const asp=W/H, fov=38*Math.PI/180, rows=this.rows||1, t=this.time;
     if(Math.abs((this.boardHue||0)-ACC.hue)>25) this.drawBoard();
-    const need=(this.span/2+.5)/(Math.tan(fov/2)*asp), needV=(1.15+rows*.3)/Math.tan(fov/2); const dist=Math.max(4.2, need*1.08, needV)+(rows-1)*.6+(this.pod?1.3:0);
-    let sway=Math.sin(t*.11)*.2, eye=[sway, 1.8+dist*.08+(BIG.on?.12:0), .9+dist], ctr=[0,1.45+(BIG.on?.14:0)+(this.pod?.6:0),.0+(rows-1)*.3];
+    const need=(this.span/2+.5)/(Math.tan(fov/2)*asp), needV=(1.15+rows*.3)/Math.tan(fov/2); const dist=Math.max(4.2, need*1.08, needV)+(rows-1)*.6+(this.pod?1.9:0);
+    let sway=Math.sin(t*.11)*.2, eye=[sway, (this.pod?2.35+dist*.1:1.8+dist*.08)+(BIG.on?.12:0), .9+dist], ctr=[0,(this.pod?1.85:1.45)+(BIG.on?.14:0),.0+(rows-1)*.3];
     /* the winner moment: the camera eases in on the champion as the crown lands, holds, then drifts back so everyone's in shot */
     if(this.pod && this.pod.fired && this.winF && !(typeof RM!=="undefined" && RM)){ const e=t-(this.pod.ft||t), sm=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
-      const k=e<2.2?sm(e/2.2):e<6.5?1:1-sm((e-6.5)/2.5)*.7, w=this.winF, cw=[w.x, w.lift+1.7, w.z];
-      const ez=[cw[0]+(eye[0]-ctr[0])*.5, cw[1]+(eye[1]-ctr[1])*.5-.1, cw[2]+(eye[2]-ctr[2])*.5];
+      const k=e<2.2?sm(e/2.2):e<6.5?1:1-sm((e-6.5)/2.5)*.7, w=this.winF, cw=[w.x, w.lift+1.55, w.z];
+      const ez=[cw[0]+(eye[0]-ctr[0])*.68, cw[1]+(eye[1]-ctr[1])*.68-.1, cw[2]+(eye[2]-ctr[2])*.68]; /* not too close, so the name on the screen behind stays in shot */
       for(let i=0;i<3;i++){ eye[i]+= (ez[i]-eye[i])*k; ctr[i]+=(cw[i]-ctr[i])*k; } }
     const V=M4.look(eye,ctr,[0,1,0]), Pm=M4.persp(fov,asp,.1,80), VP=M4.mul(Pm,V);
     const acc=ACC.lin; this.flash=Math.max(0,this.flash-dt*1.8);
@@ -5343,8 +5366,8 @@ const Room={
     const dimL=1-.6*(this.dimK||0);
     if(pod && !pod.started && !pod.hold){ const miss=this.order.some(p=>!this.chars[p]); if(!miss || t-pod.made>6){ pod.started=true; pod.t0=t; } }
     for(const pid of this.order){ const c=this.chars[pid]; if(!c){ waiting++; continue; }
-      if(pod){ const s=pod.sc[pid]||0, H=.16+1.05*Math.max(0,s)/pod.max, k=pod.started?Math.max(0,Math.min(1,(t-pod.t0-(pod.del[pid]||0))/1.7)):0, e=k<1?1-Math.pow(1-k,3):1;
-        c.lift=H*e; c.podH=H; c.podK=k; c.disp=`${shortTag(c.label,c.me)}\n${Math.round(Math.max(0,s)*e)}`;
+      if(pod){ const s=pod.sc[pid]||0, ri=pod.rank.indexOf(pid), pl=pod.place&&pod.place[pid]!=null?pod.place[pid]:ri, top=ri>=0&&ri<3, H=top?[1.0,.68,.44][Math.min(2,pl)]:.3, k=pod.started?Math.max(0,Math.min(1,(t-pod.t0-(pod.del[pid]||0))/1.7)):0, e=k<1?1-Math.pow(1-k,3):1;
+        c.lift=H*e; c.podH=H; c.podK=k; c.podTop=top; c.podPl=pl; c.disp=`${shortTag(c.label,c.me)}\n${Math.round(Math.max(0,s)*e).toLocaleString("en-GB")}`;
         pod.rs=pod.rs||{}; if(k>0 && !pod.rs[pid]){ pod.rs[pid]=t; try{ this.onRise&&this.onRise(pid); }catch(e){} }
         if(k>=1 && !pod.done[pid]){ pod.done[pid]=t; const win=pod.rank[0]===pid; c.emote={e: win?"cheer":(pod.rank.indexOf(pid)<3?"wave":"clap"), t0:t}; if(win){ this.flash=1; if(!pod.fired){ pod.fired=true; pod.ft=t; try{ this.onPodium&&this.onPodium(); }catch(e){} } } }
         if(pod.rank[0]===pid) this.winF={x:c.J.root.off[0], z:c.J.root.off[2], lift:c.lift||0};
@@ -5370,13 +5393,20 @@ const Room={
         sprites.push({mesh:this.quad,m,c:[1,1,1],tex:back?c.spriteBack:c.spriteTex,flat:true,blend:true,noCast:true,noRecv:true}); }
       if(pod && pod.fired && pod.rank[0]===pid) this.crownItems(c, t-(pod.ft||t), items, refl);
       const lf=c.lift||0;
-      if(pod && lf>.001){ const ri=pod.rank.indexOf(pid), col=ri===0?[.78,.55,.12]:ri===1?[.55,.58,.64]:ri===2?[.5,.27,.12]:[.16,.16,.18];
-        const pm=M4.ch(M4.T(c.J.root.off[0],lf/2,c.J.root.off[2]),M4.S(.72,lf,.72)); items.push({mesh:this.boxM,m:pm,c:col,spec:ri<3?1.6:.5,gloss:ri<3?70:30}); refl.push({mesh:this.boxM,m:M4.mul(M4.S(1,-1,1),pm),c:col,noCast:true});
-        const bx=c.J.root.off[0], bz=c.J.root.off[2], bc=ri===0?[1,.78,.35]:[.85,.88,1], ba=(ri===0?.16*(1+1.2*(this.snapK||0)):.09*(1-.75*(this.dimK||0)))*Math.min(1,c.podK*3);
+      if(pod && lf>.001){ const ri=pod.rank.indexOf(pid), x0=c.J.root.off[0], z0=c.J.root.off[2];
+        if(c.podTop){ const w=1.1, d=.88, mc=[[.86,.58,.14],[.66,.69,.75],[.62,.33,.15]][Math.min(2,c.podPl)], body=M4.ch(M4.T(x0,lf/2,z0),M4.S(w,lf,d));
+          items.push({mesh:this.boxM,m:body,c:[.045,.045,.055],spec:1.6,gloss:100}); refl.push({mesh:this.boxM,m:M4.mul(M4.S(1,-1,1),body),c:[.045,.045,.055],noCast:true});
+          const cap=M4.ch(M4.T(x0,lf-.025,z0),M4.S(w+.06,.05,d+.06)); items.push({mesh:this.boxM,m:cap,c:mc,spec:2.4,gloss:130,emit:.12}); refl.push({mesh:this.boxM,m:M4.mul(M4.S(1,-1,1),cap),c:mc,noCast:true});
+          items.push({mesh:this.boxM,m:M4.ch(M4.T(x0,.03,z0+d/2+.002),M4.S(w,.024,.01)),c:mc,emit:1.4,spec:0,noCast:true,noRecv:true});
+          if(lf>.2){ const ns=Math.min(.6,(lf-.08)*.82); sprites.push({mesh:this.quad,m:M4.ch(M4.T(x0,(lf-.05)/2+.02,z0+d/2+.008),M4.S(ns*.8,ns,1)),c:[1,1,1],tex:this.numTex(c.podPl),flat:true,blend:true,noCast:true,noRecv:true}); } }
+        else { const w=.6, d=.58, body=M4.ch(M4.T(x0,lf/2,z0),M4.S(w,lf,d)); items.push({mesh:this.boxM,m:body,c:[.075,.075,.09],spec:.9,gloss:60});
+          items.push({mesh:this.boxM,m:M4.ch(M4.T(x0,lf-.012,z0+d/2+.002),M4.S(w,.018,.01)),c:acc,emit:1.5,spec:0,noCast:true,noRecv:true}); }
+        const bx=c.J.root.off[0], bz=c.J.root.off[2], bc=ri===0?[1,.78,.35]:[.85,.88,1], ba=ri>2?0:(ri===0?.16*(1+1.2*(this.snapK||0)):.09*(1-.75*(this.dimK||0)))*Math.min(1,c.podK*3);
         if(ba>0){ beams.push({mesh:this.beamM,m:M4.ch(M4.T(bx,0,bz),M4.S(ri===0?.75:.6,5.4,ri===0?.75:.6)),c:bc,emit:1.4,spec:0,blend:true,alpha:ba,noCast:true,noRecv:true});
           beams.push({mesh:this.discM,m:M4.ch(M4.T(bx,.004,bz),M4.S(ri===0?.85:.7,.002,ri===0?.85:.7)),c:bc,emit:1.2,spec:0,blend:true,alpha:ba*1.6,noCast:true,noRecv:true}); } }
       items.push({mesh:this.pad,m:M4.ch(M4.T(c.J.root.off[0],lf+.005,c.J.root.off[2]),M4.S(.34,.34,.34)),c:acc,emit:c.me?1.6:.7,spec:0,noCast:true,noRecv:true});
-      tags.push([c, (!pod && c.row>0) ? [c.J.root.off[0], lf+2.12+(BIG.on?.3:0), c.J.root.off[2]] : [c.J.root.off[0],pod?Math.max(.02,lf*.5):-.02,c.J.root.off[2]+(pod?.37:.32)]]); }
+      tags.push([c, pod ? (c.podTop ? [c.J.root.off[0],.01,c.J.root.off[2]+.62] : [c.J.root.off[0], lf+2.02+(BIG.on?.3:0), c.J.root.off[2]]) : (c.row>0 ? [c.J.root.off[0], lf+2.12+(BIG.on?.3:0), c.J.root.off[2]] : [c.J.root.off[0],-.02,c.J.root.off[2]+.32])]); }
+    if(pod) this.confetti(t, items);
     if(!pod && (this.rows||1)>1){ /* a riser for the back row */ const back=this.order.map(p=>this.chars[p]).filter(c=>c&&c.row>0);
       if(back.length){ const x0=Math.min(...back.map(c=>c.x)), x1=Math.max(...back.map(c=>c.x)), z=back[0].z, hgt=back[0].baseLift, w=x1-x0+1.1;
         const rm=M4.ch(M4.T((x0+x1)/2,hgt/2,z),M4.S(w,hgt,.95)); items.push({mesh:this.boxM,m:rm,c:[.07,.07,.09],spec:1.2,gloss:80}); refl.push({mesh:this.boxM,m:M4.mul(M4.S(1,-1,1),rm),c:[.07,.07,.09],noCast:true});
@@ -5393,7 +5423,7 @@ const Room={
     else this.gx.render(all,{vp:VP,eye},{dir:V3.norm([.3,-.88,-.4]), center:[0,.9,.4], radius:5.5, sun:[1.75,1.62,1.42], sky:[.3,.29,.35], gnd:[.1,.09,.11], fillDir:V3.norm([-.3,-.2,-1]), fill:[.28+this.flash*acc[0]*.6,.27+this.flash*acc[1]*.6,.33+this.flash*acc[2]*.6]},[.02,.02,.03,1]);
     if(this.tags){ const crowd=this.order.length>4; if(this.tags._crowd!==crowd){ this.tags._crowd=crowd; this.tags.classList.toggle("rt-crowd",crowd); } const pd=!!pod; if(this.tags._pod!==pd){ this.tags._pod=pd; this.tags.classList.toggle("rt-pod",pd); } }
     /* podium with lots of players: alternate the name tags up and down so neighbours don't overlap */
-    const alt=new Map(); if(pod && tags.length>5) tags.map(x=>x[0]).sort((a,b)=>a.J.root.off[0]-b.J.root.off[0]).forEach((c,i)=>alt.set(c,i%2));
+    const alt=new Map(); if(false && pod && tags.length>5) tags.map(x=>x[0]).sort((a,b)=>a.J.root.off[0]-b.J.root.off[0]).forEach((c,i)=>alt.set(c,i%2));
     /* accolade bubbles: one tidy row just above the tallest head, each centred over its player and no wider than the
        space to its neighbours, so they never overlap. The champion's goes under their name on the big screen instead. */
     { const W2=cv.clientWidth, H2=cv.clientHeight, pts=[]; let rowY=1e9;
@@ -9404,7 +9434,7 @@ function renderStage(){
   if(hostGone) h = `<div class="banner">The host has left, so this game can't continue.</div>` + h;
   el.innerHTML = h;
   afterStage();
-  if(S.phase==="final"){ const go=()=>{ if(!S||S.phase!=="final") return; document.querySelectorAll(".wait3d").forEach(e=>e.classList.remove("wait3d")); finalBoard(); { const GOLD=["#FFD15C","#FFB703","#FFF3C4","#F59E0B","#FFFFFF"]; confetti(240,GOLD); setTimeout(()=>confetti(180,GOLD),700); } cheer(5000); setTimeout(()=>confetti(120),1400); };
+  if(S.phase==="final"){ const go=()=>{ if(!S||S.phase!=="final") return; document.querySelectorAll(".wait3d").forEach(e=>e.classList.remove("wait3d")); finalBoard(); { const GOLD=["#FFD15C","#FFB703","#FFF3C4","#F59E0B","#FFFFFF"]; if(!Room.ok){ confetti(240,GOLD); setTimeout(()=>confetti(180,GOLD),700); setTimeout(()=>confetti(120),1400); } } cheer(5000); }; /* with the 3D stage, confetti falls on the stage itself */
     if(Room.ok && !RM){ if(Room.pod && Room.pod.fired) go(); else Room.onPodium=go; } else setTimeout(go, (RM?0:finalRevealDelay()*1000)+200); }
   if(S.phase==="intro") cheer(1600);
 
