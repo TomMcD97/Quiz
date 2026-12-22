@@ -1698,6 +1698,9 @@ ol.lb>li .lb-nm>.lb-you{vertical-align:2px}
 .dc-tile.dc-fq{grid-column:1/-1}.dc-tile.dc-fq .row{flex-direction:row;align-items:center;flex-wrap:wrap}.dc-tile.dc-fq .row .btn{flex:0 0 auto}
 .dc-new{display:inline-block;vertical-align:2px;margin-left:6px;padding:2px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:800;letter-spacing:.02em}
 .fq-q{display:grid;gap:14px;margin-top:6px}
+.fq-ready{font-family:var(--f-display);font-weight:800;font-size:15px;color:var(--muted);min-height:46px;display:grid;place-items:center}
+.fq-reading .fq-ask{animation:fqpop .3s ease-out}
+.fq-wait{min-height:clamp(300px,52vw,420px)}
 .fq-ask{margin:0;font-family:var(--f-display);font-weight:800;font-size:clamp(20px,3.4vw,26px);line-height:1.2;text-wrap:balance}
 .fq-ask b{color:var(--accent)}
 .fq-pic{display:grid;place-items:center;min-height:clamp(150px,30vw,230px)}
@@ -11459,7 +11462,9 @@ async function fqBegin(){ if(FQ.phase!=="intro") return; if(LS.get(FQ_LS+FQ.key)
   LS.set(FQ_LS+FQ.key, {inProgress:1, score:0, pts:[], ans:[], at:Date.now(), ...playFlags()});
   if(app.acct) window.SQ_AUTH.saveProfile({fq:{[FQ.key]:{score:0}}}).catch(()=>{});
   ev("fq_start"); MUSIC.sting("go"); fqAsk(); }
-function fqAsk(){ FQ.phase="q"; FQ.start=Date.now(); FQ.end=FQ.start+FQ_SECS*1000; renderFQ(); }
+const FQ_READ=1500; /* the question shows on its own first; the clock starts when the answers appear */
+function fqAsk(){ FQ.phase="read"; renderFQ(); const at=FQ.i, key=FQ.key;
+  setTimeout(()=>{ if(app.view!=="fquiz" || FQ.phase!=="read" || FQ.i!==at || FQ.key!==key) return; FQ.phase="q"; FQ.start=Date.now(); FQ.end=FQ.start+FQ_SECS*1000; renderFQ(); }, FQ_READ); }
 function fqAnswer(i){ if(FQ.phase!=="q") return; const q=FQ.qs[FQ.i], secs=Math.min(FQ_SECS, (Date.now()-FQ.start)/1000);
   FQ.ans[FQ.i]=i; FQ.secs[FQ.i]=secs; FQ.pts[FQ.i]=fqPts(q,i,secs); FQ.phase="fb";
   const cur=LS.get(FQ_LS+FQ.key); if(cur && cur.inProgress){ cur.pts=FQ.pts.map(x=>x||0); cur.ans=FQ.ans.slice(); cur.score=cur.pts.reduce((a,b)=>a+b,0); LS.set(FQ_LS+FQ.key, cur); }
@@ -11493,7 +11498,9 @@ function renderFQ(){
   let h="";
   if(FQ.phase==="loading"||FQ.phase==="ready") h=`<div class="intro"><div class="spinner"></div><h2>${FQ.phase==="ready"?"Getting the flags out":"Loading today's flags"}</h2></div>`;
   else if(FQ.phase==="error") h=`<div class="intro"><h2>The flags didn't load</h2><p class="land-sub">Check your connection and try again.</p><div class="row" style="justify-content:center"><button class="btn spot" data-act="fquiz">Try again</button><button class="btn ghost" data-act="home">Back home</button></div></div>`;
-  else if(FQ.phase==="intro") h=`<div class="intro land"><div class="eyebrow">The Daily Dougle · Flag Quiz · ${date}</div><h2 class="land-h">10 flags and shapes. How fast are you?</h2><p class="land-sub">10 seconds a question. Answer in the first second for 100 points, and the longer you leave it the fewer you get.</p><div class="fq-kinds"><span><b>Flags</b> Whose flag is it?</span><span><b>Shapes</b> Which country is this outline?</span><span><b>Spot the real one</b> Three are doctored</span></div><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="fqstart">▶ Start the clock</button><p class="land-small">Same questions for everyone today · one go a day</p></div>`;
+  else if(FQ.phase==="intro") h=`<div class="intro land"><div class="eyebrow">The Daily Dougle · Flag Quiz · ${date}</div><h2 class="land-h">10 flags and shapes. How fast are you?</h2><p class="land-sub">Each question shows first so you can read it. Then the answers appear and you have 10 seconds: answer inside a second for 100 points, and the longer you leave it the fewer you get.</p><div class="fq-kinds"><span><b>Flags</b> Whose flag is it?</span><span><b>Shapes</b> Which country is this outline?</span><span><b>Spot the real one</b> Three are doctored</span></div><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="fqstart">▶ Start the clock</button><p class="land-small">Same questions for everyone today · one go a day</p></div>`;
+  else if(FQ.phase==="read"){ const q=FQ.qs[FQ.i], so=FQ.pts.reduce((a,b)=>a+(b||0),0);
+    h=`<div class="stagehead"><div><div class="eyebrow">Flag Quiz · ${FQ.i+1} of ${FQ_N}</div><div class="muted num" style="font-size:14px">${so.toLocaleString("en-GB")} pts</div></div><div class="fq-ready">Get ready</div></div><div class="fq-q fq-reading">${fqPrompt(q).replace(/<div class="fq-pic">[\s\S]*$/,"")}<div class="fq-wait" aria-hidden="true"></div></div>`; }
   else if(FQ.phase==="q"||FQ.phase==="fb"){ const q=FQ.qs[FQ.i], so=FQ.pts.reduce((a,b)=>a+(b||0),0), fb=FQ.phase==="fb", p=FQ.pts[FQ.i]||0;
     h=`<div class="stagehead"><div><div class="eyebrow">Flag Quiz · ${FQ.i+1} of ${FQ_N}</div><div class="muted num" style="font-size:14px">${so.toLocaleString("en-GB")} pts</div></div>${fb?`<div class="fq-pop ${p?"ok":"no"}">${p?`+${p}`:FQ.ans[FQ.i]<0?"Time!":"0"}</div>`:timerHTML(FQ.end, FQ_SECS)}</div><div class="fq-q fqk-${q.t}">${fqPrompt(q)}${fqOpts(q)}${fb?`<p class="fq-was">${q.t==="real"?`That's the real flag of ${esc(FQD.names[q.c])}.`:`It's <b>${esc(FQD.names[q.c])}</b>.`}</p>`:""}</div>`; }
   else if(FQ.phase==="done" && FQ.needName){ const r=FQ.result||{score:0};
