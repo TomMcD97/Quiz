@@ -11423,7 +11423,11 @@ function fqTake(pool, salt, per, n, used, recent){ const order=shuffle(pool, mul
 /* three wrong answers: flags that look like it first (for flag questions), then countries from the same part of the world */
 const FQ_REAL_HARD=["KE","LB","HR","CZ","CL","IS","CO","NG","EG","AT","ZA","IN","PT","MX","BR","AR","JM"]; /* spot-the-real flags that take a closer look */
 const FQ_TWIN={ID:"MC", MC:"ID", TD:"RO", RO:"TD"}; /* flags you can't tell apart: never offered against each other */
+const FQ_HARD_FROM="2026-12-23";
+function fqLooks(c, D){ return [...new Set(D.look.filter(g=>g.includes(c)).flat())].filter(x=>x!==c && FQ_TWIN[c]!==x && D.names[x]); } /* flags that look like c */
 function fqWrong(c, rnd, D, byLook, hard){ const out=[], add=x=>{ if(x && x!==c && FQ_TWIN[c]!==x && !out.includes(x) && D.names[x] && out.length<3) out.push(x); };
+  if(hard===3) shuffle(fqLooks(c, D), rnd).forEach(add); /* the hardest: only lookalikes */
+  if(hard===2) shuffle(Object.keys(D.region).filter(x=>D.region[x]===D.region[c] && D.tier[x]===3), rnd).forEach(add); /* obscure flags from the same region */
   if(byLook){ for(const g of shuffle(D.look.filter(g=>g.includes(c)), rnd)) for(const x of shuffle(g, rnd)) if(hard || rnd()<.8) add(x); }
   const reg=D.region[c], tc=D.tier[c]||2;
   shuffle(Object.keys(D.region).filter(x=>D.region[x]===reg && (hard ? (D.tier[x]||2)>=2 : Math.abs((D.tier[x]||2)-tc)<=1)), rnd).forEach(add); /* late questions: no easy giveaways among the wrong answers */
@@ -11437,10 +11441,13 @@ function fqSet(key, D){ if(FQ_MEMO[key]) return FQ_MEMO[key]; const n=fqDayN(key
 function fqSet1(key, D, prev){ const n=fqDayN(key), rnd=mulberry(hashStr("fq2-"+key)), used=new Set(), rc=new Set((prev||[]).map(q=>q.c)), tier=t=>Object.keys(D.tier).filter(c=>D.tier[c]===t);
   /* easy to hard: famous flags first, then the less-known ones, finishing on obscure flags offered against their lookalikes */
   const rE=fqTake(D.real.filter(c=>!FQ_REAL_HARD.includes(c)),"re",1,n,used,rc), rH=fqTake(D.real.filter(c=>FQ_REAL_HARD.includes(c)),"rh",1,n,used,rc);
-  const f1=fqTake(tier(1),"f1",2,n,used,rc), f2=fqTake(tier(2),"f2",1,n,used,rc), fL=fqTake(tier(3).filter(c=>D.look.some(g=>g.includes(c))),"fl",1,n,used,rc), f3=fqTake(tier(3),"f3",1,n,used,rc);
+  const f1=fqTake(tier(1),"f1",2,n,used,rc), f2=fqTake(tier(2),"f2",1,n,used,rc), fL=key<FQ_HARD_FROM?fqTake(tier(3).filter(c=>D.look.some(g=>g.includes(c))),"fl",1,n,used,rc):[], fX=key<FQ_HARD_FROM?[]:fqTake(tier(3).filter(c=>fqLooks(c,D).length>=3),"fx",1,n,used,rc), f3=fqTake(key<FQ_HARD_FROM?tier(3):tier(3).filter(c=>fqLooks(c,D).length<3),"f3",1,n,used,rc);
   const s1=fqTake(D.s1,"s1",1,n,used,rc), s2=fqTake(D.s2,"s2",1,n,used,rc), s3=fqTake(D.s3,"s3",1,n,used,rc);
   const F=(c,h)=>({t:"flag", c, opts:shuffle([c,...fqWrong(c,rnd,D,true,h)], rnd)}), S=(c,h)=>({t:"shape", c, opts:shuffle([c,...fqWrong(c,rnd,D,false,h)], rnd)}), R=c=>({t:"real", c, opts:shuffle([0,1,2,3], rnd)}); /* real: 0 is the real flag, 1-3 the doctored ones */
-  return [F(f1[0]), F(f1[1]), S(s1[0]), R(rE[0]), F(f2[0]), S(s2[0]), F(f3[0],1), R(rH[0]), S(s3[0],1), F(fL[0],1)]; }
+  if(key<FQ_HARD_FROM) return [F(f1[0]), F(f1[1]), S(s1[0]), R(rE[0]), F(f2[0]), S(s2[0]), F(f3[0],1), R(rH[0]), S(s3[0],1), F(fL[0],1)]; /* 22 Dec, already played */
+  /* from 23 Dec the last two are the hardest: an obscure flag against other obscure flags from the same region, then one offered only against flags that look almost the same */
+  const F3=c=>({t:"flag", c, opts:shuffle([c,...fqWrong(c,rnd,D,false,2)], rnd)}), FX=c=>({t:"flag", c, opts:shuffle([c,...fqWrong(c,rnd,D,true,3)], rnd)});
+  return [F(f1[0]), F(f1[1]), S(s1[0]), R(rE[0]), F(f2[0]), S(s2[0]), S(s3[0],1), R(rH[0]), F3(f3[0]), FX(fX[0])]; }
 const fqRight=(q,i)=>i!=null && i>=0 && (q.t==="real" ? q.opts[i]===0 : q.opts[i]===q.c);
 const fqPts=(q,i,secs)=>fqRight(q,i) ? Math.round(100-75*Math.min(1, Math.max(0, secs-1)/(FQ_SECS-1))) : 0; /* 100 inside a second, down to 25 at the buzzer */
 function fqPics(q){ const D=FQD; return q.t==="flag" ? [fqSrc(D.flag[q.c])] : q.t==="real" ? q.opts.map(o=>fqSrc(o===0?D.flag[q.c]:D.fake[q.c][o-1])) : []; }
