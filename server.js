@@ -62,7 +62,7 @@ ready.then(() => {
     const mark = "fix/" + f.id; if (store[mark]) continue;
     if (f.kind === "dayresetall") { /* wipe every go at one day's quiz AND grid: scores, saved questions, guest limits and account records */
       let n = 0, u = 0;
-      for (const sk of Object.keys(store)) if (new RegExp("^(dq\\d*|dg\\d*)/" + f.day + "(/scores/[^/]+)?$").test(sk) || sk.startsWith("gcap/" + f.day + "/")) { delete store[sk]; gone.add(sk); dirty.delete(sk); n++; }
+      for (const sk of Object.keys(store)) if (new RegExp("^(dq\\d*|dg\\d*|fq\\d*)/" + f.day + "(/scores/[^/]+)?$").test(sk) || sk.startsWith("gcap/" + f.day + "/")) { delete store[sk]; gone.add(sk); dirty.delete(sk); n++; }
       for (const k of Object.keys(store)) if (/^users\/[^/]+$/.test(k) && store[k] && ((store[k].dq && store[k].dq[f.day]) || (store[k].dg && store[k].dg[f.day]))) {
         const p = Object.assign({}, store[k]);
         if (p.dq) { p.dq = Object.assign({}, p.dq); delete p.dq[f.day]; }
@@ -139,7 +139,7 @@ function prune() { // keep only the last 30 days of daily quizzes and grids (acc
   const days = [...new Set(keys.map(k => k.split("/")[1]))].sort().reverse().slice(0, 30);
   for (const k of keys) if (!days.includes(k.split("/")[1])) { delete store[k]; gone.add(k); }
 }
-const SCORE = /^(daily|dq\d*|dg\d*|pl\d*)\/[^/]+\/scores\/([^/]+)$/;
+const SCORE = /^(daily|dq\d*|dg\d*|fq\d*|pl\d*)\/[^/]+\/scores\/([^/]+)$/;
 /* days whose quiz and grid were swapped: a score for that day without the new-set tag (rs) is from the old set, so it
    never blocks posting a new one (matches DAY_RESETS in index.html) */
 const RESET_DAYS = { "2026-12-04": 1 };
@@ -161,7 +161,7 @@ function dbOp(b, user, dev) {
         if (store[p] && !staleScore(p, store[p])) return { error: "You've already played this one today.", code: "already_played" };
         const gn = String((b.data || {}).nick || "").replace(/\s+/g, " ").trim().slice(0, 18);
         if (!gn || gn === "Player") return { error: "Add a name to post your score.", code: "name_required" }; /* names are required on the boards */
-        const day = p.split("/")[1], kind = /^dg/.test(p) ? "dg" : /^pl/.test(p) ? "pl" : "dq", ck = "gcap/" + day + (RESET_DAYS[day] ? "-new" : "") + "/" + kind + "/" + (dev || "x");
+        const day = p.split("/")[1], kind = /^dg/.test(p) ? "dg" : /^fq/.test(p) ? "fq" : /^pl/.test(p) ? "pl" : "dq", ck = "gcap/" + day + (RESET_DAYS[day] ? "-new" : "") + "/" + kind + "/" + (dev || "x");
         /* this key is shared by everyone on the same network address and browser (mobile networks and identical iPhones share both), so it's only a spam guard: each phone's own id already allows one score */
         if ((store[ck] || 0) >= GUEST_CAP) return { error: "Too many scores from this network today.", code: "already_played" };
         store[ck] = (store[ck] || 0) + 1; save(ck);
@@ -171,7 +171,7 @@ function dbOp(b, user, dev) {
       const prof = store["users/" + user.id] || {};
       // one go per day: the first score stands, and a game played as a guest before logging in doesn't count
       if (store[p] && !staleScore(p, store[p])) return { error: "You've already played this one today.", code: "already_played" };
-      const day = p.split("/")[1], kind = /^dg/.test(p) ? "dg" : /^pl/.test(p) ? "pl" : "dq", ent = (prof[kind] || {})[day];
+      const day = p.split("/")[1], kind = /^dg/.test(p) ? "dg" : /^fq/.test(p) ? "fq" : /^pl/.test(p) ? "pl" : "dq", ent = (prof[kind] || {})[day];
       if (ent && ent.guest && !(RESET_DAYS[day] && !ent.rs)) return { error: "Games played before logging in don't go on the leaderboard.", code: "already_played" };
       b.data = Object.assign({}, b.data || {}, { nick: String(prof.name || user.name || "Player").slice(0, 18), uid: user.id });
       }
@@ -286,7 +286,7 @@ async function authRoute(req, res, url) {
         p.sj = Object.assign({}, p.sj || {});
         for (const [k, v] of Object.entries(b.sjd).slice(0, 40)) { if (typeof k !== "string" || k.length > 40 || !Array.isArray(v)) continue; const r = Math.max(0, Math.min(500, v[0] | 0)), t = Math.max(0, Math.min(500, v[1] | 0)); if (!t || r > t) continue; const o = p.sj[k] || [0, 0]; p.sj[k] = [o[0] + r, o[1] + t]; }
       }
-      for (const f of ["dq", "dg"]) if (b[f] && typeof b[f] === "object") { // daily results by date, for streaks on every device
+      for (const f of ["dq", "dg", "fq"]) if (b[f] && typeof b[f] === "object") { // daily results by date, for streaks on every device
         p[f] = Object.assign({}, p[f] || {});
         for (const [d, v] of Object.entries(b[f])) if (/^\d{4}-\d{2}-\d{2}$/.test(d) && v && typeof v === "object") {
           const old = (RESET_DAYS[d] && v.rs && !(p[f][d] || {}).rs) ? {} : (p[f][d] || {}); // once a day is marked as started or played, it stays that way (except an old-set go on a reset day)
@@ -387,7 +387,7 @@ function hiddenName(uid) { return !!(uid && store["hidden/" + uid]); }
 function cleanNick(d) { if (d && typeof d === "object" && d.nick && (badName(d.nick) || hiddenName(d.uid))) return Object.assign({}, d, { nick: "Player" }); return d; }
 
 /* ---------- anonymous counts: no cookies, no IDs, nothing stored on the phone. Each event just adds 1 to today's tally. ---------- */
-const EVENTS = new Set(["visit", "dq_start", "dq_done", "pl_start", "pl_done", "land_pl", "land_party", "post_fail_name", "post_fail_rule", "dg_start", "dg_done", "party_host", "party_join", "bots", "finale", "share", "invite", "league", "rematch", "avatar", "face", "feedback", "install", "v_tiktok", "v_insta", "land_grid", "land_daily", "adv_catch", "remind", "dq_begin", "dq_begin_link", "dq_q1", "dq_q5", "dq_q10", "post_fail"]);
+const EVENTS = new Set(["land_flags", "fq_start", "fq_done", "visit", "dq_start", "dq_done", "pl_start", "pl_done", "land_pl", "land_party", "post_fail_name", "post_fail_rule", "dg_start", "dg_done", "party_host", "party_join", "bots", "finale", "share", "invite", "league", "rematch", "avatar", "face", "feedback", "install", "v_tiktok", "v_insta", "land_grid", "land_daily", "adv_catch", "remind", "dq_begin", "dq_begin_link", "dq_q1", "dq_q5", "dq_q10", "post_fail"]);
 async function evRoute(req, res) {
   if (tooMany(req, "ev", 400)) return json(res, 200, { ok: true });
   let b = {}; try { b = await readBody(req, 600); } catch (e) {}
@@ -445,13 +445,13 @@ function adminRoute(req, res, url) {
   if (!key || url.searchParams.get("key") !== key) { res.writeHead(403, { "content-type": "text/plain" }); return res.end(key ? "Wrong key" : "Set ADMIN_KEY in Render's environment settings to use this page."); }
   const days = []; for (let i = 0; i < 14; i++) days.push(ukDay(Date.now() - i * 864e5));
   const keys = Object.keys(store), count = re => keys.filter(k => re.test(k)).length;
-  const rows = days.map(d => { const st = store["stats/" + d] || {}; return { d, dq: count(new RegExp("^dq\\d*/" + d + "/scores/")), dg: count(new RegExp("^dg\\d*/" + d + "/scores/")), parties: st.parties || 0, joins: st.joins || 0 }; });
+  const rows = days.map(d => { const st = store["stats/" + d] || {}; return { d, dq: count(new RegExp("^dq\\d*/" + d + "/scores/")), dg: count(new RegExp("^dg\\d*/" + d + "/scores/")), fq: count(new RegExp("^fq\\d*/" + d + "/scores/")), parties: st.parties || 0, joins: st.joins || 0 }; });
   const users = count(/^users\/[^/]+$/), reps = keys.filter(k => k.startsWith("reports/")).map(k => store[k]).sort((a, b) => b.at - a.at).slice(0, 60);
   /* unhide / hide a name from this page: /admin?key=…&hide=<uid> or &unhide=<uid> */
   const hu = url.searchParams.get("hide"), uh = url.searchParams.get("unhide");
   if (hu && /^[\w-]{3,80}$/.test(hu)) { store["hidden/" + hu] = { at: Date.now() }; save("hidden/" + hu); }
   if (uh && /^[\w-]{3,80}$/.test(uh)) { delete store["hidden/" + uh]; gone.add("hidden/" + uh); save(); }
-  const EVL = [["visit", "Visits"], ["v_tiktok", "From TikTok"], ["v_insta", "From Instagram"], ["land_grid", "Opened /grid"], ["land_daily", "Opened /daily"], ["land_pl", "Opened /pl"], ["land_party", "Opened /party"], ["pl_start", "Started the PL quiz"], ["pl_done", "Finished the PL quiz"], ["post_fail_name", "Score not posted: no name"], ["post_fail_rule", "Score not posted: rejected"], ["remind", "Advent reminders"], ["adv_catch", "Catch-up doors"], ["dq_start", "Quiz started"], ["dq_begin_link", "Pressed Start (from link)"], ["dq_begin", "Pressed Start (from home)"], ["dq_q1", "Answered Q1"], ["dq_q5", "Answered Q5"], ["dq_q10", "Answered Q10"], ["post_fail", "Score post failed"], ["dq_done", "Quiz finished"], ["dg_start", "Grid started"], ["dg_done", "Grid finished"], ["party_host", "Parties hosted"], ["party_join", "Party joins"], ["bots", "Vs bots"], ["finale", "Games finished"], ["share", "Results shared"], ["invite", "Invites sent"], ["league", "Leagues made"], ["face", "Faces made"], ["feedback", "Feedback"]];
+  const EVL = [["visit", "Visits"], ["v_tiktok", "From TikTok"], ["v_insta", "From Instagram"], ["land_grid", "Opened /grid"], ["land_daily", "Opened /daily"], ["land_pl", "Opened /pl"], ["land_party", "Opened /party"], ["land_flags", "Opened /flags"], ["fq_start", "Started the Flag Quiz"], ["fq_done", "Finished the Flag Quiz"], ["pl_start", "Started the PL quiz"], ["pl_done", "Finished the PL quiz"], ["post_fail_name", "Score not posted: no name"], ["post_fail_rule", "Score not posted: rejected"], ["remind", "Advent reminders"], ["adv_catch", "Catch-up doors"], ["dq_start", "Quiz started"], ["dq_begin_link", "Pressed Start (from link)"], ["dq_begin", "Pressed Start (from home)"], ["dq_q1", "Answered Q1"], ["dq_q5", "Answered Q5"], ["dq_q10", "Answered Q10"], ["post_fail", "Score post failed"], ["dq_done", "Quiz finished"], ["dg_start", "Grid started"], ["dg_done", "Grid finished"], ["party_host", "Parties hosted"], ["party_join", "Party joins"], ["bots", "Vs bots"], ["finale", "Games finished"], ["share", "Results shared"], ["invite", "Invites sent"], ["league", "Leagues made"], ["face", "Faces made"], ["feedback", "Feedback"]];
   const evRows = days.map(d => ({ d, v: store["ev/" + d] || {} }));
   const fbs = keys.filter(k => k.startsWith("feedback/")).map(k => store[k]).sort((a, b) => b.at - a.at).slice(0, 60);
   const hidden = keys.filter(k => k.startsWith("hidden/")).map(k => k.slice(7));
@@ -460,8 +460,8 @@ function adminRoute(req, res, url) {
   const t = new Date().toLocaleString("en-GB", { timeZone: "Europe/London" });
   const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dougle admin</title><style>body{font:15px/1.45 system-ui,sans-serif;background:#0b0b0c;color:#eee;margin:0;padding:20px max(16px,env(safe-area-inset-left))}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #2a2a2e;padding:7px 6px;text-align:left;vertical-align:top}th{color:#999;font-weight:600}.n{font-variant-numeric:tabular-nums;text-align:right}.m{color:#999}.box{overflow-x:auto}.big{display:flex;gap:12px;flex-wrap:wrap}.big div{border:1px solid #2a2a2e;border-radius:12px;padding:12px 16px}.big b{display:block;font-size:26px}</style>
 <h1>Dougle</h1><div class="m">Owner stats · ${e(t)}</div>
-<div class="big" style="margin-top:16px"><div><b>${rows[0].dq}</b>daily quiz players today</div><div><b>${rows[0].dg}</b>word grid players today</div><div><b>${rows[0].parties}</b>parties today</div><div><b>${live.length}</b>parties live now</div><div><b>${users}</b>accounts</div></div>
-<h2>Last 14 days</h2><div class="box"><table><tr><th>Day</th><th class="n">Daily quiz</th><th class="n">Word grid</th><th class="n">Parties</th><th class="n">Party joins</th></tr>${rows.map(r => `<tr><td>${r.d}</td><td class="n">${r.dq}</td><td class="n">${r.dg}</td><td class="n">${r.parties}</td><td class="n">${r.joins}</td></tr>`).join("")}</table></div>
+<div class="big" style="margin-top:16px"><div><b>${rows[0].dq}</b>daily quiz players today</div><div><b>${rows[0].dg}</b>word grid players today</div><div><b>${rows[0].fq}</b>flag quiz players today</div><div><b>${rows[0].parties}</b>parties today</div><div><b>${live.length}</b>parties live now</div><div><b>${users}</b>accounts</div></div>
+<h2>Last 14 days</h2><div class="box"><table><tr><th>Day</th><th class="n">Daily quiz</th><th class="n">Word grid</th><th class="n">Flag quiz</th><th class="n">Parties</th><th class="n">Party joins</th></tr>${rows.map(r => `<tr><td>${r.d}</td><td class="n">${r.dq}</td><td class="n">${r.dg}</td><td class="n">${r.fq}</td><td class="n">${r.parties}</td><td class="n">${r.joins}</td></tr>`).join("")}</table></div>
 <p class="m">Daily counts are players with an account on the leaderboard. Party counts started on the day this page went live.</p>
 <h2>What players did (last 14 days)</h2><div class="box"><table><tr><th>Day</th>${EVL.map(([, l]) => `<th class="n">${e(l)}</th>`).join("")}</tr>${evRows.map(r => `<tr><td>${r.d}</td>${EVL.map(([k]) => `<td class="n">${r.v[k] || 0}</td>`).join("")}</tr>`).join("")}</table></div>
 <p class="m">Anonymous counts: no cookies or IDs. "Visits" counts page loads. "From TikTok/Instagram" are visits opened inside those apps or from a link tagged ?s=tt / ?s=ig. "Opened /grid" and "/daily" are visits that came in on those direct links.</p>
@@ -592,7 +592,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   try {
     if (moveIfOld(req, res, url)) return;
-    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html" || /^\/(grid|daily|quiz|pl|party)\/?$/i.test(url.pathname))) {
+    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html" || /^\/(grid|daily|quiz|pl|party|flags)\/?$/i.test(url.pathname))) {
       /* the page is sent compressed (about a third of the size), and a phone that already has this version is told "no change" instead of downloading it again */
       const pm = /^\/(grid|daily|quiz|pl)\/?$/i.exec(url.pathname) /* /party has no preview card of its own: it gets the home one */, pk = pm && pm[1].toLowerCase() !== "pl" ? (pm[1].toLowerCase() === "grid" ? "grid" : "daily") : null;
       const pc = pk ? pageV(pk) : pageC(), ae = req.headers["accept-encoding"] || "";
@@ -629,6 +629,14 @@ const server = http.createServer(async (req, res) => {
     if ((url.pathname === "/api/seen" || url.pathname === "/api/seen/room") && req.method === "POST") { await ready; return seenRoute(req, res, url); }
     if (url.pathname === "/api/forget" && req.method === "POST") { await ready; return forgetRoute(req, res); }
     if (url.pathname === "/admin" && req.method === "GET") { await ready; return adminRoute(req, res, url); }
+    /* the flag quiz: flag pictures and outlines, fetched when someone opens it */
+    if (req.method === "GET" && url.pathname.startsWith("/fq/")) {
+      const rel = url.pathname.slice(4);
+      if (!/^[a-z0-9]{2,20}\.(webp|json)$/.test(rel)) { res.writeHead(404); return res.end(); }
+      fs.readFile(path.join(__dirname, "fq", rel), (err, body) => { if (err) { res.writeHead(404); return res.end(); }
+        res.writeHead(200, { "content-type": rel.endsWith(".json") ? "application/json" : "image/webp", "cache-control": rel.endsWith(".json") ? "public, max-age=3600" : "public, max-age=2592000" }); res.end(body); });
+      return;
+    }
     /* face finding and head cut-out models, loaded only when someone uses "Use my face" */
     if (req.method === "GET" && url.pathname.startsWith("/face/")) {
       const rel = url.pathname.slice(6), fp = path.join(__dirname, "face", rel);
