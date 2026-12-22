@@ -8098,7 +8098,7 @@ function lbTabHTML(){ const what=app.lbWhat==="g"?"g":app.lbWhat==="f"?"f":app.l
   const chip=(k,l)=>`<button type="button" class="lbc" data-act="lbwhen" data-v="${k}" aria-pressed="${when===k}">${esc(l)}</button>`, N=lgNames();
   const lgCode=when.startsWith("L:")?when.slice(2):null;
   const form=`<div class="lg-form">${(me.nick||app.acct)?"":`<input class="input" id="lgnick" maxlength="18" placeholder="Your name" aria-label="Your name" autocomplete="nickname">`}<div class="lg-f"><input class="input" id="lgcode" maxlength="5" placeholder="League code" aria-label="League code"><button class="btn small" data-act="lgjoin">Join</button></div><div class="lg-f"><input class="input" id="lgname" maxlength="30" placeholder="New league, e.g. The Office" aria-label="New league name"><button class="btn small" data-act="lgcreate">Create</button></div>${leagueNeedsLogin()?`<p class="muted" style="font-size:12px;margin:0">You'll need to log in so your scores count for your league.</p>`:""}</div>`;
-  return `<section class="panel lbtab"><div class="lbt-seg" role="tablist" aria-label="Which game"><button type="button" role="tab" data-act="lbwhat" data-v="q" aria-selected="${what==="q"}">The Quiz</button><button type="button" role="tab" data-act="lbwhat" data-v="g" aria-selected="${what==="g"}">The Word Grid</button><button type="button" role="tab" data-act="lbwhat" data-v="f" aria-selected="${what==="f"}">🚩 Flags</button><button type="button" role="tab" data-act="lbwhat" data-v="pl" aria-selected="${what==="pl"}">⚽ PL Quiz</button></div>
+  return `<section class="panel lbtab"><div class="lbt-seg" role="tablist" aria-label="Which game"><button type="button" role="tab" data-act="lbwhat" data-v="q" aria-selected="${what==="q"}">The Quiz</button><button type="button" role="tab" data-act="lbwhat" data-v="g" aria-selected="${what==="g"}">The Word Grid</button><button type="button" role="tab" data-act="lbwhat" data-v="f" aria-selected="${what==="f"}">🚩 Flags &amp; Shapes</button><button type="button" role="tab" data-act="lbwhat" data-v="pl" aria-selected="${what==="pl"}">⚽ PL Quiz</button></div>
     ${what==="pl"?"":`<div class="lbt-chips">${chip("t","Today")}${FEAT.weekly?chip("w","This week"):""}${Ls.map(c=>chip("L:"+c, N[c]||c)).join("")}</div>`}
     <div id="lbmain"><p class="muted" style="font-size:13px;margin:0">Loading…</p></div>
     ${lgCode?`<div class="row lbt-lgact"><button class="btn small" data-act="lgshare" data-code="${esc(lgCode)}" data-name="${esc(N[lgCode]||lgCode)}">Invite to this league</button><button class="btn ghost small" data-act="lgleave" data-code="${esc(lgCode)}">Leave</button><span class="muted" style="font-size:12px">Code ${esc(lgCode)}</span></div>`:""}
@@ -8122,9 +8122,9 @@ function dougIntro(kind, key){ const past=key && key!==todayKey(); return `<p cl
 function dougVs(kind, s, key){ const d=dougScore(kind,key), x=Math.abs((Number(s)||0)-d).toLocaleString("en-GB");
   return `<p class="doug-vs">${s>d?`${dougAv(24)} You beat Doug by <b class="num">${x}</b>. He's not happy.`:s===d?`${dougAv(24)} You tied with Doug on <b class="num">${d.toLocaleString("en-GB")}</b>.`:`${dougAv(24)} Doug beat you by <b class="num">${x}</b> (he got ${d.toLocaleString("en-GB")}). Get him tomorrow.`}</p>`; }
 function lbPlayed(kind){ const r=LS.get((kind==="g"?DG_LS:kind==="f"?FQ_LS:DQ_LS)+todayKey()); return r && !r.inProgress ? r : null; }
-function lbLock(kind){ const g=kind==="g", r=lbPlayed(kind), name=g?"Word Grid":kind==="f"?"Flag Quiz":"Daily Dougle";
+function lbLock(kind){ const g=kind==="g", r=lbPlayed(kind), name=g?"Word Grid":kind==="f"?"Flags & Shapes":"Daily Dougle";
   const card=(t,m,act,btn)=>`<div class="lb-lock"><div class="lb-lock-i" aria-hidden="true">🔒</div><div class="lb-lock-t"><b>${t}</b><p class="muted">${m}</p></div><button type="button" class="btn small spot" data-act="${act}">${btn}</button></div>`;
-  if(!r) return card(`Today's ${g?"grid":kind==="f"?"Flag Quiz":"quiz"} leaderboard`, `Play today's ${name} to see where you rank.`, g?"dgrid":kind==="f"?"fquiz":"daily", "Play now");
+  if(!r) return card(`Today's ${g?"grid":kind==="f"?"Flags & Shapes":"quiz"} leaderboard`, `Play today's ${name} to see where you rank.`, g?"dgrid":kind==="f"?"fquiz":"daily", "Play now");
   return ""; }
 function lbTrim(rows, sub, dg){ /* rows: [{id,nick,score,sub}] best first; dg: Doug's score, shown unranked where it falls */
   const mi=rows.findIndex(r=>r.id===myScoreId()), li=(r,i)=>lbRow(i,r.id,r.nick,(Number(r.score)||0).toLocaleString("en-GB"),r.sub,r.xm), full=rows.length<=LB_TOP || mi<LB_TOP, items=[]; /* everyone is shown; past the top 50 you also see your own place */
@@ -8137,7 +8137,7 @@ function lbTrim(rows, sub, dg){ /* rows: [{id,nick,score,sub}] best first; dg: D
 let lbSeq=0;
 async function loadLBTab(){ const el=$("#lbmain"); if(!el) return; if(app.lbWhat==="pl"){ if(!app.db){ el.innerHTML=`<p class="muted" style="font-size:13px;margin:0">The leaderboard can't be reached right now.</p>`; return; } subscribeLB(`${PL_DB}/${plKey()}/scores`, "#lbmain", 50, "This week's Premier League quiz"); return; } const what=app.lbWhat==="g"?"g":app.lbWhat==="f"?"f":"q", Ls=myLeagues(); let when=app.lbWhen||"t"; if(when.startsWith("L:")&&!Ls.includes(when.slice(2))) when="t"; const my=++lbSeq;
   if(!app.db){ el.innerHTML=`<p class="muted" style="font-size:13px;margin:0">The leaderboard can't be reached right now.</p>`; return; }
-  const today=todayKey(), title=what==="g"?"Today's Word Grid":what==="f"?"Today's Flag Quiz":"Today's Quiz";
+  const today=todayKey(), title=what==="g"?"Today's Word Grid":what==="f"?"Today's Flags & Shapes":"Today's Quiz";
   if(when==="t"){ subscribeLB(`${what==="g"?DG_DB:what==="f"?FQ_DB:DQ_DB}/${today}/scores`, "#lbmain", 20, title); return; }
   if(LBS["#lbmain"]){ try{ LBS["#lbmain"](); }catch(e){} delete LBS["#lbmain"]; }
   const days=weekDays(), all=await Promise.all(days.map(d=>scoresOf(what,d))); if(my!==lbSeq || !$("#lbmain")) return;
@@ -8268,7 +8268,7 @@ function homeDailyHTML(tabs){ return `
       <div class="dc-tiles">
         <div class="dc-tile"><b>The Quiz</b><small>15 questions · 3 min</small><div id="dailyinfo"></div></div>
         <div class="dc-tile"><b>The Word Grid</b><small>60 seconds · words</small><div id="gridinfo"></div></div>
-        <div class="dc-tile dc-fq"><b>🚩 The Flag Quiz <span class="dc-new">New</span></b><small>10 questions · flags and shapes · faster = more points</small><div id="fqinfo"></div></div>
+        <div class="dc-tile dc-fq"><b>🚩 Flags &amp; Shapes <span class="dc-new">New</span></b><small>10 flags and outlines · faster = more points</small><div id="fqinfo"></div></div>
         <div class="dc-tile dc-pl"><b>⚽ The Weekly Premier League Quiz</b><small>10 questions · new every Saturday</small><div id="plinfo"></div><div id="homepllb" class="pl-lb"></div></div>
       </div>
       ${advBarHTML()}
@@ -8323,7 +8323,7 @@ async function loadHomeDaily(){
     if(app.db) subscribeLB(`${DG_DB}/${key}/scores`, "#homegridlb", 10, "Today's grid leaderboard"); }
   const fi=$("#fqinfo"); if(fi){ const f=LS.get(FQ_LS+key);
     fi.innerHTML = f && !f.inProgress ? `<div class="row"><div class="scoreline num">${Number(f.score||0).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><span class="muted dc-place">${f.right||0} of ${FQ_N} right</span><button class="btn" data-act="fquiz">See results</button></div>` : f ? `<div class="row"><button class="btn spot" data-act="fquiz">Finish</button><span class="muted dc-place">You left part-way through</span></div>` : `<div class="row"><button class="btn spot" data-act="fquiz">Play</button><span class="muted dc-place" id="fqplace"></span></div>`;
-    if(app.db){ subscribeLB(`${FQ_DB}/${key}/scores`, "#homefqlb", 10, "Today's Flag Quiz"); if(!f) scoresOf("f", key).then(L=>{ const e=$("#fqplace"); if(e) e.textContent=L.length?`${L.length} played · top score ${Number(L[0].score||0).toLocaleString("en-GB")}`:"Be the first to play today"; }); } }
+    if(app.db){ subscribeLB(`${FQ_DB}/${key}/scores`, "#homefqlb", 10, "Today's Flags & Shapes"); if(!f) scoresOf("f", key).then(L=>{ const e=$("#fqplace"); if(e) e.textContent=L.length?`${L.length} played · top score ${Number(L[0].score||0).toLocaleString("en-GB")}`:"Be the first to play today"; }); } }
   loadHomePL();
 }
 async function loadHomePL(){ const el=$("#plinfo"); if(!el) return; const key=plKey(), mine=LS.get(PL_LS+key);
@@ -11407,25 +11407,26 @@ function renderDGridBoard(){
   if(app.db) subscribeLB(`${DG_DB}/${todayKey()}/scores`, "#gridlb", 15, "Today's grid leaderboard");
 }
 
-/* ---------------- The Daily Flag Quiz (from 22 Dec 2026): 10 questions, 10 seconds each, and the quicker you get it right the more points.
+/* ---------------- Flags & Shapes, the daily flag quiz (from 22 Dec 2026; called the Flag Quiz on its first morning): 10 questions, 10 seconds each, and the quicker you get it right the more points.
    Three kinds: name the country from its flag, name it from its outline, and spot the real flag among three doctored copies.
    Pictures and outlines live in /fq/ (fq.json plus one .webp per flag), fetched only when someone opens the game. ---------------- */
-const FQ_LS="sq-fq1-", FQ_DB="fq1", FQ_FROM="2026-12-22", FQ_SECS=10, FQ_N=10;
+const FQ_LS="sq-fq2-", FQ_DB="fq2", /* fq1: the first morning's set, replaced at 8:40 on 22 Dec by a fresh, harder-ending one */ FQ_FROM="2026-12-22", FQ_SECS=10, FQ_N=10;
 const FQ={key:null, phase:"loading", qs:null, i:0, pts:[], ans:[], secs:[], end:0, start:0, result:null, needName:false, rank:null};
 let FQD=null, FQIMG={};
 async function fqData(){ if(FQD) return FQD; const r=await fetch("/fq/fq.json?v=1"); if(!r.ok) throw new Error("fq"); FQD=await r.json(); return FQD; }
 const fqSrc=h=>`/fq/${h}.webp`;
 function fqDayN(key){ return Math.round((Date.parse(key+"T12:00:00Z")-Date.parse(FQ_FROM+"T12:00:00Z"))/864e5); }
 /* each pool is gone through in its own fixed shuffled order, a few a day, so a country doesn't come straight back */
-function fqTake(pool, salt, per, n, used, recent){ const order=shuffle(pool, mulberry(hashStr("fq1-order-"+salt))), L=order.length, out=[]; const j=((n*per)%L+L)%L;
+function fqTake(pool, salt, per, n, used, recent){ const order=shuffle(pool, mulberry(hashStr("fq2-order-"+salt))), L=order.length, out=[]; const j=((n*per)%L+L)%L;
   for(const skip of [recent, null]) for(let k=0;k<L && out.length<per;k++){ const c=order[(j+k)%L]; if(!used.has(c) && !(skip && skip.has(c))){ used.add(c); out.push(c); } } /* recent answers are skipped unless there's nothing else */
   return out; }
 /* three wrong answers: flags that look like it first (for flag questions), then countries from the same part of the world */
+const FQ_REAL_HARD=["KE","LB","HR","CZ","CL","IS","CO","NG","EG","AT","ZA","IN","PT","MX","BR","AR","JM"]; /* spot-the-real flags that take a closer look */
 const FQ_TWIN={ID:"MC", MC:"ID", TD:"RO", RO:"TD"}; /* flags you can't tell apart: never offered against each other */
-function fqWrong(c, rnd, D, byLook){ const out=[], add=x=>{ if(x && x!==c && FQ_TWIN[c]!==x && !out.includes(x) && D.names[x] && out.length<3) out.push(x); };
-  if(byLook){ for(const g of shuffle(D.look.filter(g=>g.includes(c)), rnd)) for(const x of shuffle(g, rnd)) if(rnd()<.8) add(x); }
+function fqWrong(c, rnd, D, byLook, hard){ const out=[], add=x=>{ if(x && x!==c && FQ_TWIN[c]!==x && !out.includes(x) && D.names[x] && out.length<3) out.push(x); };
+  if(byLook){ for(const g of shuffle(D.look.filter(g=>g.includes(c)), rnd)) for(const x of shuffle(g, rnd)) if(hard || rnd()<.8) add(x); }
   const reg=D.region[c], tc=D.tier[c]||2;
-  shuffle(Object.keys(D.region).filter(x=>D.region[x]===reg && Math.abs((D.tier[x]||2)-tc)<=1), rnd).forEach(add);
+  shuffle(Object.keys(D.region).filter(x=>D.region[x]===reg && (hard ? (D.tier[x]||2)>=2 : Math.abs((D.tier[x]||2)-tc)<=1)), rnd).forEach(add); /* late questions: no easy giveaways among the wrong answers */
   shuffle(Object.keys(D.region), rnd).forEach(add); return out; }
 const FQ_MEMO={};
 /* days are built in order from the first one, each avoiding the last six days' answers, so nothing comes straight back */
@@ -11433,11 +11434,13 @@ function fqSet(key, D){ if(FQ_MEMO[key]) return FQ_MEMO[key]; const n=fqDayN(key
   const last=[]; /* the last six days' sets */
   if(n>0){ const d0=Date.parse(FQ_FROM+"T12:00:00Z"); for(let i=0;i<n;i++){ const k=new Date(d0+i*864e5).toISOString().slice(0,10); const q=FQ_MEMO[k]||(FQ_MEMO[k]=fqSet1(k, D, last.flat())); last.push(q); if(last.length>6) last.shift(); } }
   return FQ_MEMO[key]=fqSet1(key, D, last.flat()); }
-function fqSet1(key, D, prev){ const n=fqDayN(key), rnd=mulberry(hashStr("fq1-"+key)), used=new Set(), rc=new Set((prev||[]).map(q=>q.c)), tier=t=>Object.keys(D.tier).filter(c=>D.tier[c]===t);
-  const rr=fqTake(D.real,"r",2,n,used,rc), f1=fqTake(tier(1),"f1",2,n,used,rc), f2=fqTake(tier(2),"f2",2,n,used,rc), f3=fqTake(tier(3),"f3",1,n,used,rc);
+function fqSet1(key, D, prev){ const n=fqDayN(key), rnd=mulberry(hashStr("fq2-"+key)), used=new Set(), rc=new Set((prev||[]).map(q=>q.c)), tier=t=>Object.keys(D.tier).filter(c=>D.tier[c]===t);
+  /* easy to hard: famous flags first, then the less-known ones, finishing on obscure flags offered against their lookalikes */
+  const rE=fqTake(D.real.filter(c=>!FQ_REAL_HARD.includes(c)),"re",1,n,used,rc), rH=fqTake(D.real.filter(c=>FQ_REAL_HARD.includes(c)),"rh",1,n,used,rc);
+  const f1=fqTake(tier(1),"f1",2,n,used,rc), f2=fqTake(tier(2),"f2",1,n,used,rc), fL=fqTake(tier(3).filter(c=>D.look.some(g=>g.includes(c))),"fl",1,n,used,rc), f3=fqTake(tier(3),"f3",1,n,used,rc);
   const s1=fqTake(D.s1,"s1",1,n,used,rc), s2=fqTake(D.s2,"s2",1,n,used,rc), s3=fqTake(D.s3,"s3",1,n,used,rc);
-  const F=c=>({t:"flag", c, opts:shuffle([c,...fqWrong(c,rnd,D,true)], rnd)}), S=c=>({t:"shape", c, opts:shuffle([c,...fqWrong(c,rnd,D,false)], rnd)}), R=c=>({t:"real", c, opts:shuffle([0,1,2,3], rnd)}); /* real: 0 is the real flag, 1-3 the doctored ones */
-  return [F(f1[0]), F(f1[1]), S(s1[0]), R(rr[0]), F(f2[0]), S(s2[0]), F(f2[1]), R(rr[1]), S(s3[0]), F(f3[0])]; }
+  const F=(c,h)=>({t:"flag", c, opts:shuffle([c,...fqWrong(c,rnd,D,true,h)], rnd)}), S=(c,h)=>({t:"shape", c, opts:shuffle([c,...fqWrong(c,rnd,D,false,h)], rnd)}), R=c=>({t:"real", c, opts:shuffle([0,1,2,3], rnd)}); /* real: 0 is the real flag, 1-3 the doctored ones */
+  return [F(f1[0]), F(f1[1]), S(s1[0]), R(rE[0]), F(f2[0]), S(s2[0]), F(f3[0],1), R(rH[0]), S(s3[0],1), F(fL[0],1)]; }
 const fqRight=(q,i)=>i!=null && i>=0 && (q.t==="real" ? q.opts[i]===0 : q.opts[i]===q.c);
 const fqPts=(q,i,secs)=>fqRight(q,i) ? Math.round(100-75*Math.min(1, Math.max(0, secs-1)/(FQ_SECS-1))) : 0; /* 100 inside a second, down to 25 at the buzzer */
 function fqPics(q){ const D=FQD; return q.t==="flag" ? [fqSrc(D.flag[q.c])] : q.t==="real" ? q.opts.map(o=>fqSrc(o===0?D.flag[q.c]:D.fake[q.c][o-1])) : []; }
@@ -11483,7 +11486,7 @@ async function fqRankFill(){ const el=$("#fqrank"); if(!el || !app.db || !FQ.res
   const i=L.findIndex(r=>r.id===myScoreId()); FQ.rank=i>=0?[i+1, L.length]:null; e2.innerHTML=i>=0?`You're <b>${ORD(i+1)}</b> of ${L.length} today.`:L.length?`${L.length} played today. Top score <b class="num">${Number(L[0].score||0).toLocaleString("en-GB")}</b>.`:""; }
 function fqSq(p){ return p>=70?"🟩":p>0?"🟨":"🟥"; }
 function fqShareText(r){ const rk=FQ.rank, l1=[`⭐ ${Number(r.score).toLocaleString("en-GB")}`, `${r.right}/${FQ_N} right`]; if(rk && rk[0]<=3) l1.push(`🏆 ${ORD(rk[0])}`);
-  return [`🚩 DOUGLE FLAG QUIZ · ${shareDate()}`, (r.pts||[]).map(fqSq).join(""), l1.join(" · "), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/flags`]:[])].join("\n"); }
+  return [`🚩 DOUGLE FLAGS & SHAPES · ${shareDate()}`, (r.pts||[]).map(fqSq).join(""), l1.join(" · "), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/flags`]:[])].join("\n"); }
 function fqPrompt(q){ const D=FQD, nm=esc(D.names[q.c]||q.c);
   if(q.t==="flag") return `<p class="fq-ask">Which country's flag is this?</p><div class="fq-pic"><img class="fq-flag" src="${fqSrc(D.flag[q.c])}" alt="A flag" draggable="false"></div>`;
   if(q.t==="shape") return `<p class="fq-ask">Which country is this?</p><div class="fq-pic">${fqShapeSVG(q.c)}</div>`;
@@ -11498,25 +11501,25 @@ function renderFQ(){
   let h="";
   if(FQ.phase==="loading"||FQ.phase==="ready") h=`<div class="intro"><div class="spinner"></div><h2>${FQ.phase==="ready"?"Getting the flags out":"Loading today's flags"}</h2></div>`;
   else if(FQ.phase==="error") h=`<div class="intro"><h2>The flags didn't load</h2><p class="land-sub">Check your connection and try again.</p><div class="row" style="justify-content:center"><button class="btn spot" data-act="fquiz">Try again</button><button class="btn ghost" data-act="home">Back home</button></div></div>`;
-  else if(FQ.phase==="intro") h=`<div class="intro land"><div class="eyebrow">The Daily Dougle · Flag Quiz · ${date}</div><h2 class="land-h">10 flags and shapes. How fast are you?</h2><p class="land-sub">Each question shows first so you can read it. Then the answers appear and you have 10 seconds: answer inside a second for 100 points, and the longer you leave it the fewer you get.</p><div class="fq-kinds"><span><b>Flags</b> Whose flag is it?</span><span><b>Shapes</b> Which country is this outline?</span><span><b>Spot the real one</b> Three are doctored</span></div><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="fqstart">▶ Start the clock</button><p class="land-small">Same questions for everyone today · one go a day</p></div>`;
+  else if(FQ.phase==="intro") h=`<div class="intro land"><div class="eyebrow">The Daily Dougle · Flags &amp; Shapes · ${date}</div><h2 class="land-h">10 flags and outlines. How fast are you?</h2><p class="land-sub">Each question shows first so you can read it. Then the answers appear and you have 10 seconds: answer inside a second for 100 points, and the longer you leave it the fewer you get.</p><div class="fq-kinds"><span><b>Flags</b> Whose flag is it?</span><span><b>Shapes</b> Which country is this outline?</span><span><b>Spot the real one</b> Three are doctored</span></div><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="fqstart">▶ Start the clock</button><p class="land-small">Same questions for everyone today · one go a day</p></div>`;
   else if(FQ.phase==="read"){ const q=FQ.qs[FQ.i], so=FQ.pts.reduce((a,b)=>a+(b||0),0);
-    h=`<div class="stagehead"><div><div class="eyebrow">Flag Quiz · ${FQ.i+1} of ${FQ_N}</div><div class="muted num" style="font-size:14px">${so.toLocaleString("en-GB")} pts</div></div><div class="fq-ready">Get ready</div></div><div class="fq-q fq-reading">${fqPrompt(q).replace(/<div class="fq-pic">[\s\S]*$/,"")}<div class="fq-wait" aria-hidden="true"></div></div>`; }
+    h=`<div class="stagehead"><div><div class="eyebrow">Flags &amp; Shapes · ${FQ.i+1} of ${FQ_N}</div><div class="muted num" style="font-size:14px">${so.toLocaleString("en-GB")} pts</div></div><div class="fq-ready">Get ready</div></div><div class="fq-q fq-reading">${fqPrompt(q).replace(/<div class="fq-pic">[\s\S]*$/,"")}<div class="fq-wait" aria-hidden="true"></div></div>`; }
   else if(FQ.phase==="q"||FQ.phase==="fb"){ const q=FQ.qs[FQ.i], so=FQ.pts.reduce((a,b)=>a+(b||0),0), fb=FQ.phase==="fb", p=FQ.pts[FQ.i]||0;
-    h=`<div class="stagehead"><div><div class="eyebrow">Flag Quiz · ${FQ.i+1} of ${FQ_N}</div><div class="muted num" style="font-size:14px">${so.toLocaleString("en-GB")} pts</div></div>${fb?`<div class="fq-pop ${p?"ok":"no"}">${p?`+${p}`:FQ.ans[FQ.i]<0?"Time!":"0"}</div>`:timerHTML(FQ.end, FQ_SECS)}</div><div class="fq-q fqk-${q.t}">${fqPrompt(q)}${fqOpts(q)}${fb?`<p class="fq-was">${q.t==="real"?`That's the real flag of ${esc(FQD.names[q.c])}.`:`It's <b>${esc(FQD.names[q.c])}</b>.`}</p>`:""}</div>`; }
+    h=`<div class="stagehead"><div><div class="eyebrow">Flags &amp; Shapes · ${FQ.i+1} of ${FQ_N}</div><div class="muted num" style="font-size:14px">${so.toLocaleString("en-GB")} pts</div></div>${fb?`<div class="fq-pop ${p?"ok":"no"}">${p?`+${p}`:FQ.ans[FQ.i]<0?"Time!":"0"}</div>`:timerHTML(FQ.end, FQ_SECS)}</div><div class="fq-q fqk-${q.t}">${fqPrompt(q)}${fqOpts(q)}${fb?`<p class="fq-was">${q.t==="real"?`That's the real flag of ${esc(FQD.names[q.c])}.`:`It's <b>${esc(FQD.names[q.c])}</b>.`}</p>`:""}</div>`; }
   else if(FQ.phase==="done" && FQ.needName){ const r=FQ.result||{score:0};
-    h=`<div class="intro land scorecard"><div class="eyebrow">Flag Quiz done</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div><p class="land-sub">${r.right} of ${FQ_N} right. Add your name to put it on today's leaderboard.</p><div class="field" style="max-width:360px"><label for="nick">Your name</label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" autocomplete="nickname" enterkeyhint="done"></div><button class="btn spot land-go" data-act="fqpost">Post my score</button></div>`; }
+    h=`<div class="intro land scorecard"><div class="eyebrow">Flags &amp; Shapes done</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div><p class="land-sub">${r.right} of ${FQ_N} right. Add your name to put it on today's leaderboard.</p><div class="field" style="max-width:360px"><label for="nick">Your name</label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" autocomplete="nickname" enterkeyhint="done"></div><button class="btn spot land-go" data-act="fqpost">Post my score</button></div>`; }
   else if(FQ.phase==="done"){ const r=FQ.result||{score:0,pts:[]}, D=FQD;
     if(r.score>=700) setTimeout(()=>confetti(r.score>=850?160:80), 400);
     const rows=FQ.qs.map((q,i)=>{ const p=(r.pts||[])[i]||0, a=(r.ans||[])[i], thumb=q.t==="shape"?fqShapeSVG(q.c,"fq-mini"):`<img class="fq-mini" src="${fqSrc(D.flag[q.c])}" alt="">`;
       return `<li class="${p?"ok":"no"}">${thumb}<span class="fq-rn"><b>${esc(D.names[q.c])}</b><small>${q.t==="flag"?"Flag":q.t==="shape"?"Shape":"Spot the real flag"}${!p&&a!=null&&a>=0&&q.t!=="real"?` · you said ${esc(D.names[q.opts[a]]||"")}`:!p&&(a==null||a<0)?" · ran out of time":""}</small></span><b class="num">${p?`+${p}`:"0"}</b></li>`; }).join("");
-    h=`<div class="intro scorecard"><div class="eyebrow">Today's Flag Quiz</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div><p>${r.right} of ${FQ_N} right${r.unfinished?" (you left part-way through)":""}. New flags tomorrow.</p>${dougVs("f", Number(r.score)||0, FQ.key)}</div><div id="fqrank" class="donerank"></div><ol class="fq-res">${rows}</ol>`;
+    h=`<div class="intro scorecard"><div class="eyebrow">Today's Flags &amp; Shapes</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div><p>${r.right} of ${FQ_N} right${r.unfinished?" (you left part-way through)":""}. New flags tomorrow.</p>${dougVs("f", Number(r.score)||0, FQ.key)}</div><div id="fqrank" class="donerank"></div><ol class="fq-res">${rows}</ol>`;
     if(guestDone(r)) h+=acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device.");
     h+=`<pre class="fq-share" id="sharetxt">${esc(fqShareText(r))}</pre><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nsharefq">Share</button>`:""}<button class="btn" data-act="copyfq">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>`; }
   el.innerHTML=h; if(FQ.phase==="done" && !FQ.needName){ countUpScore(el); fqRankFill(); } if(FQ.phase==="intro") fillLandTop("f");
 }
 function renderFQBoard(){ const el=$("#fqboard"); if(!el) return;
-  el.innerHTML=`<h3>The Daily Dougle · Flag Quiz</h3><p class="muted" style="font-size:13px;margin:0">Same 10 questions for everyone today. ${app.db?"":"The shared leaderboard isn't available on this view."}</p><div id="fqlb"></div><div class="row"><button class="btn small ghost" data-act="home">Back home</button></div>`;
-  if(app.db) subscribeLB(`${FQ_DB}/${todayKey()}/scores`, "#fqlb", 15, "Today's Flag Quiz leaderboard"); }
+  el.innerHTML=`<h3>The Daily Dougle · Flags &amp; Shapes</h3><p class="muted" style="font-size:13px;margin:0">Same 10 questions for everyone today. ${app.db?"":"The shared leaderboard isn't available on this view."}</p><div id="fqlb"></div><div class="row"><button class="btn small ghost" data-act="home">Back home</button></div>`;
+  if(app.db) subscribeLB(`${FQ_DB}/${todayKey()}/scores`, "#fqlb", 15, "Today's Flags & Shapes leaderboard"); }
 
 /* ---------------- accounts (own-server version only: email + password via Supabase) ---------------- */
 const ACCT={on:false, view:"login", busy:false, msg:"", err:""};
