@@ -5335,6 +5335,9 @@ const Room={
     const rank=ids.slice().reverse(), place={}; rank.forEach((p,i)=>{ place[p]=i>0 && sc[p]===sc[rank[i-1]] ? place[rank[i-1]] : i; });
     this.pod={key, sc, max, del, place, t0:this.time||0, made:this.time||0, started:false, fired:false, done:{}, rank}; this.layout(); },
   /* after the accolade cards: everyone rises together, the champion a moment later */
+  /* start one player's rise now; anyone not yet called waits on the floor */
+  revealOnly(pid){ const pod=this.pod; if(!pod) return; if(!pod.paced){ pod.paced=true; const d={}; pod.rank.forEach(p=>d[p]=1e9); pod.del=d; }
+    pod.del[pid]=pod.started?Math.max(0,(this.time||0)-pod.t0):.3; pod.hold=false; },
   quickPodium(){ const pod=this.pod; if(!pod) return; const n=pod.rank.length, del={}; pod.rank.forEach((p,i)=>{ del[p]=i===0?1.5:i===1?.7:i===2?.4:Math.min(.35,.06*(n-i)); }); pod.del=del; pod.hold=false; pod.started=false; },
   /* the podium's big 1, 2 and 3, in gold, silver and bronze */
   numTex(i){ this._nt=this._nt||{}; if(this._nt[i]) return this._nt[i]; const c=document.createElement("canvas"); c.width=256; c.height=320; const x=c.getContext("2d");
@@ -5401,7 +5404,7 @@ const Room={
     if(pod && !pod.started && !pod.hold){ const miss=this.order.some(p=>!this.chars[p]); if(!miss || t-pod.made>6){ pod.started=true; pod.t0=t; } }
     for(const pid of this.order){ const c=this.chars[pid]; if(!c){ waiting++; continue; }
       if(pod){ const s=pod.sc[pid]||0, ri=pod.rank.indexOf(pid), pl=pod.place&&pod.place[pid]!=null?pod.place[pid]:ri, top=ri>=0&&ri<3, H=top?[1.0,.68,.44][Math.min(2,pl)]:.3, k=pod.started?Math.max(0,Math.min(1,(t-pod.t0-(pod.del[pid]||0))/1.7)):0, e=k<1?1-Math.pow(1-k,3):1;
-        c.lift=H*e; c.podH=H; c.podK=k; c.podTop=top; c.podPl=pl; c.disp=`${shortTag(c.label,c.me)}\n${Math.round(Math.max(0,s)*e).toLocaleString("en-GB")}`;
+        c.lift=H*e; c.podH=H; c.podK=k; c.podTop=top; c.podPl=pl; c.disp=k>0?`${shortTag(c.label,c.me)}\n${Math.round(Math.max(0,s)*e).toLocaleString("en-GB")}`:shortTag(c.label,c.me); /* no "0" under players still waiting their turn */
         pod.rs=pod.rs||{}; if(k>0 && !pod.rs[pid]){ pod.rs[pid]=t; try{ this.onRise&&this.onRise(pid); }catch(e){} }
         if(k>=1 && !pod.done[pid]){ pod.done[pid]=t; const win=pod.rank[0]===pid; c.emote={e: win?"cheer":(pod.rank.indexOf(pid)<3?"wave":"clap"), t0:t}; if(win){ this.flash=1; if(!pod.fired){ pod.fired=true; pod.ft=t; try{ this.onPodium&&this.onPodium(); }catch(e){} } } }
         if(pod.rank[0]===pid) this.winF={x:c.J.root.off[0], z:c.J.root.off[2], lift:c.lift||0};
@@ -9991,20 +9994,26 @@ function accCardHTML(p, place, n, aw){ const sc=(S.scores||{})[p]||0, nm=p===me.
   return `<div class="acc-card${win?" win":""}"><div class="acc-l">${win?`<div class="acc-crown" aria-hidden="true">👑</div>`:""}${avatar(p,"xl")}<div class="acc-pl">${win?"Winner":ordinal(place+1)+" place"}</div><div class="acc-nm">${esc(nm)}</div></div>
     <div class="acc-r"><div class="acc-sc num">${sc.toLocaleString("en-GB")}<span> points</span></div><ul class="acc-list">${accFor(p,aw).map((a,i)=>`<li class="${a.big?"big":""}" style="--i:${i}"><span class="acc-i" aria-hidden="true">${a.icon}</span><div><b>${esc(a.t)}</b>${a.w?`<small>${esc(a.w)}</small>`:""}</div></li>`).join("")}</ul></div></div>`; }
 let accRun=null;
+/* the finale, one player at a time from last to first: they rise onto the podium, then their card shows; the winner gets a
+   drumroll, rises, has their crown-and-confetti moment, then their card. Steps are timed off the stage's own "landed" moments
+   and the clock, the same on every screen. Tap a card to move on. */
 function accShow(){ const pod=Room.pod; if(!pod || pod.showing || pod.showDone || RM || !S || S.phase!=="final") return; const ids=Object.keys(S.scores||{}); if(ids.length<2){ pod.showDone=true; return; }
-  pod.showing=true; pod.hold=true; const aw=pod.aw&&Object.keys(pod.aw).length?pod.aw:(()=>{ try{ return awardList(); }catch(e){ return {}; } })();
-  const rank=ids.slice().sort((a,b)=>(S.scores[b]||0)-(S.scores[a]||0)||String(nameOf(a)).localeCompare(String(nameOf(b)))), n=rank.length, place={}; rank.forEach((p,i)=>{ place[p]=i>0&&S.scores[p]===S.scores[rank[i-1]]?place[rank[i-1]]:i; });
-  const per=Math.max(3,Math.min(4.6,32/Math.max(1,n-1))), steps=[]; let at=.4;
-  for(let i=n-1;i>=1;i--){ steps.push({at, p:rank[i]}); at+=per; }
-  steps.push({at, wait:1}); at+=2.2; steps.push({at, p:rank[0]}); at+=6.5; steps.push({at, end:1});
-  const t0=Date.now(), gid=S.gid; if(accRun) clearInterval(accRun); let k=0;
-  const end=()=>{ clearInterval(accRun); accRun=null; const el=$("#accshow"); if(el){ el.classList.add("out"); setTimeout(()=>{ const e2=$("#accshow"); if(e2){ e2.hidden=true; e2.innerHTML=""; e2.classList.remove("out"); } },600); }
-    if(Room.pod===pod){ pod.showing=false; pod.showDone=true; pod.aw={}; Room.quickPodium(); try{ finalBoard(); }catch(e){} } };
+  const aw=pod.aw&&Object.keys(pod.aw).length?pod.aw:(()=>{ try{ return awardList(); }catch(e){ return {}; } })(); pod.aw={}; /* no award bubbles over heads: the cards carry them */
+  const rank=pod.rank.filter(p=>ids.includes(p)), n=rank.length, place={}; rank.forEach((p,i)=>{ place[p]=i>0&&S.scores[p]===S.scores[rank[i-1]]?place[rank[i-1]]:i; });
+  const order=rank.slice().reverse(), per=Math.max(3,Math.min(4.2,28/Math.max(1,n-1)))*1000, gid=S.gid;
+  pod.showing=true; Room.revealOnly(order[0]);
+  let idx=0, st="rise", at=Date.now();
+  const el=()=>$("#accshow"), show=p=>{ const e=el(); if(!e) return; e.classList.remove("out"); e.hidden=false; e.innerHTML=accCardHTML(p, place[p], n, aw); e.onclick=()=>{ if(st==="card") at=0; }; },
+        hide=()=>{ const e=el(); if(!e) return; e.classList.add("out"); setTimeout(()=>{ const e2=el(); if(e2 && e2.classList.contains("out")){ e2.hidden=true; e2.innerHTML=""; e2.classList.remove("out"); } },450); };
+  if(accRun) clearInterval(accRun);
   accRun=setInterval(()=>{ if(!S || S.phase!=="final" || S.gid!==gid || Room.pod!==pod){ clearInterval(accRun); accRun=null; return; }
-    const el=$("#accshow"); if(!el) return; const t=(Date.now()-t0)/1000;
-    while(k<steps.length && t>=steps[k].at){ const st=steps[k++]; if(st.end){ end(); return; }
-      el.hidden=false; el.innerHTML=st.wait?`<div class="acc-wait">And the winner is…</div>`:accCardHTML(st.p, place[st.p], n, aw); } },120);
-  const sk=$("#accshow"); if(sk) sk.onclick=()=>end(); }
+    const now=Date.now(), p=order[idx], win=idx===n-1;
+    if(st==="rise"){ if((pod.done && pod.done[p]) || now-at>4000){ st="land"; at=now; } } /* a player whose figure never loaded still gets their card */
+    else if(st==="land"){ if(now-at>=(win?3200:600)){ show(p); st="card"; at=now; } }
+    else if(st==="card"){ if(now-at>=(win?6500:per)){ hide(); idx++; if(idx>=n){ clearInterval(accRun); accRun=null; pod.showing=false; pod.showDone=true; try{ finalBoard(); }catch(e){} return; }
+        if(idx===n-1){ st="drum"; at=now; } else { Room.revealOnly(order[idx]); st="rise"; at=now; } } }
+    else if(st==="drum"){ if(now-at>=1900){ Room.revealOnly(order[idx]); st="rise"; at=now; } }
+  },100); }
 function awardList(){ const g=S.gx, sc=S.scores||{}; if(!g) return {};
   const ids=Object.keys(sc), n=ids.length, rank=ids.slice().sort((a,b)=>(sc[b]||0)-(sc[a]||0)); if(n<2) return {};
   const top=o=>{ let b=null; for(const p in o||{}) if(o[p]>0 && (!b || o[p]>o[b])) b=p; return b; }, km=v=>Math.round(v).toLocaleString("en-GB"), sec=ms=>(ms/1000).toFixed(1);
