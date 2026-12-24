@@ -2853,7 +2853,7 @@ function hairStrandCanvas(){ if(hairStrandCanvas.c) return hairStrandCanvas.c; c
     x.strokeStyle=grd; x.lineWidth=wdt; x.beginPath(); x.moveTo(cx,0); x.bezierCurveTo(cx+wv,end*.35,cx-wv,end*.7,cx+wv*.5,end); x.stroke(); }
   return (hairStrandCanvas.c=c); }
 /* the space a hat takes up on the head (head units): hair inside it is cut away so nothing pokes through the hat */
-function hatSpace(hat){ const H={beanie:{c:[0,.118,-.012],a:.28,r:[.091,.112,.112],lo:-.004}, cap:{c:[0,.122,-.012],a:.1,r:[.09,.1,.11],lo:-.002}}[hat]; if(!H) return null;
+function hatSpace(hat){ const H={beanie:{c:[0,.118,-.012],a:.28,r:[.091,.112,.112],lo:-.004}, cap:{c:[0,.122,-.012],a:.1,r:[.09,.1,.11],lo:-.002}}[hat==="santa"||hat==="elf"?"beanie":hat]; if(!H) return null;
   const ca=Math.cos(H.a), sa=Math.sin(H.a), m=Math.min(...H.r);
   const f=(x,y,z)=>{ const px=x-H.c[0], py=y-H.c[1], pz=z-H.c[2], qy=py*ca-pz*sa, qz=py*sa+pz*ca; /* undo the hat's tilt */
     const e=(Math.hypot(px/H.r[0],qy/H.r[1],qz/H.r[2])-3)*m; return Math.max(e, H.lo-qy); }; /* everything above the brim, out to well past the hat */
@@ -3079,6 +3079,19 @@ function makeChar(gx, id, geo){
   if(d.hat==="party"){ add(HUM.cyl(gx,1,0),"#FF4F8B",b.head,M4.ch(HT(0,.19,0),M4.RZ(-.15),M4.S(.055,.16,.055)),{spec:.4}); add(S,"#FFE14D",b.head,M4.ch(HT(-.024,.35,0),M4.S(.018,.018,.018))); }
   if(d.hat==="crown"){ add(HUM.cyl(gx,1,1.08),"#E7B53C",b.head,M4.ch(HT(0,.18,-.012),M4.S(.07,.045,.075)),{spec:1.8,gloss:70}); for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; add(HUM.cyl(gx,1,0),"#E7B53C",b.head,M4.ch(HT(Math.sin(a)*.071,.225,Math.cos(a)*.077-.012),M4.S(.015,.035,.015)),{spec:1.8,gloss:70}); } }
   if(d.hat==="wizard"){ add(HUM.cyl(gx),"#4A3DB0",b.head,M4.ch(HT(0,.165,-.012),M4.S(.16,.006,.16)),{spec:.1}); add(HUM.cyl(gx,1,0),"#5B4BD0",b.head,M4.ch(HT(0,.165,-.012),M4.RX(-.18),M4.S(.088,.27,.088)),{spec:.1}); }
+  const XA=(...q)=>{ const pp=add(...q); pp.xhat=true; return pp; }; /* festive hats stay on even over a photo head */
+  if(d.hat==="santa"||d.hat==="elf"){ const sa=d.hat==="santa", C=sa?"#D7263D":"#2E8B57", Bc=sa?"#F6F4EE":"#C0392B", soft={wrap:.3,spec:.05};
+    XA(HUM.cap(gx,1.55),C,b.head,M4.ch(HT(0,.118,-.012),M4.RX(-.28),M4.S(.091,.112,.112)),soft);
+    XA(HUM.torus(gx,.093,sa?.022:.016),Bc,b.head,M4.ch(HT(0,.122,0),M4.RX(-.28),M4.S(1,1.1,1.16)),{wrap:.5,spec:.02});
+    const ang=sa?-1.15:.55, len=sa?.15:.2, bx=0, by=.2, bz=-.045;
+    XA(HUM.cyl(gx,1,0),sa?shade(C,.9):C,b.head,M4.ch(HT(bx,by,bz),M4.RZ(ang),M4.S(sa?.05:.055,len,sa?.05:.055)),soft);
+    const tx=bx-Math.sin(ang)*len, ty=by+Math.cos(ang)*len;
+    XA(S,sa?"#F6F4EE":"#F2C94C",b.head,M4.ch(HT(tx,ty,bz),M4.S(sa?.028:.02,sa?.028:.02,sa?.028:.02)),sa?{wrap:.5}:{spec:1.2,gloss:60}); }
+  if(d.hat==="antlers"){ const Br="#8B5A2B", o={spec:.1};
+    XA(HUM.torus(gx,.108,.008,Math.PI),"#5B3A1E",b.head,M4.ch(HT(0,.11,-.01),M4.RX(Math.PI/2)),o);
+    for(const sd of [1,-1]){ const bx=.06*sd, by=.19, a0=-.35*sd, L=.1; XA(HUM.cyl(gx,1,.6),Br,b.head,M4.ch(HT(bx,by,-.01),M4.RZ(a0),M4.S(.012,L,.012)),o);
+      const mx=bx-Math.sin(a0)*L*.5, my=by+Math.cos(a0)*L*.5; XA(HUM.cyl(gx,1,.5),Br,b.head,M4.ch(HT(mx,my,-.01),M4.RZ(-1.1*sd),M4.S(.009,.05,.009)),o);
+      const ux=bx-Math.sin(a0)*L*.85, uy=by+Math.cos(a0)*L*.85; XA(HUM.cyl(gx,1,.5),Br,b.head,M4.ch(HT(ux,uy,-.01),M4.RZ(.35*sd),M4.S(.008,.04,.008)),o); } }
   // skeleton
   const J={}; RIG.names.forEach((n,i)=>{ const p=RIG.parent[i], piv=RIG.piv[i], pp=p>=0?RIG.piv[p]:[0,0,0]; J[n]={joint:true, i, off:[piv[0]-pp[0],piv[1]-pp[1],piv[2]-pp[2]], rx:0,ry:0,rz:0,sy:1,tx:0,ty:0,tz:0, pre:null, kids:[]}; if(p>=0) J[RIG.names[p]].kids.push(J[n]); });
   J.armL.pre=M4.RZ(-ARM_A); J.armR.pre=M4.RZ(ARM_A); J.head.sc=BIG.on?BIG.s:1; ch.bob={x:0,z:0,vx:0,vz:0,p1:null,p2:null,kick:1.5+Math.random()*3}; J.head.sc=BIG.on?BIG.s:1; ch.bob={x:0,z:0,vx:0,vz:0,p1:null,p2:null,kick:1.5+Math.random()*3};
@@ -3094,7 +3107,7 @@ function charItems(ch, out, gx){
   const sp=!!ch.spriteTex; if(gx && !sp) updateFace(gx,ch);
   out.push({mesh:ch.body, bones:ch.bones}); if(!sp) out.push({mesh:ch.head, bones:ch.bones, tex:ch.faceTex, decal:true});
   const hp=RIG.piv[BI.head];
-  for(const p of ch.parts){ if(sp && p.bone===BI.head) continue; let m;
+  for(const p of ch.parts){ if(sp && p.bone===BI.head && !(p.xhat && ch.photo)) continue; let m;
     if(p.ec){ const c=[hp[0]+p.ec[0]*HEAD_S,hp[1]+p.ec[1]*HEAD_S,hp[2]+p.ec[2]*HEAD_S];
       if(p.s===undefined){ const k=p.cornea?.0168:.0163; m=M4.ch(B(BI.head),M4.T(...c),M4.RY(ch.look[0]*.6),M4.RX(ch.look[1]*.6+Math.PI/2),M4.S(k*HEAD_S,k*HEAD_S,k*HEAD_S)); }
       else { const open=-.42, shut=.55, a=open+(shut-open)*(1-ch.blink); m=M4.ch(B(BI.head),M4.T(...c),M4.RZ(.08*p.s),M4.RX(a),M4.S(.0177*HEAD_S,.0175*HEAD_S,.0184*HEAD_S));
@@ -4770,7 +4783,7 @@ function hairStrandCanvas(){ if(hairStrandCanvas.c) return hairStrandCanvas.c; c
     x.strokeStyle=grd; x.lineWidth=wdt; x.beginPath(); x.moveTo(cx,0); x.bezierCurveTo(cx+wv,end*.35,cx-wv,end*.7,cx+wv*.5,end); x.stroke(); }
   return (hairStrandCanvas.c=c); }
 /* the space a hat takes up on the head (head units): hair inside it is cut away so nothing pokes through the hat */
-function hatSpace(hat){ const H={beanie:{c:[0,.118,-.012],a:.28,r:[.091,.112,.112],lo:-.004}, cap:{c:[0,.122,-.012],a:.1,r:[.09,.1,.11],lo:-.002}}[hat]; if(!H) return null;
+function hatSpace(hat){ const H={beanie:{c:[0,.118,-.012],a:.28,r:[.091,.112,.112],lo:-.004}, cap:{c:[0,.122,-.012],a:.1,r:[.09,.1,.11],lo:-.002}}[hat==="santa"||hat==="elf"?"beanie":hat]; if(!H) return null;
   const ca=Math.cos(H.a), sa=Math.sin(H.a), m=Math.min(...H.r);
   const f=(x,y,z)=>{ const px=x-H.c[0], py=y-H.c[1], pz=z-H.c[2], qy=py*ca-pz*sa, qz=py*sa+pz*ca; /* undo the hat's tilt */
     const e=(Math.hypot(px/H.r[0],qy/H.r[1],qz/H.r[2])-3)*m; return Math.max(e, H.lo-qy); }; /* everything above the brim, out to well past the hat */
@@ -4996,6 +5009,19 @@ function makeChar(gx, id, geo){
   if(d.hat==="party"){ add(HUM.cyl(gx,1,0),"#FF4F8B",b.head,M4.ch(HT(0,.19,0),M4.RZ(-.15),M4.S(.055,.16,.055)),{spec:.4}); add(S,"#FFE14D",b.head,M4.ch(HT(-.024,.35,0),M4.S(.018,.018,.018))); }
   if(d.hat==="crown"){ add(HUM.cyl(gx,1,1.08),"#E7B53C",b.head,M4.ch(HT(0,.18,-.012),M4.S(.07,.045,.075)),{spec:1.8,gloss:70}); for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; add(HUM.cyl(gx,1,0),"#E7B53C",b.head,M4.ch(HT(Math.sin(a)*.071,.225,Math.cos(a)*.077-.012),M4.S(.015,.035,.015)),{spec:1.8,gloss:70}); } }
   if(d.hat==="wizard"){ add(HUM.cyl(gx),"#4A3DB0",b.head,M4.ch(HT(0,.165,-.012),M4.S(.16,.006,.16)),{spec:.1}); add(HUM.cyl(gx,1,0),"#5B4BD0",b.head,M4.ch(HT(0,.165,-.012),M4.RX(-.18),M4.S(.088,.27,.088)),{spec:.1}); }
+  const XA=(...q)=>{ const pp=add(...q); pp.xhat=true; return pp; }; /* festive hats stay on even over a photo head */
+  if(d.hat==="santa"||d.hat==="elf"){ const sa=d.hat==="santa", C=sa?"#D7263D":"#2E8B57", Bc=sa?"#F6F4EE":"#C0392B", soft={wrap:.3,spec:.05};
+    XA(HUM.cap(gx,1.55),C,b.head,M4.ch(HT(0,.118,-.012),M4.RX(-.28),M4.S(.091,.112,.112)),soft);
+    XA(HUM.torus(gx,.093,sa?.022:.016),Bc,b.head,M4.ch(HT(0,.122,0),M4.RX(-.28),M4.S(1,1.1,1.16)),{wrap:.5,spec:.02});
+    const ang=sa?-1.15:.55, len=sa?.15:.2, bx=0, by=.2, bz=-.045;
+    XA(HUM.cyl(gx,1,0),sa?shade(C,.9):C,b.head,M4.ch(HT(bx,by,bz),M4.RZ(ang),M4.S(sa?.05:.055,len,sa?.05:.055)),soft);
+    const tx=bx-Math.sin(ang)*len, ty=by+Math.cos(ang)*len;
+    XA(S,sa?"#F6F4EE":"#F2C94C",b.head,M4.ch(HT(tx,ty,bz),M4.S(sa?.028:.02,sa?.028:.02,sa?.028:.02)),sa?{wrap:.5}:{spec:1.2,gloss:60}); }
+  if(d.hat==="antlers"){ const Br="#8B5A2B", o={spec:.1};
+    XA(HUM.torus(gx,.108,.008,Math.PI),"#5B3A1E",b.head,M4.ch(HT(0,.11,-.01),M4.RX(Math.PI/2)),o);
+    for(const sd of [1,-1]){ const bx=.06*sd, by=.19, a0=-.35*sd, L=.1; XA(HUM.cyl(gx,1,.6),Br,b.head,M4.ch(HT(bx,by,-.01),M4.RZ(a0),M4.S(.012,L,.012)),o);
+      const mx=bx-Math.sin(a0)*L*.5, my=by+Math.cos(a0)*L*.5; XA(HUM.cyl(gx,1,.5),Br,b.head,M4.ch(HT(mx,my,-.01),M4.RZ(-1.1*sd),M4.S(.009,.05,.009)),o);
+      const ux=bx-Math.sin(a0)*L*.85, uy=by+Math.cos(a0)*L*.85; XA(HUM.cyl(gx,1,.5),Br,b.head,M4.ch(HT(ux,uy,-.01),M4.RZ(.35*sd),M4.S(.008,.04,.008)),o); } }
   // skeleton
   const J={}; RIG.names.forEach((n,i)=>{ const p=RIG.parent[i], piv=RIG.piv[i], pp=p>=0?RIG.piv[p]:[0,0,0]; J[n]={joint:true, i, off:[piv[0]-pp[0],piv[1]-pp[1],piv[2]-pp[2]], rx:0,ry:0,rz:0,sy:1,tx:0,ty:0,tz:0, pre:null, kids:[]}; if(p>=0) J[RIG.names[p]].kids.push(J[n]); });
   J.armL.pre=M4.RZ(-ARM_A); J.armR.pre=M4.RZ(ARM_A); J.head.sc=BIG.on?BIG.s:1; ch.bob={x:0,z:0,vx:0,vz:0,p1:null,p2:null,kick:1.5+Math.random()*3}; J.head.sc=BIG.on?BIG.s:1; ch.bob={x:0,z:0,vx:0,vz:0,p1:null,p2:null,kick:1.5+Math.random()*3};
@@ -5011,7 +5037,7 @@ function charItems(ch, out, gx){
   const sp=!!ch.spriteTex; if(gx && !sp) updateFace(gx,ch);
   out.push({mesh:ch.body, bones:ch.bones}); if(!sp) out.push({mesh:ch.head, bones:ch.bones, tex:ch.faceTex, decal:true});
   const hp=RIG.piv[BI.head];
-  for(const p of ch.parts){ if(sp && p.bone===BI.head) continue; let m;
+  for(const p of ch.parts){ if(sp && p.bone===BI.head && !(p.xhat && ch.photo)) continue; let m;
     if(p.ec){ const c=[hp[0]+p.ec[0]*HEAD_S,hp[1]+p.ec[1]*HEAD_S,hp[2]+p.ec[2]*HEAD_S];
       if(p.s===undefined){ const k=p.cornea?.0168:.0163; m=M4.ch(B(BI.head),M4.T(...c),M4.RY(ch.look[0]*.6),M4.RX(ch.look[1]*.6+Math.PI/2),M4.S(k*HEAD_S,k*HEAD_S,k*HEAD_S)); }
       else { const open=-.42, shut=.55, a=open+(shut-open)*(1-ch.blink); m=M4.ch(B(BI.head),M4.T(...c),M4.RZ(.08*p.s),M4.RX(a),M4.S(.0177*HEAD_S,.0175*HEAD_S,.0184*HEAD_S));
@@ -7437,7 +7463,7 @@ const RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: redu
 const XH_OPTS=[["santa","🎅","Santa hat"],["elf","🧝","Elf hat"],["antlers","🦌","Antlers"],["jumper","🧶","Christmas jumper"],["none","🙂","As I am"]];
 me.xh=(()=>{ const v=LS.get("sq-xh"); return XH_OPTS.some(o=>o[0]===v)?v:"santa"; })();
 function xsOn(){ return !!(app.party && S && S.xs && app.view==="party"); }
-function festAv(av, xh){ const t=xh && xh!=="none" && avToon(av); if(!t) return av; const o=Object.assign({},t); if(xh==="jumper") o.top="xmas"; else { o.hat=xh; if(o.hair==="hijab") o.hat="none"; } try{ return encodeToon(o); }catch(e){ return av; } }
+function festAv(av, xh){ const t=xh && xh!=="none" && avToon(av); if(!t) return av; const o=Object.assign({},t); if(xh==="jumper"){ o.top="xmas"; o.topColour="#C0392B"; } else { o.hat=xh; if(o.hair==="hijab") o.hat="none"; } try{ return encodeToon(o); }catch(e){ return av; } }
 function pubAv(){ return xsOn() ? festAv(me.av, me.xh) : me.av; }
 const XH_BOT=["santa","elf","antlers","santa","jumper"];
 function xsDressHTML(){ if(!(S&&S.xs) || app.tvMode) return ""; return `<section class="panel xs-dress"><div class="eyebrow">🎄 Dress up for Christmas</div><div class="xs-dress-opts">${XH_OPTS.map(([k,e,l])=>`<button class="xs-dress-b${me.xh===k?" on":""}" data-act="xh" data-v="${k}" aria-pressed="${me.xh===k}"><span aria-hidden="true">${e}</span>${l}</button>`).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:13px">Just for this party. Your saved avatar stays the same.</p></section>`; }
