@@ -11787,16 +11787,20 @@ const SUBJ_RX=[
   ["Food & Drink",/\b(food|dish|cheese|wine|beer|drink|fruit|vegetable|cake|chocolate|spice|cuisine|cocktail|bread|tea\b|coffee|restaurant|recipe|sauce|pastry|dessert|spirit|whisky|gin\b|vodka|meal|cook)/i],
   ["Art & Books",/\b(novel|author|wrote|written by|book|painted|painter|painting|artist|poem|poet|sculpt|museum|gallery|shakespeare|playwright|literature|character in the book|detective)/i]
 ];
-const SUBJ_TYPE={est:"Guesstimates", rank:"Rank It", hl:"Higher or Lower", pin:"Pin Drop", ctry:"Find the Country"};
-const SUBJ_CAT={"In the News":"Wildcard", "News":"Wildcard"};
+/* subjects are topics only (Sport, Geography...), never game modes: a Rank It or Guesstimate question counts
+   towards whatever it's about, and map and flag rounds count as Geography */
+const SUBJ_FIXED={pin:"Geography", ctry:"Geography", flg:"Geography", emo:"Film & TV", col:"Film & TV", msk:"Film & TV", pct:"Puzzles & Logic"};
+const SUBJ_CAT={"In the News":"News", "News":"News"};
+const SUBJ_MODES=new Set(["Guesstimates","Guesstimate","Rank It","Speed Round","Great Minds","Minefield","Higher or Lower","Pin Drop","Find the Country","Wildcard","Rank it · top four","Pin drop · nationality","Higher or lower","Emoji Movies","Emoji Songs & TV","Colour Characters","Flags","Who's Behind the Mask?","The 1% Round","Christmas Quiz"]);
 function subjOfText(t){ let best=null, n=0; for(const [name,rx] of SUBJ_RX){ const m=String(t||"").match(new RegExp(rx.source,"gi")); if(m && m.length>n){ best=name; n=m.length; } } return best; }
-function subjOf(q){ if(!q) return null; if(SUBJ_TYPE[q.t]) return SUBJ_TYPE[q.t];
-  if(q.cat) return SUBJ_CAT[q.cat]||q.cat;
+function subjOf(q){ if(!q) return null; if(SUBJ_FIXED[q.t]) return SUBJ_FIXED[q.t];
+  if(q.t==="emt") return /song/i.test(q.text||"")?"Music":"Film & TV";
+  if(q.t==="est"||q.t==="rank"||q.t==="hl") return subjOfText([q.text, q.unit, (q.items||[]).join(" "), q.a&&q.a.l, q.b&&q.b.l].filter(Boolean).join(" ")); /* not sure what it's about: don't count it */
+  if(q.cat){ const c=SUBJ_CAT[q.cat]||q.cat; if(!SUBJ_MODES.has(c)) return c; } /* a mode label like Wildcard: work the topic out from the question */
   if(q.t==="sp" && q.topic) return subjOfText(q.topic)||subjOfText(q.text)||"General knowledge";
-  if(RT[q.t] && RT[q.t].xs) return RT[q.t].name;
   if(q.t==="gk"||q.t==="lead"||q.t==="sp") return subjOfText(q.text)||"General knowledge";
   return null; }
-function subjLoad(){ const o=LS.get("sq-subj"); return (o && typeof o==="object") ? o : {}; }
+function subjLoad(){ const o=LS.get("sq-subj"); if(!o || typeof o!=="object") return {}; const out={}; for(const k in o) if(!SUBJ_MODES.has(k)) out[k]=o[k]; return out; } /* older stats kept game-mode names: hide them */
 function subjNote(subject, right){
   if(!subject) return; const o=subjLoad(), v=o[subject]||[0,0]; v[0]+=right?1:0; v[1]+=1; o[subject]=v; LS.set("sq-subj",o);
   if(app.acct && window.SQ_AUTH){ const d=LS.get("sq-subj-pend")||{}; const x=d[subject]||[0,0]; x[0]+=right?1:0; x[1]+=1; d[subject]=x; LS.set("sq-subj-pend",d); subjPush(); } }
