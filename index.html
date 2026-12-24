@@ -1930,7 +1930,7 @@ const TOON={
   lips:{thin:"Thin",medium:"Medium",full:"Full"},
   facial:{none:"None",stubble:"Stubble",moustache:"Moustache",goatee:"Goatee",short:"Short beard",full:"Full beard"},
   glasses:{none:"None",round:"Round",square:"Square",aviator:"Aviator",shades:"Sunglasses"},
-  top:{tee:"T-shirt",hoodie:"Hoodie",shirt:"Shirt",jumper:"Jumper",xmas:"Christmas jumper"},
+  top:{tee:"T-shirt",hoodie:"Hoodie",shirt:"Shirt",jumper:"Jumper",xmas:"Christmas jumper",santa:"Santa suit",elf:"Elf outfit"},
   hat:{none:"None",beanie:"Beanie",cap:"Cap",santa:"Santa hat",elf:"Elf hat",antlers:"Reindeer antlers"},
   to3d:{curlycrop:"curly",twists:"curly",waves:"buzz",skinfade:"short",fade:"short",fringe:"short",messy:"short",spiky:"spiky",slick:"side",curtains:"side",manbun:"bun",medium:"bob",midwavy:"bob",longside:"long",longfringe:"long",crop:"short",quiff:"side",sidepart:"side",curlytop:"curly",buzz:"buzz",bald:"bald",pixie:"short",bob:"bob",long:"long",wavy:"wavy",curlylong:"wavy",ponytail:"ponytail",bun:"bun",afro:"afro",puffs:"puffs",braids:"braids",locs:"braids",mohawk:"mohawk",hijab:"hijab"},
   gender:{m:"Male",f:"Female"},
@@ -1950,7 +1950,7 @@ function decodeToon(v){ try{ let a=ub64u(v.slice(2)).split("|"); if(a.length===T
 function toonTo3D(t){ const n=parseInt(t.skin.slice(1),16), lum=(((n>>16)&255)*.3+((n>>8)&255)*.59+(n&255)*.11)/255;
   const d={n:"You", custom:true, female:t.gender==="f", skin:lum>.78?0:lum>.7?1:lum>.62?2:lum>.52?3:lum>.42?4:lum>.32?5:6, skHex:t.skin, hair:TOON.to3d[t.hair]||"short", hcHex:t.hairColour, iris:t.eyeColour, shirt:t.topColour};
   if(t.glasses!=="none") d.glasses=t.glasses==="aviator"?"square":t.glasses; if(t.hat!=="none" && t.hair!=="hijab"){ d.hat=t.hat; d.hatc=t.topColour; } if(t.gender==="f") t=Object.assign({},t,{facial:"none"}); if(["short","full","goatee"].includes(t.facial)) d.beard=1; if(t.facial==="stubble") d.stubble=1; if(t.facial==="moustache") d.tache=1;
-  d.face=t.face; if(t.eyes==="photo"||t.eyes==="photohead") d.photo=1; if(t.eyes==="photohead") d.photoHead=1; if(t.freckles) d.freckles=1; if(t.earrings) d.earrings=1; if(t.hair==="hijab") d.hijabc=t.hijabColour; return d; }
+  d.face=t.face; if(t.eyes==="photo"||t.eyes==="photohead") d.photo=1; if(t.eyes==="photohead") d.photoHead=1; if(t.freckles) d.freckles=1; if(t.earrings) d.earrings=1; if(t.hair==="hijab") d.hijabc=t.hijabColour; if(t.top==="santa"){ d.outfit="santa"; d.shirt="#C8102E"; } else if(t.top==="elf"){ d.outfit="elf"; d.shirt="#2E8B57"; } else if(t.top==="xmas"){ d.outfit="jumper"; d.shirt="#B71C1C"; } return d; }
 function crPath(pts, closed){ const n=pts.length; if(n<2) return ""; const P=i=>pts[closed?((i%n)+n)%n:Math.max(0,Math.min(n-1,i))]; let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
   const seg=closed?n:n-1; for(let i=0;i<seg;i++){ const p0=P(i-1),p1=P(i),p2=P(i+1),p3=P(i+2); const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6], c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6]; d+=` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`; } return d+(closed?" Z":""); }
 function mirror(right){ const L=right.slice(1,-1).reverse().map(([x,y])=>[200-x,y]); return right.concat(L); }
@@ -2064,6 +2064,8 @@ function toonSVG(t, opts){ opts=opts||{}; let NECK="", SHLD="";
   else if(t.top==="shirt"){ push(`<path d="M${100-26} 185 L100 210 L${100-10} 188 Z M${100+26} 185 L100 210 L${100+10} 188 Z" fill="#FAFAF7" stroke="#C9C9C4" stroke-width="1"/><path d="M100 210 L100 232" stroke="${shade(tc,.6)}" stroke-width="1.6"/><circle cx="100" cy="220" r="1.8" fill="${shade(tc,.5)}"/>`); }
   else if(t.top==="jumper"){ push(`<path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,.75)}" stroke-width="7" fill="none"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,1.2)}" stroke-width="1.5" fill="none" opacity=".6"/>`); }
   else if(t.top==="xmas"){ let zz=""; for(const [a,b] of [[-6,70],[130,206]]) for(let x=a;x<b;x+=8) zz+=`M${x} 197 l4 -5 l4 5 `; push(`<path d="${zz}" stroke="#F6F4EE" stroke-width="2.2" fill="none" stroke-linejoin="round"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="#F6F4EE" stroke-width="7" fill="none"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,.75)}" stroke-width="2.4" stroke-dasharray="4 5" fill="none"/>`); }
+  else if(t.top==="santa"){ push(`<path d="M${100-30} 186 Q100 206 ${100+30} 186" stroke="#F6F4EE" stroke-width="12" fill="none" stroke-linecap="round"/><rect x="${100-5}" y="194" width="10" height="10" fill="#F6F4EE"/>`); }
+  else if(t.top==="elf"){ let z=""; for(let x=64;x<=136;x+=8) z+=` L${x} ${x%16?200:190}`; push(`<path d="M62 186${z} L138 186 Q100 204 62 186 Z" fill="#C0392B"/>`); }
   else push(`<path d="M${100-26} 186 Q100 200 ${100+26} 186" stroke="${shade(tc,.7)}" stroke-width="3.5" fill="none"/>`);
   }
   if(HD) MUTE=true;
@@ -2695,10 +2697,15 @@ function matTable(P, extra){
     lip:{c:lip, p:[.45,.4,.3]},
     hair:{c:lin(P.hc), p:[.42,.2,.32], col:(x,y,z)=>{ const c=lin(P.hc), n=(nz(x,y,z,70)-.5)*.22+(nz(x,y,z,260)-.5)*.16+(Math.sin(Math.atan2(x,z)*60+y*40)*.05)+(Math.sin(Math.atan2(x,z)*190+y*25)*.04); return [c[0]*(1+n),c[1]*(1+n),c[2]*(1+n)]; }},
     brow:{c:lin(shade(P.d.hair==="bald"||P.d.hair==="hijab"||P.d.hair==="buzz"?(P.d.hc==="white"||P.d.hc==="grey"?P.hc:"#3A2A20"):P.hc,.85)), p:[.1,.2,.2]},
-    shirt:{c:lin(P.sh), p:[.06,.3,.1], col:(x,y,z)=>{ let c=lin(P.sh); if(A.stripes && P.top!=="hoodie" && Math.floor(y*28)%2===0) c=mix(c,[.92,.92,.9],.85); return mott(c,x,y,z,.04); }},
+    shirt:{c:lin(P.sh), p:[.06,.3,.1], col:(x,y,z)=>{ let c=lin(P.sh); if(A.stripes && P.top!=="hoodie" && Math.floor(y*28)%2===0) c=mix(c,[.92,.92,.9],.85);
+      const O=P.outfit; if(O){ const ax=Math.abs(x), front=z>.01 && ax<.2, W=[.93,.92,.88], tri=v=>Math.abs(((v%1)+1)%1-.5)*2, ang=Math.atan2(x,z);
+        if(O==="santa"){ if(ax<.2 && y<.98) c=W; else if(ax<.2 && y>=.99 && y<1.035) c=(front&&ax<.032)?lin("#E0B44C"):lin("#151515"); else if(front && ax<.022 && y>1.035) c=W; else if(ax<.16 && y>1.345) c=W; }
+        else if(O==="elf"){ if(ax<.2 && y<.97+.03*tri(ang*2.2)) c=lin("#C0392B"); else if(ax<.2 && y>=.99 && y<1.03) c=(front&&ax<.03)?lin("#E0B44C"):lin("#151515"); else if(ax<.16 && y>1.33-.025*tri(ang*2.2)) c=lin("#C0392B"); }
+        else { const zz=y-(1.2+.022*tri(ang*2.6)); if(Math.abs(zz)<.012) c=W; else if((y>1.13&&y<1.155)||(y>1.255&&y<1.28)||(ax<.2&&y<.955)) c=lin("#1E7A3C"); else if(Math.sin(ang*26)*Math.sin(y*120)>.93) c=W; } }
+      return mott(c,x,y,z,.04); }},
     jacket:{c:lin(A.jacket||"#333"), p:[.12,.25,.16], col:(x,y,z)=>mott(lin(A.jacket||"#333"),x,y,z,.035)},
     shirt2:{c:lin(shade(P.sh,.72)), p:[.06,.3,.1]},
-    pants:{c:lin(P.pants), p:[.1,.25,.14], col:(x,y,z)=>{ const c=lin(P.pants); const blue=c[2]>c[0]*1.3&&c[2]>.04; const fade=blue?Math.max(0,1-Math.abs(y-.62)/.22)*(z>0?1:.3)*.12:0; return mott(mix(c,[.85,.87,.9],fade),x,y,z,.08); }},
+    pants:{c:lin(P.pants), p:[.1,.25,.14], col:(x,y,z)=>{ if(P.outfit==="santa" && y<.24) return lin("#151515"); if(P.outfit==="elf") return mott(Math.floor(y*24)%2?lin("#C0392B"):[.93,.92,.88],x,y,z,.04); const c=lin(P.pants); const blue=c[2]>c[0]*1.3&&c[2]>.04; const fade=blue?Math.max(0,1-Math.abs(y-.62)/.22)*(z>0?1:.3)*.12:0; return mott(mix(c,[.85,.87,.9],fade),x,y,z,.08); }},
     shoe:{c:lin(P.shoe), p:[.3,.1,.4], col:(x,y,z)=>y<.024?lin(P.sole):lin(P.shoe)},
     cloth:{c:lin(P.d.hijabc||P.d.hatc||"#7B61FF"), p:[.06,.35,.1]}
   }; return Object.assign(T, extra||{});
@@ -2715,7 +2722,11 @@ function charSpec(id){ const P=figParts(id), hs=hmix(chHash(id)+7), d=P.d, bit=(
   A.neckphones=!d.headphones&&!A.scarf&&bit(25,6); A.hoops=!!d.earrings&&bit(27,2); A.nosestud=bit(28,7);
   A.stubble=!d.beard&&["short","buzz","spiky","mohawk","bald","side","curly"].includes(d.hair)&&bit(29,2); A.lipstick=["long","bob","bun","ponytail","puffs","braids","wavy"].includes(d.hair)&&bit(30,2);
   A.stripes=bit(4,3); A.strap=STRAPS[(hs>>>6)%4]; A.freckles=!!d.freckles;
-  P.shoe=SHOES[hs%6]; P.sole=SOLES[hs%6]; P.top=["tee","long","hoodie","tee","long"][(hs>>>3)%5]; P.iris=["#5A3A1E","#3B6A8F","#4F6B35","#2A1C14","#6B5530"][(hs>>>5)%5]; if(P.d.skin>=4) P.iris=["#2A1C14","#3E2715"][hs&1]; if(d.iris) P.iris=d.iris; if(d.custom){ for(const k in A) if(typeof A[k]==="boolean") A[k]=false; A.jacket=null; A.stubble=!!d.stubble; A.freckles=!!d.freckles; A.watch=true; }; if(A.jacket && P.top==="hoodie") A.jacket=null; return P; }
+  P.shoe=SHOES[hs%6]; P.sole=SOLES[hs%6]; P.top=["tee","long","hoodie","tee","long"][(hs>>>3)%5]; P.iris=["#5A3A1E","#3B6A8F","#4F6B35","#2A1C14","#6B5530"][(hs>>>5)%5]; if(P.d.skin>=4) P.iris=["#2A1C14","#3E2715"][hs&1]; if(d.iris) P.iris=d.iris; if(d.custom){ for(const k in A) if(typeof A[k]==="boolean") A[k]=false; A.jacket=null; A.stubble=!!d.stubble; A.freckles=!!d.freckles; A.watch=true; };
+  if(d.outfit){ P.outfit=d.outfit; A.jacket=null; A.stripes=false; A.backpack=false; A.crossbody=false; A.scarf=false; P.top="long";
+    if(d.outfit==="santa"){ P.sh="#C8102E"; P.pants="#C8102E"; P.shoe="#151515"; P.sole="#151515"; }
+    else if(d.outfit==="elf"){ P.sh="#2E8B57"; P.pants="#C0392B"; P.shoe="#6B3E26"; P.sole="#3A2414"; }
+    else { P.sh="#B71C1C"; } } if(A.jacket && P.top==="hoodie") A.jacket=null; return P; }
 /* body (neck to toes), skinned */
 function bodySculpt(P){
   const L=[], cl=[], b=BI;
@@ -3325,7 +3336,7 @@ const TOON={
   lips:{thin:"Thin",medium:"Medium",full:"Full"},
   facial:{none:"None",stubble:"Stubble",moustache:"Moustache",goatee:"Goatee",short:"Short beard",full:"Full beard"},
   glasses:{none:"None",round:"Round",square:"Square",aviator:"Aviator",shades:"Sunglasses"},
-  top:{tee:"T-shirt",hoodie:"Hoodie",shirt:"Shirt",jumper:"Jumper",xmas:"Christmas jumper"},
+  top:{tee:"T-shirt",hoodie:"Hoodie",shirt:"Shirt",jumper:"Jumper",xmas:"Christmas jumper",santa:"Santa suit",elf:"Elf outfit"},
   hat:{none:"None",beanie:"Beanie",cap:"Cap",santa:"Santa hat",elf:"Elf hat",antlers:"Reindeer antlers"},
   to3d:{curlycrop:"curly",twists:"curly",waves:"buzz",skinfade:"short",fade:"short",fringe:"short",messy:"short",spiky:"spiky",slick:"side",curtains:"side",manbun:"bun",medium:"bob",midwavy:"bob",longside:"long",longfringe:"long",crop:"short",quiff:"side",sidepart:"side",curlytop:"curly",buzz:"buzz",bald:"bald",pixie:"short",bob:"bob",long:"long",wavy:"wavy",curlylong:"wavy",ponytail:"ponytail",bun:"bun",afro:"afro",puffs:"puffs",braids:"braids",locs:"braids",mohawk:"mohawk",hijab:"hijab"},
   gender:{m:"Male",f:"Female"},
@@ -3345,7 +3356,7 @@ function decodeToon(v){ try{ let a=ub64u(v.slice(2)).split("|"); if(a.length===T
 function toonTo3D(t){ const n=parseInt(t.skin.slice(1),16), lum=(((n>>16)&255)*.3+((n>>8)&255)*.59+(n&255)*.11)/255;
   const d={n:"You", custom:true, female:t.gender==="f", skin:lum>.78?0:lum>.7?1:lum>.62?2:lum>.52?3:lum>.42?4:lum>.32?5:6, skHex:t.skin, hair:TOON.to3d[t.hair]||"short", hcHex:t.hairColour, iris:t.eyeColour, shirt:t.topColour};
   if(t.glasses!=="none") d.glasses=t.glasses==="aviator"?"square":t.glasses; if(t.hat!=="none" && t.hair!=="hijab"){ d.hat=t.hat; d.hatc=t.topColour; } if(t.gender==="f") t=Object.assign({},t,{facial:"none"}); if(["short","full","goatee"].includes(t.facial)) d.beard=1; if(t.facial==="stubble") d.stubble=1; if(t.facial==="moustache") d.tache=1;
-  d.face=t.face; if(t.eyes==="photo"||t.eyes==="photohead") d.photo=1; if(t.eyes==="photohead") d.photoHead=1; if(t.freckles) d.freckles=1; if(t.earrings) d.earrings=1; if(t.hair==="hijab") d.hijabc=t.hijabColour; return d; }
+  d.face=t.face; if(t.eyes==="photo"||t.eyes==="photohead") d.photo=1; if(t.eyes==="photohead") d.photoHead=1; if(t.freckles) d.freckles=1; if(t.earrings) d.earrings=1; if(t.hair==="hijab") d.hijabc=t.hijabColour; if(t.top==="santa"){ d.outfit="santa"; d.shirt="#C8102E"; } else if(t.top==="elf"){ d.outfit="elf"; d.shirt="#2E8B57"; } else if(t.top==="xmas"){ d.outfit="jumper"; d.shirt="#B71C1C"; } return d; }
 function crPath(pts, closed){ const n=pts.length; if(n<2) return ""; const P=i=>pts[closed?((i%n)+n)%n:Math.max(0,Math.min(n-1,i))]; let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
   const seg=closed?n:n-1; for(let i=0;i<seg;i++){ const p0=P(i-1),p1=P(i),p2=P(i+1),p3=P(i+2); const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6], c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6]; d+=` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`; } return d+(closed?" Z":""); }
 function mirror(right){ const L=right.slice(1,-1).reverse().map(([x,y])=>[200-x,y]); return right.concat(L); }
@@ -3459,6 +3470,8 @@ function toonSVG(t, opts){ opts=opts||{}; let NECK="", SHLD="";
   else if(t.top==="shirt"){ push(`<path d="M${100-26} 185 L100 210 L${100-10} 188 Z M${100+26} 185 L100 210 L${100+10} 188 Z" fill="#FAFAF7" stroke="#C9C9C4" stroke-width="1"/><path d="M100 210 L100 232" stroke="${shade(tc,.6)}" stroke-width="1.6"/><circle cx="100" cy="220" r="1.8" fill="${shade(tc,.5)}"/>`); }
   else if(t.top==="jumper"){ push(`<path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,.75)}" stroke-width="7" fill="none"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,1.2)}" stroke-width="1.5" fill="none" opacity=".6"/>`); }
   else if(t.top==="xmas"){ let zz=""; for(const [a,b] of [[-6,70],[130,206]]) for(let x=a;x<b;x+=8) zz+=`M${x} 197 l4 -5 l4 5 `; push(`<path d="${zz}" stroke="#F6F4EE" stroke-width="2.2" fill="none" stroke-linejoin="round"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="#F6F4EE" stroke-width="7" fill="none"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,.75)}" stroke-width="2.4" stroke-dasharray="4 5" fill="none"/>`); }
+  else if(t.top==="santa"){ push(`<path d="M${100-30} 186 Q100 206 ${100+30} 186" stroke="#F6F4EE" stroke-width="12" fill="none" stroke-linecap="round"/><rect x="${100-5}" y="194" width="10" height="10" fill="#F6F4EE"/>`); }
+  else if(t.top==="elf"){ let z=""; for(let x=64;x<=136;x+=8) z+=` L${x} ${x%16?200:190}`; push(`<path d="M62 186${z} L138 186 Q100 204 62 186 Z" fill="#C0392B"/>`); }
   else push(`<path d="M${100-26} 186 Q100 200 ${100+26} 186" stroke="${shade(tc,.7)}" stroke-width="3.5" fill="none"/>`);
   }
   if(HD) MUTE=true;
@@ -3765,6 +3778,8 @@ function toonSVGLite(t, opts){ opts=opts||{}; if(t && t.gender==="f" && t.facial
   else if(t.top==="shirt"){ push(`<path d="M${100-26} 185 L100 210 L${100-10} 188 Z M${100+26} 185 L100 210 L${100+10} 188 Z" fill="#FAFAF7" stroke="#C9C9C4" stroke-width="1"/><path d="M100 210 L100 232" stroke="${shade(tc,.6)}" stroke-width="1.6"/><circle cx="100" cy="220" r="1.8" fill="${shade(tc,.5)}"/>`); }
   else if(t.top==="jumper"){ push(`<path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,.75)}" stroke-width="7" fill="none"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,1.2)}" stroke-width="1.5" fill="none" opacity=".6"/>`); }
   else if(t.top==="xmas"){ let zz=""; for(const [a,b] of [[-6,70],[130,206]]) for(let x=a;x<b;x+=8) zz+=`M${x} 197 l4 -5 l4 5 `; push(`<path d="${zz}" stroke="#F6F4EE" stroke-width="2.2" fill="none" stroke-linejoin="round"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="#F6F4EE" stroke-width="7" fill="none"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,.75)}" stroke-width="2.4" stroke-dasharray="4 5" fill="none"/>`); }
+  else if(t.top==="santa"){ push(`<path d="M${100-30} 186 Q100 206 ${100+30} 186" stroke="#F6F4EE" stroke-width="12" fill="none" stroke-linecap="round"/><rect x="${100-5}" y="194" width="10" height="10" fill="#F6F4EE"/>`); }
+  else if(t.top==="elf"){ let z=""; for(let x=64;x<=136;x+=8) z+=` L${x} ${x%16?200:190}`; push(`<path d="M62 186${z} L138 186 Q100 204 62 186 Z" fill="#C0392B"/>`); }
   else push(`<path d="M${100-26} 186 Q100 200 ${100+26} 186" stroke="${shade(tc,.7)}" stroke-width="3.5" fill="none"/>`);
   }
   /* body only (photo bobbleheads put a real head on top) */
@@ -4625,10 +4640,15 @@ function matTable(P, extra){
     lip:{c:lip, p:[.45,.4,.3]},
     hair:{c:lin(P.hc), p:[.42,.2,.32], col:(x,y,z)=>{ const c=lin(P.hc), n=(nz(x,y,z,70)-.5)*.22+(nz(x,y,z,260)-.5)*.16+(Math.sin(Math.atan2(x,z)*60+y*40)*.05)+(Math.sin(Math.atan2(x,z)*190+y*25)*.04); return [c[0]*(1+n),c[1]*(1+n),c[2]*(1+n)]; }},
     brow:{c:lin(shade(P.d.hair==="bald"||P.d.hair==="hijab"||P.d.hair==="buzz"?(P.d.hc==="white"||P.d.hc==="grey"?P.hc:"#3A2A20"):P.hc,.85)), p:[.1,.2,.2]},
-    shirt:{c:lin(P.sh), p:[.06,.3,.1], col:(x,y,z)=>{ let c=lin(P.sh); if(A.stripes && P.top!=="hoodie" && Math.floor(y*28)%2===0) c=mix(c,[.92,.92,.9],.85); return mott(c,x,y,z,.04); }},
+    shirt:{c:lin(P.sh), p:[.06,.3,.1], col:(x,y,z)=>{ let c=lin(P.sh); if(A.stripes && P.top!=="hoodie" && Math.floor(y*28)%2===0) c=mix(c,[.92,.92,.9],.85);
+      const O=P.outfit; if(O){ const ax=Math.abs(x), front=z>.01 && ax<.2, W=[.93,.92,.88], tri=v=>Math.abs(((v%1)+1)%1-.5)*2, ang=Math.atan2(x,z);
+        if(O==="santa"){ if(ax<.2 && y<.98) c=W; else if(ax<.2 && y>=.99 && y<1.035) c=(front&&ax<.032)?lin("#E0B44C"):lin("#151515"); else if(front && ax<.022 && y>1.035) c=W; else if(ax<.16 && y>1.345) c=W; }
+        else if(O==="elf"){ if(ax<.2 && y<.97+.03*tri(ang*2.2)) c=lin("#C0392B"); else if(ax<.2 && y>=.99 && y<1.03) c=(front&&ax<.03)?lin("#E0B44C"):lin("#151515"); else if(ax<.16 && y>1.33-.025*tri(ang*2.2)) c=lin("#C0392B"); }
+        else { const zz=y-(1.2+.022*tri(ang*2.6)); if(Math.abs(zz)<.012) c=W; else if((y>1.13&&y<1.155)||(y>1.255&&y<1.28)||(ax<.2&&y<.955)) c=lin("#1E7A3C"); else if(Math.sin(ang*26)*Math.sin(y*120)>.93) c=W; } }
+      return mott(c,x,y,z,.04); }},
     jacket:{c:lin(A.jacket||"#333"), p:[.12,.25,.16], col:(x,y,z)=>mott(lin(A.jacket||"#333"),x,y,z,.035)},
     shirt2:{c:lin(shade(P.sh,.72)), p:[.06,.3,.1]},
-    pants:{c:lin(P.pants), p:[.1,.25,.14], col:(x,y,z)=>{ const c=lin(P.pants); const blue=c[2]>c[0]*1.3&&c[2]>.04; const fade=blue?Math.max(0,1-Math.abs(y-.62)/.22)*(z>0?1:.3)*.12:0; return mott(mix(c,[.85,.87,.9],fade),x,y,z,.08); }},
+    pants:{c:lin(P.pants), p:[.1,.25,.14], col:(x,y,z)=>{ if(P.outfit==="santa" && y<.24) return lin("#151515"); if(P.outfit==="elf") return mott(Math.floor(y*24)%2?lin("#C0392B"):[.93,.92,.88],x,y,z,.04); const c=lin(P.pants); const blue=c[2]>c[0]*1.3&&c[2]>.04; const fade=blue?Math.max(0,1-Math.abs(y-.62)/.22)*(z>0?1:.3)*.12:0; return mott(mix(c,[.85,.87,.9],fade),x,y,z,.08); }},
     shoe:{c:lin(P.shoe), p:[.3,.1,.4], col:(x,y,z)=>y<.024?lin(P.sole):lin(P.shoe)},
     cloth:{c:lin(P.d.hijabc||P.d.hatc||"#7B61FF"), p:[.06,.35,.1]}
   }; return Object.assign(T, extra||{});
@@ -4645,7 +4665,11 @@ function charSpec(id){ const P=figParts(id), hs=hmix(chHash(id)+7), d=P.d, bit=(
   A.neckphones=!d.headphones&&!A.scarf&&bit(25,6); A.hoops=!!d.earrings&&bit(27,2); A.nosestud=bit(28,7);
   A.stubble=!d.beard&&["short","buzz","spiky","mohawk","bald","side","curly"].includes(d.hair)&&bit(29,2); A.lipstick=["long","bob","bun","ponytail","puffs","braids","wavy"].includes(d.hair)&&bit(30,2);
   A.stripes=bit(4,3); A.strap=STRAPS[(hs>>>6)%4]; A.freckles=!!d.freckles;
-  P.shoe=SHOES[hs%6]; P.sole=SOLES[hs%6]; P.top=["tee","long","hoodie","tee","long"][(hs>>>3)%5]; P.iris=["#5A3A1E","#3B6A8F","#4F6B35","#2A1C14","#6B5530"][(hs>>>5)%5]; if(P.d.skin>=4) P.iris=["#2A1C14","#3E2715"][hs&1]; if(d.iris) P.iris=d.iris; if(d.custom){ for(const k in A) if(typeof A[k]==="boolean") A[k]=false; A.jacket=null; A.stubble=!!d.stubble; A.freckles=!!d.freckles; A.watch=true; }; if(A.jacket && P.top==="hoodie") A.jacket=null; return P; }
+  P.shoe=SHOES[hs%6]; P.sole=SOLES[hs%6]; P.top=["tee","long","hoodie","tee","long"][(hs>>>3)%5]; P.iris=["#5A3A1E","#3B6A8F","#4F6B35","#2A1C14","#6B5530"][(hs>>>5)%5]; if(P.d.skin>=4) P.iris=["#2A1C14","#3E2715"][hs&1]; if(d.iris) P.iris=d.iris; if(d.custom){ for(const k in A) if(typeof A[k]==="boolean") A[k]=false; A.jacket=null; A.stubble=!!d.stubble; A.freckles=!!d.freckles; A.watch=true; };
+  if(d.outfit){ P.outfit=d.outfit; A.jacket=null; A.stripes=false; A.backpack=false; A.crossbody=false; A.scarf=false; P.top="long";
+    if(d.outfit==="santa"){ P.sh="#C8102E"; P.pants="#C8102E"; P.shoe="#151515"; P.sole="#151515"; }
+    else if(d.outfit==="elf"){ P.sh="#2E8B57"; P.pants="#C0392B"; P.shoe="#6B3E26"; P.sole="#3A2414"; }
+    else { P.sh="#B71C1C"; } } if(A.jacket && P.top==="hoodie") A.jacket=null; return P; }
 /* body (neck to toes), skinned */
 function bodySculpt(P){
   const L=[], cl=[], b=BI;
@@ -7460,12 +7484,17 @@ if(!validAv(me.av)) me.av = AVATARS[Math.floor(Math.random()*AVATARS.length)];
 const RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* Christmas Special: everyone can dress up (Santa hat, elf hat, antlers or a Christmas jumper) for that party only;
    the dressed-up avatar is what goes out to the other players, and your saved avatar is left alone */
-const XH_OPTS=[["santa","🎅","Santa hat"],["elf","🧝","Elf hat"],["antlers","🦌","Antlers"],["jumper","🧶","Christmas jumper"],["none","🙂","As I am"]];
-me.xh=(()=>{ const v=LS.get("sq-xh"); return XH_OPTS.some(o=>o[0]===v)?v:"santa"; })();
+const XH_OPTS=[["santasuit","🎅","Santa outfit"],["elfsuit","🧝","Elf outfit"],["jumper","🧶","Christmas jumper"],["santa","❤️","Santa hat"],["elf","💚","Elf hat"],["antlers","🦌","Antlers"],["none","🙂","As I am"]];
+me.xh=(()=>{ const v=LS.get("sq-xh"); return XH_OPTS.some(o=>o[0]===v)?v:"santasuit"; })();
 function xsOn(){ return !!(app.party && S && S.xs && app.view==="party"); }
-function festAv(av, xh){ const t=xh && xh!=="none" && avToon(av); if(!t) return av; const o=Object.assign({},t); if(xh==="jumper"){ o.top="xmas"; o.topColour="#C0392B"; } else { o.hat=xh; if(o.hair==="hijab") o.hat="none"; } try{ return encodeToon(o); }catch(e){ return av; } }
+function festAv(av, xh){ const t=xh && xh!=="none" && avToon(av); if(!t) return av; const o=Object.assign({},t);
+  if(xh==="jumper"){ o.top="xmas"; o.topColour="#B71C1C"; }
+  else if(xh==="santasuit"){ o.top="santa"; o.topColour="#C8102E"; o.hat="santa"; }
+  else if(xh==="elfsuit"){ o.top="elf"; o.topColour="#2E8B57"; o.hat="elf"; }
+  else o.hat=xh;
+  if(o.hair==="hijab") o.hat="none"; try{ return encodeToon(o); }catch(e){ return av; } }
 function pubAv(){ return xsOn() ? festAv(me.av, me.xh) : me.av; }
-const XH_BOT=["santa","elf","antlers","santa","jumper"];
+const XH_BOT=["santasuit","elfsuit","jumper","antlers","santa","elf"];
 function xsDressHTML(){ if(!(S&&S.xs) || app.tvMode) return ""; return `<section class="panel xs-dress"><div class="eyebrow">🎄 Dress up for Christmas</div><div class="xs-dress-opts">${XH_OPTS.map(([k,e,l])=>`<button class="xs-dress-b${me.xh===k?" on":""}" data-act="xh" data-v="${k}" aria-pressed="${me.xh===k}"><span aria-hidden="true">${e}</span>${l}</button>`).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:13px">Just for this party. Your saved avatar stays the same.</p></section>`; }
 let xsLast=null;
 function xsSync(){ const on=xsOn(); try{ document.documentElement.classList.toggle("xsmode", on); }catch(e){} snowOn(on); if(on!==xsLast){ xsLast=on; if(app.party) setMyPresence({av:pubAv()}); } }
