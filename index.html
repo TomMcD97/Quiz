@@ -1113,6 +1113,17 @@ html.lite .crowd .p,html.lite .show.cheer .crowd .p,html.lite .chair .av,html.li
 html.lite .pod:nth-child(2) .av{animation:pop .5s 1s both!important}
 .rejoin-card{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1px solid var(--accent,#FF9A62)}
 .rejoin-card>div{display:flex;flex-direction:column;gap:2px;min-width:0}.rejoin-card .muted{font-size:14px}
+/* Christmas Special look: falling snow, fairy lights along the top, red, green and gold */
+canvas.snow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60;opacity:.75} /* light and sparse, so it never gets in the way of reading */
+html.xsmode body{background:radial-gradient(ellipse 80% 50% at 15% 0%,rgba(192,57,43,.22),transparent 70%),radial-gradient(ellipse 70% 50% at 90% 10%,rgba(46,139,87,.2),transparent 70%),var(--bg,#0f0f0f)}
+html.xsmode body::before{content:"";position:fixed;left:0;right:0;top:0;height:14px;z-index:59;pointer-events:none;background:radial-gradient(circle at 12px 9px,#FF5252 3.5px,transparent 4.5px) 0 0/96px 14px,radial-gradient(circle at 36px 9px,#FFD54F 3.5px,transparent 4.5px) 0 0/96px 14px,radial-gradient(circle at 60px 9px,#4CAF50 3.5px,transparent 4.5px) 0 0/96px 14px,radial-gradient(circle at 84px 9px,#4FC3F7 3.5px,transparent 4.5px) 0 0/96px 14px,linear-gradient(#2a2a2a,#2a2a2a) 0 3px/100% 1.5px no-repeat}
+html.xsmode .lb-title{color:#F6C453}
+html.xsmode .lb-marquee{border-color:rgba(192,57,43,.6)}
+html.xsmode .stage.panel,html.xsmode .show .panel{border-top:3px solid #C0392B;box-shadow:inset 0 3px 0 rgba(46,139,87,.0)}
+.xs-dress-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.xs-dress-b{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;border:1.5px solid #3a3a3a;background:#1d1d1d;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.xs-dress-b span{font-size:18px}.xs-dress-b.on{border-color:#C0392B;background:rgba(192,57,43,.18);color:#fff}
+.xs-dress-b:focus-visible{outline:2px solid #F6C453;outline-offset:2px}
 /* TV mode: a big-screen spectator view of a party (no answering) */
 body.tvmode{zoom:var(--tvz,1.2)} body.tvmode .show{min-height:calc((100vh - 150px) / var(--tvz,1.2));padding-bottom:210px} body.tvmode [data-act=lockpin],body.tvmode [data-act=lockest]{display:none!important} body.tvmode .contestants{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;justify-content:center;padding-bottom:18px}
 body.tvmode .emotes,body.tvmode .bigrow,body.tvmode .lb-go,body.tvmode .hostcfg,body.tvmode .pset,body.tvmode .lb-look,body.tvmode .rep-row,body.tvmode .answer-row,body.tvmode .hostbar,body.tvmode .lb-x{display:none!important}
@@ -1919,8 +1930,8 @@ const TOON={
   lips:{thin:"Thin",medium:"Medium",full:"Full"},
   facial:{none:"None",stubble:"Stubble",moustache:"Moustache",goatee:"Goatee",short:"Short beard",full:"Full beard"},
   glasses:{none:"None",round:"Round",square:"Square",aviator:"Aviator",shades:"Sunglasses"},
-  top:{tee:"T-shirt",hoodie:"Hoodie",shirt:"Shirt",jumper:"Jumper"},
-  hat:{none:"None",beanie:"Beanie",cap:"Cap"},
+  top:{tee:"T-shirt",hoodie:"Hoodie",shirt:"Shirt",jumper:"Jumper",xmas:"Christmas jumper"},
+  hat:{none:"None",beanie:"Beanie",cap:"Cap",santa:"Santa hat",elf:"Elf hat",antlers:"Reindeer antlers"},
   to3d:{curlycrop:"curly",twists:"curly",waves:"buzz",skinfade:"short",fade:"short",fringe:"short",messy:"short",spiky:"spiky",slick:"side",curtains:"side",manbun:"bun",medium:"bob",midwavy:"bob",longside:"long",longfringe:"long",crop:"short",quiff:"side",sidepart:"side",curlytop:"curly",buzz:"buzz",bald:"bald",pixie:"short",bob:"bob",long:"long",wavy:"wavy",curlylong:"wavy",ponytail:"ponytail",bun:"bun",afro:"afro",puffs:"puffs",braids:"braids",locs:"braids",mohawk:"mohawk",hijab:"hijab"},
   gender:{m:"Male",f:"Female"},
   def(){ return {gender:"m",skin:"#D49C78",face:"oval",hair:"crop",hairColour:"#4A2F23",eyes:"almond",eyeColour:"#5A3A1E",brows:"medium",nose:"medium",lips:"medium",facial:"none",glasses:"none",freckles:false,earrings:false,top:"tee",topColour:"#4D8BF5",hat:"none",hijabColour:"#7B61FF"}; }
@@ -2046,6 +2057,7 @@ function toonSVG(t, opts){ opts=opts||{}; let NECK="", SHLD="";
   if(t.top==="hoodie"){ push(`<path d="M${100-40} 188 Q100 222 ${100+40} 188 Q${100+30} 182 ${100+22} 186 Q100 204 ${100-22} 186 Q${100-30} 182 ${100-40} 188 Z" fill="${shade(tc,.78)}"/><path d="M${100-9} 202 L${100-11} 226 M${100+9} 202 L${100+11} 226" stroke="${shade(tc,1.3)}" stroke-width="2.6" stroke-linecap="round"/>`); }
   else if(t.top==="shirt"){ push(`<path d="M${100-26} 185 L100 210 L${100-10} 188 Z M${100+26} 185 L100 210 L${100+10} 188 Z" fill="#FAFAF7" stroke="#C9C9C4" stroke-width="1"/><path d="M100 210 L100 232" stroke="${shade(tc,.6)}" stroke-width="1.6"/><circle cx="100" cy="220" r="1.8" fill="${shade(tc,.5)}"/>`); }
   else if(t.top==="jumper"){ push(`<path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,.75)}" stroke-width="7" fill="none"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,1.2)}" stroke-width="1.5" fill="none" opacity=".6"/>`); }
+  else if(t.top==="xmas"){ let zz=""; for(const [a,b] of [[-6,70],[130,206]]) for(let x=a;x<b;x+=8) zz+=`M${x} 197 l4 -5 l4 5 `; push(`<path d="${zz}" stroke="#F6F4EE" stroke-width="2.2" fill="none" stroke-linejoin="round"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="#F6F4EE" stroke-width="7" fill="none"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,.75)}" stroke-width="2.4" stroke-dasharray="4 5" fill="none"/>`); }
   else push(`<path d="M${100-26} 186 Q100 200 ${100+26} 186" stroke="${shade(tc,.7)}" stroke-width="3.5" fill="none"/>`);
   }
   if(HD) MUTE=true;
@@ -2272,6 +2284,9 @@ function toonSVG(t, opts){ opts=opts||{}; let NECK="", SHLD="";
   if(t.hair==="hijab" && t.hat!=="none") t=Object.assign({},t,{hat:"none"}); /* no hat over a hijab */
   if(t.hat==="beanie"){ const bc=tc; push(`<path d="${crPath([[38,76],[40,40],[66,10],[100,2],[134,10],[160,40],[162,76]],false)} Z" fill="${U("t")}" stroke="${shade(bc,.5)}" stroke-width="1.2"/><rect x="34" y="62" width="132" height="22" rx="11" fill="${shade(bc,.82)}" stroke="${shade(bc,.5)}" stroke-width="1.2"/><circle cx="100" cy="0" r="11" fill="${shade(bc,1.1)}" stroke="${shade(bc,.5)}" stroke-width="1.2"/>`); for(let x=44;x<160;x+=8) push(`<path d="M${x} 64 L${x} 82" stroke="${shade(bc,.65)}" stroke-width="1.4" opacity=".6"/>`); }
   if(t.hat==="cap"){ const bc=tc; push(`<path d="${crPath([[40,64],[44,32],[70,8],[100,2],[130,8],[156,32],[160,64]],false)} Q100 54 40 64 Z" fill="${U("t")}" stroke="${shade(bc,.5)}" stroke-width="1.2"/><path d="M44 60 Q100 46 178 64 Q120 80 44 68 Z" fill="${shade(bc,.75)}" stroke="${shade(bc,.45)}" stroke-width="1.2"/><circle cx="100" cy="4" r="4" fill="${shade(bc,.65)}"/><path d="M100 4 L100 54" stroke="${shade(bc,.65)}" stroke-width="1.2" opacity=".6"/>`); }
+  if(t.hat==="santa"){ const R="#D7263D", W="#F6F4EE"; push(`<path d="${crPath([[38,76],[42,40],[68,12],[102,3],[132,8],[152,26],[160,48],[162,76]],false)} Z" fill="${R}" stroke="${shade(R,.55)}" stroke-width="1.2"/><path d="M112 8 C146 0 166 16 176 46 L164 52 C158 32 146 22 124 28 Z" fill="${shade(R,.86)}" stroke="${shade(R,.55)}" stroke-width="1.2"/><path d="M62 30 C82 14 110 10 134 15" stroke="#fff" stroke-opacity=".2" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="172" cy="55" r="12" fill="${W}" stroke="#CFCBC2" stroke-width="1.2"/><rect x="32" y="60" width="136" height="26" rx="13" fill="${W}" stroke="#CFCBC2" stroke-width="1.2"/>`); for(let x=42;x<162;x+=12) push(`<circle cx="${x}" cy="${(x/12)%2<1?66:79}" r="3" fill="#E2DED4"/>`); }
+  if(t.hat==="elf"){ const G="#2E8B57", Rd="#C0392B", B="#F2C94C"; let z=""; for(let x=168;x>36;x-=12) z+=` L${x-6} 88 L${x-12} 74`; push(`<path d="${crPath([[38,76],[42,40],[68,12],[100,4],[132,12],[158,40],[162,76]],false)} Z" fill="${G}" stroke="${shade(G,.55)}" stroke-width="1.2"/><path d="M92 6 C126 -8 160 -2 180 18 L170 28 C154 14 130 12 110 20 Z" fill="${shade(G,.88)}" stroke="${shade(G,.55)}" stroke-width="1.2"/><circle cx="177" cy="28" r="8" fill="${B}" stroke="${shade(B,.6)}" stroke-width="1.2"/><path d="M32 62 H168 V74${z} L32 74 Z" fill="${Rd}" stroke="${shade(Rd,.55)}" stroke-width="1.2"/>`); }
+  if(t.hat==="antlers"){ const Br="#8B5A2B"; push(`<path d="M44 58 Q100 -4 156 58" stroke="#5B3A1E" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M68 27 L52 -2 M59 12 L40 9 M55 5 L63 -6 M132 27 L148 -2 M141 12 L160 9 M145 5 L137 -6" stroke="${Br}" stroke-width="7" fill="none" stroke-linecap="round"/>`); }
   // ---------- glasses ----------
   if(t.glasses!=="none"){ const g=t.glasses, gc=g==="aviator"?"#B9A26A":"#1C1C22", lens=g==="shades"?'fill="#15151A" fill-opacity=".9"':'fill="#DDEFFF" fill-opacity=".14"';
     for(const s of [-1,1]){ const ex=100+s*24, gy=EY+1;
@@ -3290,8 +3305,8 @@ const TOON={
   lips:{thin:"Thin",medium:"Medium",full:"Full"},
   facial:{none:"None",stubble:"Stubble",moustache:"Moustache",goatee:"Goatee",short:"Short beard",full:"Full beard"},
   glasses:{none:"None",round:"Round",square:"Square",aviator:"Aviator",shades:"Sunglasses"},
-  top:{tee:"T-shirt",hoodie:"Hoodie",shirt:"Shirt",jumper:"Jumper"},
-  hat:{none:"None",beanie:"Beanie",cap:"Cap"},
+  top:{tee:"T-shirt",hoodie:"Hoodie",shirt:"Shirt",jumper:"Jumper",xmas:"Christmas jumper"},
+  hat:{none:"None",beanie:"Beanie",cap:"Cap",santa:"Santa hat",elf:"Elf hat",antlers:"Reindeer antlers"},
   to3d:{curlycrop:"curly",twists:"curly",waves:"buzz",skinfade:"short",fade:"short",fringe:"short",messy:"short",spiky:"spiky",slick:"side",curtains:"side",manbun:"bun",medium:"bob",midwavy:"bob",longside:"long",longfringe:"long",crop:"short",quiff:"side",sidepart:"side",curlytop:"curly",buzz:"buzz",bald:"bald",pixie:"short",bob:"bob",long:"long",wavy:"wavy",curlylong:"wavy",ponytail:"ponytail",bun:"bun",afro:"afro",puffs:"puffs",braids:"braids",locs:"braids",mohawk:"mohawk",hijab:"hijab"},
   gender:{m:"Male",f:"Female"},
   def(){ return {gender:"m",skin:"#D49C78",face:"oval",hair:"crop",hairColour:"#4A2F23",eyes:"almond",eyeColour:"#5A3A1E",brows:"medium",nose:"medium",lips:"medium",facial:"none",glasses:"none",freckles:false,earrings:false,top:"tee",topColour:"#4D8BF5",hat:"none",hijabColour:"#7B61FF"}; }
@@ -3417,6 +3432,7 @@ function toonSVG(t, opts){ opts=opts||{}; let NECK="", SHLD="";
   if(t.top==="hoodie"){ push(`<path d="M${100-40} 188 Q100 222 ${100+40} 188 Q${100+30} 182 ${100+22} 186 Q100 204 ${100-22} 186 Q${100-30} 182 ${100-40} 188 Z" fill="${shade(tc,.78)}"/><path d="M${100-9} 202 L${100-11} 226 M${100+9} 202 L${100+11} 226" stroke="${shade(tc,1.3)}" stroke-width="2.6" stroke-linecap="round"/>`); }
   else if(t.top==="shirt"){ push(`<path d="M${100-26} 185 L100 210 L${100-10} 188 Z M${100+26} 185 L100 210 L${100+10} 188 Z" fill="#FAFAF7" stroke="#C9C9C4" stroke-width="1"/><path d="M100 210 L100 232" stroke="${shade(tc,.6)}" stroke-width="1.6"/><circle cx="100" cy="220" r="1.8" fill="${shade(tc,.5)}"/>`); }
   else if(t.top==="jumper"){ push(`<path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,.75)}" stroke-width="7" fill="none"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,1.2)}" stroke-width="1.5" fill="none" opacity=".6"/>`); }
+  else if(t.top==="xmas"){ let zz=""; for(const [a,b] of [[-6,70],[130,206]]) for(let x=a;x<b;x+=8) zz+=`M${x} 197 l4 -5 l4 5 `; push(`<path d="${zz}" stroke="#F6F4EE" stroke-width="2.2" fill="none" stroke-linejoin="round"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="#F6F4EE" stroke-width="7" fill="none"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,.75)}" stroke-width="2.4" stroke-dasharray="4 5" fill="none"/>`); }
   else push(`<path d="M${100-26} 186 Q100 200 ${100+26} 186" stroke="${shade(tc,.7)}" stroke-width="3.5" fill="none"/>`);
   }
   if(HD) MUTE=true;
@@ -3643,6 +3659,9 @@ function toonSVG(t, opts){ opts=opts||{}; let NECK="", SHLD="";
   if(t.hair==="hijab" && t.hat!=="none") t=Object.assign({},t,{hat:"none"}); /* no hat over a hijab */
   if(t.hat==="beanie"){ const bc=tc; push(`<path d="${crPath([[38,76],[40,40],[66,10],[100,2],[134,10],[160,40],[162,76]],false)} Z" fill="${U("t")}" stroke="${shade(bc,.5)}" stroke-width="1.2"/><rect x="34" y="62" width="132" height="22" rx="11" fill="${shade(bc,.82)}" stroke="${shade(bc,.5)}" stroke-width="1.2"/><circle cx="100" cy="0" r="11" fill="${shade(bc,1.1)}" stroke="${shade(bc,.5)}" stroke-width="1.2"/>`); for(let x=44;x<160;x+=8) push(`<path d="M${x} 64 L${x} 82" stroke="${shade(bc,.65)}" stroke-width="1.4" opacity=".6"/>`); }
   if(t.hat==="cap"){ const bc=tc; push(`<path d="${crPath([[40,64],[44,32],[70,8],[100,2],[130,8],[156,32],[160,64]],false)} Q100 54 40 64 Z" fill="${U("t")}" stroke="${shade(bc,.5)}" stroke-width="1.2"/><path d="M44 60 Q100 46 178 64 Q120 80 44 68 Z" fill="${shade(bc,.75)}" stroke="${shade(bc,.45)}" stroke-width="1.2"/><circle cx="100" cy="4" r="4" fill="${shade(bc,.65)}"/><path d="M100 4 L100 54" stroke="${shade(bc,.65)}" stroke-width="1.2" opacity=".6"/>`); }
+  if(t.hat==="santa"){ const R="#D7263D", W="#F6F4EE"; push(`<path d="${crPath([[38,76],[42,40],[68,12],[102,3],[132,8],[152,26],[160,48],[162,76]],false)} Z" fill="${R}" stroke="${shade(R,.55)}" stroke-width="1.2"/><path d="M112 8 C146 0 166 16 176 46 L164 52 C158 32 146 22 124 28 Z" fill="${shade(R,.86)}" stroke="${shade(R,.55)}" stroke-width="1.2"/><path d="M62 30 C82 14 110 10 134 15" stroke="#fff" stroke-opacity=".2" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="172" cy="55" r="12" fill="${W}" stroke="#CFCBC2" stroke-width="1.2"/><rect x="32" y="60" width="136" height="26" rx="13" fill="${W}" stroke="#CFCBC2" stroke-width="1.2"/>`); for(let x=42;x<162;x+=12) push(`<circle cx="${x}" cy="${(x/12)%2<1?66:79}" r="3" fill="#E2DED4"/>`); }
+  if(t.hat==="elf"){ const G="#2E8B57", Rd="#C0392B", B="#F2C94C"; let z=""; for(let x=168;x>36;x-=12) z+=` L${x-6} 88 L${x-12} 74`; push(`<path d="${crPath([[38,76],[42,40],[68,12],[100,4],[132,12],[158,40],[162,76]],false)} Z" fill="${G}" stroke="${shade(G,.55)}" stroke-width="1.2"/><path d="M92 6 C126 -8 160 -2 180 18 L170 28 C154 14 130 12 110 20 Z" fill="${shade(G,.88)}" stroke="${shade(G,.55)}" stroke-width="1.2"/><circle cx="177" cy="28" r="8" fill="${B}" stroke="${shade(B,.6)}" stroke-width="1.2"/><path d="M32 62 H168 V74${z} L32 74 Z" fill="${Rd}" stroke="${shade(Rd,.55)}" stroke-width="1.2"/>`); }
+  if(t.hat==="antlers"){ const Br="#8B5A2B"; push(`<path d="M44 58 Q100 -4 156 58" stroke="#5B3A1E" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M68 27 L52 -2 M59 12 L40 9 M55 5 L63 -6 M132 27 L148 -2 M141 12 L160 9 M145 5 L137 -6" stroke="${Br}" stroke-width="7" fill="none" stroke-linecap="round"/>`); }
   // ---------- glasses ----------
   if(t.glasses!=="none"){ const g=t.glasses, gc=g==="aviator"?"#B9A26A":"#1C1C22", lens=g==="shades"?'fill="#15151A" fill-opacity=".9"':'fill="#DDEFFF" fill-opacity=".14"';
     for(const s of [-1,1]){ const ex=100+s*24, gy=EY+1;
@@ -3718,6 +3737,7 @@ function toonSVGLite(t, opts){ opts=opts||{}; if(t && t.gender==="f" && t.facial
   if(t.top==="hoodie"){ push(`<path d="M${100-40} 188 Q100 222 ${100+40} 188 Q${100+30} 182 ${100+22} 186 Q100 204 ${100-22} 186 Q${100-30} 182 ${100-40} 188 Z" fill="${shade(tc,.78)}"/><path d="M${100-9} 202 L${100-11} 226 M${100+9} 202 L${100+11} 226" stroke="${shade(tc,1.3)}" stroke-width="2.6" stroke-linecap="round"/>`); }
   else if(t.top==="shirt"){ push(`<path d="M${100-26} 185 L100 210 L${100-10} 188 Z M${100+26} 185 L100 210 L${100+10} 188 Z" fill="#FAFAF7" stroke="#C9C9C4" stroke-width="1"/><path d="M100 210 L100 232" stroke="${shade(tc,.6)}" stroke-width="1.6"/><circle cx="100" cy="220" r="1.8" fill="${shade(tc,.5)}"/>`); }
   else if(t.top==="jumper"){ push(`<path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,.75)}" stroke-width="7" fill="none"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,1.2)}" stroke-width="1.5" fill="none" opacity=".6"/>`); }
+  else if(t.top==="xmas"){ let zz=""; for(const [a,b] of [[-6,70],[130,206]]) for(let x=a;x<b;x+=8) zz+=`M${x} 197 l4 -5 l4 5 `; push(`<path d="${zz}" stroke="#F6F4EE" stroke-width="2.2" fill="none" stroke-linejoin="round"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="#F6F4EE" stroke-width="7" fill="none"/><path d="M${100-28} 186 Q100 204 ${100+28} 186" stroke="${shade(tc,.75)}" stroke-width="2.4" stroke-dasharray="4 5" fill="none"/>`); }
   else push(`<path d="M${100-26} 186 Q100 200 ${100+26} 186" stroke="${shade(tc,.7)}" stroke-width="3.5" fill="none"/>`);
   }
   /* body only (photo bobbleheads put a real head on top) */
@@ -3843,6 +3863,9 @@ function toonSVGLite(t, opts){ opts=opts||{}; if(t && t.gender==="f" && t.facial
   if(!FO){
   if(t.hat==="beanie"){ const bc=tc; push(`<path d="${crPath([[38,76],[40,40],[66,10],[100,2],[134,10],[160,40],[162,76]],false)} Z" fill="${U("t")}" stroke="${shade(bc,.5)}" stroke-width="1.2"/><rect x="34" y="62" width="132" height="22" rx="11" fill="${shade(bc,.82)}" stroke="${shade(bc,.5)}" stroke-width="1.2"/><circle cx="100" cy="0" r="11" fill="${shade(bc,1.1)}" stroke="${shade(bc,.5)}" stroke-width="1.2"/>`); for(let x=44;x<160;x+=8) push(`<path d="M${x} 64 L${x} 82" stroke="${shade(bc,.65)}" stroke-width="1.4" opacity=".6"/>`); }
   if(t.hat==="cap"){ const bc=tc; push(`<path d="${crPath([[40,64],[44,32],[70,8],[100,2],[130,8],[156,32],[160,64]],false)} Q100 54 40 64 Z" fill="${U("t")}" stroke="${shade(bc,.5)}" stroke-width="1.2"/><path d="M44 60 Q100 46 178 64 Q120 80 44 68 Z" fill="${shade(bc,.75)}" stroke="${shade(bc,.45)}" stroke-width="1.2"/><circle cx="100" cy="4" r="4" fill="${shade(bc,.65)}"/><path d="M100 4 L100 54" stroke="${shade(bc,.65)}" stroke-width="1.2" opacity=".6"/>`); }
+  if(t.hat==="santa"){ const R="#D7263D", W="#F6F4EE"; push(`<path d="${crPath([[38,76],[42,40],[68,12],[102,3],[132,8],[152,26],[160,48],[162,76]],false)} Z" fill="${R}" stroke="${shade(R,.55)}" stroke-width="1.2"/><path d="M112 8 C146 0 166 16 176 46 L164 52 C158 32 146 22 124 28 Z" fill="${shade(R,.86)}" stroke="${shade(R,.55)}" stroke-width="1.2"/><path d="M62 30 C82 14 110 10 134 15" stroke="#fff" stroke-opacity=".2" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="172" cy="55" r="12" fill="${W}" stroke="#CFCBC2" stroke-width="1.2"/><rect x="32" y="60" width="136" height="26" rx="13" fill="${W}" stroke="#CFCBC2" stroke-width="1.2"/>`); for(let x=42;x<162;x+=12) push(`<circle cx="${x}" cy="${(x/12)%2<1?66:79}" r="3" fill="#E2DED4"/>`); }
+  if(t.hat==="elf"){ const G="#2E8B57", Rd="#C0392B", B="#F2C94C"; let z=""; for(let x=168;x>36;x-=12) z+=` L${x-6} 88 L${x-12} 74`; push(`<path d="${crPath([[38,76],[42,40],[68,12],[100,4],[132,12],[158,40],[162,76]],false)} Z" fill="${G}" stroke="${shade(G,.55)}" stroke-width="1.2"/><path d="M92 6 C126 -8 160 -2 180 18 L170 28 C154 14 130 12 110 20 Z" fill="${shade(G,.88)}" stroke="${shade(G,.55)}" stroke-width="1.2"/><circle cx="177" cy="28" r="8" fill="${B}" stroke="${shade(B,.6)}" stroke-width="1.2"/><path d="M32 62 H168 V74${z} L32 74 Z" fill="${Rd}" stroke="${shade(Rd,.55)}" stroke-width="1.2"/>`); }
+  if(t.hat==="antlers"){ const Br="#8B5A2B"; push(`<path d="M44 58 Q100 -4 156 58" stroke="#5B3A1E" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M68 27 L52 -2 M59 12 L40 9 M55 5 L63 -6 M132 27 L148 -2 M141 12 L160 9 M145 5 L137 -6" stroke="${Br}" stroke-width="7" fill="none" stroke-linecap="round"/>`); }
   // ---------- glasses ----------
   if(t.glasses!=="none"){ const g=t.glasses, gc=g==="aviator"?"#B9A26A":"#1C1C22", lens=g==="shades"?'fill="#15151A" fill-opacity=".9"':'fill="#DDEFFF" fill-opacity=".14"';
     for(const s of [-1,1]){ const ex=100+s*24, gy=EY+1;
@@ -5386,7 +5409,7 @@ const Room={
           y.globalCompositeOperation="source-in"; y.fillStyle=base; y.fillRect(0,0,512,512); y.globalCompositeOperation="source-atop";
           const g=y.createRadialGradient(230,150,20,256,250,300); g.addColorStop(0,"rgba(255,255,255,.22)"); g.addColorStop(.55,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.4)"); y.fillStyle=g; y.fillRect(0,0,512,512);
           if(hr!=="bald"){ y.strokeStyle="rgba(0,0,0,.16)"; y.lineWidth=3; for(let i=0;i<11;i++){ const dx=(i-5); y.beginPath(); y.moveTo(256+dx*6,110); y.quadraticCurveTo(256+dx*26,240,256+dx*40,430); y.stroke(); } }
-          if(tt.hat==="beanie"||tt.hat==="cap"){ const hy=tt.hat==="beanie"?223:196; y.fillStyle=tt.topColour||"#444"; y.fillRect(0,0,512,hy); const hg=y.createLinearGradient(0,0,0,hy); hg.addColorStop(0,"rgba(255,255,255,.18)"); hg.addColorStop(1,"rgba(0,0,0,.25)"); y.fillStyle=hg; y.fillRect(0,0,512,hy); y.fillStyle="rgba(0,0,0,.3)"; y.fillRect(0,hy-10,512,10);
+          if(tt.hat==="beanie"||tt.hat==="cap"||tt.hat==="santa"||tt.hat==="elf"){ const hy=tt.hat==="cap"?196:223; y.fillStyle=tt.hat==="santa"?"#D7263D":tt.hat==="elf"?"#2E8B57":(tt.topColour||"#444"); y.fillRect(0,0,512,hy); const hg=y.createLinearGradient(0,0,0,hy); hg.addColorStop(0,"rgba(255,255,255,.18)"); hg.addColorStop(1,"rgba(0,0,0,.25)"); y.fillStyle=hg; y.fillRect(0,0,512,hy); y.fillStyle="rgba(0,0,0,.3)"; y.fillRect(0,hy-10,512,10);
             if(tt.hat==="beanie"){ y.strokeStyle="rgba(0,0,0,.15)"; y.lineWidth=4; for(let x=40;x<512;x+=22){ y.beginPath(); y.moveTo(x,hy-50); y.lineTo(x,hy-12); y.stroke(); } } }
           ch.spriteBack=this.gx.texCanvas("sprb_"+Math.random().toString(36).slice(2),bc); if(ch.relief){ const rb=document.createElement("canvas"); rb.width=rb.height=512; const z=rb.getContext("2d"); z.fillStyle=base; z.fillRect(0,0,512,512); z.drawImage(bc,0,0); ch.relief.back=this.gx.texCanvas("rlb_"+Math.random().toString(36).slice(2),rb); } }catch(e){}  }catch(e){ ch.spriteTex=null; } };
       /* the exact picture the avatar maker shows, drawn to a PNG first (works on iPhone); falls back to the 3D head if it can't be drawn */
@@ -7395,7 +7418,30 @@ const app = { room:null, user:null, sample:null, db:null, canWrite:null, view:"h
 const me = { pid: SS.get("sq-pid") || ("g"+rid(12)), nick: LS.get("sq-nick") || "", topic: LS.get("sq-topic") || "", uid:null, av: LS.get("sq-av") };
 if(!validAv(me.av)) me.av = AVATARS[Math.floor(Math.random()*AVATARS.length)];
 const RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-function avOf(pid){ if(pid===me.pid) return me.av; const p=players().find(x=>x.pid===pid); if(p && p.av) return p.av; if(S && S.avs && validAv(S.avs[pid])) return S.avs[pid]; let h=0; for(const c of String(pid)) h=(h*33+c.charCodeAt(0))>>>0; return AVATARS[h%AVATARS.length]; }
+/* Christmas Special: everyone can dress up (Santa hat, elf hat, antlers or a Christmas jumper) for that party only;
+   the dressed-up avatar is what goes out to the other players, and your saved avatar is left alone */
+const XH_OPTS=[["santa","🎅","Santa hat"],["elf","🧝","Elf hat"],["antlers","🦌","Antlers"],["jumper","🧶","Christmas jumper"],["none","🙂","As I am"]];
+me.xh=(()=>{ const v=LS.get("sq-xh"); return XH_OPTS.some(o=>o[0]===v)?v:"santa"; })();
+function xsOn(){ return !!(app.party && S && S.xs && app.view==="party"); }
+function festAv(av, xh){ const t=xh && xh!=="none" && avToon(av); if(!t) return av; const o=Object.assign({},t); if(xh==="jumper") o.top="xmas"; else { o.hat=xh; if(o.hair==="hijab") o.hat="none"; } try{ return encodeToon(o); }catch(e){ return av; } }
+function pubAv(){ return xsOn() ? festAv(me.av, me.xh) : me.av; }
+const XH_BOT=["santa","elf","antlers","santa","jumper"];
+function xsDressHTML(){ if(!(S&&S.xs) || app.tvMode) return ""; return `<section class="panel xs-dress"><div class="eyebrow">🎄 Dress up for Christmas</div><div class="xs-dress-opts">${XH_OPTS.map(([k,e,l])=>`<button class="xs-dress-b${me.xh===k?" on":""}" data-act="xh" data-v="${k}" aria-pressed="${me.xh===k}"><span aria-hidden="true">${e}</span>${l}</button>`).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:13px">Just for this party. Your saved avatar stays the same.</p></section>`; }
+let xsLast=null;
+function xsSync(){ const on=xsOn(); try{ document.documentElement.classList.toggle("xsmode", on); }catch(e){} snowOn(on); if(on!==xsLast){ xsLast=on; if(app.party) setMyPresence({av:pubAv()}); } }
+let snowCv=null, snowRaf=0;
+function snowOn(on){
+  if(!on){ if(snowCv){ cancelAnimationFrame(snowRaf); snowCv.remove(); snowCv=null; } return; }
+  if(snowCv) return; const cv=snowCv=document.createElement("canvas"); cv.className="snow"; cv.setAttribute("aria-hidden","true"); document.body.appendChild(cv);
+  const x=cv.getContext("2d"), N=IS_TV?30:(innerWidth<600?26:50), F=[]; let W=0,H=0,last=0;
+  const size=()=>{ W=cv.width=innerWidth; H=cv.height=innerHeight; }; size(); addEventListener("resize", size);
+  for(let i=0;i<N;i++) F.push({x:Math.random(), y:Math.random(), r:.8+Math.random()*1.9, s:.25+Math.random()*.6, w:Math.random()*6.28});
+  const draw=t=>{ if(!snowCv) return; snowRaf=requestAnimationFrame(draw); if(t-last<(IS_TV?40:33)) return; const dt=Math.min(.1,(t-last)/1000)||.03; last=t;
+    x.clearRect(0,0,W,H); x.fillStyle="rgba(255,255,255,.85)"; x.beginPath();
+    for(const f of F){ if(!RM){ f.y+=f.s*dt*.09*(1+f.r*.3); f.w+=dt*.8; f.x+=Math.sin(f.w)*dt*.006; if(f.y>1.02){ f.y=-.02; f.x=Math.random(); } } const px=f.x*W, py=f.y*H; x.moveTo(px+f.r,py); x.arc(px,py,f.r,0,6.283); }
+    x.fill(); };
+  snowRaf=requestAnimationFrame(draw); }
+function avOf(pid){ if(pid===me.pid) return pubAv(); const p=players().find(x=>x.pid===pid); if(p && p.av) return p.av; if(S && S.avs && validAv(S.avs[pid])) return S.avs[pid]; let h=0; for(const c of String(pid)) h=(h*33+c.charCodeAt(0))>>>0; return AVATARS[h%AVATARS.length]; }
 function avatar(pid, size="", title){ return `<span class="av ${size}" style="--c:${pcol(pid)}"${title?` title="${esc(title)}"`:""} aria-hidden="true">${avSVG(avOf(pid),undefined,pid)}</span>`; }
 /* ---------------- avatar maker: Bitmoji-style editor in a full-screen sheet ---------------- */
 function validAv(v){ return AVATARS.includes(v) || isCustomAv(v) || isToonAv(v); }
@@ -7418,7 +7464,7 @@ function avPush(){ const id=LS.get("sq-av-sync"); if(!id || !app.acct || !window
   window.SQ_AUTH.saveProfile({av:id}).then(p=>{ if(p && p.av===id && LS.get("sq-av-sync")===id){ LS.set("sq-av-sync",null); app.acct.av=id; } }).catch(()=>{}); }
 function avEverywhere(){
   if(app.view==="home") try{ renderHomeStage(); }catch(e){}
-  if(app.party){ setMyPresence({av:me.av}); try{ sharePhoto(); }catch(e){} renderBoard(); try{ renderLobbyStage(); }catch(e){} if(S && ["intro","roundEnd","final"].includes(S.phase)){ stageKey=""; renderStage(); } }
+  if(app.party){ setMyPresence({av:pubAv()}); try{ sharePhoto(); }catch(e){} renderBoard(); try{ renderLobbyStage(); }catch(e){} if(S && ["intro","roundEnd","final"].includes(S.phase)){ stageKey=""; renderStage(); } }
   document.querySelectorAll(".avcur").forEach(el=>{ el.innerHTML=avSVG(me.av||AVATARS[0]); });
   document.querySelectorAll("#avpick").forEach(pk=>{ const tmp=document.createElement("div"); tmp.innerHTML=avPickerHTML(); pk.replaceWith(...tmp.childNodes); });
   try{ AVR.png.clear(); }catch(e){}
@@ -8597,7 +8643,7 @@ async function openParty(code, host, solo){
   pr.onPeers(onPartyPeers, ()=>{ toast("Lost connection to the party"); });
   app.phRoom=null; if(app.room && !pr.local){ app.room.join("sq-"+code.toLowerCase()+"-ph").then(r=>{ if(app.party!==pr){ try{ r.leave(); }catch(e){} return; } app.phRoom=r; r.onPeers(c=>{ let ch=false; for(const p of c.peers||[]){ const q=p.presence||{}; if(!q.pid || p.isMe) continue; const ph=photoFromPres(q); if((PHOTOS[q.pid]||null)!==ph){ PHOTOS[q.pid]=ph; ch=true; } } if(ch){ renderBoard(); if(S && ["lobby","intro","roundEnd","final"].includes(S.phase)){ stageKey=""; renderStage(); } } }); sharePhoto(); }).catch(()=>{}); }
   try{ document.body.classList.toggle("tvmode", !!app.tvMode); fitTV(); }catch(e){}
-  setMyPresence({role: app.tvMode?"tv":(host?"host":"player"), pid:me.pid, uid:(app.acct&&app.acct.id)||null, nick:app.tvMode?"TV":me.nick, av:me.av, topic:null, wc:null, ans:null, emo:null, sd:dayList().slice(-220).join(".")||null});
+  setMyPresence({role: app.tvMode?"tv":(host?"host":"player"), pid:me.pid, uid:(app.acct&&app.acct.id)||null, nick:app.tvMode?"TV":me.nick, av:pubAv(), topic:null, wc:null, ans:null, emo:null, sd:dayList().slice(-220).join(".")||null});
   if(host){
     let saved = SS.get("sq-host-"+code);
     if(!saved){ const bk=LS.get("sq-hostbak"); if(bk && bk.code===code && Date.now()-(bk.t||0)<PARTY_RESUME_MS) saved=bk; }
@@ -8645,6 +8691,7 @@ function leaveParty(){
   if(app.phRoom){ try{ app.phRoom.leave(); }catch(e){} app.phRoom=null; }
   if(app.isHost && app.code) SS.del("sq-host-"+app.code);
   SS.del("sq-cur"); LS.del("sq-last"); if(app.isHost) LS.del("sq-hostbak");
+  try{ document.documentElement.classList.remove("xsmode"); snowOn(false); xsLast=null; }catch(e){}
   if(app.room) app.room.presence({hosting:null}).catch(()=>{});
   app.party=null; app.code=null; app.isHost=false; G=null; S=null; plan=null; myPres={};
   app.view="home"; render();
@@ -8712,8 +8759,8 @@ function players(){
   const out=[]; const seen=new Set();
   for(const p of partyPeers()){ const pr=p.presence||{}; if(!pr.pid || (pr.role!=="host" && pr.role!=="player")) continue; if(seen.has(pr.pid)) continue; seen.add(pr.pid);
     out.push({pid:String(pr.pid).slice(0,64), nick:String(pr.nick||"Player").slice(0,18), topicReq:(pr.topic && typeof pr.topic==="object")?pr.topic:null, wc:pr.wc, av:validAv(pr.av)?pr.av:null, emo:(pr.emo && typeof pr.emo==="object" && EMO_IDS.includes(pr.emo.e))?pr.emo:null, host:pr.role==="host", ans:pr.ans, rdy:typeof pr.rdy==="string"?pr.rdy.slice(0,40):null, sd:typeof pr.sd==="string"?pr.sd.slice(0,2400):null, uid:typeof pr.uid==="string"&&/^[\w-]{3,80}$/.test(pr.uid)?pr.uid:null, isMe:pr.pid===me.pid}); }
-  if(!seen.has(me.pid) && app.party && !app.tvMode) out.push({pid:me.pid, nick:me.nick, topicReq:myPres.topic||null, wc:myPres.wc, av:me.av, host:app.isHost, ans:myPres.ans, rdy:myPres.rdy||null, isMe:true});
-  if(app.party) for(const b of botList()){ if(!b || seen.has(b.pid)) continue; seen.add(b.pid); out.push({pid:b.pid, nick:String(b.nick).slice(0,18), av:validAv(b.av)?b.av:null, bot:true, lv:b.lv}); }
+  if(!seen.has(me.pid) && app.party && !app.tvMode) out.push({pid:me.pid, nick:me.nick, topicReq:myPres.topic||null, wc:myPres.wc, av:pubAv(), host:app.isHost, ans:myPres.ans, rdy:myPres.rdy||null, isMe:true});
+  if(app.party) for(const b of botList()){ if(!b || seen.has(b.pid)) continue; seen.add(b.pid); out.push({pid:b.pid, nick:String(b.nick).slice(0,18), av:validAv(b.av)?(xsOn()?festAv(b.av, XH_BOT[hashStr(b.pid)%XH_BOT.length]):b.av):null, bot:true, lv:b.lv}); } /* bots dress up for the Christmas Special too */
   const K=((app.isHost?G:S)||{}).kicked; if(FEAT.kick && Array.isArray(K) && K.length) return out.filter(p=>p.isMe||!K.includes(p.pid));
   return out;
 }
@@ -8734,7 +8781,7 @@ function subjFromReveal(g){ if(!g || g.phase!=="reveal" || !g.rev || !g.q || !g.
   const right = typeof r.ok==="boolean" ? r.ok : (r.pts||0)>=50; subjNote(subject, right); }
 function onState(g){
   if(FEAT.kick && !app.isHost && Array.isArray(g.kicked) && g.kicked.includes(me.pid)){ toast("The host removed you from this party"); setTimeout(()=>{ try{ leaveParty(); }catch(e){} },50); return; }
-  const prev=S; S=g; try{ subjFromReveal(g); }catch(e){}
+  const prev=S; S=g; try{ subjFromReveal(g); }catch(e){} try{ xsSync(); }catch(e){}
   if(g.q && (!prev || !prev.q || prev.q.k!==g.q.k)){ try{ noteDay(qDayKeys(g.q)); }catch(e){}
     myAns=null; app.hsSteal=false; draft=null; gridWords=[]; gridPath=[]; qLocalEnd=Date.now()+g.q.dur*1000-300; qShownAt=Date.now(); if(myPres.ans) setMyPresence({ans:null}); }
   if(!prev || prev.phase!==g.phase || prev.seq!==g.seq) advLocalEnd = g.adv ? Date.now()+g.adv*1000 : 0;
@@ -9721,12 +9768,13 @@ function lobbyHTML(){
     <div class="lb-beams" aria-hidden="true"><i></i><i></i></div>
     <div class="lb-mq-in">
       <div class="lb-onair"><i></i><span>${status}</span></div>
-      <div class="eyebrow lb-pre">${S.xmas?"🎄 Christmas on Dougle":S.ftv?"🍿 Film & TV night on Dougle":"Tonight on Dougle"}</div>
+      <div class="eyebrow lb-pre">${S.xs?"🎄 The Christmas Special":S.xmas?"🎄 Christmas on Dougle":S.ftv?"🍿 Film & TV night on Dougle":"Tonight on Dougle"}</div>
       <h2 class="lb-title" data-t="${esc(title)}">${esc(title)}</h2>
       <div class="lb-coderow"><div class="lb-code"><span class="eyebrow">Party code</span><b class="code">${esc(S.code)}</b></div>
         <div class="lb-codeact">${!local?`<button class="btn small" data-act="copycode">Copy code</button>`:""}<span class="lb-chip">${local?"Solo vs bots":S.pub?"Public party":"Private party"}</span></div></div>
     </div></section>
   <div class="lb-stats" id="lbstats">${lbStatsHTML()}</div>${!local?inviteHTML(S.code, host||app.tvMode):""}`;
+  h+=xsDressHTML();
   h+=`<div class="lb-stage">${stageHTML(host ? (local?((G.bots||[]).length?"Solo game against bots. Add or remove bots below, then start.":"Solo game. Add some bots below to play against."):"Friends join from the home screen with this code.") : `You're in. Waiting for ${esc(hp?hp.nick:"the host")} to start the game.`)}</div>`;
   h+=`<div class="lb-grid"><section class="lb-sec"><div class="lb-sh"><span class="eyebrow">The cast</span><details class="lb-look"${app.lookOpen?" open":""}><summary>Change your look</summary><div class="lb-lookin">${avPickerHTML()}</div></details></div><div class="lb-cast" id="lbcast">${lbCastHTML()}</div></section>
     <section class="lb-sec"><div class="lb-sh"><span class="eyebrow">Running order</span><span class="muted lb-diff">${DIFF_LAB[diffOf(S)]} mode</span></div><div id="lbprog">${lbProgHTML()}</div></section></div>`;
@@ -11928,6 +11976,7 @@ document.addEventListener("click", async e=>{
   if(a==="repname"){ if(b.dataset.done) return; b.dataset.done="1"; b.textContent="✓"; reportName(b.dataset.uid, b.dataset.n); return; }
   if(a==="home"){ if(app.party){ leaveParty(); return; } stopLBs(); if(DG.timer){ clearInterval(DG.timer); DG.timer=0; } if(app.view==="dgrid" && DG.phase==="play"){ dgFinish(); } app.view="home"; render(); return; }
   if(a==="rejoin"){ rejoinParty(lastParty()); return; }
+  if(a==="xh"){ const v=b.dataset.v; if(!XH_OPTS.some(o=>o[0]===v)) return; me.xh=v; LS.set("sq-xh",v); if(app.party) setMyPresence({av:pubAv()}); renderBoard(); try{ renderLobbyStage(); }catch(e){} return; }
   if(a==="solo"){ if(!readNick()) return; const code=Array.from(crypto.getRandomValues(new Uint8Array(4)), x=>"ABCDEFGHJKMNPQRSTUVWXYZ"[x%23]).join(""); openParty(code, true, true).then(()=>{ if(G && !(G.bots||[]).length){ addBot("easy"); addBot("medium"); addBot("hard"); } }); return; }
   if(a==="addbot"){ addBot(b.dataset.lv); return; }
   if(a==="rmbot"){ removeBot(b.dataset.pid); return; }
