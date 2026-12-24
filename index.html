@@ -9096,9 +9096,11 @@ function spFromBank(topic, n){
 }
 async function buildSpeed(NT=4){
   let sets=[];
-  if(G && G.xs){ /* Christmas Special finale: seven topics, with twice as many Christmas questions */
+  if(G && G.xs){ /* Christmas Special finale: Christmas plus three random topics, 12 questions */
     const mv=()=>[spFrom(XS_SP.movies_a,1,"a"), spFrom(SP_FTV.Pixar||[],1,"p"), spFrom(SP_FTV.DreamWorks||[],1,"d")].flat();
-    const T=[["🎄 Christmas",()=>bankPick("gk_xmas",6),6],["🎬 Movies",mv,3],["📺 TV Quiz Shows",()=>spFrom(XS_SP.quiz,3,"q"),3],["🍿 Netflix & Streaming",()=>spFrom(XS_SP.stream,3,"n"),3],["🎭 The Masked Singer UK",()=>spFrom((SP_FTV["The Masked Singer UK"]||[]).concat(XS_SP.ms||[]),3,"m"),3],["🧠 General Knowledge",()=>bankPick("gk",3),3],["🦔 Mr. Pricklepants",()=>spFrom(XS_SP.prickle,3,"k"),3]], out=[];
+    const T0=[["🎄 Christmas",()=>bankPick("gk_xmas",3),3],["🎬 Movies",mv,3],["📺 TV Quiz Shows",()=>spFrom(XS_SP.quiz,3,"q"),3],["🍿 Netflix & Streaming",()=>spFrom(XS_SP.stream,3,"n"),3],["🎭 The Masked Singer UK",()=>spFrom((SP_FTV["The Masked Singer UK"]||[]).concat(XS_SP.ms||[]),3,"m"),3],["🧠 General Knowledge",()=>bankPick("gk",3),3],["🦔 Mr. Pricklepants",()=>spFrom(XS_SP.prickle,3,"k"),3]], out=[];
+    /* 12 questions like a normal speed round: Christmas every time, plus three of the other six topics at random */
+    const T=[T0[0], ...shuffle(T0.slice(1)).slice(0,3)];
     for(let ti=0;ti<T.length;ti++){ const qs=(await T[ti][1]()).slice(0,T[ti][2]); qs.forEach((q,qi)=>out.push(Object.assign({}, q, {topic:T[ti][0], tn:ti+1, tq:qi+1, tqof:qs.length, tof:T.length}))); }
     return out; }
   if(G && G.ftv){ const out=[]; Object.keys(SP_FTV).slice(0,NT).forEach((t,ti)=>{ const key=q=>"sp:"+(hashStr(norm(q))%1e9).toString(36); const pick=SP_FTV[t].map(x=>({x,s:seenAt[key(x[0])]||0})).sort((a,b)=>a.s-b.s||Math.random()-.5).slice(0,3).map(o=>o.x);
@@ -9947,7 +9949,7 @@ function revealHTML(q, rev){
     h += `<div class="opts sp">${rev.opts.map((o,i)=>`<div class="opt ${i===rev.ans?"right":""} ${mine&&mine.a===i&&i!==rev.ans?"wrong mine":""}"><span class="k">${"ABCD"[i]}</span><span class="grow">${esc(o)}</span></div>`).join("")}</div>`;
     h += `<div class="sp-res ${mine&&mine.ok?"ok":"no"}">${mine&&mine.ok?`<b>Right!</b> <span class="num">+${mine.pts}</span> <span class="muted">in ${mine.s}s</span>`:mine&&mine.a!=null&&!isNaN(mine.a)?`<b>Wrong!</b> <span class="num neg">−50</span>`:`<b>Too slow!</b> <span class="muted">No points</span>`}<span class="muted sp-n">${n} of ${rev.rows.length} got it. Scores stay hidden until the end.</span></div>`;
     h += `<p class="muted" style="font-size:13px;margin:0" data-adv></p>`;
-    if(app.isHost) h += `<div class="hostbar"><button class="btn primary" data-act="next">${S.qi+1>=12?"Reveal the results":"Next question"}</button></div>`;
+    if(app.isHost) h += `<div class="hostbar"><button class="btn primary" data-act="next">${(S.q&&S.q.of?S.q.n>=S.q.of:S.qi+1>=12)?"Reveal the results":"Next question"}</button></div>`;
     return h;
   }
   if(rev.t==="rank"){
