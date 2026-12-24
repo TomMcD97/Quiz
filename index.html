@@ -1106,6 +1106,11 @@ button.opt:hover:not(:disabled),.opts button.opt:hover:not(:disabled){background
 .lg-r{padding:5px 0;border-top:1px solid var(--line)}.lg-r.me{color:var(--acc)}.lg-r .rk{display:inline-block;width:20px;color:var(--muted)}
 .lg-form{display:grid;gap:8px}.lg-f{display:flex;gap:8px}.lg-f .input{flex:1;min-width:0}.lg-more>summary{cursor:pointer;color:var(--muted);font-size:13px;padding:6px 0}
 .lb-x.sure{width:auto!important;padding:0 8px!important;font-size:12px!important;background:var(--bad)!important;color:#fff!important}
+/* light graphics for smart TVs: no full-screen sweeps, moving spotlights, blurs or always-on bobbing, which make TV browsers stutter */
+html.lite body::after,html.lite .beam,html.lite .lb-beams{display:none!important}
+html.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.lite .crowd .p,html.lite .show.cheer .crowd .p,html.lite .chair .av,html.lite .lb-title,html.lite .lb-marquee::before,html.lite .lb-marquee::after,html.lite .lb-onair i,html.lite .lb-dot,html.lite .fig-body,html.lite .ab-segs i.now{animation:none!important}
+html.lite .pod:nth-child(2) .av{animation:pop .5s 1s both!important}
 /* TV mode: a big-screen spectator view of a party (no answering) */
 body.tvmode{zoom:var(--tvz,1.2)} body.tvmode .show{min-height:calc((100vh - 150px) / var(--tvz,1.2));padding-bottom:210px} body.tvmode [data-act=lockpin],body.tvmode [data-act=lockest]{display:none!important} body.tvmode .contestants{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;justify-content:center;padding-bottom:18px}
 body.tvmode .emotes,body.tvmode .bigrow,body.tvmode .lb-go,body.tvmode .hostcfg,body.tvmode .pset,body.tvmode .lb-look,body.tvmode .rep-row,body.tvmode .answer-row,body.tvmode .hostbar,body.tvmode .lb-x{display:none!important}
@@ -3853,6 +3858,11 @@ const AVR={png:new Map(), lite:new Map(), q:[], busy:0, bad:0, good:0, why:[]};
 function avNote(w){ AVR.why.push(w); if(AVR.why.length>6) AVR.why.shift(); const el=document.getElementById("avdiag"); if(el) el.textContent=avDiagText(); }
 function avDiagText(){ return `Avatar check: ${AVR.good} detailed, ${AVR.bad} failed${AVR.why.length?" ("+AVR.why.slice(-3).join("; ")+")":""}${AV_MOBILE?" · phone mode":""}`; }
 /* phones and tablets: smaller drawings, more time, and a pause between each so memory can recover */
+/* smart TVs (Samsung Tizen, LG webOS, Fire TV, Android TV...) have weak graphics chips: they get the light 2D stage.
+   ?gfx=3d forces the 3D stage on (remembered), ?gfx=lite forces the light stage on any device */
+const IS_TV=(()=>{ try{ const q=new URLSearchParams(location.search).get("gfx"); if(q==="3d"||q==="lite") localStorage.setItem("sq-gfx",q); const g=localStorage.getItem("sq-gfx"); if(g==="3d") return false; if(g==="lite") return true; }catch(e){}
+  return /SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[A-Z]|CrKey|GoogleTV|Android TV|AndroidTV|Opera TV|VIDAA|Roku|PlayStation|Xbox/i.test(navigator.userAgent); })();
+try{ if(IS_TV) document.documentElement.classList.add("lite"); }catch(e){}
 const AV_MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 function avKey(t,o,px){ return encodeToon(t)+"|"+((o&&o.vb)||"")+"|"+((o&&o.headOnly)?1:0)+"|"+px; }
 function avHashK(k){ let h=2166136261>>>0; for(let i=0;i<k.length;i++){ h^=k.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h.toString(36)+k.length.toString(36); }
@@ -5254,6 +5264,7 @@ const Room={
   ok:null, gx:null, cv:null, wrap:null, tags:null, chars:{}, order:[], items:[], raf:0, last:0, board:{code:null,cap:"",title:""}, want:{}, flash:0,
   init(){
     if(this.ok!==null) return this.ok;
+    if(IS_TV){ this.ok=false; return false; }
     try{ const cv=document.createElement("canvas"); cv.className="room-cv"; this.gx=new GLX(cv,{shadows:true,shadowSize:2048}); this.cv=cv; this.build(); this.ok=true; try{ document.fonts && document.fonts.ready.then(()=>this.drawBoard()); }catch(e){} }
     catch(e){ console.warn("3D off:",e); this.ok=false; }
     return this.ok;
@@ -7656,13 +7667,13 @@ function avPickerHTML(){ const t=avToon(me.av), ph=!!(t && t.eyes==="photohead" 
 (function accentTick(){ let last=0; const root=document.documentElement; const t0=performance.now();
   const step=()=>{ const t=(performance.now()-t0)/1000; const h=(30+t*1.5)%360; if(Math.abs(h-last)>.6){ last=h; root.style.setProperty("--hue",h.toFixed(1)); if(typeof ACC!=="undefined") ACC.set(h); } };
   step(); setInterval(()=>{ if(!document.hidden) step(); },120); })();
-function strobe(){ if(RM) return; const d=document.createElement("div"); d.className="strobe-fx"; document.body.appendChild(d); setTimeout(()=>d.remove(),700); }
-function confetti(n=140, palette){
+function strobe(){ if(RM || IS_TV) return; const d=document.createElement("div"); d.className="strobe-fx"; document.body.appendChild(d); setTimeout(()=>d.remove(),700); }
+function confetti(n=140, palette){ if(IS_TV) n=Math.min(n,50);
   if(RM) return;
   const c=document.createElement("canvas"); c.className="confetti"; document.body.appendChild(c);
-  const w=c.width=innerWidth*devicePixelRatio, h=c.height=innerHeight*devicePixelRatio, x=c.getContext("2d");
+  const DPR=IS_TV?1:devicePixelRatio, w=c.width=innerWidth*DPR, h=c.height=innerHeight*DPR, x=c.getContext("2d");
   const cols=palette||["#FFFFFF","#FFFFFF","#9A9AA0", (typeof ACC!=="undefined"?ACC.css:"#fff")];
-  const P=Array.from({length:n},()=>({x:w*(0.2+Math.random()*0.6), y:h*0.35, vx:(Math.random()-.5)*w*0.022, vy:-(Math.random()*h*0.022+h*0.006), r:Math.random()*6.3, vr:(Math.random()-.5)*0.3, s:(6+Math.random()*7)*devicePixelRatio, c:cols[Math.floor(Math.random()*cols.length)]}));
+  const P=Array.from({length:n},()=>({x:w*(0.2+Math.random()*0.6), y:h*0.35, vx:(Math.random()-.5)*w*0.022, vy:-(Math.random()*h*0.022+h*0.006), r:Math.random()*6.3, vr:(Math.random()-.5)*0.3, s:(6+Math.random()*7)*DPR, c:cols[Math.floor(Math.random()*cols.length)]}));
   const t0=performance.now();
   const f=t=>{ const el=t-t0; x.clearRect(0,0,w,h); for(const p of P){ p.vy+=h*0.0007; p.vx*=0.99; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.globalAlpha=Math.max(0,1-el/2600); x.fillStyle=p.c; x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); x.restore(); } if(el<2600) requestAnimationFrame(f); else c.remove(); };
   requestAnimationFrame(f);
@@ -8235,7 +8246,7 @@ function maybeDailyPop(){ try{ if(!DAILY_POP || app.view!=="home" || $("#howto")
     const key=todayKey(); if(LS.get("sq-dpop-"+key)) return;
     const q=LS.get(DQ_LS+key), g=LS.get(DG_LS+key); if(q && g) return;
     LS.set("sq-dpop-"+key,1); const d=document.createElement("div"); d.innerHTML=dailyPopHTML(q,g); const el=d.firstChild; el.addEventListener("click",ev=>{ if(ev.target===el) el.remove(); }); document.body.appendChild(el); }catch(e){} }
-function lowEnd(){ if(!FEAT.lowend) return false; try{ const m=navigator.deviceMemory, c=navigator.hardwareConcurrency; return (m && m<=2) || (c && c<=2) || LS.get("sq-lowend")===1; }catch(e){ return false; } }
+function lowEnd(){ if(IS_TV) return true; if(!FEAT.lowend) return false; try{ const m=navigator.deviceMemory, c=navigator.hardwareConcurrency; return (m && m<=2) || (c && c<=2) || LS.get("sq-lowend")===1; }catch(e){ return false; } }
 /* a picture of your result to share: draws a card on a canvas, so it looks good in any chat */
 async function shareCard(kind, r){ try{ await Promise.all([document.fonts.load('800 80px "Dougle Display"'), document.fonts.load('600 30px "Inter"')]); }catch(e){}
   /* the result as a lit ticket on the warm dark table: masthead, big score, the day's squares, tear line with notches */
@@ -8598,6 +8609,24 @@ function setMyPresence(patch){ Object.assign(myPres, patch); for(const k in patc
 /* TV mode: scale the page to the screen (1.2x on a 1080p TV, smaller on laptops and 720p) so the question and the players both fit */
 function fitTV(){ try{ const b=document.body; if(!b.classList.contains("tvmode")){ b.style.removeProperty("--tvz"); return; } const z=Math.max(.72, Math.min(1.2, innerHeight/880, innerWidth/1380)); b.style.setProperty("--tvz", z.toFixed(3)); }catch(e){} }
 addEventListener("resize", ()=>fitTV());
+/* the TV can't scroll, so each screen is shrunk until it fits above the players' bar; a screen that would only fit
+   at an unreadable size (the final results) rolls slowly down like credits, pauses, then starts again from the top */
+let tvFitK=null, tvRoll=0, tvRolling=false;
+function tvBase(){ return Math.max(.72, Math.min(1.2, innerHeight/880, innerWidth/1380)); }
+function tvLimit(){ const bd=$("#board"), br=bd&&bd.getBoundingClientRect(); return (br&&br.height>20&&br.top>innerHeight*.4?br.top:innerHeight)-10; }
+setInterval(()=>{ try{
+  if(!app.tvMode || app.view!=="party") return; const b=document.body, pan=$("#stage"); if(!pan) return;
+  if(tvFitK!==stageKey){ tvFitK=stageKey; tvRolling=false; b.style.setProperty("--tvz",tvBase().toFixed(3)); scrollTo(0,0); tvRoll=Date.now()+(S&&S.phase==="final"?12000:5000); return; } /* let the winner reveal play before rolling */
+  if(scrollY>2) return;
+  const z=parseFloat(b.style.getPropertyValue("--tvz"))||tvBase(), lim=tvLimit(), bot=pan.getBoundingClientRect().bottom;
+  if(bot>lim+4 && !tvRolling){ const nz=z*lim/bot; if(nz>=.75) b.style.setProperty("--tvz",nz.toFixed(3)); else tvRolling=true; } /* far too tall to shrink and stay readable: keep the size and roll it */
+}catch(e){} }, 700);
+setInterval(()=>{ try{
+  if(!app.tvMode || app.view!=="party") return; const pan=$("#stage"); if(!pan || Date.now()<tvRoll) return;
+  if(!tvRolling) return;
+  const over=pan.getBoundingClientRect().bottom-tvLimit();
+  if(over>2) scrollBy(0,2); else if(scrollY>2){ tvRoll=Date.now()+4000; setTimeout(()=>{ if(app.tvMode) scrollTo(0,0); },3900); tvRoll=Date.now()+8000; }
+}catch(e){} }, 40);
 function leaveParty(){
   if(app.tvMode){ app.tvMode=false; try{ document.body.classList.remove("tvmode"); }catch(e){} }
   if(app.party){ try{ app.party.leave(); }catch(e){} }
