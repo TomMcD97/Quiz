@@ -1111,7 +1111,7 @@ html.lite body::after,html.lite .beam,html.lite .lb-beams{display:none!important
 html.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.lite .crowd .p,html.lite .show.cheer .crowd .p,html.lite .chair .av,html.lite .lb-title,html.lite .lb-marquee::before,html.lite .lb-marquee::after,html.lite .lb-onair i,html.lite .lb-dot,html.lite .fig-body,html.lite .ab-segs i.now{animation:none!important}
 html.lite .pod:nth-child(2) .av{animation:pop .5s 1s both!important}
-section.panel.xs-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1.5px solid #C0392B!important;background:linear-gradient(135deg,rgba(192,57,43,.28),rgba(46,139,87,.22))!important;padding:18px 18px 16px;border-radius:22px;margin-bottom:14px}
+section.panel.xs-banner{display:flex;align-items:center;justify-content:center;text-align:center;gap:14px;flex-wrap:wrap;border:1.5px solid #C0392B!important;background:linear-gradient(135deg,rgba(192,57,43,.28),rgba(46,139,87,.22))!important;padding:18px 18px 16px;border-radius:22px;margin-bottom:14px}
 .xs-banner-t{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 240px}.xs-banner-t b{font-size:18px}.xs-banner-t .muted{font-size:14px}
 .rejoin-card{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1px solid var(--accent,#FF9A62)}
 .rejoin-card>div{display:flex;flex-direction:column;gap:2px;min-width:0}.rejoin-card .muted{font-size:14px}
@@ -7503,7 +7503,7 @@ function festDay(){ const k=String(todayKey()).slice(5); return k>="12-24" && k<
 /* snow and fairy lights during the Christmas Special, and all over the home screen from Christmas Eve to Boxing Day */
 function festiveTick(){ const on=xsOn() || (festDay() && app.view!=="party" && !app.tvMode); try{ document.documentElement.classList.toggle("xsmode", on); }catch(e){} snowOn(on); }
 setInterval(()=>{ try{ festiveTick(); }catch(e){} }, 1500);
-function xsBannerHTML(){ if(!festDay()) return ""; return `<section class="panel xs-banner"><div class="xs-banner-t"><b>🎄 Merry Christmas from Dougle!</b><span class="muted">Playing with the family today? Host a party and pick the Christmas Special: emoji films, Who's Behind the Mask, Christmas Minefield and Santa outfits for everyone.</span></div><button class="btn primary" data-act="htab" data-v="party">Play the Christmas Special</button></section>`; }
+function xsBannerHTML(){ if(!festDay()) return ""; return `<section class="panel xs-banner"><div class="xs-banner-t"><b>🎄 Merry Christmas from Dougle!</b></div></section>`; }
 function xsSync(){ const on=xsOn(); try{ festiveTick(); }catch(e){} if(on!==xsLast){ xsLast=on; if(app.party) setMyPresence({av:pubAv()}); } }
 let snowCv=null, snowRaf=0;
 function snowOn(on){
