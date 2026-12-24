@@ -1694,6 +1694,21 @@ ol.lb>li .lb-nm>.lb-you{vertical-align:2px}
 
 </style>
 <style id="sq-fixes">
+/* Christmas Special party theme (24 Dec 2026) */
+.lenpick[aria-label="Theme"] .seg button{white-space:nowrap}
+@media (max-width:560px){.lenpick[aria-label="Theme"] .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:18px;gap:4px}.lenpick[aria-label="Theme"] .seg button{border-radius:14px;white-space:normal;padding:8px 8px;font-size:13.5px;line-height:1.2}}
+.ic-emo{display:grid;place-items:center;width:100%;height:100%;font-size:20px;line-height:1}
+.xs-emo{font-size:clamp(46px,11vw,92px);line-height:1.15;text-align:center;letter-spacing:.06em;margin:4px 0 12px;word-break:break-word}
+.xs-colw{position:relative;display:grid;place-items:center;margin:2px 0 14px}
+.xs-col{display:flex;flex-direction:column;width:clamp(92px,18vw,130px);height:clamp(190px,34vw,270px);border-radius:16px;overflow:hidden;box-shadow:0 0 0 2px rgba(127,127,127,.35),0 14px 34px rgba(0,0,0,.3)}
+.xs-col i{display:block;min-height:3px}
+.xs-col-l{position:absolute;left:calc(50% + clamp(54px,10vw,76px));top:6px;font-size:12px;color:var(--muted)}.xs-col-l.b{top:auto;bottom:6px}
+.xs-flagw{display:grid;place-items:center;margin:2px 0 14px}
+.xs-flag{display:block;max-width:min(100%,360px);max-height:clamp(140px,28vw,210px);width:auto;height:auto;border-radius:6px;box-shadow:0 0 0 1px rgba(127,127,127,.35),0 10px 30px rgba(0,0,0,.25)}
+.xs-clues{list-style:none;margin:2px 0 10px;padding:0;display:grid;gap:8px}
+.xs-clues li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:baseline;padding:12px 14px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);font-size:clamp(16px,2.2vw,20px);animation:fqpop .35s ease-out}
+.xs-clues li b{font-size:12px;color:var(--accent);white-space:nowrap}
+.xs-worth{font-size:13px;color:var(--muted);margin:-2px 0 10px}.xs-worth b{color:var(--ink)}
 /* the Flag Quiz (22 Dec 2026) */
 .dc-tile.dc-fq{grid-column:1/-1}.dc-tile.dc-fq .row{flex-direction:row;align-items:center;flex-wrap:wrap}.dc-tile.dc-fq .row .btn{flex:0 0 auto}
 .dc-new{display:inline-block;vertical-align:2px;margin-left:6px;padding:2px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:800;letter-spacing:.02em}
@@ -5560,6 +5575,7 @@ function parseNum(s){ s=String(s||"").trim().toLowerCase().replace(/,/g,"").repl
 
 /* ---------------- rounds ---------------- */
 const ICON = {
+  emo:'<span class="ic-emo">🎬</span>', col:'<span class="ic-emo">🎨</span>', xq:'<span class="ic-emo">🎄</span>', emt:'<span class="ic-emo">🎵</span>', flg:'<span class="ic-emo">🚩</span>', msk:'<span class="ic-emo">🎭</span>',
   hl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14V4M3.5 7.5 7 4l3.5 3.5"/><path d="M17 10v10M13.5 16.5 17 20l3.5-3.5"/></svg>',
   mm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21v-4m10 4v-4M5 17h14M7 17V9a5 5 0 0 1 10 0v8"/><path d="M12 2v2"/></svg>',
   gk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>',
@@ -5586,6 +5602,19 @@ const RT = {
 RT.sp={name:"Speed Round", desc:"The grand finale. Four topics, three quick-fire questions each. Scores are hidden until the end. A right answer is worth 150 points the moment the question appears, and the points count down as the clock runs. A wrong answer loses 50, so don't guess wildly.", def:12, min:12, max:12, dur:10, last:true};
 RT.lead={name:"Beat the Leader", desc:"Heist. Whoever's top is the leader. Before each question, everyone else chooses: play safe for 100 if right, or steal. Steal and you take 150 from the leader if you're right and they're wrong; if they're right too you get 75; a wrong steal costs you 50. The leader gets 100 for a right answer, plus 25 for every player who tries to steal and gets it wrong, and can lose at most 300 in one question. Needs 2+ players.", def:8, min:6, max:12, dur:15, minPlayers:2};
 RT.hl={name:"Higher or Lower", desc:"One thing is shown with its number. Is the next one higher or lower? Each answer becomes the next thing to beat. 100 points if right. No rush: speed doesn't matter.", def:8, min:3, max:15, dur:15};
+/* ---------------- Christmas Special party theme (24 Dec 2026) ----------------
+   Picture and clue rounds that play like the Quiz round (four options, 100 points, 20 more for the fastest right answer),
+   except the question is emojis for a film, song or TV show, a character's colours from head to toe, a flag, or clues that appear one at a time. */
+const XS_BANK={"emo":[["🧝‍♂️🎄🍝🗽","Elf","The Santa Clause","Jingle All the Way","Arthur Christmas"],["🏠👦🎄🪤","Home Alone","Jingle All the Way","The Grinch","Christmas with the Kranks"],["💚😠🎄🎁🏔️","The Grinch","Elf","Krampus","The Polar Express"],["🚂❄️🎅🎟️","The Polar Express","Snowpiercer","Arthur Christmas","Klaus"],["🐸👻👻👻🎄","The Muppet Christmas Carol","Scrooged","Ghosts of Girlfriends Past","The Nightmare Before Christmas"],["🎃💀🎄🎅","The Nightmare Before Christmas","Corpse Bride","Coraline","Hocus Pocus"],["❤️✈️🇬🇧🎄","Love Actually","The Holiday","Last Christmas","Notting Hill"],["🏠🔁🇬🇧🇺🇸🎄💔","The Holiday","Love Actually","Last Christmas","Holiday Inn"],["🦸‍♂️🧸🛍️🏃‍♂️🎄","Jingle All the Way","Elf","The Santa Clause","Home Alone 2: Lost in New York"],["⛄❄️👸👸","Frozen","Tangled","Brave","Moana"],["🏢🔫🎄👮‍♂️","Die Hard","Lethal Weapon","Speed","Home Alone"],["👦🎄✈️🗽🏨","Home Alone 2: Lost in New York","Home Alone","Elf","Miracle on 34th Street"],["⛄👦🌙🎶","The Snowman","Frosty the Snowman","Frozen","Arthur Christmas"],["🎅👮‍♂️⚖️🏬","Miracle on 34th Street","The Santa Clause","Elf","Jingle All the Way"],["🎅🏠🪜😵👨","The Santa Clause","Elf","Fred Claus","Miracle on 34th Street"],["🐻🧥🍊🥪","Paddington","Winnie the Pooh","Ted","The Jungle Book"],["🦁👑","The Lion King","The Jungle Book","Madagascar","Tarzan"],["🧙‍♂️💍🌋","The Lord of the Rings","The Chronicles of Narnia","Harry Potter","Willow"],["⚡👓🧙‍♂️","Harry Potter","Doctor Strange","Percy Jackson","The Sorcerer's Apprentice"],["🚢🧊💔","Titanic","Pearl Harbor","The Poseidon Adventure","Jaws"],["🦈🏖️🚤","Jaws","The Meg","Finding Nemo","Deep Blue Sea"],["🦖🏝️🚙","Jurassic Park","King Kong","Godzilla","Land of the Lost"],["👻🚫📞","Ghostbusters","Beetlejuice","Casper","Gremlins"],["🐠🔍🐟","Finding Nemo","Shark Tale","The Little Mermaid","Luca"],["🤠🚀🧸","Toy Story","Space Jam","Cars","Small Soldiers"],["🕷️🧑","Spider-Man","Ant-Man","Batman","Venom"],["🦇🧑","Batman","Spider-Man","Daredevil","Dracula"],["🍫🏭🎫","Charlie and the Chocolate Factory","Matilda","The BFG","James and the Giant Peach"],["🧜‍♀️🦀🔱","The Little Mermaid","Moana","Finding Nemo","Aquaman"],["👸🍎🪞","Snow White","Cinderella","Sleeping Beauty","Tangled"],["👠🎃🕛","Cinderella","Snow White","Tangled","Enchanted"],["🐀👨‍🍳🇫🇷","Ratatouille","Chef","Stuart Little","Paddington"],["🎈🏠👴","Up","The Wizard of Oz","Monster House","Coco"],["👽📞🏠","E.T.","Men in Black","Close Encounters of the Third Kind","Paul"],["🌪️🏠👠🦁","The Wizard of Oz","Up","Twister","Alice in Wonderland"],["🦍🏙️🏢✈️","King Kong","Planet of the Apes","Godzilla","Tarzan"],["⏰🚗⚡","Back to the Future","Cars","Timecop","Bill & Ted's Excellent Adventure"],["🤖🔫🕶️","The Terminator","RoboCop","The Matrix","I, Robot"],["💊🕶️🐇","The Matrix","The Terminator","Inception","Alice in Wonderland"],["🏹👧🔥","The Hunger Games","Brave","Robin Hood","Divergent"],["🧠😃😢😡","Inside Out","Soul","Coco","Turning Red"],["🦹‍♂️🌙💛👓","Despicable Me","Megamind","Monsters vs Aliens","The Incredibles"],["🐼🥋","Kung Fu Panda","The Karate Kid","Big Hero 6","Mulan"],["🧞‍♂️🪔🐒","Aladdin","The Jungle Book","The Lion King","Sinbad"],["🐉🏮👧⚔️","Mulan","Kung Fu Panda","How to Train Your Dragon","Pete's Dragon"],["🍝🐕🐕","Lady and the Tramp","101 Dalmatians","Bolt","Oliver & Company"],["🐶⚫⚪💯🧥","101 Dalmatians","Lady and the Tramp","Beethoven","Bolt"],["🏴‍☠️🦜💀⚓","Pirates of the Caribbean","Peter Pan","Hook","Treasure Island"],["⭐⚔️🌌","Star Wars","Star Trek","Guardians of the Galaxy","Dune"],["🐻🍯🎈","Winnie the Pooh","Paddington","Ted","The Jungle Book"],["🏃‍♂️🍫📦","Forrest Gump","Rain Man","Big","Cast Away"],["🏐🏝️📦","Cast Away","Forrest Gump","The Beach","Life of Pi"],["🐯🚣‍♂️🌊","Life of Pi","Cast Away","The Jungle Book","Moana"],["👗👠😈📰","The Devil Wears Prada","Mean Girls","Legally Blonde","Clueless"],["💗👱‍♀️🐶⚖️","Legally Blonde","Clueless","Mean Girls","Barbie"],["💗👱‍♀️👱‍♂️🏖️","Barbie","Legally Blonde","Mean Girls","Clueless"],["🎤🐨🎹","Sing","Zootropolis","Trolls","Madagascar"],["🦊🐰👮‍♀️","Zootropolis","Robin Hood","Fantastic Mr Fox","Sing"],["🌊🛶🌺🐓","Moana","Lilo & Stitch","The Little Mermaid","Luca"],["👽🌺🐶🏄","Lilo & Stitch","Moana","E.T.","Bolt"],["🎸💀🌼","Coco","Soul","Encanto","Corpse Bride"],["🦋🏠🕯️🇨🇴","Encanto","Coco","Moana","Tangled"]],"emt":[["🎄❤️🎁💔","Last Christmas","All I Want for Christmas Is You","Merry Christmas Everyone","Driving Home for Christmas","song"],["🎅🔜🏙️","Santa Claus Is Comin' to Town","Jingle Bell Rock","Rockin' Around the Christmas Tree","Sleigh Ride","song"],["🚗🏠🎄","Driving Home for Christmas","Last Christmas","Fairytale of New York","Step into Christmas","song"],["🔔🪨","Jingle Bell Rock","Rockin' Around the Christmas Tree","Jingle Bells","Run Rudolph Run","song"],["🚶‍♂️🌬️⛄","Walking in the Air","Let It Snow!","Frosty the Snowman","Winter Wonderland","song"],["❄️❄️❄️","Let It Snow!","White Christmas","Winter Wonderland","Frosty the Snowman","song"],["⚪🎄","White Christmas","Blue Christmas","Last Christmas","Let It Snow!","song"],["🗽🧚","Fairytale of New York","Empire State of Mind","New York, New York","Last Christmas","song"],["🙏🎅🎁👩","All I Want for Christmas Is You","Santa Baby","Last Christmas","Underneath the Tree","song"],["👀👩💋🎅","I Saw Mommy Kissing Santa Claus","Santa Baby","Last Christmas","Santa Tell Me","song"],["🦌🔴👃","Rudolph the Red-Nosed Reindeer","Frosty the Snowman","Run Rudolph Run","Jingle Bells","song"],["🔔🔔🔔🛷","Jingle Bells","Sleigh Ride","Jingle Bell Rock","Silver Bells","song"],["🌍❓🎄","Do They Know It's Christmas?","Merry Xmas Everybody","Last Christmas","Stop the Cavalry","song"],["🎄🕺💃🔄","Rockin' Around the Christmas Tree","Jingle Bell Rock","Let It Snow!","Sleigh Ride","song"],["🤫🌙⭐","Silent Night","O Holy Night","Away in a Manger","Silver Bells","song"],["☔👩","Umbrella","Purple Rain","Singin' in the Rain","Raindrops Keep Fallin' on My Head","song"],["🟣🌧️","Purple Rain","Umbrella","November Rain","Blue (Da Ba Dee)","song"],["🧊🧊👶","Ice Ice Baby","...Baby One More Time","Cold as Ice","Baby","song"],["👶1️⃣🕐","...Baby One More Time","Ice Ice Baby","Baby","Oops!... I Did It Again","song"],["🍉🍬","Watermelon Sugar","Sugar","Peaches","Cherry Bomb","song"],["🐅👁️","Eye of the Tiger","Roar","Tiger Feet","Hungry Like the Wolf","song"],["🦁🗣️","Roar","Eye of the Tiger","Firework","The Lion Sleeps Tonight","song"],["🎆","Firework","Roar","Fireflies","Dynamite","song"],["✈️🌙","Fly Me to the Moon","Walking on the Moon","Man on the Moon","Bad Moon Rising","song"],["🍑🍑","Peaches","Watermelon Sugar","Cherry Bomb","Strawberry Fields Forever","song"],["🍓🌾♾️","Strawberry Fields Forever","Peaches","Penny Lane","Blackberry Way","song"],["🟡🚢🌊","Yellow Submarine","Octopus's Garden","Penny Lane","Here Comes the Sun","song"],["☀️🔜","Here Comes the Sun","Walking on Sunshine","Yellow Submarine","Sunshine on Leith","song"],["🚶‍♀️☀️","Walking on Sunshine","Here Comes the Sun","Good Day Sunshine","Island in the Sun","song"],["🐶🐶❓","Who Let the Dogs Out","Hound Dog","Atomic Dog","Black Dog","song"],["💃👑","Dancing Queen","Super Trouper","Mamma Mia","Waterloo","song"],["🧱🧱🧱","Another Brick in the Wall","Wonderwall","Brick House","Paint It Black","song"],["🚀👨","Rocket Man","Space Oddity","Starman","Supersonic","song"],["⭐👨","Starman","Rocket Man","Space Oddity","Shooting Star","song"],["🍰🏕️🇬🇧","The Great British Bake Off","MasterChef","Ready Steady Cook","Come Dine with Me","TV show"],["💃🕺🪩⭐","Strictly Come Dancing","Dancing on Ice","The Masked Dancer","Britain's Got Talent","TV show"],["⛸️🧊💃","Dancing on Ice","Strictly Come Dancing","The Masked Dancer","Gladiators","TV show"],["🏝️❤️🍹","Love Island","Married at First Sight","Ex on the Beach","The Bachelor","TV show"],["🐛🌳👑🏕️","I'm a Celebrity... Get Me Out of Here!","Survivor","The Island","Celebrity SAS","TV show"],["🎤🎭❓","The Masked Singer","The Voice","The X Factor","Britain's Got Talent","TV show"],["☕🛋️👫👫👫","Friends","How I Met Your Mother","Seinfeld","The Big Bang Theory","TV show"],["🟡🍩🛋️","The Simpsons","Family Guy","Futurama","Bob's Burgers","TV show"],["🧽🍍🌊","SpongeBob SquarePants","Finding Nemo","Peppa Pig","The Little Mermaid","TV show"],["🐷🟤💦","Peppa Pig","Bluey","Ben and Holly's Little Kingdom","SpongeBob SquarePants","TV show"],["🐶🔵🇦🇺","Bluey","Peppa Pig","PAW Patrol","Hey Duggee","TV show"],["🐉👑🗡️❄️","Game of Thrones","The Witcher","Merlin","Vikings","TV show"],["🧪👨‍🏫💰🏜️","Breaking Bad","Better Call Saul","Ozark","Narcos","TV show"],["🔦🚲👧🧇🙃","Stranger Things","Wednesday","Dark","Goosebumps","TV show"],["🖤🖐️💃🎻","Wednesday","Stranger Things","Riverdale","Chilling Adventures of Sabrina","TV show"],["👨‍👩‍👧‍👦🛋️📺👀","Gogglebox","Big Brother","Married at First Sight","The Royle Family","TV show"],["🟦📞⏳👽","Doctor Who","Star Trek","Red Dwarf","Quantum Leap","TV show"],["🦑🟢🔺⚪💸","Squid Game","Alice in Borderland","Money Heist","The Traitors","TV show"],["🗡️🏰🤫🎭","The Traitors","Squid Game","Big Brother","The Mole","TV show"],["👑👸🇬🇧","The Crown","Bridgerton","Downton Abbey","Victoria","TV show"]],"col":[[[["#D7263D",1],["#F6F4EF",1.4],["#D7263D",2],["#161616",0.4],["#D7263D",0.8],["#161616",0.6]],"Santa Claus","Mrs Claus","Buddy the Elf","Ronald McDonald"],[[["#2E8B57",1],["#F1C79B",0.6],["#2E8B57",2],["#F2D200",1.6],["#161616",0.4]],"Buddy the Elf","Peter Pan","Robin Hood","The Grinch"],[[["#D7263D",0.8],["#F6F4EF",0.3],["#6BA539",1.2],["#D7263D",1.6],["#F6F4EF",0.3],["#6BA539",0.8]],"The Grinch","Shrek","Kermit the Frog","The Hulk"],[[["#8B5A2B",1.6],["#D7263D",0.45],["#8B5A2B",2.2]],"Rudolph","Bambi","Dasher","Donkey"],[[["#161616",0.8],["#F6F4EF",1],["#FF8C00",0.2],["#F6F4EF",0.6],["#D7263D",0.35],["#F6F4EF",2]],"Frosty the Snowman","Olaf","The Snowman","Mr Snow"],[[["#D7263D",0.8],["#F1C79B",0.7],["#3B2314",0.2],["#D7263D",0.8],["#0047BB",1.6],["#6B3E26",0.5]],"Mario","Luigi","Wario","Toad"],[[["#1E9E3A",0.8],["#F1C79B",0.7],["#3B2314",0.2],["#1E9E3A",0.8],["#1F3FA6",1.6],["#6B3E26",0.5]],"Luigi","Mario","Waluigi","Yoshi"],[[["#F2D21B",0.8],["#F1C79B",0.7],["#F2D21B",0.8],["#6A2C91",1.6],["#3A7D2C",0.5]],"Wario","Waluigi","Mario","Bowser"],[[["#FFF35C",2],["#F6F4EF",0.4],["#D7263D",0.25],["#8B5A2B",0.8],["#F6F4EF",0.4],["#161616",0.3]],"SpongeBob SquarePants","Patrick Star","Pikachu","Homer Simpson"],[[["#F59BB0",3],["#7BC043",1]],"Patrick Star","SpongeBob SquarePants","Peppa Pig","Kirby"],[[["#FFD90F",1],["#C9B79C",0.4],["#F6F4EF",1.4],["#2C6FBF",1.4],["#6E6E6E",0.3]],"Homer Simpson","Bart Simpson","Peter Griffin","Marge Simpson"],[[["#FFD90F",1],["#E8501E",1.2],["#1F75FE",0.9],["#FFD90F",0.5],["#1F75FE",0.3]],"Bart Simpson","Homer Simpson","Lisa Simpson","Stewie Griffin"],[[["#2E5BBA",2.2],["#FFD90F",0.8],["#79C04A",2],["#D7263D",0.3]],"Marge Simpson","Lisa Simpson","Smurfette","Princess Fiona"],[[["#F8D030",1.5],["#D7263D",0.2],["#F8D030",1.5],["#8B5A2B",0.3]],"Pikachu","Jigglypuff","SpongeBob SquarePants","Raichu"],[[["#86A83A",1],["#E8DCC0",0.8],["#6B4226",1],["#7A5A3A",1.2],["#3B2A1A",0.4]],"Shrek","The Grinch","The Hulk","Princess Fiona"],[[["#5B8C2A",2],["#6A2C91",1],["#5B8C2A",0.8]],"The Hulk","Shrek","The Grinch","Kermit the Frog"],[[["#D32F2F",1.2],["#1F4FBF",0.6],["#D32F2F",0.8],["#1F4FBF",1.4],["#D32F2F",0.5]],"Spider-Man","Superman","Captain America","Iron Man"],[[["#161616",0.3],["#F1C79B",0.5],["#1F4FBF",1.4],["#D7263D",0.5],["#F5C400",0.15],["#1F4FBF",1.2],["#D7263D",0.5]],"Superman","Spider-Man","Captain America","The Flash"],[[["#B11226",1],["#E8B923",0.5],["#B11226",1.2],["#E8B923",0.4],["#B11226",1.2]],"Iron Man","The Flash","Spider-Man","Deadpool"],[[["#1F3A93",0.8],["#F1C79B",0.4],["#1F3A93",0.8],["#F6F4EF",0.2],["#C1272D",0.4],["#F6F4EF",0.2],["#C1272D",0.4],["#1F3A93",1.2],["#C1272D",0.4]],"Captain America","Superman","Spider-Man","Iron Man"],[[["#2B2B2B",1],["#7D7D7D",1.4],["#F5C400",0.2],["#7D7D7D",1.2],["#161616",0.5]],"Batman","Robin","Catwoman","Darth Vader"],[[["#161616",1.4],["#8A8A8A",0.3],["#161616",2]],"Darth Vader","Batman","Kylo Ren","Stormtrooper"],[[["#F6F4EF",1],["#161616",0.2],["#F6F4EF",2],["#161616",0.15],["#F6F4EF",1]],"Stormtrooper","Darth Vader","Buzz Lightyear","Baymax"],[[["#6B3FA0",0.6],["#F1C79B",0.4],["#F6F4EF",0.8],["#7BC043",0.5],["#F6F4EF",1],["#6B3FA0",0.3],["#F6F4EF",0.8],["#7BC043",0.3]],"Buzz Lightyear","Woody","Stormtrooper","Zurg"],[[["#7B4A2D",0.6],["#F1C79B",0.4],["#F2C14E",1],["#F6F4EF",0.2],["#161616",0.2],["#2C5AA0",1.6],["#7B4A2D",0.4]],"Woody","Buzz Lightyear","Jessie","Sheriff Callie"],[[["#161616",0.6],["#F1C79B",0.5],["#1F4FBF",1],["#F5D33B",2.2]],"Snow White","Cinderella","Belle","Aurora"],[[["#6B3E26",0.6],["#F1C79B",0.5],["#F5C518",3]],"Belle","Cinderella","Snow White","Aurora"],[[["#D7263D",1.2],["#F1C79B",0.5],["#7B3FA0",0.3],["#F1C79B",0.4],["#2EAD6B",2]],"Ariel","Moana","Elsa","Merida"],[[["#F2E8C9",1],["#F1C79B",0.4],["#9FD3F0",2.6]],"Elsa","Anna","Cinderella","Rapunzel"],[[["#F8D02A",1.6],["#888888",0.25],["#F8D02A",0.6],["#1F5FAA",1.4],["#161616",0.2]],"A Minion","Pikachu","SpongeBob SquarePants","Bart Simpson"],[[["#F7A1B5",1.6],["#E2231A",2],["#161616",0.25]],"Peppa Pig","Patrick Star","Miss Piggy","George Pig"],[[["#5BB646",1.4],["#3C8C2E",0.3],["#5BB646",1.6]],"Kermit the Frog","Shrek","Yoda","The Grinch"],[[["#D7263D",0.6],["#F6F4EF",0.5],["#FFC72C",2],["#D7263D",0.2],["#F6F4EF",0.2],["#D7263D",0.2],["#D7263D",0.4]],"Ronald McDonald","Santa Claus","Krusty the Clown","Pennywise"],[[["#1E5BD8",2],["#F2C38B",0.6],["#1E5BD8",0.5],["#D7263D",0.4]],"Sonic the Hedgehog","Tails","Knuckles","Shadow"],[[["#161616",0.4],["#E8B923",0.1],["#F1C79B",0.4],["#C8102E",0.8],["#E8B923",0.15],["#1F3A93",0.6],["#F1C79B",1],["#C8102E",0.6]],"Wonder Woman","Supergirl","Captain Marvel","Batgirl"],[[["#2E8B57",0.6],["#F6F4EF",0.5],["#6A2C91",1],["#F28C28",0.4],["#6A2C91",1.6]],"The Joker","The Riddler","The Penguin","Two-Face"],[[["#D7263D",0.6],["#8B5A2B",0.5],["#1F5FAA",2],["#8B5A2B",0.6]],"Paddington","Winnie the Pooh","Rupert Bear","Fozzie Bear"],[[["#F2B33D",1],["#D7263D",1],["#F2B33D",1.6]],"Winnie the Pooh","Paddington","Tigger","Rupert Bear"],[[["#F6F4EF",0.6],["#D7263D",1.2],["#F2C14E",1.2],["#161616",0.3]],"Rupert Bear","Paddington","Winnie the Pooh","Sooty"],[[["#161616",0.6],["#F1C79B",0.4],["#D7263D",0.3],["#161616",0.3],["#D7263D",0.3],["#161616",0.3],["#D7263D",0.3],["#161616",0.6]],"Dennis the Menace","Wally","Minnie the Minx","Bart Simpson"],[[["#D7263D",0.3],["#F6F4EF",0.2],["#D7263D",0.3],["#F1C79B",0.4],["#D7263D",0.25],["#F6F4EF",0.25],["#D7263D",0.25],["#F6F4EF",0.25],["#D7263D",0.25],["#3B5BA5",1.4],["#6B3E26",0.3]],"Wally","Dennis the Menace","Ronald McDonald","Charlie Brown"],[[["#161616",1.2],["#F1C79B",0.4],["#161616",0.6],["#D7263D",0.8],["#161616",0.4],["#F5C400",0.5]],"Mickey Mouse","Minnie Mouse","Donald Duck","Goofy"],[[["#1F4FBF",0.4],["#F6F4EF",0.8],["#FF9F1C",0.2],["#1F4FBF",1.4],["#F6F4EF",0.8],["#FF9F1C",0.4]],"Donald Duck","Daisy Duck","Mickey Mouse","Woody Woodpecker"]],"msk":[[["I once had a cameo in 'Game of Thrones'.","I grew up in Suffolk and love ketchup.","My albums are named after maths symbols."],"Ed Sheeran","Lewis Capaldi","Harry Styles","Sam Smith"],[["I grew up in Tottenham.","My albums are named after my age.","I sang the theme for the Bond film 'Skyfall'."],"Adele","Amy Winehouse","Florence Welch","Paloma Faith"],[["I come from Holmes Chapel in Cheshire.","I acted in the film 'Dunkirk'.","I was in One Direction."],"Harry Styles","Zayn Malik","Niall Horan","Louis Tomlinson"],[["I was born in Leytonstone.","I played for Real Madrid, LA Galaxy and PSG.","I'm married to a Spice Girl."],"David Beckham","Wayne Rooney","Gary Neville","Michael Owen"],[["I nearly became a footballer at Rangers.","My restaurants have won many Michelin stars.","I'm famous for shouting in 'Hell's Kitchen'."],"Gordon Ramsay","Jamie Oliver","Marco Pierre White","Heston Blumenthal"],[["I grew up in my parents' pub in Essex.","I campaigned to improve school dinners.","I was 'The Naked Chef'."],"Jamie Oliver","Gordon Ramsay","Nigella Lawson","Rick Stein"],[["I was born in Pennsylvania.","I re-recorded my old albums.","My Eras Tour broke box office records."],"Taylor Swift","Katy Perry","Ariana Grande","Selena Gomez"],[["I was one of 12 children in Tennessee.","I wrote 'I Will Always Love You'.","I sang '9 to 5' and have my own theme park."],"Dolly Parton","Shania Twain","Reba McEntire","Cher"],[["I acted with Hugh Laurie at Cambridge.","I played Jeeves on TV.","I hosted 'QI' for 13 years."],"Stephen Fry","David Mitchell","Sandi Toksvig","Alan Davies"],[["I'm from Holyhead in Wales.","I played the vicar in 'The Vicar of Dibley'.","My comedy partner is Jennifer Saunders."],"Dawn French","Jennifer Saunders","Miranda Hart","Victoria Wood"],[["I was top scorer at the 1986 World Cup.","I'm from Leicester and I advertise crisps.","I presented 'Match of the Day' for years."],"Gary Lineker","Alan Shearer","Ian Wright","Gary Neville"],[["I was born in Somalia.","I won the 5,000m and 10,000m at London 2012.","My celebration is the 'Mobot'."],"Mo Farah","Usain Bolt","Kelly Holmes","Jessica Ennis-Hill"],[["I'm from Trelawny in Jamaica.","I won eight Olympic gold medals.","I'm the fastest man ever over 100 metres."],"Usain Bolt","Mo Farah","Yohan Blake","Asafa Powell"],[["I played Charlene in 'Neighbours'.","I wore famous gold hot pants.","I sang 'Can't Get You Out of My Head'."],"Kylie Minogue","Dannii Minogue","Natalie Imbruglia","Delta Goodrem"],[["I grew up in Liverpool.","I co-wrote 'Mull of Kintyre'.","I was a Beatle with John, George and Ringo."],"Paul McCartney","Ringo Starr","Elton John","Mick Jagger"],[["I was born Reginald Dwight.","I was chairman of Watford FC.","I sang 'Rocket Man' and 'Your Song'."],"Elton John","Rod Stewart","Freddie Mercury","George Michael"],[["I'm from Bath.","I've written more than 70 cookbooks.","I was a judge on 'The Great British Bake Off'."],"Mary Berry","Prue Leith","Delia Smith","Nigella Lawson"],[["I grew up in Stevenage.","I joined Ferrari in 2025.","I've won seven F1 world titles."],"Lewis Hamilton","Jenson Button","Lando Norris","Max Verstappen"],[["I grew up in Wythenshawe.","I campaigned for free school meals.","I came through Manchester United's academy."],"Marcus Rashford","Jadon Sancho","Raheem Sterling","Bukayo Saka"],[["I'm a UN Women goodwill ambassador.","I played Belle in the live-action 'Beauty and the Beast'.","I played Hermione Granger."],"Emma Watson","Emma Stone","Keira Knightley","Daisy Ridley"],[["I starred in the play 'Equus'.","I played a corpse in 'Swiss Army Man'.","I played Harry Potter."],"Daniel Radcliffe","Rupert Grint","Tom Felton","Eddie Redmayne"],[["I starred in the film 'Big'.","I won Best Actor Oscars two years running.","I voice Woody in 'Toy Story'."],"Tom Hanks","Tim Allen","Tom Cruise","Robin Williams"],[["I studied electrical engineering.","I played Blackadder.","I'm Mr Bean."],"Rowan Atkinson","Hugh Laurie","Stephen Fry","John Cleese"],[["I grew up in Surrey.","I was 'the nation's PE teacher' in lockdown.","I'm 'The Body Coach'."],"Joe Wicks","Davina McCall","Mr Motivator","Joe Swash"],[["I'm from British Columbia in Canada.","I'm married to Argentine actress Luisana Lopilato.","My 'Christmas' album comes back every December."],"Michael Bublé","Michael Ball","Harry Connick Jr.","Robbie Williams"],[["I was born on Long Island, New York.","I can sing in the whistle register.","Every November people say I'm 'defrosting'."],"Mariah Carey","Whitney Houston","Celine Dion","Christina Aguilera"],[["I'm from Walsall.","I wore a mirrored top hat.","I shout 'It's Christmas!' on Slade's big hit."],"Noddy Holder","Roy Wood","Shakin' Stevens","Ozzy Osbourne"],[["I'm from Cardiff.","I had number ones with 'This Ole House' and 'Green Door'.","I sang 'Merry Christmas Everyone'."],"Shakin' Stevens","Noddy Holder","Cliff Richard","Chris Rea"],[["I was born in India.","My backing band was The Shadows.","I had a Christmas number one with 'Mistletoe and Wine'."],"Cliff Richard","Shakin' Stevens","Tom Jones","Engelbert Humperdinck"],[["I'm famous for skipping across the stage.","My TV show had 'Send to All'.","I host 'The Wheel' on BBC One."],"Michael McIntyre","Peter Kay","Lee Mack","Jimmy Carr"],[["I'm from Bolton.","I made 'Phoenix Nights'.","I walked to 'Amarillo' for Comic Relief."],"Peter Kay","Michael McIntyre","Johnny Vegas","Lee Mack"],[["I presented the first eleven series of 'Big Brother'.","I've made lots of fitness videos.","I was a panellist on The Masked Singer UK."],"Davina McCall","Holly Willoughby","Fearne Cotton","Tess Daly"]]};
+RT.emo={name:"Emoji Movies", desc:"Work out the film from its emojis. 100 points if right, plus 20 for the fastest correct answer.", def:5, min:3, max:10, dur:20, mc:true, xs:true, short:"Name the film from its emojis."};
+RT.col={name:"Colour Characters", desc:"You see a character's colours from head to toe. Who is it? 100 points if right, plus 20 for the fastest correct answer.", def:5, min:3, max:10, dur:20, mc:true, xs:true, short:"Whose colours are these, head to toe?"};
+RT.xq={name:"Christmas Quiz", desc:"Festive multiple choice: Christmas films, songs, food and traditions. 100 points if right, plus 20 for the fastest correct answer.", def:5, min:3, max:10, dur:20, mc:true, xs:true, short:"Festive multiple choice."};
+RT.emt={name:"Emoji Songs & TV", desc:"Work out the song or TV show from its emojis. 100 points if right, plus 20 for the fastest correct answer.", def:5, min:3, max:10, dur:20, mc:true, xs:true, short:"Name the song or TV show from its emojis."};
+RT.flg={name:"Flags", desc:"Whose flag is it? 100 points if right, plus 20 for the fastest correct answer.", def:5, min:3, max:10, dur:15, mc:true, xs:true, short:"Whose flag is it?"};
+RT.msk={name:"Who's Behind the Mask?", desc:"Three clues about a famous face appear one at a time. Lock in early for more: 100 points on the first clue, 70 on the second, 40 on the third.", def:5, min:3, max:10, dur:30, mc:true, xs:true, short:"Guess the star from three clues. Early answers score more."};
+const isMC=t=>t==="gk"||!!(RT[t]&&RT[t].mc);
+const XS_ORDER=["emo","col","xq","emt","flg","msk"], MSK_GAP=10000;
+function xsRounds(){ return XS_ORDER.concat(["est"]).map(t=>({t, n:LEN.medium[t]||RT[t].def, on:true})); }
 RT.mf={name:"Minefield", desc:"Take turns picking from a grid of 12 answers. Most fit the category but some are traps. Right picks score 100, traps lose 50.", def:3, min:1, max:5, dur:15};
 
 /* one-line summaries for the game setup list (the full rules show at the start of each round) */
@@ -7658,7 +7687,7 @@ function boot(){
   acctInit();
 }
 /* answer time: never more than 15 seconds a question (10 on Hard); Word Grid keeps its own clock */
-function durFor(t){ /* same timers on easy and hard: hard only changes the questions */ if(t==="lead") return 15; if(t==="grid") return RT.grid.dur; if(t==="sp") return 12; if(t==="rank") return 40; if(t==="uniq") return 20; if(t==="pin"||t==="ctry") return 30; if(t==="est") return 20; return 15; }
+function durFor(t){ /* same timers on easy and hard: hard only changes the questions */ if(RT[t] && RT[t].xs) return RT[t].dur; if(t==="lead") return 15; if(t==="grid") return RT.grid.dur; if(t==="sp") return 12; if(t==="rank") return 40; if(t==="uniq") return 20; if(t==="pin"||t==="ctry") return 30; if(t==="est") return 20; return 15; }
 function aiOn(){ return !!app.sample && !app.sampleDenied; }
 async function ask(prompt, tier="default", ms=90000, extra){
   if(!aiOn()) throw new Error("no-ai");
@@ -7978,7 +8007,7 @@ function handleJoinLink(){ if(!FEAT.joinlink) return; let code=null, tv=null; tr
   if(me.nick){ openParty(code,false); return; }
   app.homeTab="party"; if(app.view==="home") render(); setTimeout(()=>{ const j=$("#joincode"); if(j) j.value=code; const n=$("#nick"); if(n) n.focus(); toast("Add your name, then tap Join"); },60); }
 /* report a question: players flag a wrong or unclear question; reports are kept for the owner (see /admin on the site) */
-function qAnswerText(q){ try{ if(!q) return ""; if(q.t==="gk"||q.t==="lead"||q.t==="sp") return q.opts?q.opts[q.ans]:String(q.ans); if(q.t==="est") return String(q.ans)+(q.unit?" "+q.unit:""); if(q.t==="pin"||q.t==="ctry") return q.place||""; if(q.t==="hl") return (q.a&&q.b)?`${q.a.l}: ${q.a.f} / ${q.b.l}: ${q.b.f}`:""; if(q.t==="rank") return (q.correct||[]).map(i=>q.items[i]).join(" > "); return ""; }catch(e){ return ""; } }
+function qAnswerText(q){ try{ if(!q) return ""; if(isMC(q.t)||q.t==="lead"||q.t==="sp") return q.opts?q.opts[q.ans]:String(q.ans); if(q.t==="est") return String(q.ans)+(q.unit?" "+q.unit:""); if(q.t==="pin"||q.t==="ctry") return q.place||""; if(q.t==="hl") return (q.a&&q.b)?`${q.a.l}: ${q.a.f} / ${q.b.l}: ${q.b.f}`:""; if(q.t==="rank") return (q.correct||[]).map(i=>q.items[i]).join(" > "); return ""; }catch(e){ return ""; } }
 function reportBtnHTML(src){ return FEAT.report?`<div class="rep-row"><button type="button" class="rep-btn" data-act="reportq" data-src="${src}">⚑ Report this question</button></div>`:""; }
 let repQ=null;
 function openReport(q, src){ repQ={q,src}; let el=$("#repsheet"); if(el) el.remove(); el=document.createElement("div"); el.id="repsheet"; el.className="rep-sheet"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","Report this question");
@@ -8553,7 +8582,7 @@ const DIFF_LAB={easy:"Easy",medium:"Medium",hard:"Hard"};
 const diffOf=x=>(x&&DIFF_LAB[x.diff])?x.diff:"medium";
 function newGame(code){
   return { v:1, gid:rid(5), code, phase:"lobby", ri:-1, qi:-1, seq:0, q:null, rev:null, scores:{}, rs:{}, names:{}, avs:{}, msg:"", adv:0,
-    diff:"medium", xmas: false, ftv: false, rounds: ROUND_ORDER.map(t=>({t, n:Math.max(RT[t].min,Math.min(RT[t].max,(LEN.medium[t]||RT[t].def))), on: t!=="uniq"})), active:[], sp:{} };
+    diff:"medium", xmas: false, ftv: false, xs: false, rounds: ROUND_ORDER.map(t=>({t, n:Math.max(RT[t].min,Math.min(RT[t].max,(LEN.medium[t]||RT[t].def))), on: t!=="uniq"})), active:[], sp:{} };
 }
 let myPres = {};
 function setMyPresence(patch){ Object.assign(myPres, patch); for(const k in patch) if(patch[k]===null) delete myPres[k]; if(app.party) app.party.presence(patch).catch(e=>console.warn("presence", e)); }
@@ -8603,7 +8632,7 @@ function botGridWords(grid){ if(!DSORT) return []; const L=grid.map(c=>c.toLower
 function botAnswer(t, Q, q, L){
   const r=Math.random;
   if(t==="hl") return r()<Math.min(.95,L.acc+.1) ? Q.ans : 1-Q.ans;
-  if(t==="gk"||t==="sp"||t==="lead"){ if(r()<L.acc) return Q.ans; const w=[0,1,2,3].filter(i=>i!==Q.ans); return w[Math.floor(r()*w.length)]; }
+  if(isMC(t)||t==="sp"||t==="lead"){ if(r()<L.acc) return Q.ans; const w=[0,1,2,3].filter(i=>i!==Q.ans); return w[Math.floor(r()*w.length)]; }
   if(t==="est"){ const g=(r()+r()+r()-1.5)*1.6; let v=Q.ans*(1+g*L.err*2); v=Math.max(q.min, Math.min(q.max, v)); return q.int?Math.round(v):+v.toPrecision(3); }
   if(t==="rank"){ const a=[...Q.correct], sw=r()<L.acc?0:1+Math.floor(r()*3); for(let k=0;k<sw;k++){ const i=Math.floor(r()*(a.length-1)); [a[i],a[i+1]]=[a[i+1],a[i]]; } return a.join(","); }
   if(t==="pin"||t==="ctry"){ const km=(t==="ctry"&&r()<L.acc)?r()*60:(50+r()*(1-L.acc)*4000), b=r()*Math.PI*2, la=Math.max(-85,Math.min(85,Q.lat+km/111*Math.cos(b))); return {lat:la, lng:((Q.lng+km/(111*Math.max(.2,Math.cos(Q.lat*Math.PI/180)))*Math.sin(b)+540)%360)-180}; }
@@ -8716,6 +8745,8 @@ async function buildRound(r, ps){
   if(r.t==="ctry"){ GeoData.load(); return {t:"ctry", qs:ctryPick(r.n)}; }
   if(r.t==="pin") return {t:"pin", qs:pinRound(r.n)};
   if(r.t==="hl") return {t:"hl", qs:hlBuild(r.n)};
+  if(RT[r.t] && RT[r.t].xs) return {t:r.t, qs:await xsBuild(r.t, r.n)};
+  if(G && G.xs && r.t==="est" && BANK.est_xmas){ const q=bankPick("est_xmas", Math.min(r.n, BANK.est_xmas.length)); if(q.length>=r.n) return {t:"est", qs:q}; }
   let qs=[];
   /* Film & TV theme: every question round comes from its own bank (Great Minds only lists long enough for the party size) */
   if(G && G.ftv && BANK[r.t+"_ftv"]){ const uM=Math.max(6, (ps&&ps.length||players().length)*2); const dvf=diffOf(G), nh=BANK[r.t+"_ftv_hard"] ? Math.min(BANK[r.t+"_ftv_hard"].length, dvf==="hard"?r.n:dvf==="medium"?Math.round(r.n/3):0) : 0;
@@ -9055,6 +9086,9 @@ function spFromBank(topic, n){
 }
 async function buildSpeed(NT=4){
   let sets=[];
+  if(G && G.xs){ const out=[], T=[["🎄 Christmas",()=>bankPick("gk_xmas",3)],["🎬 Emoji Movies",()=>xsPick("emo",3)],["🚩 Flags",()=>xsFlags(3)],["🎨 Colour Characters",()=>xsPick("col",3)]];
+    for(let ti=0;ti<T.length;ti++){ const qs=await T[ti][1](); qs.slice(0,3).forEach((q,qi)=>out.push(Object.assign({}, q, {topic:T[ti][0], tn:ti+1, tq:qi+1, tof:T.length}))); }
+    return out; }
   if(G && G.ftv){ const out=[]; Object.keys(SP_FTV).slice(0,NT).forEach((t,ti)=>{ const key=q=>"sp:"+(hashStr(norm(q))%1e9).toString(36); const pick=SP_FTV[t].map(x=>({x,s:seenAt[key(x[0])]||0})).sort((a,b)=>a.s-b.s||Math.random()-.5).slice(0,3).map(o=>o.x);
     pick.forEach(([q,r,...w],qi)=>{ seenAt[key(q)]=Date.now(); const opts=shuffle([r,...w]); out.push({text:q, opts, ans:opts.indexOf(r), topic:t, tn:ti+1, tq:qi+1, tof:NT}); }); }); saveSeen(); return out; }
   if(aiOn()){ try{
@@ -9112,7 +9146,8 @@ function nextQuestion(){
   if(R.t==="mf"){ mfPick(R); return; }
   if((R.t==="sp"||R.t==="lead") && Q.tq===1 && G.tcard!==G.ri+"-"+G.qi){ G.tcard=G.ri+"-"+G.qi; if(R.t==="lead"){ if(Q.tn>1) G.lead=pickLeader(); G.lt={p:G.lead.p, held:0, of:0}; } G.qi--; G.phase="tcard"; G.q=null; G.rev=null; G.tc={t:R.t, topic:Q.topic, tn:Q.tn, tof:Q.tof||4, lead:R.t==="lead"?G.lead:null}; G.adv=3; hostAdvAt=Date.now()+3200; pushState(); return; }
   const pq={k:G.gid+"-"+G.ri+"-"+G.qi, t:R.t, text:Q.text, dur:durFor(R.t), n:G.qi+1, of:R.qs.length};
-  if(R.t==="gk") pq.opts=Q.opts;
+  if(isMC(R.t)) pq.opts=Q.opts;
+  if(Q.vis) pq.vis=Q.vis;
   if(R.t==="hl"){ pq.opts=Q.opts; pq.fam=Q.fam; pq.famName=Q.famName; pq.a=Q.a; pq.b={l:Q.b.l}; }
   if(R.t==="sp"||R.t==="lead"){ pq.opts=Q.opts; pq.topic=Q.topic; pq.tn=Q.tn; pq.tq=Q.tq; pq.tof=Q.tof||4; }
   if(R.t==="lead"){ pq.mode=G.lmode||"heist";
@@ -9140,7 +9175,7 @@ function gsRoundEnd(t, pts){ const g=gsOf(), st=G.st||{}; const m=g.pts[t]||(g.p
   if(st.pin && (!g.pin || st.pin.km<g.pin.km)) g.pin=st.pin; if(st.est && (!g.est || st.est.rel<g.est.rel)) g.est=st.est; if(st.word && (!g.word || st.word.w.length>g.word.w.length)) g.word=st.word;
   if(st.pinW && (!g.pinW || st.pinW.km>g.pinW.km)) g.pinW=st.pinW; if(st.estW && (!g.estW || st.estW.rel>g.estW.rel)) g.estW=st.estW; }
 function updStats(t, Q, A, rev){
-  if(["gk","hl","sp","ctry","uniq","lead"].includes(t)){ for(const p of Object.keys(G.scores||{})){ const r=rev.rows.find(x=>x.p===p), a=A[p], ms=a && typeof a.t==="number" ? Math.max(0,a.t) : null; gsAns(p, !!(r && r.pts>0), ms, t); } }
+  if(isMC(t)||["hl","sp","ctry","uniq","lead"].includes(t)){ for(const p of Object.keys(G.scores||{})){ const r=rev.rows.find(x=>x.p===p), a=A[p], ms=a && typeof a.t==="number" ? Math.max(0,a.t) : null; gsAns(p, !!(r && r.pts>0), ms, t); } }
   const st=G.st||(G.st={c:{}, n:0, at:{}}); st.n++;
   for(const r of rev.rows){
     const a=A[r.p], ms=a && typeof a.t==="number" ? Math.max(0, a.t) : null;
@@ -9179,12 +9214,13 @@ async function scoreQuestion(t, Q, A){
     rows.forEach(r=>delete r.ms);
     return {t, items:Q.items, correct:Q.correct, vals:Q.vals, lo:Q.lo, hi:Q.hi, rows};
   }
-  if(t==="gk"||t==="hl"){
+  if(isMC(t)||t==="hl"){
     const rows=players().map(p=>({p:p.pid, a: A[p.pid] ? Number(A[p.pid].v) : null, ms: A[p.pid] ? A[p.pid].t : null}));
     for(const pid of ps) if(!rows.find(r=>r.p===pid)) rows.push({p:pid, a:Number(A[pid].v), ms:A[pid].t});
     const right=rows.filter(r=>r.a===Q.ans).sort((a,b)=>a.ms-b.ms);
     rows.forEach(r=>{ r.ok = r.a===Q.ans; r.pts = r.ok?100:0; });
-    if(t==="gk" && right.length && rows.length>1){ right[0].pts+=20; right[0].fast=true; } /* Higher or Lower: no speed bonus */
+    if(t==="msk") rows.forEach(r=>{ if(!r.ok) return; const c=Math.min(2, Math.floor((r.ms||0)/MSK_GAP)); r.clue=c+1; r.pts=[100,70,40][c]; }); /* the earlier the clue, the more it's worth */
+    else if(isMC(t) && right.length && rows.length>1){ right[0].pts+=20; right[0].fast=true; } /* Higher or Lower: no speed bonus */
     rows.forEach(r=>delete r.ms);
     return t==="hl" ? {t, ans:Q.ans, opts:Q.opts, b:Q.b, rows} : {t, ans:Q.ans, opts:Q.opts, rows};
   }
@@ -9469,7 +9505,7 @@ function mmFinish(){
   G.rev={t:"mmsim", rows:Object.entries(G.mm).map(([p,m])=>{ const c=m.res.split("").filter(x=>x==="1").length; return {p, topic:m.topic, c, n:m.n, done:m.res.length, pts:c*100}; }).sort((a,b)=>b.c-a.c)};
   G.phase="reveal"; G.adv=12; hostAdvAt=Date.now()+12000; pushState();
 }
-function hostReset(){ mmSets={}; const keep={rounds:G.rounds, names:G.names, avs:G.avs}; const kp={pub:G.pub, pname:G.pname, bots:G.bots||[], xmas:G.xmas, ftv:G.ftv}; G=newGame(G.code); Object.assign(G,kp); G.rounds=keep.rounds; G.names=keep.names; G.avs=keep.avs||{}; plan=null; ansCache={}; pushState(); }
+function hostReset(){ mmSets={}; const keep={rounds:G.rounds, names:G.names, avs:G.avs}; const kp={pub:G.pub, pname:G.pname, bots:G.bots||[], xmas:G.xmas, ftv:G.ftv, xs:G.xs}; G=newGame(G.code); Object.assign(G,kp); G.rounds=keep.rounds; G.names=keep.names; G.avs=keep.avs||{}; plan=null; ansCache={}; pushState(); }
 
 /* ---------------- party rendering ---------------- */
 function nameOf(pid){ const p=players().find(x=>x.pid===pid), n=(p&&p.nick) || (S&&S.names&&S.names[pid]) || "Player"; return badName(n)?"Player":n; }
@@ -9636,7 +9672,7 @@ function lobbyHTML(){
   } else h+=`<div class="lb-go"><div class="lb-go-meta"><span class="eyebrow">Ready up</span><span class="num" id="lbgo">${rdyCounts().r} of ${ps.length} ready</span></div><span data-rdybtn>${rdyBtnHTML("I'm ready")}</span><button class="btn ghost small" data-act="leave">Leave party</button></div>`;
   return h;
 }
-const LEN={short:{gk:5,hl:5,est:3,rank:3,pin:3,ctry:3,uniq:3,mm:5,grid:1,mf:2,sp:12},medium:{gk:8,hl:8,est:5,rank:4,pin:5,ctry:5,uniq:5,mm:8,grid:1,mf:3,sp:12},long:{gk:12,hl:12,est:8,rank:6,pin:8,ctry:8,uniq:8,mm:10,grid:2,mf:4,sp:12}};
+const LEN={short:{emo:3,col:3,xq:3,emt:3,flg:3,msk:3,gk:5,hl:5,est:3,rank:3,pin:3,ctry:3,uniq:3,mm:5,grid:1,mf:2,sp:12},medium:{emo:5,col:5,xq:5,emt:5,flg:5,msk:5,gk:8,hl:8,est:5,rank:4,pin:5,ctry:5,uniq:5,mm:8,grid:1,mf:3,sp:12},long:{emo:8,col:8,xq:8,emt:8,flg:8,msk:8,gk:12,hl:12,est:8,rank:6,pin:8,ctry:8,uniq:8,mm:10,grid:2,mf:4,sp:12}};
 function lenOf(rounds){ for(const k in LEN){ if(rounds.every(r=>r.n===Math.max(RT[r.t].min,Math.min(RT[r.t].max,LEN[k][r.t])))) return k; } return "custom"; }
 function estMinutes(rounds, np){ let sec=0; for(const r of rounds){ if(!r.on) continue; const T=RT[r.t]; if(r.t==="mf") sec+=r.n*110; else if(r.t==="grid") sec+=r.n*50; else sec+=r.n*(durFor(r.t)*.7+4); sec+=25; } return Math.max(1,Math.round(sec/60)); }
 function leadPickHTML(){ if(!LEAD_PICK) return ""; const on=(S.rounds||[]).some(r=>r.t==="lead"&&r.on); if(!on) return ""; const cur=leadMode(), lab={heist:"Heist",bounty:"Bounty Hunt"}, note=cur==="heist"?"Steal points from the leader, but a wrong steal costs you":"Split the bounty when the leader slips up";
@@ -9681,6 +9717,7 @@ function questionHTML(q){
   let h=qHead(q);
   if(q.t==="mm"){ const mine=q.chair===me.pid; h+=`<div class="chair">${avatar(q.chair,"lg")}<div><div class="eyebrow">In the chair</div><b style="font-size:18px">${esc(mine?"You":nameOf(q.chair))}</b> <span class="muted">· ${esc(q.topic)}</span></div></div>`; }
   h += `<div class="qtext">${esc(q.text)}</div>`;
+  if(q.vis) h += visHTML(q.vis, false);
   h += `<div id="ansarea">${answerAreaHTML(q)}</div>`;
   if(app.isHost) h += `<div class="hostbar"><span class="muted" style="font-size:13px" data-count></span></div>`;
   else h += `<div class="muted" style="font-size:13px;margin-top:auto" data-count></div>`;
@@ -9846,7 +9883,7 @@ function answerAreaHTML(q){
   if(t==="grid") return gridAreaHTML(q, done);
   if(t==="rank") return rankAreaHTML(q, done, late);
   if(t==="hl") return hlCardsHTML(q,null)+`<div class="hl-btns">${q.opts.map((o,i)=>`<button class="opt hl-b ${i?"dn":"up"} ${myAns&&Number(myAns.v)===i?"sel":""}" data-act="opt" data-i="${i}" ${done||late?"disabled":""}><span class="hl-ar" aria-hidden="true">${i?"▼":"▲"}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
-  if(t==="gk"||t==="sp"||t==="lead") return `<div class="opts${t!=="gk"?" sp":""}">${q.opts.map((o,i)=>`<button class="opt ${myAns&&Number(myAns.v)===i?"sel":""}" data-act="opt" data-i="${i}" ${done||late?"disabled":""}><span class="k">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>${done?`<div class="locked">Locked in. Waiting for everyone else.</div>`:""}`;
+  if(isMC(t)||t==="sp"||t==="lead") return `<div class="opts${isMC(t)?"":" sp"}">${q.opts.map((o,i)=>`<button class="opt ${myAns&&Number(myAns.v)===i?"sel":""}" data-act="opt" data-i="${i}" ${done||late?"disabled":""}><span class="k">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>${done?`<div class="locked">Locked in. Waiting for everyone else.</div>`:""}`;
   if(t==="mm" && q.chair!==me.pid) return `<div class="locked">${esc(nameOf(q.chair))} is answering. Watch the timer.</div>`;
   if(t==="pin"||t==="ctry") return `<div class="map" id="map"></div><div class="row"><span class="maphint grow">${done?"Pin locked in.":t==="ctry"?"Tap anywhere inside the country. Drag to move the map, and pinch or use + and − to zoom.":"Tap the map to drop your pin. Drag to move the map, and pinch or use + and − to zoom."}</span>${done?"":`<button class="btn primary" data-act="lockpin" id="lockpin" disabled>Lock in pin</button>`}</div>`;
   if(done) return `<div class="locked">Locked in: <b>${esc(t==="est"?fmtNum(parseNum(myAns.v)??0, q.unit):myAns.v)}</b>${t==="est"&&q.unit?" "+esc(q.unit):""}</div>`;
@@ -9856,7 +9893,7 @@ function answerAreaHTML(q){
 function revealHTML(q, rev){
   if(rev.t==="mf") return mfRevealHTML(rev);
   if(rev.t==="mmsim") return mmRevealHTML(rev);
-  let h=qHead(q,false)+`<div class="qtext" style="font-size:clamp(18px,2.6vw,24px)">${esc(q.text)}</div>`;
+  let h=qHead(q,false)+`<div class="qtext" style="font-size:clamp(18px,2.6vw,24px)">${esc(q.text)}</div>`+(q.vis?visHTML(q.vis, true):"");
   const row=(r, a, note)=>`<div class="res-row">${avatar(r.p)}<div class="a"><b>${esc(nameOf(r.p))}${r.p===me.pid?" (you)":""}</b> <span>${a}</span>${note?`<div class="note">${note}</div>`:""}</div><span></span><span class="pts ${r.pts>0?"on":r.pts<0?"neg":"off"}">${r.pts>0?"+"+r.pts:r.pts<0?"−"+Math.abs(r.pts):"0"}</span></div>`;
   if(rev.t==="lead" && rev.mode==="heist"){
     const T=rev.lead, mine=T===me.pid, tn=esc(mine?"You":nameOf(T)), meRow=rev.rows.find(r=>r.p===me.pid)||{};
@@ -9900,9 +9937,9 @@ function revealHTML(q, rev){
     h += hlCardsHTML(q, rev);
     h += `<div class="hl-btns">${rev.opts.map((o,i)=>{ const who=rev.rows.filter(r=>r.a===i); return `<div class="opt hl-b hl-rv ${i?"dn":"up"} ${i===rev.ans?"right":(who.length?"wrong":"")}"><span class="hl-lab"><span class="hl-ar" aria-hidden="true">${i?"▼":"▲"}</span><span>${esc(o)}</span></span>${who.length?`<span class="hl-who">${who.map(r=>avatar(r.p,"sm",nameOf(r.p))).join("")}</span>`:""}</div>`; }).join("")}</div>`;
     h += `<div class="res">${rev.rows.map(r=>row(r, r.a==null?'<span class="muted">no answer</span>':esc(rev.opts[r.a]||""), r.fast?"Fastest correct answer":"")).join("")}</div>`;
-  } else if(rev.t==="gk"){
+  } else if(isMC(rev.t)){
     h += `<div class="opts">${rev.opts.map((o,i)=>{ const who=rev.rows.filter(r=>r.a===i); return `<div class="opt ${i===rev.ans?"right":(who.length?"wrong":"")} ${myAns&&Number(myAns.v)===i&&i!==rev.ans?"mine":""}"><span class="k">${"ABCD"[i]}</span><span class="grow">${esc(o)}</span><span class="row opt-who${who.length>3?" many":""}" style="gap:4px">${who.map(r=>`${avatar(r.p,"sm",nameOf(r.p))}`).join("")}</span></div>`; }).join("")}</div>`;
-    h += `<div class="res">${rev.rows.map(r=>row(r, r.a==null?'<span class="muted">no answer</span>':esc(rev.opts[r.a]||""), r.fast?"Fastest correct answer":"")).join("")}</div>`;
+    h += `<div class="res">${rev.rows.map(r=>row(r, r.a==null?'<span class="muted">no answer</span>':esc(rev.opts[r.a]||""), r.fast?"Fastest correct answer":r.clue?`Got it on clue ${r.clue}`:"")).join("")}</div>`;
   } else if(rev.t==="mm"){
     const r=rev.rows[0];
     h += `<div class="bigans"><div class="eyebrow">Answer</div><b>${esc(rev.ans)}</b></div>`;
@@ -9934,7 +9971,7 @@ function roundSummaryHTML(t){
   const st=S.st||{c:{}, at:{}, n:0}, aw=[];
   const lead=o=>{ let top=0, who=[]; for(const p in o){ if(o[p]>top){ top=o[p]; who=[p]; } else if(o[p]===top && top>0) who.push(p); } return {top, who}; };
   const rw=lead(S.rs||{}); if(rw.top>0) aw.push({p:rw.who[0], tie:rw.who.length-1, t:"Round winner", v:`+${rw.top} points`});
-  const mcl={ctry:"Most found", rank:"Most in place", mf:"Most right picks", gk:"Most correct", mm:"Most correct", uniq:"Most unique answers", est:"Most wins", pin:"Most wins", grid:"Most words"}[t];
+  const mcl=isMC(t)&&t!=="gk"?"Most correct":{ctry:"Most found", rank:"Most in place", mf:"Most right picks", gk:"Most correct", mm:"Most correct", uniq:"Most unique answers", est:"Most wins", pin:"Most wins", grid:"Most words"}[t];
   const mc=lead(st.c||{}); if(mc.top>0) aw.push({p:mc.who[0], tie:mc.who.length-1, t:mcl, v: t==="grid" ? `${mc.top} words` : `${mc.top} of ${st.n}`});
   if(st.f) aw.push({p:st.f.p, t:"Fastest answer", v:`${(st.f.ms/1000).toFixed(1)} seconds`});
   if(st.pin) aw.push({p:st.pin.p, t:"Closest pin", v:`${st.pin.km.toLocaleString("en-GB")} km away`});
@@ -9963,7 +10000,7 @@ function standingsHTML(title, sub, roundEnd){
 /* seconds until the last (winning) pillar has finished rising; matches Room.setPodium's timing */
 function finalRevealDelay(){ const n=Math.max(1, players().length); return .9+(n-1)*.75+.5+1.7; }
 const SG_COL=["var(--spot,#F5B83D)","#4FA3FF","#FF6B6B","#3DDC97","#C792EA","#FF9F43","#2EC4D6","#F78FB3","#A3D65C","#9AA0A6"];
-const RT_SHORT={gk:"Quiz", hl:"Hi-Lo", est:"Guess", rank:"Rank", pin:"Pin", ctry:"Country", mf:"Mines", grid:"Words", uniq:"Minds", lead:"Leader", sp:"Speed", mm:"Subject"};
+const RT_SHORT={emo:"Emoji", col:"Colours", xq:"Xmas", emt:"Emoji", flg:"Flags", msk:"Mask", gk:"Quiz", hl:"Hi-Lo", est:"Guess", rank:"Rank", pin:"Pin", ctry:"Country", mf:"Mines", grid:"Words", uniq:"Minds", lead:"Leader", sp:"Speed", mm:"Subject"};
 /* line graph: everyone's running total after each round */
 function scoreGraphSVG(g, ps){
   const hp=g.hp||[], H=g.h||[]; if(H.length<1 || !hp.length) return "";
@@ -10421,7 +10458,7 @@ function autoSubmit(){
   if(t==="est"){ if(draft!=null) submitAnswer(draft); }
   else if(t==="rank"){ if(rkMoved===S.q.k && Array.isArray(draft) && draft.length===S.q.items.length) submitAnswer(draft.join(",")); }
   else if(t==="pin"||t==="ctry"){ if(draft) submitAnswer(draft); }
-  else if(t!=="gk" && t!=="sp" && t!=="lead" && t!=="rank" && t!=="ctry"){ const i=$("#ansin"); if(i && i.value.trim()) submitAnswer(i.value.trim()); }
+  else if(!isMC(t) && t!=="sp" && t!=="lead" && t!=="rank" && t!=="ctry"){ const i=$("#ansin"); if(i && i.value.trim()) submitAnswer(i.value.trim()); }
   const a=$("#ansarea"); if(a && !myAns && t!=="pin" && t!=="ctry") a.innerHTML = answerAreaHTML(S.q) + `<div class="locked">Time's up.</div>`;
 }
 
@@ -10442,6 +10479,7 @@ setInterval(()=>{
   if(app.view==="dgrid" && DG.phase==="play"){ const sl=Math.ceil((DG.end-now)/1000); if(sl<=10 && sl>0 && sl!==DG.lastTick){ DG.lastTick=sl; MUSIC.sting("tick",{s:sl}); } } /* tick for the last 10 seconds */
   if(app.view==="dgrid" && DG.phase==="play" && now>=DG.end) dgFinish();
   if(app.view==="fquiz" && FQ.phase==="q" && now>=FQ.end) fqAnswer(-1);
+  if(typeof S!=="undefined" && S && S.phase==="q" && S.q && S.q.t==="msk") mskTick(now);
 }, 200);
 setInterval(()=>{ if(!document.hidden) spPtsTick(Date.now()); }, 50);
 
@@ -10910,11 +10948,11 @@ HL_BANK.ftv={name:"Which came first?", yr:true, theme:true, items:[["Toy Story r
   for(const t in (P.sp||{})) P.sp[t].forEach(x=>{ nq(x[0]); (SP_BANK[t]||(SP_BANK[t]=[])).push(x); });
   for(const f in (P.hl||{})) if(HL_BANK[f]) P.hl[f].forEach(x=>{ nq(x[0]); HL_BANK[f].items.push(x); });
 })();
-function xmasPickHTML(){ const on=!!S.xmas, ftv=!!S.ftv;
-  const note=ftv?"Pixar, DreamWorks, Marvel and The Masked Singer UK in every question round":on?"General Knowledge and Beat the Leader rounds are all Christmas questions, plus festive Guesstimates":"The usual mix of questions";
-  if(!app.isHost) return on||ftv?`<div class="lenpick ro"><span class="lp-l">Theme</span><b>${ftv?"🍿 Film & TV":"🎄 Christmas"}</b><span class="muted">${note}</span></div>`:"";
+function xmasPickHTML(){ const on=!!S.xmas, ftv=!!S.ftv, xs=!!S.xs;
+  const note=xs?"Emoji films, colour characters, Christmas questions, emoji songs and TV, flags and Who's Behind the Mask?":ftv?"Pixar, DreamWorks, Marvel and The Masked Singer UK in every question round":on?"General Knowledge and Beat the Leader rounds are all Christmas questions, plus festive Guesstimates":"The usual mix of questions";
+  if(!app.isHost) return on||ftv||xs?`<div class="lenpick ro"><span class="lp-l">Theme</span><b>${xs?"🎁 Christmas Special":ftv?"🍿 Film & TV":"🎄 Christmas"}</b><span class="muted">${note}</span></div>`:"";
   const b=(v,lab,sel)=>`<button type="button" role="radio" aria-checked="${sel}" class="${sel?"on":""}" data-act="xmas" data-v="${v}">${lab}</button>`;
-  let h=`<div class="lenpick" role="radiogroup" aria-label="Theme"><span class="lp-l">Theme</span><div class="seg">${b(0,"Normal",!on&&!ftv)}${b(1,"🎄 Christmas",on)}${b(3,"🍿 Film & TV",ftv)}</div><span class="muted">${note}</span></div>`;
+  let h=`<div class="lenpick" role="radiogroup" aria-label="Theme"><span class="lp-l">Theme</span><div class="seg">${b(0,"Normal",!on&&!ftv&&!xs)}${b(1,"🎄 Christmas",on)}${b(4,"🎁 Christmas Special",xs)}${b(3,"🍿 Film & TV",ftv)}</div><span class="muted">${note}</span></div>`;
   return h; }
 const DCATS=[
   {ai:"Sport", topics:["Football","Football Legends","Premier League","The World Cup","Sport","Tennis","The Olympics","Formula 1","Cricket","Rugby","Boxing","Golf","Darts and Snooker","Horse Racing"]},
@@ -11539,6 +11577,32 @@ function renderFQBoard(){ const el=$("#fqboard"); if(!el) return;
   el.innerHTML=`<h3>The Daily Dougle · Flags &amp; Shapes</h3><p class="muted" style="font-size:13px;margin:0">Same 10 questions for everyone today. ${app.db?"":"The shared leaderboard isn't available on this view."}</p><div id="fqlb"></div><div class="row"><button class="btn small ghost" data-act="home">Back home</button></div>`;
   if(app.db) subscribeLB(`${FQ_DB}/${todayKey()}/scores`, "#fqlb", 15, "Today's Flags & Shapes leaderboard"); }
 
+/* Christmas Special: picking questions and drawing the pictures */
+function xsPick(t, n){ const L=XS_BANK[t], key=x=>"xs:"+t+":"+norm(x[1]);
+  const ord=shuffle(L.slice()).sort((a,b)=>(seenAt[key(a)]||0)-(seenAt[key(b)]||0)).slice(0,n); /* the ones this device hasn't seen come first */
+  ord.forEach(x=>{ seenAt[key(x)]=Date.now(); }); saveSeen();
+  return ord.map(x=>{ const opts=shuffle(x.slice(1,5)), q={opts, ans:opts.indexOf(x[1])};
+    if(t==="emo"){ q.text="Which film is this?"; q.vis={k:"emoji", s:x[0]}; }
+    else if(t==="emt"){ q.text=x[5]==="song"?"Which song is this?":"Which TV show is this?"; q.vis={k:"emoji", s:x[0]}; }
+    else if(t==="col"){ q.text="Who is this? Their colours, head to toe"; q.vis={k:"col", c:x[0]}; }
+    else if(t==="msk"){ q.text="Who's behind the mask?"; q.vis={k:"mask", c:x[0]}; }
+    return q; }); }
+async function xsFlags(n){ const D=await fqData(), dv=diffOf(G), tiers=dv==="easy"?[1]:dv==="hard"?[2,3]:[1,2], key=c=>"xs:flg:"+c;
+  const pick=shuffle(Object.keys(D.tier).filter(c=>tiers.includes(D.tier[c]))).sort((a,b)=>(seenAt[key(a)]||0)-(seenAt[key(b)]||0)).slice(0,n);
+  pick.forEach(c=>{ seenAt[key(c)]=Date.now(); }); saveSeen();
+  return pick.map(c=>{ const opts=shuffle([c,...fqWrong(c, Math.random, D, true)]).map(x=>D.names[x]); return {text:"Whose flag is this?", opts, ans:opts.indexOf(D.names[c]), vis:{k:"flag", src:fqSrc(D.flag[c])}}; }); }
+async function xsBuild(t, n){ if(t==="xq") return bankPick("gk_xmas", Math.min(n, BANK.gk_xmas.length)); if(t==="flg") return xsFlags(n); return xsPick(t, n); }
+function visHTML(v, rev){ if(!v) return "";
+  if(v.k==="emoji") return `<div class="xs-emo" role="img" aria-label="Emoji clue">${esc(String(v.s||""))}</div>`;
+  if(v.k==="col"){ const bands=(Array.isArray(v.c)?v.c:[]).filter(b=>Array.isArray(b) && /^#[0-9a-f]{3,8}$/i.test(b[0])).map(b=>`<i style="background:${b[0]};flex:${Math.max(.05,Math.min(5,+b[1]||1))}"></i>`).join("");
+    return `<div class="xs-colw"><div class="xs-col" role="img" aria-label="A character's colours, from head to toe">${bands}</div><span class="xs-col-l">head</span><span class="xs-col-l b">toe</span></div>`; }
+  if(v.k==="flag"){ const src=String(v.src||""); return /^\/fq\/[a-z0-9]+\.webp$/.test(src) ? `<div class="xs-flagw"><img class="xs-flag" src="${src}" alt="A flag" draggable="false"></div>` : ""; }
+  if(v.k==="mask"){ const shown=rev?2:Math.min(2, Math.floor((Date.now()-qShownAt)/MSK_GAP));
+    return `<ol class="xs-clues">${(Array.isArray(v.c)?v.c:[]).slice(0,3).map((c,i)=>`<li data-clue="${i}"${i>shown?" hidden":""}><b>Clue ${i+1}</b><span>${esc(String(c))}</span></li>`).join("")}</ol>${rev?"":`<div class="xs-worth" data-worth>Worth <b class="num">${[100,70,40][shown]}</b> points right now</div>`}`; }
+  return ""; }
+function mskTick(now){ const n=Math.min(2, Math.floor((now-qShownAt)/MSK_GAP));
+  document.querySelectorAll(".xs-clues li[data-clue]").forEach(li=>{ if(+li.dataset.clue<=n && li.hidden) li.hidden=false; });
+  const w=document.querySelector("[data-worth] b"); if(w && w.textContent!==String([100,70,40][n])) w.textContent=[100,70,40][n]; }
 /* ---------------- accounts (own-server version only: email + password via Supabase) ---------------- */
 const ACCT={on:false, view:"login", busy:false, msg:"", err:""};
 function myScoreId(){ return app.acct ? app.acct.id : guestScoreId(); }
@@ -11592,6 +11656,7 @@ function subjOfText(t){ let best=null, n=0; for(const [name,rx] of SUBJ_RX){ con
 function subjOf(q){ if(!q) return null; if(SUBJ_TYPE[q.t]) return SUBJ_TYPE[q.t];
   if(q.cat) return SUBJ_CAT[q.cat]||q.cat;
   if(q.t==="sp" && q.topic) return subjOfText(q.topic)||subjOfText(q.text)||"General knowledge";
+  if(RT[q.t] && RT[q.t].xs) return RT[q.t].name;
   if(q.t==="gk"||q.t==="lead"||q.t==="sp") return subjOfText(q.text)||"General knowledge";
   return null; }
 function subjLoad(){ const o=LS.get("sq-subj"); return (o && typeof o==="object") ? o : {}; }
@@ -11795,7 +11860,8 @@ document.addEventListener("click", async e=>{
   if(app.isHost && G && G.phase==="lobby"){
     const r = b.dataset.t ? G.rounds.find(x=>x.t===b.dataset.t) : null;
     if(a==="diff" && DIFF_LAB[b.dataset.diff]) G.diff=b.dataset.diff;
-    if(a==="xmas"){ G.xmas=b.dataset.v==="1"; G.ftv=b.dataset.v==="3"; }
+    if(a==="xmas"){ const was=!!G.xs; G.xmas=b.dataset.v==="1"; G.ftv=b.dataset.v==="3"; G.xs=b.dataset.v==="4";
+      if(G.xs!==was) G.rounds = G.xs ? xsRounds() : newGame(G.code).rounds; } /* Christmas Special has its own rounds */
     if(a==="lmode" && (b.dataset.m==="heist"||b.dataset.m==="bounty")) G.lmode=b.dataset.m;
     if(a==="pub"){ G.pub=b.dataset.pub==="1"; LS.set("sq-pub",G.pub); pushState(); render(); return; }
     if(a==="len" && LEN[b.dataset.len]){ const P=LEN[b.dataset.len]; for(const x of G.rounds) x.n=Math.max(RT[x.t].min,Math.min(RT[x.t].max,P[x.t]||x.n)); }
@@ -11845,7 +11911,7 @@ document.addEventListener("keydown", e=>{
   if(e.key==="Enter" && e.target.id==="joincode"){ e.preventDefault(); document.querySelector('[data-act="join"]').click(); }
   if(e.key==="Enter" && e.target.id==="topic"){ e.preventDefault(); document.querySelector('[data-act="savetopic"]').click(); }
   if(e.key==="Enter" && e.target.id==="nick"){ e.preventDefault(); readNick(); }
-  if(!e.target.closest("input") && S && S.phase==="q" && (S.q.t==="gk"||S.q.t==="sp"||S.q.t==="lead") && !myAns && app.view==="party"){ const i="abcd".indexOf(e.key.toLowerCase()); if(i>=0){ submitAnswer(i); } }
+  if(!e.target.closest("input") && S && S.phase==="q" && (isMC(S.q.t)||S.q.t==="sp"||S.q.t==="lead") && !myAns && app.view==="party"){ const i="abcd".indexOf(e.key.toLowerCase()); if(i>=0){ submitAnswer(i); } }
   if(!e.target.closest("input") && S && S.phase==="q" && S.q.t==="hl" && !myAns && app.view==="party"){ if(e.key==="ArrowUp"||e.key.toLowerCase()==="h"){ e.preventDefault(); submitAnswer(0); } if(e.key==="ArrowDown"||e.key.toLowerCase()==="l"){ e.preventDefault(); submitAnswer(1); } }
 });
 document.addEventListener("change", e=>{ const t=e.target; if(t && t.id==="mkface" && t.files && t.files[0]){ faceAuto(t.files[0]); t.value=""; } else if(t && t.id==="mkphoto" && t.files && t.files[0]){ avatarFromPhoto(t.files[0]); t.value=""; } else if(t && t.dataset && t.dataset.mk){ app.mk[t.dataset.mk]= t.type==="checkbox"?t.checked:t.value; renderMaker(); } });
