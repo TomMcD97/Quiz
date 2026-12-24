@@ -1961,6 +1961,12 @@ function mergeFilters(s){ return s.replace(/(?:<(?:path|ellipse|circle|rect)\b[^
   for(const e of els){ if(/\s(clip-path|mask)=/.test(e)){ flush(); o+=e; continue; } const f=(e.match(/\sfilter="url\(#([^)]+)\)"/)||[])[1]; if(f!==cur){ flush(); cur=f; } buf.push(e); }
   flush(); return o; }); }
 function mixx(a,b,f){ const A=parseInt(a.slice(1),16), B=parseInt(b.slice(1),16); return "#"+[16,8,0].map(k=>Math.round(((A>>k)&255)*(1-f)+((B>>k)&255)*f).toString(16).padStart(2,"0")).join(""); }
+/* Santa hat, elf hat and antlers on their own, for drawing over a photo head */
+function xmasHatSVG(t){ const out=[], push=x=>out.push(x);
+  if(t.hat==="santa"){ const R="#D7263D", W="#F6F4EE"; push(`<path d="${crPath([[38,76],[42,40],[68,12],[102,3],[132,8],[152,26],[160,48],[162,76]],false)} Z" fill="${R}" stroke="${shade(R,.55)}" stroke-width="1.2"/><path d="M112 8 C146 0 166 16 176 46 L164 52 C158 32 146 22 124 28 Z" fill="${shade(R,.86)}" stroke="${shade(R,.55)}" stroke-width="1.2"/><path d="M62 30 C82 14 110 10 134 15" stroke="#fff" stroke-opacity=".2" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="172" cy="55" r="12" fill="${W}" stroke="#CFCBC2" stroke-width="1.2"/><rect x="32" y="60" width="136" height="26" rx="13" fill="${W}" stroke="#CFCBC2" stroke-width="1.2"/>`); for(let x=42;x<162;x+=12) push(`<circle cx="${x}" cy="${(x/12)%2<1?66:79}" r="3" fill="#E2DED4"/>`); }
+  if(t.hat==="elf"){ const G="#2E8B57", Rd="#C0392B", B="#F2C94C"; let z=""; for(let x=168;x>36;x-=12) z+=` L${x-6} 88 L${x-12} 74`; push(`<path d="${crPath([[38,76],[42,40],[68,12],[100,4],[132,12],[158,40],[162,76]],false)} Z" fill="${G}" stroke="${shade(G,.55)}" stroke-width="1.2"/><path d="M92 6 C126 -8 160 -2 180 18 L170 28 C154 14 130 12 110 20 Z" fill="${shade(G,.88)}" stroke="${shade(G,.55)}" stroke-width="1.2"/><circle cx="177" cy="28" r="8" fill="${B}" stroke="${shade(B,.6)}" stroke-width="1.2"/><path d="M32 62 H168 V74${z} L32 74 Z" fill="${Rd}" stroke="${shade(Rd,.55)}" stroke-width="1.2"/>`); }
+  if(t.hat==="antlers"){ const Br="#8B5A2B"; push(`<path d="M44 58 Q100 -4 156 58" stroke="#5B3A1E" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M68 27 L52 -2 M59 12 L40 9 M55 5 L63 -6 M132 27 L148 -2 M141 12 L160 9 M145 5 L137 -6" stroke="${Br}" stroke-width="7" fill="none" stroke-linecap="round"/>`); }
+  return out.join(""); }
 function toonSVG(t, opts){ opts=opts||{}; let NECK="", SHLD="";
   /* effects and masks only cover what is visible: zoomed-in drawings (the 3D face) would otherwise need huge memory */
   const VB=(opts.vb||"6 -6 188 204").trim().split(/[\s,]+/).map(Number), RG=`x="${VB[0]-8}" y="${VB[1]-8}" width="${VB[2]+16}" height="${VB[3]+16}"`; if(t && t.gender==="f" && t.facial && t.facial!=="none") t=Object.assign({},t,{facial:"none"}); const FO=!!opts.features; if(FO) opts.headOnly=true; /* features: only eyes, brows, nose, mouth and cheek shading, for painting onto a 3D head */
@@ -2297,7 +2303,8 @@ function toonSVG(t, opts){ opts=opts||{}; let NECK="", SHLD="";
     push(`<path d="M${100-7} ${EY-2} Q100 ${EY-6} ${100+7} ${EY-2}" stroke="${gc}" stroke-width="3" fill="none"/><path d="M${100-42} ${EY-4} L${100-ck} ${EY-6} M${100+42} ${EY-4} L${100+ck} ${EY-6}" stroke="${gc}" stroke-width="3"/>`); }
   }
   if(HD){ MUTE=false; /* the photo is two halves side by side: colour on the left, the cut-out mask on the right */
-    push(`<mask id="${id}hd" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><image href="${PH}" x="-200" y="0" width="400" height="200" preserveAspectRatio="none"/></mask><image href="${PH}" x="0" y="0" width="400" height="200" preserveAspectRatio="none" mask="url(#${id}hd)"/>`); }
+    push(`<mask id="${id}hd" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><image href="${PH}" x="-200" y="0" width="400" height="200" preserveAspectRatio="none"/></mask><image href="${PH}" x="0" y="0" width="400" height="200" preserveAspectRatio="none" mask="url(#${id}hd)"/>`);
+    if(["santa","elf","antlers"].includes(t.hat)) push(xmasHatSVG(t)); } /* festive hats sit on top of a photo head too */
   push(`</g>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${opts.vb||"6 -6 188 204"}">${mergeFilters(out.join(""))}</svg>`;
 }
@@ -3336,6 +3343,12 @@ function mergeFilters(s){ return s.replace(/(?:<(?:path|ellipse|circle|rect)\b[^
   for(const e of els){ if(/\s(clip-path|mask)=/.test(e)){ flush(); o+=e; continue; } const f=(e.match(/\sfilter="url\(#([^)]+)\)"/)||[])[1]; if(f!==cur){ flush(); cur=f; } buf.push(e); }
   flush(); return o; }); }
 function mixx(a,b,f){ const A=parseInt(a.slice(1),16), B=parseInt(b.slice(1),16); return "#"+[16,8,0].map(k=>Math.round(((A>>k)&255)*(1-f)+((B>>k)&255)*f).toString(16).padStart(2,"0")).join(""); }
+/* Santa hat, elf hat and antlers on their own, for drawing over a photo head */
+function xmasHatSVG(t){ const out=[], push=x=>out.push(x);
+  if(t.hat==="santa"){ const R="#D7263D", W="#F6F4EE"; push(`<path d="${crPath([[38,76],[42,40],[68,12],[102,3],[132,8],[152,26],[160,48],[162,76]],false)} Z" fill="${R}" stroke="${shade(R,.55)}" stroke-width="1.2"/><path d="M112 8 C146 0 166 16 176 46 L164 52 C158 32 146 22 124 28 Z" fill="${shade(R,.86)}" stroke="${shade(R,.55)}" stroke-width="1.2"/><path d="M62 30 C82 14 110 10 134 15" stroke="#fff" stroke-opacity=".2" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="172" cy="55" r="12" fill="${W}" stroke="#CFCBC2" stroke-width="1.2"/><rect x="32" y="60" width="136" height="26" rx="13" fill="${W}" stroke="#CFCBC2" stroke-width="1.2"/>`); for(let x=42;x<162;x+=12) push(`<circle cx="${x}" cy="${(x/12)%2<1?66:79}" r="3" fill="#E2DED4"/>`); }
+  if(t.hat==="elf"){ const G="#2E8B57", Rd="#C0392B", B="#F2C94C"; let z=""; for(let x=168;x>36;x-=12) z+=` L${x-6} 88 L${x-12} 74`; push(`<path d="${crPath([[38,76],[42,40],[68,12],[100,4],[132,12],[158,40],[162,76]],false)} Z" fill="${G}" stroke="${shade(G,.55)}" stroke-width="1.2"/><path d="M92 6 C126 -8 160 -2 180 18 L170 28 C154 14 130 12 110 20 Z" fill="${shade(G,.88)}" stroke="${shade(G,.55)}" stroke-width="1.2"/><circle cx="177" cy="28" r="8" fill="${B}" stroke="${shade(B,.6)}" stroke-width="1.2"/><path d="M32 62 H168 V74${z} L32 74 Z" fill="${Rd}" stroke="${shade(Rd,.55)}" stroke-width="1.2"/>`); }
+  if(t.hat==="antlers"){ const Br="#8B5A2B"; push(`<path d="M44 58 Q100 -4 156 58" stroke="#5B3A1E" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M68 27 L52 -2 M59 12 L40 9 M55 5 L63 -6 M132 27 L148 -2 M141 12 L160 9 M145 5 L137 -6" stroke="${Br}" stroke-width="7" fill="none" stroke-linecap="round"/>`); }
+  return out.join(""); }
 function toonSVG(t, opts){ opts=opts||{}; let NECK="", SHLD="";
   /* effects and masks only cover what is visible: zoomed-in drawings (the 3D face) would otherwise need huge memory */
   const VB=(opts.vb||"6 -6 188 204").trim().split(/[\s,]+/).map(Number), RG=`x="${VB[0]-8}" y="${VB[1]-8}" width="${VB[2]+16}" height="${VB[3]+16}"`; if(t && t.gender==="f" && t.facial && t.facial!=="none") t=Object.assign({},t,{facial:"none"}); const FO=!!opts.features; if(FO) opts.headOnly=true; /* features: only eyes, brows, nose, mouth and cheek shading, for painting onto a 3D head */
@@ -3672,7 +3685,8 @@ function toonSVG(t, opts){ opts=opts||{}; let NECK="", SHLD="";
     push(`<path d="M${100-7} ${EY-2} Q100 ${EY-6} ${100+7} ${EY-2}" stroke="${gc}" stroke-width="3" fill="none"/><path d="M${100-42} ${EY-4} L${100-ck} ${EY-6} M${100+42} ${EY-4} L${100+ck} ${EY-6}" stroke="${gc}" stroke-width="3"/>`); }
   }
   if(HD){ MUTE=false; /* the photo is two halves side by side: colour on the left, the cut-out mask on the right */
-    push(`<mask id="${id}hd" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><image href="${PH}" x="-200" y="0" width="400" height="200" preserveAspectRatio="none"/></mask><image href="${PH}" x="0" y="0" width="400" height="200" preserveAspectRatio="none" mask="url(#${id}hd)"/>`); }
+    push(`<mask id="${id}hd" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><image href="${PH}" x="-200" y="0" width="400" height="200" preserveAspectRatio="none"/></mask><image href="${PH}" x="0" y="0" width="400" height="200" preserveAspectRatio="none" mask="url(#${id}hd)"/>`);
+    if(["santa","elf","antlers"].includes(t.hat)) push(xmasHatSVG(t)); } /* festive hats sit on top of a photo head too */
   push(`</g>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${opts.vb||"6 -6 188 204"}">${mergeFilters(out.join(""))}</svg>`;
 }
@@ -3893,7 +3907,7 @@ function avKey(t,o,px){ return encodeToon(t)+"|"+((o&&o.vb)||"")+"|"+((o&&o.head
 function avHashK(k){ let h=2166136261>>>0; for(let i=0;i<k.length;i++){ h^=k.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h.toString(36)+k.length.toString(36); }
 function avSrc(t,o,px){ px=Math.round((px||360)*(AV_MOBILE?.66:1));
   /* a photo face only ever comes from the player it belongs to: passed in by the caller, or your own selfie for your own avatar / the maker preview */
-  if(t && isPhotoT(t) && !(o&&(o.photo||o.noPhoto))){ let ph=null; try{ const k0=encodeToon(t); if(typeof mySelfie==="function" && (k0===me.av || (app && app.mk && encodeToon(app.mk)===k0) || (t.eyes==="photohead" && app && app.mkMode==="photo" && document.getElementById("mkmodal")))) ph=mySelfie(); }catch(e){} if(ph) o=Object.assign({},o||{},{photo:ph}); }
+  if(t && isPhotoT(t) && !(o&&(o.photo||o.noPhoto))){ let ph=null; try{ const k0=encodeToon(t); if(typeof mySelfie==="function" && (k0===me.av || (typeof pubAv==="function" && k0===pubAv()) || (app && app.mk && encodeToon(app.mk)===k0) || (t.eyes==="photohead" && app && app.mkMode==="photo" && document.getElementById("mkmodal")))) ph=mySelfie(); }catch(e){} if(ph) o=Object.assign({},o||{},{photo:ph}); }
   if(o && o.noPhoto){ o=Object.assign({},o); delete o.noPhoto; }
   if(t && t.eyes==="photohead") return phdSrc(t,o||{},px);
   const k=avKey(t,o,px)+((o&&o.photo)?"|ph"+o.photo.length+o.photo.slice(-24):""); const p=AVR.png.get(k); if(p) return p;
@@ -5593,7 +5607,7 @@ const Portrait={ gx:null, ok:null, cache:{}, cv:null, busy:false, q:[], wait:new
 const TOON_URI={}; /* v2 */
 /* small avatars: a render of the player's actual 3D head (so it matches the character on stage); the flat drawing shows until the render is ready.
    Selfie avatars keep the photo face. */
-function avSVG(id, bg, pid){ const tt=avToon(id); if(tt){ const ph=isPhotoT(tt)?(pid?photoOf(pid,id):(id===me.av?mySelfie():null)):null; const flat=avSrc(tt,ph?{photo:ph}:{noPhoto:1},360);
+function avSVG(id, bg, pid){ const tt=avToon(id); if(tt){ const ph=isPhotoT(tt)?(pid?photoOf(pid,id):((id===me.av||id===pubAv())?mySelfie():null)):null; const flat=avSrc(tt,ph?{photo:ph}:{noPhoto:1},360);
     if(ph || Room.ok===false || typeof Worker==="undefined") return `<img class="avimg toon" src="${flat}" alt="" draggable="false">`;
     const u=Portrait.get(id); return `<img class="avimg toon${u?" r3":""}" data-pav="${esc(id)}" data-flat="1" src="${u||flat}" alt="" draggable="false">`; } if(Room.ok===false || typeof Worker==="undefined") return avSVG2D(id, bg); const u=Portrait.get(id); return `<img class="avimg${u?" r3":""}" data-pav="${id}" src="${u||avURI(id)}" alt="" draggable="false">`; }
 
@@ -11976,7 +11990,11 @@ document.addEventListener("click", async e=>{
   if(a==="repname"){ if(b.dataset.done) return; b.dataset.done="1"; b.textContent="✓"; reportName(b.dataset.uid, b.dataset.n); return; }
   if(a==="home"){ if(app.party){ leaveParty(); return; } stopLBs(); if(DG.timer){ clearInterval(DG.timer); DG.timer=0; } if(app.view==="dgrid" && DG.phase==="play"){ dgFinish(); } app.view="home"; render(); return; }
   if(a==="rejoin"){ rejoinParty(lastParty()); return; }
-  if(a==="xh"){ const v=b.dataset.v; if(!XH_OPTS.some(o=>o[0]===v)) return; me.xh=v; LS.set("sq-xh",v); if(app.party) setMyPresence({av:pubAv()}); renderBoard(); try{ renderLobbyStage(); }catch(e){} return; }
+  if(a==="xh"){ const v=b.dataset.v; if(!XH_OPTS.some(o=>o[0]===v)) return; me.xh=v; LS.set("sq-xh",v);
+    document.querySelectorAll(".xs-dress-b").forEach(x=>{ const on=x.dataset.v===v; x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on)); });
+    if(app.party){ setMyPresence({av:pubAv()}); try{ sharePhoto(); }catch(e){} }
+    try{ renderLobbyStage(); }catch(e){} try{ lbLive(); }catch(e){} try{ renderBoard(); }catch(e){}
+    const lab=(XH_OPTS.find(o=>o[0]===v)||[])[2]; toast(v==="none"?"Back to your usual look":`${lab} on!`); return; }
   if(a==="solo"){ if(!readNick()) return; const code=Array.from(crypto.getRandomValues(new Uint8Array(4)), x=>"ABCDEFGHJKMNPQRSTUVWXYZ"[x%23]).join(""); openParty(code, true, true).then(()=>{ if(G && !(G.bots||[]).length){ addBot("easy"); addBot("medium"); addBot("hard"); } }); return; }
   if(a==="addbot"){ addBot(b.dataset.lv); return; }
   if(a==="rmbot"){ removeBot(b.dataset.pid); return; }
