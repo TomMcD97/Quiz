@@ -1111,6 +1111,8 @@ html.lite body::after,html.lite .beam,html.lite .lb-beams{display:none!important
 html.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.lite .crowd .p,html.lite .show.cheer .crowd .p,html.lite .chair .av,html.lite .lb-title,html.lite .lb-marquee::before,html.lite .lb-marquee::after,html.lite .lb-onair i,html.lite .lb-dot,html.lite .fig-body,html.lite .ab-segs i.now{animation:none!important}
 html.lite .pod:nth-child(2) .av{animation:pop .5s 1s both!important}
+section.panel.xs-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1.5px solid #C0392B!important;background:linear-gradient(135deg,rgba(192,57,43,.28),rgba(46,139,87,.22))!important;padding:18px 18px 16px;border-radius:22px;margin-bottom:14px}
+.xs-banner-t{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 240px}.xs-banner-t b{font-size:18px}.xs-banner-t .muted{font-size:14px}
 .rejoin-card{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1px solid var(--accent,#FF9A62)}
 .rejoin-card>div{display:flex;flex-direction:column;gap:2px;min-width:0}.rejoin-card .muted{font-size:14px}
 /* Christmas Special look: falling snow, fairy lights along the top, red, green and gold */
@@ -7497,7 +7499,12 @@ function pubAv(){ return xsOn() ? festAv(me.av, me.xh) : me.av; }
 const XH_BOT=["santasuit","elfsuit","jumper","antlers","santa","elf"];
 function xsDressHTML(){ if(!(S&&S.xs) || app.tvMode) return ""; return `<section class="panel xs-dress"><div class="eyebrow">🎄 Dress up for Christmas</div><div class="xs-dress-opts">${XH_OPTS.map(([k,e,l])=>`<button class="xs-dress-b${me.xh===k?" on":""}" data-act="xh" data-v="${k}" aria-pressed="${me.xh===k}"><span aria-hidden="true">${e}</span>${l}</button>`).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:13px">Just for this party. Your saved avatar stays the same.</p></section>`; }
 let xsLast=null;
-function xsSync(){ const on=xsOn(); try{ document.documentElement.classList.toggle("xsmode", on); }catch(e){} snowOn(on); if(on!==xsLast){ xsLast=on; if(app.party) setMyPresence({av:pubAv()}); } }
+function festDay(){ const k=String(todayKey()).slice(5); return k>="12-24" && k<="12-26"; }
+/* snow and fairy lights during the Christmas Special, and all over the home screen from Christmas Eve to Boxing Day */
+function festiveTick(){ const on=xsOn() || (festDay() && app.view!=="party" && !app.tvMode); try{ document.documentElement.classList.toggle("xsmode", on); }catch(e){} snowOn(on); }
+setInterval(()=>{ try{ festiveTick(); }catch(e){} }, 1500);
+function xsBannerHTML(){ if(!festDay()) return ""; return `<section class="panel xs-banner"><div class="xs-banner-t"><b>🎄 Merry Christmas from Dougle!</b><span class="muted">Playing with the family today? Host a party and pick the Christmas Special: emoji films, Who's Behind the Mask, Christmas Minefield and Santa outfits for everyone.</span></div><button class="btn primary" data-act="htab" data-v="party">Play the Christmas Special</button></section>`; }
+function xsSync(){ const on=xsOn(); try{ festiveTick(); }catch(e){} if(on!==xsLast){ xsLast=on; if(app.party) setMyPresence({av:pubAv()}); } }
 let snowCv=null, snowRaf=0;
 function snowOn(on){
   if(!on){ if(snowCv){ cancelAnimationFrame(snowRaf); snowCv.remove(); snowCv=null; } return; }
@@ -8417,7 +8424,7 @@ function homeNarrow(){ try{ return matchMedia(HTAB_MQ).matches; }catch(e){ retur
 try{ matchMedia(HTAB_MQ).addEventListener("change", ()=>{ if(HOME_TABS && app.view==="home") render(); }); }catch(e){}
 const HTABS=[["daily","Daily"],["party","Party"],["lb","Leaderboards"],["stats","Stats"]];
 function rejoinHTML(){ const c=lastParty(); return c?`<section class="panel rejoin-card"><div><b>You were in party ${esc(c.code)}</b><span class="muted">${c.host?"You were hosting. Rejoin to carry on where you left off.":"Rejoin to carry on with your score."}</span></div><button class="btn primary" data-act="rejoin">Rejoin</button></section>`:""; }
-function homePartyHTML(){ return `${rejoinHTML()}
+function homePartyHTML(){ return `${xsBannerHTML()}${rejoinHTML()}
     <section class="panel hero-main">
       <h1 class="party-h">Party mode</h1>
       <p>Host a game or join your friends. Everyone plays on their own phone.</p>
@@ -8450,7 +8457,7 @@ function homeHTML(){
   if(HOME_TABS && homeNarrow()){ const tab=HTABS.some(t=>t[0]===app.homeTab)?app.homeTab:((r=>r&&!r.inProgress)(LS.get(DQ_LS+todayKey()))?"party":"daily"); /* opens on The Daily Dougle until today's quiz is finished, then on Party */
     const bar=`<nav class="htabs" role="tablist" aria-label="Home">${HTABS.map(([k,l])=>`<button type="button" role="tab" data-act="htab" data-v="${k}" aria-selected="${k===tab}">${l}</button>`).join("")}</nav>`;
     let inner="";
-    if(tab==="daily") inner=`<div class="hero htab-one">${homeDailyHTML(true)}</div>
+    if(tab==="daily") inner=`${xsBannerHTML()}<div class="hero htab-one">${homeDailyHTML(true)}</div>
       ${rejoinHTML()}
       <section class="panel hjoin"><div class="eyebrow">Got a party code?</div><div class="hjoin-row">${me.nick?"":`<input class="input" id="nick" maxlength="18" placeholder="Your name" aria-label="Your name" autocomplete="nickname">`}<input class="input" id="joincode" maxlength="4" placeholder="CODE" aria-label="Party code"><button class="btn primary" data-act="join">Join</button></div></section>`;
     else if(tab==="party") inner=`<div class="hero htab-one">${homePartyHTML()}</div><details class="rp-fold"${app.rpOpen?" open":""}><summary>See all ${ROUND_ORDER.length} rounds</summary>${homeRoundsHTML()}</details>`;
@@ -8760,7 +8767,7 @@ function leaveParty(){
   if(app.phRoom){ try{ app.phRoom.leave(); }catch(e){} app.phRoom=null; }
   if(app.isHost && app.code) SS.del("sq-host-"+app.code);
   SS.del("sq-cur"); LS.del("sq-last"); if(app.isHost) LS.del("sq-hostbak");
-  try{ document.documentElement.classList.remove("xsmode"); snowOn(false); xsLast=null; }catch(e){}
+  try{ xsLast=null; setTimeout(()=>{ try{ festiveTick(); }catch(e){} },50); }catch(e){}
   if(app.room) app.room.presence({hosting:null}).catch(()=>{});
   app.party=null; app.code=null; app.isHost=false; G=null; S=null; plan=null; myPres={};
   app.view="home"; render();
@@ -11297,7 +11304,21 @@ function bankDaily(key){
   const est=dpE.length>=2?[0,1].map(k=>({t:"est", ...fromBank("est", at(dpE,d0*2+k), rnd)})):BANK.est_hard?[...pick("est_hard",1),...pick("est",1)]:pick("est",2), rank=dpR.length?[{t:"rank", ...fromBank("rank", at(dpR,d0), rnd)}]:(dn%3!==0&&BANK.rank_pop)?pick("rank_pop",1,dn):pick("rank",1,Math.floor(dn/3));
   return xmasify(key, dailyAssemble(gks, est, rank, key));
 }
+/* Christmas Day: every topic question becomes a Christmas one (keeping each slot's difficulty), both guesstimates and the
+   rank it go festive and the map asks for Finland, home of Lapland. Same for everyone, so the leaderboard stays fair */
+const XDAY=JSON.parse("{\"e\": [[\"In the song, what did my true love give to me on the first day of Christmas?\", \"A partridge in a pear tree\", \"Two turtle doves\", \"Five gold rings\", \"Three French hens\"], [\"What colour are mistletoe berries?\", \"White\", \"Red\", \"Purple\", \"Black\"], [\"Which Christmas film features Kevin McCallister?\", \"Home Alone\", \"Elf\", \"The Santa Clause\", \"Jingle All the Way\"], [\"In 'A Christmas Carol', what is Scrooge's first name?\", \"Ebenezer\", \"Jacob\", \"Bob\", \"Fezziwig\"], [\"What do children traditionally hang up by the fireplace or bed on Christmas Eve?\", \"A stocking\", \"A wreath\", \"A bauble\", \"A cracker\"], [\"Which reindeer has a very shiny red nose?\", \"Rudolph\", \"Comet\", \"Blitzen\", \"Dasher\"]], \"m\": [[\"Prince Albert popularised the Christmas tree in Britain. Which country was he from?\", \"Germany\", \"Austria\", \"Denmark\", \"Belgium\"], [\"Which song finally became the UK Christmas number one in 2023, 39 years after its release?\", \"Last Christmas\", \"Fairytale of New York\", \"All I Want for Christmas Is You\", \"Merry Christmas Everyone\"], [\"Boxing Day, 26 December, is the feast day of which saint?\", \"St Stephen\", \"St Nicholas\", \"St Andrew\", \"St Lucy\"], [\"What is the name of the Grinch's dog?\", \"Max\", \"Buddy\", \"Rex\", \"Spot\"], [\"Which Christmas film is set in the Nakatomi Plaza?\", \"Die Hard\", \"Gremlins\", \"Lethal Weapon\", \"Home Alone 2\"], [\"Who composed the music for the ballet 'The Nutcracker'?\", \"Tchaikovsky\", \"Prokofiev\", \"Stravinsky\", \"Rachmaninoff\"], [\"How many points does a snowflake's ice crystal usually have?\", \"6\", \"5\", \"8\", \"4\"]], \"h\": [[\"Rudolph the Red-Nosed Reindeer was created in 1939 for which US department store?\", \"Montgomery Ward\", \"Macy's\", \"Sears\", \"Woolworth\"], [\"Which London sweet-maker invented the Christmas cracker in the 1840s?\", \"Tom Smith\", \"Henry Cole\", \"Joseph Fry\", \"John Cadbury\"], [\"St Nicholas was a bishop in a town that's now in which country?\", \"Turkey\", \"Greece\", \"Italy\", \"Netherlands\"], [\"Edmund Gwenn won an Oscar for playing Kris Kringle in which 1947 film?\", \"Miracle on 34th Street\", \"It's a Wonderful Life\", \"The Bishop's Wife\", \"Holiday Inn\"], [\"'Silent Night' was first performed in 1818 in which country?\", \"Austria\", \"Germany\", \"Switzerland\", \"England\"], [\"Which monarch gave the first royal Christmas broadcast, in 1932?\", \"George V\", \"George VI\", \"Edward VIII\", \"Victoria\"], [\"In what year was the first commercial Christmas card made, for Sir Henry Cole?\", \"1843\", \"1801\", \"1875\", \"1899\"]], \"rank\": [\"Put these Christmas films in release order, oldest first\", [\"It's a Wonderful Life\", \"Home Alone\", \"Elf\", \"Arthur Christmas\", \"Klaus\"], [\"1946\", \"1990\", \"2003\", \"2011\", \"2019\"], \"Oldest\", \"Newest\"]}");
+function isXDay(key){ return String(key).slice(5)==="12-25"; }
+function christmasDay(key, qs){ if(!isXDay(key) || !Array.isArray(qs) || qs.length<15) return qs; const rnd=mulberry(hashStr("xday-"+key)), plan=dailyPlan(key);
+  const pools={easy:shuffle(XDAY.e.slice(),rnd), medium:shuffle(XDAY.m.slice(),rnd), hard:shuffle(XDAY.h.slice(),rnd)}, take=lv=>pools[lv].shift()||pools.medium.shift()||pools.hard.shift()||pools.easy.shift();
+  const est=shuffle(BANK.est_xmas.slice(),rnd); let gi=0, ei=0;
+  return qs.map(q=>{ if(!q) return q;
+    if(q.t==="gk"){ const x=take((plan[gi++]||{}).diff||"medium"); if(!x) return q; const opts=shuffle(x.slice(1,5),rnd); return {t:"gk", text:x[0], opts, ans:opts.indexOf(x[1]), cat:"Christmas 🎄"}; }
+    if(q.t==="est"){ const x=est[ei++]; return x?{t:"est", ...fromBank("est", x, rnd)}:q; }
+    if(q.t==="rank") return {t:"rank", ...fromBank("rank", XDAY.rank, rnd)};
+    if(q.t==="ctry"){ const C=CTRY.find(c=>c[0]==="Finland"); return C?{t:"ctry", text:"Find Finland, home of Lapland, on the map", place:C[0], lat:C[1], lng:C[2]}:q; }
+    return q; }); }
 async function getDaily(key){
+  if(isXDay(key)){ const f=freshDaily(key)||bankDaily(key); return {qs:christmasDay(key,f), src:"bank"}; }
   const ok=d=>d && Array.isArray(d.qs) && d.qs.length>=15;
   if(DAILY_OVERRIDE[key]){ const f=freshDaily(key); if(f) return {qs:f, src:"bank"}; } /* a replaced day always uses the replacement */
   if(app.db){ try{ const s=await app.db.doc(DQ_DB+"/"+key).get(); const d=s.exists&&s.data(); if(ok(d)) return {qs:d.qs, src:d.src||"ai"}; }catch(e){} }
