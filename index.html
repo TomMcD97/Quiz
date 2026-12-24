@@ -1111,6 +1111,8 @@ html.lite body::after,html.lite .beam,html.lite .lb-beams{display:none!important
 html.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.lite .crowd .p,html.lite .show.cheer .crowd .p,html.lite .chair .av,html.lite .lb-title,html.lite .lb-marquee::before,html.lite .lb-marquee::after,html.lite .lb-onair i,html.lite .lb-dot,html.lite .fig-body,html.lite .ab-segs i.now{animation:none!important}
 html.lite .pod:nth-child(2) .av{animation:pop .5s 1s both!important}
+.rejoin-card{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1px solid var(--accent,#FF9A62)}
+.rejoin-card>div{display:flex;flex-direction:column;gap:2px;min-width:0}.rejoin-card .muted{font-size:14px}
 /* TV mode: a big-screen spectator view of a party (no answering) */
 body.tvmode{zoom:var(--tvz,1.2)} body.tvmode .show{min-height:calc((100vh - 150px) / var(--tvz,1.2));padding-bottom:210px} body.tvmode [data-act=lockpin],body.tvmode [data-act=lockest]{display:none!important} body.tvmode .contestants{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;justify-content:center;padding-bottom:18px}
 body.tvmode .emotes,body.tvmode .bigrow,body.tvmode .lb-go,body.tvmode .hostcfg,body.tvmode .pset,body.tvmode .lb-look,body.tvmode .rep-row,body.tvmode .answer-row,body.tvmode .hostbar,body.tvmode .lb-x{display:none!important}
@@ -3220,7 +3222,7 @@ function poseChar(ch, t, dt){
 const $ = (s, el=document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rid = (n=10) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => "abcdefghijkmnpqrstuvwxyz23456789"[b%32]).join("");
-const LS = { get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+const LS = { get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
 const SS = { get(k){ try{ return JSON.parse(sessionStorage.getItem(k)); }catch(e){ return null; } }, set(k,v){ try{ sessionStorage.setItem(k, JSON.stringify(v)); }catch(e){} }, del(k){ try{ sessionStorage.removeItem(k); }catch(e){} } };
 const shuffle = (a, rnd=Math.random) => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -8019,7 +8021,12 @@ function joinUrl(code){ return (window.SQ_STANDALONE?location.origin:"https://"+
 function inviteHTML(code, host){ if(!FEAT.joinlink||!code) return ""; const url=joinUrl(code);
   return `<details class="lb-invite"${host?" open":""}><summary>Invite friends</summary><div class="inv-in"><div class="inv-qr">${QR.svg(url,"#000","#fff")}</div><div class="inv-t"><b>Scan to join</b><span class="muted">Point a phone camera at the code, or send the link:</span><code class="inv-url">${esc(url.replace(/^https?:\/\//,""))}</code><div class="row">${canNativeShare()?`<button class="btn small primary" data-act="sharelink">Share link</button>`:""}<button class="btn small" data-act="copylink">Copy link</button></div>${FEAT.tv?`<p class="muted inv-tv">Got a TV or laptop? Open <b>${esc((tvUrl(code)).replace(/^https?:\/\//,""))}</b> on it to show the stage and scores on the big screen.</p>`:""}</div></div></details>`; }
 function tvUrl(code){ return (window.SQ_STANDALONE?location.origin:"https://"+SITE_URL)+"/?tv="+encodeURIComponent(code); }
-function handleJoinLink(){ if(!FEAT.joinlink) return; let code=null, tv=null; try{ const q=new URLSearchParams(location.search); code=q.get("join"); tv=q.get("tv"); }catch(e){} if(!tv){ const m=/^#tv-([a-z]{4})$/i.exec(location.hash||""); if(m) tv=m[1]; }
+const PARTY_RESUME_MS=3*3600e3;
+function lastParty(){ const c=LS.get("sq-last"); return (c && c.code && Date.now()-(c.t||0)<PARTY_RESUME_MS) ? c : null; }
+function rejoinParty(c){ if(!c) return; if(!c.host && c.pid && !(app.acct&&app.acct.id)){ me.pid=c.pid; SS.set("sq-pid",me.pid); } if(!me.nick && c.nick){ me.nick=c.nick; LS.set("sq-nick",me.nick); } if(c.tv) app.tvMode=true; openParty(c.code, !!c.host); }
+function handleJoinLink(){ if(!FEAT.joinlink) return; let code=null, tv=null;
+  { let q=null; try{ q=new URLSearchParams(location.search); }catch(e){} const cur=SS.get("sq-cur");
+    if(cur && cur.code && !(q&&(q.get("join")||q.get("tv"))) && Date.now()-(cur.t||0)<PARTY_RESUME_MS){ rejoinParty(cur); return; } } try{ const q=new URLSearchParams(location.search); code=q.get("join"); tv=q.get("tv"); }catch(e){} if(!tv){ const m=/^#tv-([a-z]{4})$/i.exec(location.hash||""); if(m) tv=m[1]; }
   if(FEAT.tv && tv){ tv=tv.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4); if(tv.length===4){ try{ history.replaceState(null,"",location.pathname); }catch(e){} app.tvMode=true; openParty(tv,false); return; } } if(!code){ const m=/^#join-([a-z]{4})$/i.exec(location.hash||""); if(m) code=m[1]; }
   code=(code||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4); if(code.length!==4) return;
   try{ history.replaceState(null,"",location.pathname); }catch(e){}
@@ -8294,7 +8301,8 @@ const HTAB_MQ="(max-width:1100px)"; /* phones and upright tablets (including iPa
 function homeNarrow(){ try{ return matchMedia(HTAB_MQ).matches; }catch(e){ return true; } }
 try{ matchMedia(HTAB_MQ).addEventListener("change", ()=>{ if(HOME_TABS && app.view==="home") render(); }); }catch(e){}
 const HTABS=[["daily","Daily"],["party","Party"],["lb","Leaderboards"],["stats","Stats"]];
-function homePartyHTML(){ return `
+function rejoinHTML(){ const c=lastParty(); return c?`<section class="panel rejoin-card"><div><b>You were in party ${esc(c.code)}</b><span class="muted">${c.host?"You were hosting. Rejoin to carry on where you left off.":"Rejoin to carry on with your score."}</span></div><button class="btn primary" data-act="rejoin">Rejoin</button></section>`:""; }
+function homePartyHTML(){ return `${rejoinHTML()}
     <section class="panel hero-main">
       <h1 class="party-h">Party mode</h1>
       <p>Host a game or join your friends. Everyone plays on their own phone.</p>
@@ -8328,6 +8336,7 @@ function homeHTML(){
     const bar=`<nav class="htabs" role="tablist" aria-label="Home">${HTABS.map(([k,l])=>`<button type="button" role="tab" data-act="htab" data-v="${k}" aria-selected="${k===tab}">${l}</button>`).join("")}</nav>`;
     let inner="";
     if(tab==="daily") inner=`<div class="hero htab-one">${homeDailyHTML(true)}</div>
+      ${rejoinHTML()}
       <section class="panel hjoin"><div class="eyebrow">Got a party code?</div><div class="hjoin-row">${me.nick?"":`<input class="input" id="nick" maxlength="18" placeholder="Your name" aria-label="Your name" autocomplete="nickname">`}<input class="input" id="joincode" maxlength="4" placeholder="CODE" aria-label="Party code"><button class="btn primary" data-act="join">Join</button></div></section>`;
     else if(tab==="party") inner=`<div class="hero htab-one">${homePartyHTML()}</div><details class="rp-fold"${app.rpOpen?" open":""}><summary>See all ${ROUND_ORDER.length} rounds</summary>${homeRoundsHTML()}</details>`;
     else if(tab==="lb") inner=lbTabHTML();
@@ -8582,13 +8591,16 @@ async function openParty(code, host, solo){
   if(app.room && !solo){ try{ pr = await app.room.join("sq-"+code.toLowerCase()); }catch(e){ toast("Couldn't open a live party, so this one is solo"); } }
   if(!pr) pr = localParty();
   app.party=pr; app.code=code; app.isHost=host; app.view="party"; hostGone=false; joinedAt=Date.now(); hostLastSeen=0;
+  /* remember the party so a refresh (or the browser reloading the tab) drops you straight back in, with the same player id and score */
+  if(!solo){ const cur={code, host:!!host, tv:!!app.tvMode, pid:me.pid, nick:me.nick, t:Date.now()}; SS.set("sq-cur",cur); if(!app.tvMode) LS.set("sq-last",cur); }
   myAns=null; draft=null; S=null;
   pr.onPeers(onPartyPeers, ()=>{ toast("Lost connection to the party"); });
   app.phRoom=null; if(app.room && !pr.local){ app.room.join("sq-"+code.toLowerCase()+"-ph").then(r=>{ if(app.party!==pr){ try{ r.leave(); }catch(e){} return; } app.phRoom=r; r.onPeers(c=>{ let ch=false; for(const p of c.peers||[]){ const q=p.presence||{}; if(!q.pid || p.isMe) continue; const ph=photoFromPres(q); if((PHOTOS[q.pid]||null)!==ph){ PHOTOS[q.pid]=ph; ch=true; } } if(ch){ renderBoard(); if(S && ["lobby","intro","roundEnd","final"].includes(S.phase)){ stageKey=""; renderStage(); } } }); sharePhoto(); }).catch(()=>{}); }
   try{ document.body.classList.toggle("tvmode", !!app.tvMode); fitTV(); }catch(e){}
   setMyPresence({role: app.tvMode?"tv":(host?"host":"player"), pid:me.pid, uid:(app.acct&&app.acct.id)||null, nick:app.tvMode?"TV":me.nick, av:me.av, topic:null, wc:null, ans:null, emo:null, sd:dayList().slice(-220).join(".")||null});
   if(host){
-    const saved = SS.get("sq-host-"+code);
+    let saved = SS.get("sq-host-"+code);
+    if(!saved){ const bk=LS.get("sq-hostbak"); if(bk && bk.code===code && Date.now()-(bk.t||0)<PARTY_RESUME_MS) saved=bk; }
     if(saved && saved.G){ G=saved.G; plan=saved.plan; }
     else G = newGame(code);
     if(G.pub===undefined){ G.pub=LS.get("sq-pub")===true; G.pname=String(LS.get("sq-pname")||"").slice(0,30); }
@@ -8632,6 +8644,7 @@ function leaveParty(){
   if(app.party){ try{ app.party.leave(); }catch(e){} }
   if(app.phRoom){ try{ app.phRoom.leave(); }catch(e){} app.phRoom=null; }
   if(app.isHost && app.code) SS.del("sq-host-"+app.code);
+  SS.del("sq-cur"); LS.del("sq-last"); if(app.isHost) LS.del("sq-hostbak");
   if(app.room) app.room.presence({hosting:null}).catch(()=>{});
   app.party=null; app.code=null; app.isHost=false; G=null; S=null; plan=null; myPres={};
   app.view="home"; render();
@@ -8745,6 +8758,7 @@ function pushState(){
   setMyPresence({game:g});
   advertiseParty();
   SS.set("sq-host-"+G.code, {G, plan});
+  if(!(app.party&&app.party.local)) LS.set("sq-hostbak", {code:G.code, G, plan, t:Date.now()}); /* survives the browser killing the tab, not just a refresh */
   onState(clone(g));
 }
 function hostSyncNames(){ let ch=false; G.avs=G.avs||{}; for(const p of players()){ if(p.av && G.avs[p.pid]!==p.av){ G.avs[p.pid]=p.av; ch=true; } if(G.names[p.pid]!==p.nick){ G.names[p.pid]=p.nick; ch=true; } if(G.scores[p.pid]==null && G.phase!=="lobby"){ G.scores[p.pid]=0; ch=true; } } if(ch && G.phase==="lobby") pushState(); }
@@ -11906,6 +11920,7 @@ document.addEventListener("click", async e=>{
   if(a==="privphoto"||a==="privacct"||a==="privlocal"){ privAct(a,b); return; }
   if(a==="repname"){ if(b.dataset.done) return; b.dataset.done="1"; b.textContent="✓"; reportName(b.dataset.uid, b.dataset.n); return; }
   if(a==="home"){ if(app.party){ leaveParty(); return; } stopLBs(); if(DG.timer){ clearInterval(DG.timer); DG.timer=0; } if(app.view==="dgrid" && DG.phase==="play"){ dgFinish(); } app.view="home"; render(); return; }
+  if(a==="rejoin"){ rejoinParty(lastParty()); return; }
   if(a==="solo"){ if(!readNick()) return; const code=Array.from(crypto.getRandomValues(new Uint8Array(4)), x=>"ABCDEFGHJKMNPQRSTUVWXYZ"[x%23]).join(""); openParty(code, true, true).then(()=>{ if(G && !(G.bots||[]).length){ addBot("easy"); addBot("medium"); addBot("hard"); } }); return; }
   if(a==="addbot"){ addBot(b.dataset.lv); return; }
   if(a==="rmbot"){ removeBot(b.dataset.pid); return; }
