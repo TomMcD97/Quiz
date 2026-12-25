@@ -1113,6 +1113,10 @@ html.lite .crowd .p,html.lite .show.cheer .crowd .p,html.lite .chair .av,html.li
 html.lite .pod:nth-child(2) .av{animation:pop .5s 1s both!important}
 section.panel.xs-banner{display:flex;align-items:center;justify-content:center;text-align:center;gap:14px;flex-wrap:wrap;border:1.5px solid #C0392B!important;background:linear-gradient(135deg,rgba(192,57,43,.28),rgba(46,139,87,.22))!important;padding:18px 18px 16px;border-radius:22px;margin-bottom:14px}
 .xs-banner-t{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 240px}.xs-banner-t b{font-size:18px}.xs-banner-t .muted{font-size:14px}
+.lb-me{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:15px;color:var(--muted,#b0aca6);margin:4px 0 12px}.lb-me b{color:var(--ink,#f4f4f2)}
+.nk-dlg{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.nk-box{width:min(380px,100%);background:#1b1b1b;border:1px solid #333;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.nk-box h2{margin:0;font-size:20px}.nk-err{margin:0;min-height:18px;font-size:13px;color:#ff7a85}.nk-row{display:flex;gap:10px;justify-content:flex-end}
 .rejoin-card{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1px solid var(--accent,#FF9A62)}
 .rejoin-card>div{display:flex;flex-direction:column;gap:2px;min-width:0}.rejoin-card .muted{font-size:14px}
 /* Christmas Special look: falling snow, fairy lights along the top, red, green and gold */
@@ -8430,7 +8434,7 @@ function homePartyHTML(){ return `${xsBannerHTML()}${rejoinHTML()}
       <p>Host a game or join your friends. Everyone plays on their own phone.</p>
       ${!lowEnd()&&Room.init()?`<div class="room3d home3d" id="room3d"></div>`:`<div class="home2d"><div class="h2-av">${avSVG(me.av||AVATARS[0])}</div></div>`}
       <div style="display:grid;gap:16px;margin-top:22px;position:relative">
-        ${me.nick && !app.nickEdit?`<div class="nick-chip"><span>Playing as <b>${esc(me.nick)}</b></span><button type="button" class="linkbtn" data-act="nickedit">Change</button><input type="hidden" id="nick" value="${esc(me.nick)}"></div>`:`<div class="field"><label for="nick">Your name</label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" value="${esc(me.nick)}" autocomplete="nickname"></div>`}
+        ${me.nick && !app.nickEdit?`<div class="nick-chip"><span>Playing as <b>${esc(me.nick)}</b></span><button type="button" class="linkbtn" data-act="nickdlg">Change</button><input type="hidden" id="nick" value="${esc(me.nick)}"></div>`:`<div class="field"><label for="nick">Your name</label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" value="${esc(me.nick)}" autocomplete="nickname"></div>`}
         <details class="av-drop"${app.homeLookOpen?" open":""}><summary><span class="avcur" aria-hidden="true">${avSVG(me.av||AVATARS[0])}</span><span class="avd-t"><b>Your avatar</b><small>Tap to change your look</small></span><span class="avd-chev" aria-hidden="true">▾</span></summary><div class="avd-in">${avPickerHTML()}</div></details>
         <div class="row">
           <button class="btn primary" data-act="host">Host a party</button>
@@ -8459,7 +8463,7 @@ function homeHTML(){
     let inner="";
     if(tab==="daily") inner=`${xsBannerHTML()}<div class="hero htab-one">${homeDailyHTML(true)}</div>
       ${rejoinHTML()}
-      <section class="panel hjoin"><div class="eyebrow">Got a party code?</div><div class="hjoin-row">${me.nick?"":`<input class="input" id="nick" maxlength="18" placeholder="Your name" aria-label="Your name" autocomplete="nickname">`}<input class="input" id="joincode" maxlength="4" placeholder="CODE" aria-label="Party code"><button class="btn primary" data-act="join">Join</button></div></section>`;
+      <section class="panel hjoin"><div class="eyebrow">Got a party code?</div>${me.nick?`<div class="lb-me" style="margin:6px 0 8px">Playing as <b>${esc(me.nick)}</b><button type="button" class="linkbtn" data-act="nickdlg">Change name</button></div>`:""}<div class="hjoin-row">${me.nick?"":`<input class="input" id="nick" maxlength="18" placeholder="Your name" aria-label="Your name" autocomplete="nickname">`}<input class="input" id="joincode" maxlength="4" placeholder="CODE" aria-label="Party code"><button class="btn primary" data-act="join">Join</button></div></section>`;
     else if(tab==="party") inner=`<div class="hero htab-one">${homePartyHTML()}</div><details class="rp-fold"${app.rpOpen?" open":""}><summary>See all ${ROUND_ORDER.length} rounds</summary>${homeRoundsHTML()}</details>`;
     else if(tab==="lb") inner=lbTabHTML();
     else inner=`<div class="htab-stats">${statsHTML()}</div>`;
@@ -8707,6 +8711,18 @@ const BADNAME_MSG="Please pick a different name. That one isn't allowed.";
 function readNick(){ const ni=$("#nick"); const v=(ni?ni.value:me.nick).trim().slice(0,18); if(!v){ toast("Add your name first"); ni && ni.focus(); return false; }
   if(badName(v)){ toast(BADNAME_MSG); if(ni){ ni.focus(); ni.select(); } return false; } me.nick=v; LS.set("sq-nick", v); if(app.acct && v!==app.acct.name){ const old=app.acct.name; window.SQ_AUTH.saveProfile({name:v}).then(p=>{ if(p){ app.acct.name=p.name; renderStatus(); } }).catch(e=>{ toast((e&&e.message)||"Couldn't change your name"); me.nick=old; LS.set("sq-nick", old); const n=$("#nick"); if(n) n.value=old; }); } return true; }
 
+/* change your name at any time: a small dialog on top of the page, so the lobby refreshing never wipes what you're typing */
+function setNick(v){ const old=me.nick; me.nick=v; LS.set("sq-nick", v);
+  if(app.acct && v!==app.acct.name){ window.SQ_AUTH.saveProfile({name:v}).then(p=>{ if(p){ app.acct.name=p.name; renderStatus(); } }).catch(e=>{ toast((e&&e.message)||"Couldn't change your name"); me.nick=old; LS.set("sq-nick", old); if(app.party) setMyPresence({nick:old}); try{ render(); }catch(_){} }); }
+  if(app.party && !app.tvMode){ setMyPresence({nick:v}); try{ const c=SS.get("sq-cur"); if(c){ c.nick=v; SS.set("sq-cur",c); } const l=LS.get("sq-last"); if(l){ l.nick=v; LS.set("sq-last",l); } }catch(e){} }
+  const ni=$("#nick"); if(ni) ni.value=v; try{ render(); }catch(e){} toast(`You're now ${v}`); }
+function nickDialog(){ if(document.querySelector(".nk-dlg")) return; const d=document.createElement("div"); d.className="nk-dlg"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-labelledby","nkT");
+  d.innerHTML=`<form class="nk-box"><h2 id="nkT">Change your name</h2><input class="input" id="nkIn" maxlength="18" autocomplete="nickname" aria-describedby="nkErr"><p class="nk-err" id="nkErr" aria-live="polite"></p><div class="nk-row"><button type="button" class="btn" data-nk="x">Cancel</button><button type="submit" class="btn primary">Save</button></div></form>`;
+  document.body.appendChild(d); const inp=d.querySelector("#nkIn"), err=d.querySelector("#nkErr"); inp.value=me.nick||""; setTimeout(()=>{ inp.focus(); inp.select(); },30);
+  const close=()=>{ d.remove(); document.removeEventListener("keydown",esc_); }; const esc_=e=>{ if(e.key==="Escape") close(); }; document.addEventListener("keydown",esc_);
+  d.addEventListener("click",e=>{ if(e.target===d || (e.target.dataset && e.target.dataset.nk==="x")) close(); });
+  inp.addEventListener("input",()=>{ err.textContent=""; });
+  d.querySelector("form").addEventListener("submit",e=>{ e.preventDefault(); const v=inp.value.trim().slice(0,18); if(!v){ err.textContent="Type a name first"; inp.focus(); return; } if(badName(v)){ err.textContent=BADNAME_MSG; inp.select(); return; } close(); if(v!==me.nick) setNick(v); }); }
 async function openParty(code, host, solo){
   await Promise.race([userReady, new Promise(r=>setTimeout(r,3000))]);
   let pr=null;
@@ -9850,6 +9866,7 @@ function lobbyHTML(){
         <div class="lb-codeact">${!local?`<button class="btn small" data-act="copycode">Copy code</button>`:""}<span class="lb-chip">${local?"Solo vs bots":S.pub?"Public party":"Private party"}</span></div></div>
     </div></section>
   <div class="lb-stats" id="lbstats">${lbStatsHTML()}</div>${!local?inviteHTML(S.code, host||app.tvMode):""}`;
+  if(!app.tvMode && me.nick) h+=`<div class="lb-me">Playing as <b>${esc(me.nick)}</b><button type="button" class="linkbtn" data-act="nickdlg">Change name</button></div>`;
   h+=xsDressHTML();
   h+=`<div class="lb-stage">${stageHTML(host ? (local?((G.bots||[]).length?"Solo game against bots. Add or remove bots below, then start.":"Solo game. Add some bots below to play against."):"Friends join from the home screen with this code.") : `You're in. Waiting for ${esc(hp?hp.nick:"the host")} to start the game.`)}</div>`;
   h+=`<div class="lb-grid"><section class="lb-sec"><div class="lb-sh"><span class="eyebrow">The cast</span><details class="lb-look"${app.lookOpen?" open":""}><summary>Change your look</summary><div class="lb-lookin">${avPickerHTML()}</div></details></div><div class="lb-cast" id="lbcast">${lbCastHTML()}</div></section>
@@ -12126,6 +12143,7 @@ document.addEventListener("click", async e=>{
   if(a==="logout"){ window.SQ_AUTH.logout(); app.acct=null; closeAcct(); renderStatus(); toast("Logged out"); if(app.view==="home") render(); else if(app.view==="daily") renderDaily(); else if(app.view==="dgrid") renderDGrid(); return; }
   if(a==="dgstart"){ if($("#nick") && $("#nick").value.trim() && !readNick()) return; /* the name is optional: new players can start straight away */ dgBegin(); return; }
   if(a==="install"){ if(installEv){ installEv.prompt(); installEv=null; b.hidden=true; } return; }
+  if(a==="nickdlg"){ nickDialog(); return; }
   if(a==="nickedit"){ app.nickEdit=true; render(); setTimeout(()=>{ const i=$("#nick"); if(i){ i.focus(); i.select(); } },50); return; }
   if(a==="howtoclose"){ const ni=$("#htnick"), v=ni?ni.value.trim().slice(0,18):""; if(v && badName(v)){ toast(BADNAME_MSG); ni.focus(); ni.select(); return; } LS.set("sq-howto",1); const h=$("#howto"); if(h) h.remove(); if(v){ me.nick=v; LS.set("sq-nick",v); if(app.view==="home") render(); } setTimeout(maybeDailyPop,400); return; }
   if(a==="dpop"){ const h=$("#dpop"); if(h) h.remove(); if(b.dataset.v==="daily") startDaily(); else if(b.dataset.v==="dgrid") startDGrid(); return; }
