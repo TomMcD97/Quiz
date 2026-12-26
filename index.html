@@ -7503,8 +7503,8 @@ function pubAv(){ return xsOn() ? festAv(me.av, me.xh) : me.av; }
 const XH_BOT=["santasuit","elfsuit","jumper","antlers","santa","elf"];
 function xsDressHTML(){ if(!(S&&S.xs) || app.tvMode) return ""; return `<section class="panel xs-dress"><div class="eyebrow">🎄 Dress up for Christmas</div><div class="xs-dress-opts">${XH_OPTS.map(([k,e,l])=>`<button class="xs-dress-b${me.xh===k?" on":""}" data-act="xh" data-v="${k}" aria-pressed="${me.xh===k}"><span aria-hidden="true">${e}</span>${l}</button>`).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:13px">Just for this party. Your saved avatar stays the same.</p></section>`; }
 let xsLast=null;
-function festDay(){ const k=String(todayKey()).slice(5); return k>="12-24" && k<="12-26"; }
-/* snow and fairy lights during the Christmas Special, and all over the home screen from Christmas Eve to Boxing Day */
+function festDay(){ const k=String(todayKey()).slice(5); return k>="12-24" && k<="12-25"; }
+/* snow and fairy lights during the Christmas Special, and all over the home screen on Christmas Eve and Christmas Day */
 function festiveTick(){ const on=xsOn() || (festDay() && app.view!=="party" && !app.tvMode); try{ document.documentElement.classList.toggle("xsmode", on); }catch(e){} snowOn(on); }
 setInterval(()=>{ try{ festiveTick(); }catch(e){} }, 1500);
 function xsBannerHTML(){ if(!festDay()) return ""; return `<section class="panel xs-banner"><div class="xs-banner-t"><b>🎄 Merry Christmas from Dougle!</b></div></section>`; }
