@@ -1861,6 +1861,29 @@ img.fq-mini{box-shadow:0 0 0 1px rgba(127,127,127,.35)}
 @media (max-width:620px){.accshow{inset:0 -16px}}
 @media (max-width:520px){.acc-card{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px;padding:14px 12px 26px}.acc-l .av.xl{width:min(30vw,120px)!important;height:min(30vw,120px)!important}.acc-nm{font-size:22px}.acc-sc{font-size:28px}.acc-list li.big{padding:7px 8px}}
 @media (prefers-reduced-motion:reduce){.acc-l,.acc-r,.acc-list li,.acc-crown{animation:none!important}}
+/* backgrounds for the dailies: line art in the page (#qart), or the globe fixed behind it (#qbg) */
+#qart{position:absolute;left:0;top:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .5s ease}
+#qbg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .7s ease;background:#07080a}
+#qbg.on{opacity:1}
+#qbg canvas,#qbg img{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .35s ease}#qbg img{object-fit:cover;object-position:60% 100%}#qbg img.qb-low{object-position:50% 100%}
+html.qbg-on .stage.panel{--muted:#D0C7BD;background:linear-gradient(180deg,rgba(22,17,14,.80),rgba(17,13,11,.86))!important;border-color:rgba(255,240,226,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 26px 60px -22px rgba(0,0,0,.7)!important}
+html.qbg-on[data-bg="globe"] .stage.panel{background:linear-gradient(180deg,rgba(20,16,13,.58),rgba(14,11,9,.68))!important}
+html.qbg-on .stage.panel .qtext,html.qbg-on .stage.panel .stagehead,html.qbg-on .stage.panel .intro{text-shadow:0 1px 14px rgba(0,0,0,.55)}
+html.qbg-on .stage.panel .opt.right{background:linear-gradient(rgba(34,197,94,.22),rgba(34,197,94,.22)),rgba(14,20,14,.82)!important}html.qbg-on .stage.panel .opt.wrong{background:linear-gradient(rgba(239,68,68,.20),rgba(239,68,68,.20)),rgba(24,14,13,.82)!important}
+html.qbg-on header.top{border-color:transparent!important}html.qbg-on .brand b,html.qbg-on #status{text-shadow:0 1px 10px rgba(0,0,0,.75)}html.qbg-on #status{--muted:#DDD5CC}
+html.qbg-on .scorecard .scoreline::before,html.qbg-on .scorecard .scoreline::after{display:none}
+html.qbg-on:not([data-bg="globe"]) .stage.panel .opt.right{background:linear-gradient(rgba(34,197,94,.22),rgba(34,197,94,.22)),#121710!important}html.qbg-on:not([data-bg="globe"]) .stage.panel .opt.wrong{background:linear-gradient(rgba(239,68,68,.20),rgba(239,68,68,.20)),#1A100E!important} /* no lines showing through an answer */
+#dstage .bigans .eyebrow{margin-right:9px} /* "Answer 36 goals", not "Answer36 goals" */
+/* words set in wooden blocks: one picture holds all 26 letters, in two different grains */
+.bw{display:inline-flex}.bw i{display:block;width:1em;height:1em;background:url(/bg/blocks.webp?v=1) calc(var(--c)*-1em) calc(var(--v)*-1em)/26em 2em no-repeat;filter:drop-shadow(0 .07em .06em rgba(0,0,0,.55))}
+.words.blk{gap:7px 14px;font-size:26px;--fall:-16px}.words.blk .w{display:inline-flex;align-items:flex-start;background:none!important;padding:0!important;border-radius:0!important;font-size:inherit}.words.blk .w sup{font-size:12px;line-height:1;margin:1px 0 0 3px}
+#wtray{position:fixed;z-index:0;pointer-events:none;left:max(24px,calc(50vw - 550px));right:max(24px,calc(50vw - 550px));bottom:18px;display:flex;flex-wrap:wrap-reverse;gap:.12em .62em}
+html.qbg-on .words .w:not(.in){animation:none!important}.words.blk .w.in{animation:none!important}
+.words.blk .w.in i,#wtray .in i{animation:blkIn .44s cubic-bezier(.4,0,.75,1) both;animation-delay:calc(var(--i)*36ms)}#wtray{--fall:-150px}
+@keyframes blkIn{0%{transform:translateY(var(--fall,-44px)) rotate(-9deg);opacity:0}40%{opacity:1}72%{transform:none}86%{transform:translateY(-.09em)}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.words.blk .w.in i,#wtray .in i{animation:none}}
+html.qbg-on .wg .tile:not(.on):not(.found){background:#3B2F28!important;border-color:rgba(255,228,204,.38);color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.45)} /* the letters stand out from the lines */
+@media (min-width:621px){html.qbg-on[data-bg="globe"] header.top{border-color:rgba(255,245,235,.15)!important}}
 </style>
 
 
@@ -7793,7 +7816,7 @@ function avPickerHTML(){ const t=avToon(me.av), ph=!!(t && t.eyes==="photohead" 
     <button type="button" class="avc${built?" cur":""}" data-act="mkbuild"><span class="avc-ic" aria-hidden="true">🎨</span><span><b>${built?"Edit my avatar":"Build an avatar"}</b><small>Pick your hair, face, outfit and more</small></span></button>
   </div>`; }
 (function accentTick(){ let last=0; const root=document.documentElement; const t0=performance.now();
-  const step=()=>{ const t=(performance.now()-t0)/1000; const h=(30+t*1.5)%360; if(Math.abs(h-last)>.6){ last=h; root.style.setProperty("--hue",h.toFixed(1)); if(typeof ACC!=="undefined") ACC.set(h); } };
+  const step=window.accentStep=()=>{ const t=(performance.now()-t0)/1000; const h=window.accentHold||(30+t*1.5)%360; if(Math.abs(h-last)>.6){ last=h; root.style.setProperty("--hue",h.toFixed(1)); if(typeof ACC!=="undefined") ACC.set(h); } };
   step(); setInterval(()=>{ if(!document.hidden) step(); },120); })();
 function strobe(){ if(RM || IS_TV) return; const d=document.createElement("div"); d.className="strobe-fx"; document.body.appendChild(d); setTimeout(()=>d.remove(),700); }
 function confetti(n=140, palette){ if(IS_TV) n=Math.min(n,50);
@@ -8671,7 +8694,7 @@ const dLS=()=>(plOn()?PL_LS:D.practice?DQP_LS:DQ_LS)+D.key;
    version is live; if it's newer, reload, but never in the middle of a quiz, a grid or a party game (we wait until they're done). */
 const DV="__DV__";
 (function(){ const DAY0=todayKey(); let waiting=false, last=0;
-  const busy=()=>{ try{ return (app.view==="daily" && (D.phase==="q"||D.phase==="fb")) || (app.view==="dgrid" && DG.phase==="play") || app.view==="party"; }catch(e){ return false; } };
+  const busy=()=>{ try{ return (app.view==="daily" && (D.phase==="q"||D.phase==="fb")) || (app.view==="dgrid" && DG.phase==="play") || (app.view==="fquiz" && ["ready","read","q","fb"].includes(FQ.phase)) || app.view==="party"; }catch(e){ return false; } };
   async function check(force){ if(DV.indexOf("__")===0) return; const now=Date.now(); if(!force && now-last<15000) return; last=now;
     let stale=todayKey()!==DAY0;
     if(!stale){ try{ const r=await fetch("/ver",{cache:"no-store"}); const j=await r.json(); stale=!!(j && j.v && j.v!==DV); }catch(e){ return; } }
@@ -10403,12 +10426,25 @@ function gridAreaHTML(q, done){
   const tiles=q.grid.map((c,i)=>`<button class="tile" type="button" data-ti="${i}" ${done?"disabled":""}>${esc(c)}</button>`).join("") + `<svg class="wgline" id="wgline" aria-hidden="true"></svg>`;
   return `<div class="wgwrap"><div class="wg" id="wg">${tiles}</div><div style="display:grid;gap:10px;min-width:0">${done?`<div class="locked">Locked in with ${gridWords.length} word${gridWords.length===1?"":"s"}.</div>`:`<form class="answer-row" data-form="word"><input class="input" id="wordin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a word" maxlength="16"><button class="btn primary">Add</button></form><div class="muted" id="wmsg" style="font-size:14px;min-height:1.5em">Drag across touching letters, diagonals too, then let go.</div>`}<div class="row"><b id="wscore" class="num">0 points</b><span class="muted" id="wcount"></span></div><div class="words" id="wlist"></div>${done?"":`<div><button class="btn small" type="button" data-act="wdone">I'm done</button></div>`}</div></div>`;
 }
+/* the daily Word Grid sets each word you make in wooden letter blocks (27 Dec 2026): on a phone (or a short screen) they are the word list, on a wide one they line up along
+   the bottom of the screen. Only the new word moves. Without the picture of the blocks, or with backgrounds off, the plain list stays. */
+let blkOK=false; function blkLoad(){ if(blkLoad.on) return; blkLoad.on=true; const i=new Image(); i.onload=()=>{ blkOK=true; if(app.view==="dgrid" && DG.phase==="play") renderWordList(); }; i.src="/bg/blocks.webp?v="+BG_V; }
+const blkHTML=(w,cls)=>`<span class="bw${cls||""}">${[...w.toUpperCase()].map((c,i)=>`<i style="--c:${c.charCodeAt(0)-65};--v:${(i+w.length)%2};--i:${i}"></i>`).join("")}</span>`;
+function blkTray(ws, fresh){
+  let t=$("#wtray"); const g=$("#gstage"); if(!ws || !ws.length || !g){ if(t) t.remove(); return; }
+  if(!t){ t=document.createElement("div"); t.id="wtray"; t.setAttribute("aria-hidden","true"); const q=$("#qart"); if(q) q.after(t); else document.body.insertBefore(t, document.body.firstChild); }
+  t.innerHTML=ws.map((x,k)=>blkHTML(x.w, fresh&&k===ws.length-1?" in":"")).join("");
+  const room=innerHeight-(g.getBoundingClientRect().bottom+(window.scrollY||0))-30; /* as big as fits under the card; if there are ever too many, the oldest go first */
+  for(const z of [48,42,36,30]){ t.style.fontSize=z+"px"; if(t.offsetHeight<=room) break; } while(t.offsetHeight>room && t.children.length>1) t.firstChild.remove(); }
 function renderWordList(){
-  const l=$("#wlist"); if(!l) return;
-  l.innerHTML=gridWords.slice().reverse().map(x=>`<span class="w ${x.pend?"pend":""}">${esc(x.w.toUpperCase())}<sup>${x.pend?"?":wordPts(x.w.length)}</sup></span>`).join("");
+  const l=$("#wlist"); if(!l) return; const n=gridWords.length, fresh=n>(renderWordList.n||0); renderWordList.n=n;
+  const blk=app.view==="dgrid" && blkOK && !BG_OFF, inn=blk && (innerWidth<760 || innerHeight<620); l.classList.toggle("blk",inn);
+  l.innerHTML=gridWords.slice().reverse().map((x,k)=>`<span class="w ${x.pend?"pend":""}${fresh&&!k?" in":""}"${inn?` role="img" aria-label="${esc(x.w)}, ${wordPts(x.w.length)} points" style="font-size:${Math.min(26,(innerWidth-92)/x.w.length).toFixed(1)}px"`:""}>${inn?blkHTML(x.w):esc(x.w.toUpperCase())}<sup>${x.pend?"?":wordPts(x.w.length)}</sup></span>`).join("");
+  blkTray(blk&&!inn?gridWords:null, fresh);
   const sc=gridWords.filter(x=>!x.pend).reduce((t,x)=>t+wordPts(x.w.length),0), pend=gridWords.some(x=>x.pend);
   $("#wscore").textContent=`${sc}${pend?"+":""} point${sc===1&&!pend?"":"s"}`; $("#wcount").textContent=`${gridWords.length} word${gridWords.length===1?"":"s"}`;
 }
+window.addEventListener("resize",()=>{ try{ if(app.view==="dgrid" && DG.phase==="play") renderWordList(); }catch(e){} });
 function paintTiles(){
   const tiles=document.querySelectorAll("#wg .tile");
   tiles.forEach((t,i)=>{ t.classList.toggle("on", gridPath.includes(i)); t.classList.toggle("last", gridPath.length>0 && gridPath[gridPath.length-1]===i); });
@@ -11450,6 +11486,7 @@ function dailyAnswer(v){
   if(D.phase!=="q") return;
   const q=D.qs[D.i], ms=Math.min(Date.now()-D.start, DDUR[q.t]*1000); D.answers[D.i]=v; D.secs[D.i]=ms/1000; D.pts[D.i]=dailyScore(q,v,ms); D.phase="fb";
   try{ subjNote(subjOf(q), dailyAcc(q,v)>=.5); }catch(e){}
+  try{ bgSync(); }catch(e){} /* draw this answer straight away */
   if(!D.practice){ const m={0:"dq_q1",4:"dq_q5",9:"dq_q10"}[D.i]; if(m) ev(m); }
   const cur=LS.get(dLS()); if(cur && cur.inProgress){ cur.pts=D.pts.map(x=>x||0); cur.score=cur.pts.reduce((a,b)=>a+b,0); cur.seen=Math.max(cur.seen||0, D.i); LS.set(dLS(), cur);
     if(app.acct && !D.practice && cur.acct===app.acct.id) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score:cur.score, ip:1, pts:cur.pts, seen:cur.seen, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{}); }
@@ -11769,7 +11806,7 @@ function fqAsk(){ FQ.phase="read"; renderFQ(); const at=FQ.i, key=FQ.key;
 function fqAnswer(i){ if(FQ.phase!=="q") return; const q=FQ.qs[FQ.i], secs=Math.min(FQ_SECS, (Date.now()-FQ.start)/1000);
   FQ.ans[FQ.i]=i; FQ.secs[FQ.i]=secs; FQ.pts[FQ.i]=fqPts(q,i,secs); FQ.phase="fb";
   const cur=LS.get(FQ_LS+FQ.key); if(cur && cur.inProgress){ cur.pts=FQ.pts.map(x=>x||0); cur.ans=FQ.ans.slice(); cur.score=cur.pts.reduce((a,b)=>a+b,0); LS.set(FQ_LS+FQ.key, cur); }
-  try{ MUSIC.sting(FQ.pts[FQ.i]>0?"right":"miss"); }catch(e){}
+  try{ MUSIC.sting(FQ.pts[FQ.i]>0?"right":"miss"); }catch(e){} bgHit(FQ.pts[FQ.i]>0?"right":"wrong", {c:q.c});
   renderFQ(); const at=FQ.i, key=FQ.key; setTimeout(()=>{ if(app.view==="fquiz" && FQ.phase==="fb" && FQ.i===at && FQ.key===key) fqNext(); }, FQ.pts[at]>0?1300:2300); }
 function fqNext(){ if(FQ.phase!=="fb") return; FQ.i++; if(FQ.i>=FQ.qs.length) return fqFinish(); fqAsk(); }
 async function fqFinish(){ const pts=FQ.pts.map(x=>x||0), score=pts.reduce((a,b)=>a+b,0);
@@ -11799,7 +11836,7 @@ function renderFQ(){
   let h="";
   if(FQ.phase==="loading"||FQ.phase==="ready") h=`<div class="intro"><div class="spinner"></div><h2>${FQ.phase==="ready"?"Getting the flags out":"Loading today's flags"}</h2></div>`;
   else if(FQ.phase==="error") h=`<div class="intro"><h2>The flags didn't load</h2><p class="land-sub">Check your connection and try again.</p><div class="row" style="justify-content:center"><button class="btn spot" data-act="fquiz">Try again</button><button class="btn ghost" data-act="home">Back home</button></div></div>`;
-  else if(FQ.phase==="intro") h=`<div class="intro land"><div class="eyebrow">The Daily Dougle · Flags &amp; Shapes · ${date}</div><h2 class="land-h">10 flags and outlines. How fast are you?</h2><p class="land-sub">Each question shows first so you can read it. Then the answers appear and you have 10 seconds: answer inside a second for 100 points, and the longer you leave it the fewer you get.</p><div class="fq-kinds"><span><b>Flags</b> Whose flag is it?</span><span><b>Shapes</b> Which country is this outline?</span><span><b>Spot the real one</b> Three are doctored</span></div><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="fqstart">▶ Start the clock</button><p class="land-small">Same questions for everyone today · one go a day</p></div>`;
+  else if(FQ.phase==="intro") h=`<div class="intro land"><div class="eyebrow">The Daily Dougle · Flags &amp; Shapes · ${date}</div><h2 class="land-h">10 flags and outlines. How fast are you?</h2><p class="land-sub">Each question shows first so you can read it. Then the answers appear and you have 10 seconds: answer in the first 2 seconds for 100 points, then it drops the longer you leave it, down to 50.</p><div class="fq-kinds"><span><b>Flags</b> Whose flag is it?</span><span><b>Shapes</b> Which country is this outline?</span><span><b>Spot the real one</b> Three are doctored</span></div><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="fqstart">▶ Start the clock</button><p class="land-small">Same questions for everyone today · one go a day</p></div>`;
   else if(FQ.phase==="read"){ const q=FQ.qs[FQ.i], so=FQ.pts.reduce((a,b)=>a+(b||0),0);
     h=`<div class="stagehead"><div><div class="eyebrow">Flags &amp; Shapes · ${FQ.i+1} of ${FQ_N}</div><div class="muted num" style="font-size:14px">${so.toLocaleString("en-GB")} pts</div></div><div class="fq-ready">Get ready</div></div><div class="fq-q fq-reading">${fqPrompt(q).replace(/<div class="fq-pic">[\s\S]*$/,"")}<div class="fq-wait" aria-hidden="true"></div></div>`; }
   else if(FQ.phase==="q"||FQ.phase==="fb"){ const q=FQ.qs[FQ.i], so=FQ.pts.reduce((a,b)=>a+(b||0),0), fb=FQ.phase==="fb", p=FQ.pts[FQ.i]||0;
@@ -12253,6 +12290,81 @@ const FIRST_SRC=(()=>{ try{ let v=localStorage.getItem("sq-src"); if(!v){ v=srcO
 (function(){ try{ const ua=navigator.userAgent||"", s=(new URLSearchParams(location.search).get("s")||"").toLowerCase();
   if(/musical_ly|bytedance|tiktok/i.test(ua) || s==="tt" || s==="tiktok") ev("v_tiktok"); else if(/instagram/i.test(ua) || s==="ig" || s==="insta") ev("v_insta"); }catch(e){} })();
 /* direct links: dougle.app/grid and dougle.app/daily (or ?play=grid / ?play=daily) open that game straight away, with no welcome pop-up first */
+/* ---- line art behind the dailies: each quiz has one pattern of its own and your answers mark it ----
+   Daily Quiz: circles, the Dougle target. Every answer draws a ring, as far round as the points it scored.
+   PL Quiz: hexagons, a goal net. Every right answer leaves a ball in it. Word Grid: squares, the letter grid carrying on across the page.
+   Plain canvas, no pictures. It sits in the page (not fixed), so it stays joined to the card when you scroll, and it is only redrawn when something changes. */
+const ART=(function(){
+  let cv=null, x=null, on="", key="", S=null, old=0, t0=0, raf=0; const calm=(()=>{ try{ return IS_TV || matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } })(); /* new pieces simply appear */
+  const INK=[255,240,228], EMB=[255,104,44], FLA=[255,154,98], PCH=[255,212,178], TAU=Math.PI*2;
+  const col=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`, mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), clamp=(v,a,b)=>v<a?a:v>b?b:v;
+  const ring=(cx,cy,r,a0,a1)=>{ x.beginPath(); x.arc(cx,cy,r,a0,a1); x.stroke(); };
+  /* where the main drawing goes: beside the card if there is room, otherwise standing on its top edge */
+  function spot(){ const {W,H,b,sd}=S, room=W-b.r; if(room>=250){ const top=sd?Math.max(b.t,sd.b+26):b.t, R=Math.min(room/2-30,(H-top-30)/2,216); return R<80?null:{side:1,cx:b.r+room/2,cy:top+R+(sd?0:6),R}; } const cx=(b.l+b.r)/2, cy=b.t-6, q=S.hd[0]; let R=clamp(b.t-16,40,120); if(q) R=Math.min(R,Math.max(40,Math.hypot(Math.max(0,cx-q.r-12),Math.max(0,cy-q.b)))); /* clear of the logo */ return {side:0,cx,cy,R}; }
+  /* the pattern melts away at the foot of the screen, where the page may scroll on, and around the words in the header */
+  function soft(under){ const {W,H,hd}=S; x.globalCompositeOperation="destination-out";
+    hd.forEach(q=>{ const g=x.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0,"rgba(0,0,0,.95)"); g.addColorStop(.6,"rgba(0,0,0,.88)"); g.addColorStop(1,"rgba(0,0,0,0)"); x.save(); x.translate((q.l+q.r)/2,(q.t+q.b)/2); x.scale((q.r-q.l)/2+30,(q.b-q.t)/2+24); x.fillStyle=g; x.fillRect(-1,-1,2,2); x.restore(); });
+    if(under){ x.globalCompositeOperation="destination-over"; under(); x.globalCompositeOperation="destination-out"; }
+    const f=x.createLinearGradient(0,H-150,0,H); f.addColorStop(0,"rgba(0,0,0,0)"); f.addColorStop(1,"rgba(0,0,0,1)"); x.fillStyle=f; x.fillRect(0,H-150,W,150); x.globalCompositeOperation="source-over"; }
+  function rings(k){ const q=spot(); if(!q) return; const {cx,cy,R,side}=q, {W,H,n,pts}=S, r0=side?25:10, g=(R-r0)/Math.max(1,n-1), sc=pts.reduce((a,v)=>a+(v||0),0)/(n*100);
+    const far=Math.hypot(Math.max(cx,W-cx),Math.max(cy,H-cy)); x.lineWidth=1; for(let i=0,r=r0,d=g;r<far;i++){ const a=i<n?.17:.13*Math.exp(-(r-R)/(side?420:230)); if(a<.012) break; x.strokeStyle=col(INK,a); ring(cx,cy,r,0,TAU); if(i>=n-1) d*=1.09; r+=d; }
+    soft(()=>{ const G=x.createRadialGradient(cx,cy,0,cx,cy,R*2.4); G.addColorStop(0,col(EMB,.05+.22*sc)); G.addColorStop(.45,col(EMB,.02+.09*sc)); G.addColorStop(1,col(EMB,0)); x.fillStyle=G; x.fillRect(0,0,W,H); }); /* the glow grows with the score */
+    x.lineCap="round"; const w=side?Math.min(6,g*.42):Math.min(3,g*.5), a0=side?-Math.PI/2:Math.PI, full=side?TAU:Math.PI;
+    pts.forEach((v,i)=>{ v=clamp((v||0)/100,0,1)*(i>=old?k:1); if(v<=0) return; const c=i/(n-1)<.5?mix(EMB,FLA,i/(n-1)*2):mix(FLA,PCH,i/(n-1)*2-1), r=r0+g*i, a1=a0+full*Math.max(.05,v)-(side&&v>=1?.0001:0); x.strokeStyle=col(c,.16); x.lineWidth=w*2.9; ring(cx,cy,r,a0,a1); x.strokeStyle=col(c,1); x.lineWidth=w; ring(cx,cy,r,a0,a1); }); x.lineCap="butt";
+    x.fillStyle=col(INK,1); x.beginPath(); x.arc(cx,cy,side?7:3.4,0,TAU); x.fill(); }
+  /* ten places for ten balls: [across, up] in the strip above the card on a phone, [across, down] beside it on a wide screen */
+  const UP=[[.50,40],[.735,24],[.335,20],[.625,70],[.885,22],[.115,22],[.42,76],[.585,16],[.225,30],[.77,56]], BY=[[.50,.30],[.25,.56],[.74,.55],[.43,.82],[.80,.20],[.19,.18],[.62,.74],[.86,.84],[.36,.40],[.14,.88]];
+  function ball(cx,cy,r,a){ const D="#1A1310", pt=(m,t)=>[Math.cos(t)*m*r,Math.sin(t)*m*r], poly=P=>{ x.beginPath(); P.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); };
+    x.save(); x.translate(cx,cy); x.rotate(a); x.fillStyle="#FFF4EA"; x.beginPath(); x.arc(0,0,r,0,TAU); x.fill(); x.save(); x.beginPath(); x.arc(0,0,r*.93,0,TAU); x.clip(); x.fillStyle=x.strokeStyle=D; x.lineWidth=Math.max(.9,r*.085);
+    poly([0,1,2,3,4].map(i=>pt(.36,i*TAU/5))); for(let i=0;i<5;i++){ const t=i*TAU/5, p=pt(.36,t), q=pt(.74,t); x.beginPath(); x.moveTo(p[0],p[1]); x.lineTo(q[0],q[1]); x.stroke(); poly([pt(.74,t),pt(.86,t-.30),pt(1.1,t-.24),pt(1.1,t+.24),pt(.86,t+.30)]); } x.restore(); x.restore(); }
+  function net(k){ const {W,H,b,sd,n,pts}=S, room=W-b.r, side=room>=250, a=side?17:11.5, rb=side?15:8, rho=side?74:36, top=side&&sd?sd.b+16:b.t, aw=Math.min(room-80,540), ax=b.r+(room-aw)/2, ah=Math.min(H-top-70,620); const B=[]; pts.forEach((v,i)=>{ if(!(v>0)) return; const u=(side?BY:UP)[i%10], m=i>=old?k:1; B.push(side?{x:ax+aw*u[0],y:top+10+ah*u[1],m,i}:{x:W*u[0],y:b.t-u[1],m,i}); }); const N=B.length; B.forEach((q,i)=>{ const fresh=i===N-1, going=i===N-2 && B[N-1].m<1?1-B[N-1].m:0; q.hot=fresh?q.m:going; q.pull=q.m*(.30+.32*q.hot); });
+    const sx=Math.sqrt(3)*a, sy=1.5*a, fx=side?b.r+room/2:W/2, fy=side?top+ah*.45:b.t*.45, L=Array.from({length:10},()=>[]), O=Array.from({length:10},()=>[]);
+    const P=(px,py)=>{ let dx=0,dy=0,h=0; for(const q of B){ const ex=q.x-px, ey=q.y-py, e=Math.exp(-(ex*ex+ey*ey)/(rho*rho)); dx+=ex*e*q.pull; dy+=ey*e*q.pull; h=Math.max(h,Math.exp(-(ex*ex+ey*ey)/(rho*rho*1.5))*q.hot); } return [px+dx,py+dy,h]; };
+    for(let i=-1;i*sy<H+a;i++) for(let j=-1;j*sx<W+sx;j++){ const cx=j*sx+(i&1?sx/2:0), cy=i*sy, v=[P(cx,cy-a),P(cx+sx/2,cy-a/2),P(cx+sx/2,cy+a/2),P(cx,cy+a)]; for(let e=0;e<3;e++){ const p=v[e], q=v[e+1], h=(p[2]+q[2])/2, d=Math.hypot((p[0]-fx)/(side?1.25:1.6),p[1]-fy), al=.20*Math.exp(-Math.pow(d/(side?430:300),2)); if(h>.06) O[Math.min(9,h*10|0)].push(p,q); else if(al>.012) L[Math.min(9,al*50|0)].push(p,q); } }
+    const run=(A,c,al,w)=>{ if(!A.length) return; x.strokeStyle=col(c,al); x.lineWidth=w; x.beginPath(); for(let i=0;i<A.length;i+=2){ x.moveTo(A[i][0],A[i][1]); x.lineTo(A[i+1][0],A[i+1][1]); } x.stroke(); };
+    L.forEach((A,i)=>run(A,INK,(i+.5)/50,1)); O.forEach((A,i)=>{ const h=(i+.5)/10; run(A,mix(INK,FLA,Math.min(1,h*2.2)),.16+.62*h,1+.35*h); }); soft();
+    B.forEach(q=>{ x.globalAlpha=Math.min(1,q.m*1.6); const g=x.createRadialGradient(q.x,q.y+rb*.4,rb*.5,q.x,q.y+rb*.4,rb*2); g.addColorStop(0,"rgba(0,0,0,.6)"); g.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=g; x.fillRect(q.x-rb*2,q.y-rb*2,rb*4,rb*4.6); ball(q.x,q.y,rb,q.i*1.9+.4); x.globalAlpha=1; }); }
+  function squares(){ const {W,H,wg}=S, {x:X,y:Y,p,z,r}=wg, cx=X+p*2-(p-z)/2, cy=Y+p*2-(p-z)/2; x.lineWidth=1; for(let i=Math.floor(-X/p)-1;X+i*p<W;i++) for(let j=Math.floor(-Y/p)-1;Y+j*p<H;j++){ if(i>=0&&i<4&&j>=0&&j<4) continue; const px=X+i*p, py=Y+j*p, d=Math.hypot((px+z/2-cx)/1.35,py+z/2-cy), a=.32*Math.exp(-Math.pow(d/(W>700?460:360),2)); if(a<.012) continue; x.strokeStyle=col(INK,a); x.beginPath(); if(x.roundRect) x.roundRect(px+.5,py+.5,z-1,z-1,r); else x.rect(px+.5,py+.5,z-1,z-1); x.stroke(); } soft(); }
+  function paint(k){ const d=Math.min(window.devicePixelRatio||1,3), a=Math.round(S.W*d), b=Math.round(S.H*d); if(cv.width!==a||cv.height!==b){ cv.width=a; cv.height=b; cv.style.width=S.W+"px"; cv.style.height=S.H+"px"; } x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,S.W,S.H); ({rings,net,squares})[S.k](k); }
+  function go(){ raf=0; if(!S) return; const k=calm?1:clamp((performance.now()-t0)/(S.k==="rings"?900:340),0,1); paint(1-Math.pow(1-k,3)); if(k<1) raf=requestAnimationFrame(go); else old=S.pts?S.pts.length:0; }
+  return {show(s){ const kk=JSON.stringify(s); if(kk===key) return; const first=on!==s.k, was=S&&S.pts?S.pts.length:0; key=kk; if(!cv){ cv=document.createElement("canvas"); cv.id="qart"; cv.setAttribute("aria-hidden","true"); x=cv.getContext("2d"); document.body.insertBefore(cv,document.body.firstChild); } if(!x) return;
+      S=s; on=s.k; cv.style.opacity=1; const now=s.pts?s.pts.length:0; if(!first && now>was){ old=was; t0=performance.now(); } else if(first || now<was){ old=now; t0=-1e9; } if(!raf) go(); },
+    hide(){ if(!on) return; on=""; key=""; S=null; old=0; if(cv) cv.style.opacity=0; } }; })();
+/* ============ BACKGROUNDS for the dailies (27 Dec 2026). Line art for the Daily Quiz, the PL Quiz and the Word Grid (ART, above). Flags & Shapes has the Earth at
+   night, which turns to each answer: that one is WebGL, in /bg/bg.js, fetched once the quiz is open, and TVs and weak phones get a still picture of it.
+   Party rounds are untouched and nothing here touches scores or timing. ?bg=off turns it all off on a device (remembered), ?bg=on brings it back. */
+const BG_V="1"; let bgOn="", bgJS=null, bgPic="", bgPlain=false;
+const BG_OFF=(()=>{ try{ const q=new URLSearchParams(location.search).get("bg"); if(q==="off"||q==="on") LS.set("sq-bg", q==="off"?0:1); return LS.get("sq-bg")===0 || !!(navigator.connection && navigator.connection.saveData); }catch(e){ return false; } })();
+function bgHit(k, d){ try{ if(window.DougleBG) window.DougleBG.hit(k, d); }catch(e){} }
+function bgWant(){
+  if(app.view==="daily"){ const r=D.phase==="done"?D.result:null, pts=(r?r.pts:D.pts)||[]; return {s:plOn()?"net":"rings", art:1, n:(r?(r.pmax||r.pts||[]).length:D.qs?D.qs.length:0)||(plOn()?10:15), pts:D.phase==="loading"?[]:pts.map(v=>Math.round(v||0))}; }
+  if(app.view==="dgrid") return {s:"squares", art:1};
+  if(app.view==="fquiz"){ const q=FQ.qs&&FQ.qs[FQ.i]; return {s:"globe", v:{nb:q&&q.t==="shape"&&(FQ.phase==="read"||FQ.phase==="q")?1:0}}; } /* no borders on the globe while you are naming an outline */
+  return null; }
+/* the accent colour drifts round the wheel while the page is open; next to the line art it stays Dougle orange */
+function accentAt(h){ if((window.accentHold||0)!==h){ window.accentHold=h; try{ window.accentStep(); }catch(e){} } }
+function artShow(w){ const st=document.querySelector("#dstage,#gstage"); if(!st) return; const R=Math.round, y=window.scrollY||0, rc=e=>{ const r=e.getBoundingClientRect(); return {l:R(r.left),t:R(r.top+y),r:R(r.right),b:R(r.bottom+y)}; }, c=rc(st); if(c.r-c.l<60) return;
+  const W=document.documentElement.clientWidth, H=innerHeight, o={k:w.s,W,H,b:{l:c.l,t:c.t,r:c.r},hd:[...document.querySelectorAll("header.top .brand,#status")].map(rc).filter(q=>q.r-q.l>4)}, bd=document.querySelector("#dboard,#gboard"); if(bd && !bd.hidden){ const q=rc(bd); if(q.l>=c.r-4 && q.b>q.t) o.sd={b:q.b}; }
+  if(w.s==="squares"){ const T=document.querySelectorAll("#wg .tile"); let g; if(T.length>4 && DG.phase==="play"){ const a=T[0].getBoundingClientRect(), b=T[1].getBoundingClientRect(); g={x:R(a.left*2)/2,y:R((a.top+y)*2)/2,p:R((b.left-a.left)*4)/4,z:R(a.width*4)/4,r:12}; } else { const nar=innerWidth<=520, w=nar?Math.min(340,innerWidth-100):340, p=(w+8)/4; g={x:nar?(c.l+c.r)/2-w/2:c.l+25,y:c.t+(nar?81:89),p,z:p-8,r:12}; } /* the same lines the letters will sit on (.wg), so nothing jumps at the start */ o.wg=g; }
+  else { o.n=w.n; o.pts=w.pts; }
+  document.documentElement.classList.add("qbg-on"); accentAt(48); ART.show(o); }
+function bgStill(w){ /* the globe as a picture, for TVs and weak phones */
+  const tall=innerWidth<600, f=w?w.s+(tall?"-p":""):""; if(f===bgPic) return; bgPic=f; const H=document.documentElement; let r=$("#qbg");
+  if(!f){ if(r){ r.classList.remove("on"); setTimeout(()=>{ if(!bgPic) r.querySelectorAll("img").forEach(x=>x.remove()); },800); } H.classList.remove("qbg-on"); return; }
+  if(!r){ r=document.createElement("div"); r.id="qbg"; r.setAttribute("aria-hidden","true"); document.body.insertBefore(r, document.body.firstChild); }
+  const im=new Image(); im.alt=""; if(tall) im.className="qb-low";
+  im.onload=()=>{ if(bgPic!==f) return; r.querySelectorAll("img").forEach(x=>x.remove()); r.insertBefore(im, r.firstChild); r.classList.add("on"); H.classList.add("qbg-on"); }; im.onerror=()=>{ if(bgPic===f){ r.classList.remove("on"); H.classList.remove("qbg-on"); } }; im.src=`/bg/s/${f}.webp?v=${BG_V}`; }
+function bgSync(){
+  const w=BG_OFF?null:bgWant(), L=window.DougleBG; if(w && w.s==="squares") blkLoad(); if(!w || DG.phase!=="play") blkTray(null);
+  if(!w){ if(bgOn){ bgOn=""; ART.hide(); accentAt(0); if(L) L.hide(); bgStill(null); document.documentElement.classList.remove("qbg-on"); } return; }
+  const was=bgOn; bgOn=w.s; document.documentElement.dataset.bg=w.s;
+  if(w.art){ if(was==="globe"){ if(L) L.hide(); bgStill(null); } return artShow(w); } ART.hide(); accentAt(0);
+  if(bgPlain || IS_TV || lowEnd()){ if(L && L.state().cur) L.hide(); return bgStill(w); }
+  bgStill(null);
+  if(!L){ if(!bgJS){ bgJS=document.createElement("script"); bgJS.src="/bg/bg.js?v="+BG_V; bgJS.async=true; bgJS.onerror=()=>{ bgPlain=true; }; document.head.appendChild(bgJS); } return; }
+  const el=$("#fqstage"); if(el){ const r=el.getBoundingClientRect(), y=window.scrollY||0; if(r.width>40) w.box={left:r.left, right:r.right, top:r.top+y, bot:r.bottom+y}; }
+  L.show(w.s, w); if(L.state().dead){ bgPlain=true; return bgStill(w); } }
+setInterval(()=>{ try{ bgSync(); }catch(e){} }, 200);
 const LAND=(function(){ try{ const p=location.pathname.replace(/\/+$/,"").toLowerCase(), q=(new URLSearchParams(location.search).get("play")||"").toLowerCase(), k=p==="/grid"||q==="grid"?"grid":p==="/flags"||q==="flags"?"flags":p==="/pl"||q==="pl"?"pl":p==="/party"||q==="party"?"party":(p==="/daily"||p==="/quiz"||q==="daily"||q==="quiz")?"daily":"";
   if(k){ try{ history.replaceState(null,"","/"+location.hash); }catch(e){} } return k; }catch(e){ return ""; } })();
 (function(){ if(!FEAT.errlog || !window.SQ_STANDALONE) return; let n=0; const send=(msg,src,line)=>{ if(n++>=8) return; try{ fetch("/api/log",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({msg:String(msg||"").slice(0,300),src:String(src||"").slice(-120),line:line||0,v:"2026-11-20"}),keepalive:true}).catch(()=>{}); }catch(e){} };
