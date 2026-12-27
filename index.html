@@ -11740,7 +11740,7 @@ function fqSet1(key, D, prev){ const n=fqDayN(key), rnd=mulberry(hashStr("fq2-"+
   const F3=c=>({t:"flag", c, opts:shuffle([c,...fqWrong(c,rnd,D,false,2)], rnd)}), FX=c=>({t:"flag", c, opts:shuffle([c,...fqWrong(c,rnd,D,true,3)], rnd)});
   return [F(f1[0]), F(f1[1]), S(s1[0]), R(rE[0]), F(f2[0]), S(s2[0]), S(s3[0],1), R(rH[0]), F3(f3[0]), FX(fX[0])]; }
 const fqRight=(q,i)=>i!=null && i>=0 && (q.t==="real" ? q.opts[i]===0 : q.opts[i]===q.c);
-const fqPts=(q,i,secs)=>fqRight(q,i) ? Math.round(100-60*Math.min(1, Math.max(0, secs-2)/(FQ_SECS-2))) : 0; /* full 100 for the first 2 seconds, then a steady slide to 40 at the buzzer */
+const fqPts=(q,i,secs)=>fqRight(q,i) ? Math.round(100-50*Math.min(1, Math.max(0, secs-2)/(FQ_SECS-2))) : 0; /* full 100 for the first 2 seconds, then a steady slide to 50 at the buzzer */
 function fqPics(q){ const D=FQD; return q.t==="flag" ? [fqSrc(D.flag[q.c])] : q.t==="real" ? q.opts.map(o=>fqSrc(o===0?D.flag[q.c]:D.fake[q.c][o-1])) : []; }
 function fqPreload(qs){ return Promise.race([Promise.all(qs.flatMap(fqPics).map(u=>FQIMG[u]||(FQIMG[u]=new Promise(r=>{ const im=new Image(); im.onload=im.onerror=()=>r(); im.src=u; })))), new Promise(r=>setTimeout(r,5000))]); }
 function fqShapeSVG(c, cls){ const s=FQD.shape[c]; if(!s) return ""; const [w,h,d]=s, p=Math.max(w,h)*.06; return `<svg class="${cls||"fq-shape"}" viewBox="${-p} ${-p} ${w+2*p} ${h+2*p}" role="img" aria-label="A country's outline"><path d="${d}" fill-rule="evenodd"/></svg>`; }
