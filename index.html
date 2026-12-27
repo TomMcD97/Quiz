@@ -7977,7 +7977,10 @@ const MUSIC=(()=>{
     while(next<ctx.currentTime+.2){ T.play(step,next,sp,urgent); step++; next+=sp; } }
   const pos={}; /* each track remembers where it got to, so a new question carries on rather than starting the same intro again */
   function setTrack(n){ if(n===track) return; if(track) pos[track]=step; track=n; step=n&&n!=="results"?(pos[n]||0):0; if(ctx) next=ctx.currentTime+.06; if(n && !timer) timer=setInterval(loop,30); if(!n && timer){ clearInterval(timer); timer=null; } }
-  function sting(kind,o={}){ if(!ctx||!on) return; fx(); const t=ctx.currentTime+.03;
+  function sting(kind,o={}){ if(!ctx||!on) return;
+    if(ctx.state!=="running" && !o._w){ /* the engine was asleep (or iOS interrupted it): wake it, then play, so the tap never goes silent */
+      try{ ctx.resume().then(()=>sting(kind,{...o,_w:1})).catch(()=>{}); }catch(e){} return; }
+    fx(); const t=ctx.currentTime+.03;
     if(kind==="fanfare"){ /* riser into a pumped chord stab */ const s=ctx.createBufferSource(), f=ctx.createBiquadFilter(), g=ctx.createGain(); s.buffer=noise; s.loop=true; f.type="bandpass"; f.Q.value=2; f.frequency.setValueAtTime(400,t); f.frequency.exponentialRampToValueAtTime(7000,t+.7); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.18,t+.68); g.gain.linearRampToValueAtTime(0,t+.72); s.connect(f); f.connect(g); g.connect(bus); s.start(t); s.stop(t+.75);
       k808(t+.72,.9,.5,150); pump(t+.72,.8,.15); stab(voice(60,"add9",64),t+.72,.9,.04); clap(t+.72,.22); pluck(84,t+.72,.08,.25,6500,.5); }
     if(kind==="right"){ [72,76,79,84].forEach((m,i)=>pluck(m,t+i*.06,.09,.16,7000,.45)); }
@@ -7996,6 +7999,8 @@ const MUSIC=(()=>{
       const o2=ctx.createOscillator(), g=ctx.createGain(), f=ctx.createBiquadFilter(); o2.type="sine"; o2.frequency.setValueAtTime(N(52),t); o2.frequency.exponentialRampToValueAtTime(N(47),t+.09);
       f.type="lowpass"; f.frequency.value=900; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.045,t+.008); g.gain.exponentialRampToValueAtTime(.001,t+.12);
       o2.connect(f); f.connect(g); g.connect(bus); o2.start(t); o2.stop(t+.14); }
+    if(kind==="miss"){ /* a wrong answer in Flags & Shapes: two soft falling notes, gentle but clearly heard on a phone speaker */
+      mallet(76,t,.11); mallet(71,t+.11,.1); }
     if(kind==="tick"){ const hi=(o.s|0)<=3; mallet(hi?96:88,t,hi?.09:.06); }
     if(kind==="go"){ k808(t,.8,.4,150); pump(t,.7,.15); [60,64,67,72].forEach((m,i)=>pluck(m+7,t+i*.05,.08,.15,6500,.4)); }
     if(kind==="end"){ k808(t,.9,.6,150); pump(t,.85,.2); stab(voice(60,"add9",64),t,1.4,.04); clap(t,.22); [79,76,72,67].forEach((m,i)=>pluck(m,t+.08+i*.08,.08,.2,6000,.5)); }
@@ -8051,7 +8056,7 @@ const MUSIC=(()=>{
   document.addEventListener("visibilitychange",()=>{ if(document.hidden) sleep(); else if(track) wake(); });
   window.addEventListener("pagehide", sleep); window.addEventListener("freeze", sleep);
   /* away from a game with no music playing (home page, results), let the audio go quiet after a few seconds; taps wake it for sound effects */
-  setInterval(()=>{ const inGame=app.view==="party"||app.view==="daily"||app.view==="dgrid"; if(track || inGame){ clearTimeout(idleT); idleT=null; return; } if(!idleT && ((keeper && !keeper.paused) || (ctx && ctx.state==="running"))) idleT=setTimeout(()=>{ idleT=null; if(!track) sleep(); },4000); }, 1000);
+  setInterval(()=>{ const inGame=app.view==="party"||app.view==="daily"||app.view==="dgrid"||app.view==="fquiz"; if(track || inGame){ clearTimeout(idleT); idleT=null; return; } if(!idleT && ((keeper && !keeper.paused) || (ctx && ctx.state==="running"))) idleT=setTimeout(()=>{ idleT=null; if(!track) sleep(); },4000); }, 1000);
   return {sync, sleep, setOn, cycle, sting, isOn:()=>on, syncBtn, state:()=>({track, urgent, ctx:ctx?ctx.state:null, t:ctx?+ctx.currentTime.toFixed(1):0})};
 })();
 setInterval(()=>{ try{ MUSIC.sync(); }catch(e){} }, 200);
@@ -11735,7 +11740,7 @@ function fqSet1(key, D, prev){ const n=fqDayN(key), rnd=mulberry(hashStr("fq2-"+
   const F3=c=>({t:"flag", c, opts:shuffle([c,...fqWrong(c,rnd,D,false,2)], rnd)}), FX=c=>({t:"flag", c, opts:shuffle([c,...fqWrong(c,rnd,D,true,3)], rnd)});
   return [F(f1[0]), F(f1[1]), S(s1[0]), R(rE[0]), F(f2[0]), S(s2[0]), S(s3[0],1), R(rH[0]), F3(f3[0]), FX(fX[0])]; }
 const fqRight=(q,i)=>i!=null && i>=0 && (q.t==="real" ? q.opts[i]===0 : q.opts[i]===q.c);
-const fqPts=(q,i,secs)=>fqRight(q,i) ? Math.round(100-75*Math.min(1, Math.max(0, secs-1)/(FQ_SECS-1))) : 0; /* 100 inside a second, down to 25 at the buzzer */
+const fqPts=(q,i,secs)=>fqRight(q,i) ? Math.round(100-50*Math.pow(Math.min(1, Math.max(0, secs-3)/(FQ_SECS-3)),1.3)) : 0; /* full 100 for the first 3 seconds, then a gentle slide to 50 at the buzzer */
 function fqPics(q){ const D=FQD; return q.t==="flag" ? [fqSrc(D.flag[q.c])] : q.t==="real" ? q.opts.map(o=>fqSrc(o===0?D.flag[q.c]:D.fake[q.c][o-1])) : []; }
 function fqPreload(qs){ return Promise.race([Promise.all(qs.flatMap(fqPics).map(u=>FQIMG[u]||(FQIMG[u]=new Promise(r=>{ const im=new Image(); im.onload=im.onerror=()=>r(); im.src=u; })))), new Promise(r=>setTimeout(r,5000))]); }
 function fqShapeSVG(c, cls){ const s=FQD.shape[c]; if(!s) return ""; const [w,h,d]=s, p=Math.max(w,h)*.06; return `<svg class="${cls||"fq-shape"}" viewBox="${-p} ${-p} ${w+2*p} ${h+2*p}" role="img" aria-label="A country's outline"><path d="${d}" fill-rule="evenodd"/></svg>`; }
@@ -11764,7 +11769,7 @@ function fqAsk(){ FQ.phase="read"; renderFQ(); const at=FQ.i, key=FQ.key;
 function fqAnswer(i){ if(FQ.phase!=="q") return; const q=FQ.qs[FQ.i], secs=Math.min(FQ_SECS, (Date.now()-FQ.start)/1000);
   FQ.ans[FQ.i]=i; FQ.secs[FQ.i]=secs; FQ.pts[FQ.i]=fqPts(q,i,secs); FQ.phase="fb";
   const cur=LS.get(FQ_LS+FQ.key); if(cur && cur.inProgress){ cur.pts=FQ.pts.map(x=>x||0); cur.ans=FQ.ans.slice(); cur.score=cur.pts.reduce((a,b)=>a+b,0); LS.set(FQ_LS+FQ.key, cur); }
-  try{ MUSIC.sting(FQ.pts[FQ.i]>0?"right":"nope"); }catch(e){}
+  try{ MUSIC.sting(FQ.pts[FQ.i]>0?"right":"miss"); }catch(e){}
   renderFQ(); const at=FQ.i, key=FQ.key; setTimeout(()=>{ if(app.view==="fquiz" && FQ.phase==="fb" && FQ.i===at && FQ.key===key) fqNext(); }, FQ.pts[at]>0?1300:2300); }
 function fqNext(){ if(FQ.phase!=="fb") return; FQ.i++; if(FQ.i>=FQ.qs.length) return fqFinish(); fqAsk(); }
 async function fqFinish(){ const pts=FQ.pts.map(x=>x||0), score=pts.reduce((a,b)=>a+b,0);
