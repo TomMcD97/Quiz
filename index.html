@@ -5331,7 +5331,7 @@ const CF={ kits:new Map(), pool:null, jobs:{}, jid:0, cache:new Map(), pending:n
   async dbPut(id,g){ const db=await this.dbOpen(); if(!db) return; try{ const tx=db.transaction("g","readwrite"), st=tx.objectStore("g"); st.put(g,this.dbKey(id));
       const keys=JSON.parse(localStorage.getItem("sq-charkeys")||"[]").filter(k=>k!==id); keys.push(id); while(keys.length>40){ const old=keys.shift(); st.delete(this.dbKey(old)); } localStorage.setItem("sq-charkeys",JSON.stringify(keys)); }catch(e){} },
   get(id, urgent){ const h=this.kits.get(id); if(h){ this.kits.delete(id); this.kits.set(id,h); return h; }
-    const p=kitLoad().then(K=>K.build(avKit(id),{n:AV_MOBILE?512:1024})).then(R=>({id,kit:R})).catch(e=>{ console.warn("avatar parts",e); this.kits.delete(id); const t=encodeToon(Object.assign(toonOfKit(avKit(id)),{eyes:"almond"})); return this.getOld(t,urgent).then(g=>Object.assign({},g,{alt:t})); });
+    const p=kitLoad().then(K=>K.build(avKit(id),{n:AV_MOBILE?512:1024,smooth:false})).then(R=>({id,kit:R})).catch(e=>{ console.warn("avatar parts",e); this.kits.delete(id); const t=encodeToon(Object.assign(toonOfKit(avKit(id)),{eyes:"almond"})); return this.getOld(t,urgent).then(g=>Object.assign({},g,{alt:t})); });
     this.kits.set(id,p); while(this.kits.size>14) this.kits.delete(this.kits.keys().next().value); return p; },
   getOld(id, urgent){ if(this.cache.has(id)){ const g=this.cache.get(id); this.cache.delete(id); this.cache.set(id,g); return Promise.resolve(g); }
     if(this.pending.has(id)){ if(urgent){ const i=this.queue.findIndex(q=>q.id===id); if(i>0){ const [q]=this.queue.splice(i,1); this.queue.unshift(q); } } return this.pending.get(id); }
