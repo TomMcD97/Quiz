@@ -1793,6 +1793,7 @@ img.fq-mini{box-shadow:0 0 0 1px rgba(127,127,127,.35)}
 .sp-col{flex:1 1 0;max-width:150px;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
 .sp-top{display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:8px;width:100%;min-width:0;animation:spIn .5s ease calc(.25s + var(--i)*.12s) both}
 .sp-top .av.xl{width:clamp(56px,9vw,96px);height:clamp(56px,9vw,96px)}
+.sp-rest{display:none;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:12px;font-size:13px;color:var(--muted)}.sp-rest b{color:var(--ink)}.sp-rest .me,.sp-rest .me b{color:var(--acc)}
 .sp-nm{font-weight:700;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 .sp-col.me .sp-nm{color:var(--acc)}
 .sd{font-family:var(--f-mono);font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--muted)}
@@ -1804,7 +1805,7 @@ img.fq-mini{box-shadow:0 0 0 1px rgba(127,127,127,.35)}
 .sumpod.many .sp-top .av.xl{width:clamp(44px,7vw,80px);height:clamp(44px,7vw,80px)}.sumpod.many .sp-nm{font-size:12px}
 @keyframes spGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes spIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (max-width:520px){.sumpod{gap:6px}.sp-bar b{font-size:16px}.sd{font-size:11px;padding:1px 6px}.sumpod.many{gap:4px}.sumpod.many .sp-nm{font-size:11px}.sumpod.many .sd{padding:1px 4px}.sumpod.many .sp-top .av.xl{width:min(44px,122%);height:auto;aspect-ratio:1}}
+@media (max-width:520px){.sumpod{gap:6px}.sp-bar b{font-size:16px}.sd{font-size:11px;padding:1px 6px}.sumpod.many{gap:4px}.sumpod.many .sp-nm{font-size:11px}.sumpod.many .sd{padding:1px 4px}.sumpod.many .sp-top .av.xl{width:min(44px,122%);height:auto;aspect-ratio:1}.sumpod.many .sp-col:nth-child(n+9){display:none}.sp-rest{display:flex}}
 @media (prefers-reduced-motion: reduce){.sp-bar,.sp-top{animation:none}}
 .ctry-in{color:#4ADE80;font-weight:700}
 /* Rank It */
@@ -5302,7 +5303,7 @@ function poseChar(ch, t, dt){
 /* name tags in the 3D room: first name only, trimmed, so a big group's tags don't run into each other */
 function shortTag(l,me){ if(me) return "You"; l=String(l||"").trim().replace(/\s*\(you\)$/i,""); let f=l.split(/\s+/)[0]||""; if(f.length>8) f=f.slice(0,7)+"…"; return f; }
 /* ---------------- the avatar engine (/av/av.js) and its parts, fetched once ---------------- */
-const KIT_V="38594b8145";
+const KIT_V="e930ed5ec5";
 let KITP=null; function kitLoad(){ return KITP||(KITP=new Promise((res,rej)=>{ if(window.KIT) return res(window.KIT); const el=document.createElement("script"); el.src="/av/av.js?v="+KIT_V; el.async=true; el.onload=()=>window.KIT?res(window.KIT):rej(new Error("avatars")); el.onerror=()=>{ KITP=null; el.remove(); rej(new Error("avatars")); }; document.head.appendChild(el); })); }
 if(!IS_TV) kitLoad().catch(()=>{});
 /* ---------------- character factory: puts people together; the older sculpted people are only a stand-in for when the parts can't be fetched ---------------- */
@@ -10258,6 +10259,7 @@ function roundSummaryHTML(t){
   let h=`<div class="intro" style="padding-block:0;gap:6px"><div class="eyebrow">${RT[t].name} · round ${S.ri+1} of ${S.active.length}</div><div class="ri" style="font-size:clamp(26px,4.4vw,38px)">Scores after round ${S.ri+1}</div></div>`;
   h += `<div class="sumpod${many?" many":""}">${ps.map((x,i)=>{ const hp=Math.round(14+86*Math.max(0,x.s)/mx), d=x.r>0?`<span class="sd up">+${x.r}</span>`:x.r<0?`<span class="sd dn">−${Math.abs(x.r)}</span>`:`<span class="sd">+0</span>`;
     return `<div class="sp-col${x.p===me.pid?" me":""}" style="--h:${hp}%;--i:${i}"><div class="sp-top">${d}${avatar(x.p,"xl")}<div class="sp-nm">${esc(nameOf(x.p))}</div></div><div class="sp-bar"><span class="sp-rank">${i+1}</span><b class="num">${x.s}</b></div></div>`; }).join("")}</div>`;
+  if(ps.length>8) h += `<div class="sp-rest">${ps.slice(8).map((x,i)=>`<span${x.p===me.pid?' class="me"':""}>${i+9}. ${esc(nameOf(x.p))} <b class="num">${x.s}</b></span>`).join("")}</div>`; /* on a phone the bars only have room for the top eight */
   h += `<p class="muted" style="margin-top:auto;font-size:15px">${S.ri+1<S.active.length?"Next round: "+esc(RT[S.active[S.ri+1]].name):"Final results"} · <span data-adv>in 15s</span></p>`;
   if(app.isHost) h += `<div class="hostbar"><button class="btn" data-act="next">${S.ri+1<S.active.length?"Start it now":"Show them now"}</button></div>`;
   return h;
