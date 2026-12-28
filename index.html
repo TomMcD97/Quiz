@@ -1209,6 +1209,7 @@ body.tvmode .lb-invite{max-width:520px}body.tvmode .inv-qr{width:220px;height:22
 .maker .pv{background:#22232A}
 .maker .tg select{flex:0 1 auto}
 .avimg.toon{background:#22232A}
+.avimg.r3{background:linear-gradient(160deg,#FFC08E,#EC844E 55%,#96462A)}.fig-body .figimg{width:100%;height:auto;display:block;padding-bottom:9px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 .maker{grid-template-columns:170px 1fr}.maker .pv{width:170px;height:170px}
 .mk-lock{overflow:hidden}
 .acct-sheet{width:min(420px,100%);max-height:100%;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:14px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
@@ -1226,8 +1227,10 @@ body.tvmode .lb-invite{max-width:520px}body.tvmode .inv-qr{width:220px;height:22
 .mk-x{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:16px;cursor:pointer}
 .mk-main{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:0;flex:1}
 .mk-stage{padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;border-right:1px solid var(--line);background:radial-gradient(circle at 50% 35%, var(--acc-dim), transparent 70%)}
-.mk-pv{width:240px;height:240px;border-radius:50%;background:linear-gradient(160deg,#FFE7A8,#FFB3A7 55%,#C9B6FF);position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.mk-pv svg,.mk-pv img{width:100%;height:100%;display:block;object-fit:cover}
+.mk-pv{width:240px;height:240px;border-radius:50%;background:linear-gradient(160deg,#FFC08E,#EC844E 55%,#96462A);position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.mk-pv svg,.mk-pv img,.mk-pv canvas{width:100%;height:100%;display:block;object-fit:cover}.mk-pv canvas{cursor:grab}.mk-pv canvas:active{cursor:grabbing}
+.mk-body2{display:inline-flex;padding:3px;border-radius:999px;background:#1A1A1E;border:1px solid var(--line)}.mk-body2 button{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;font-size:13px;padding:7px 14px;border-radius:999px;cursor:pointer}.mk-body2 button.on{background:var(--ink);color:#000}
+.mk-sw.nil{width:auto;min-width:40px;padding:0 13px;border-radius:999px;background:#1A1A1E;color:var(--ink);font:inherit;font-weight:600;font-size:13px}.mk-more{width:100%;justify-content:center;margin:0 0 14px}
 .mk-pv .busy{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;background:rgba(0,0,0,.6);color:#fff;font-weight:600;font-size:13px;text-align:center;padding:16px}
 .mk-pv .spin{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;animation:mkspin .8s linear infinite}
 @keyframes mkspin{to{transform:rotate(360deg)}}
@@ -1256,15 +1259,15 @@ body.tvmode .lb-invite{max-width:520px}body.tvmode .inv-qr{width:220px;height:22
 .mk-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px 10px;background:#1A1A1E;border:2px solid transparent;border-radius:16px;color:var(--ink);font:inherit;cursor:pointer;transition:border-color .12s,transform .12s}
 .mk-tile:hover{transform:translateY(-2px);border-color:var(--line2)}
 .mk-tile.on{border-color:var(--acc);background:#202026}
-.mk-tile .art{width:76px;height:76px;border-radius:50%;background:linear-gradient(160deg,#FFE7A8,#FFB3A7 55%,#C9B6FF);overflow:hidden;display:block}
-.mk-tile .art svg,.mk-tile .art img{width:100%;height:100%;display:block;object-fit:cover}
+.mk-tile .art{width:100%;aspect-ratio:1;border-radius:12px;background:linear-gradient(160deg,#4A3A32,#2A211D);overflow:hidden;display:block}
+.mk-tile .art svg,.mk-tile .art img{width:100%;height:100%;display:block;object-fit:cover}.mk-tile .art img{opacity:0;transition:opacity .18s}.mk-tile .art img.in{opacity:1}
 .mk-tile .lb{font-size:12px;font-weight:600;text-align:center;line-height:1.2}
 .mk-foot{display:flex;align-items:center;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
 .mk-foot .grow{flex:1}
 .avimg.toon{background:linear-gradient(160deg,#FFE7A8,#FFB3A7 55%,#C9B6FF)}
 @media (max-width:720px){.mk-modal{padding:0;place-items:end stretch}.mk-sheet{border-radius:22px 22px 0 0;max-height:100%;height:100%;border:0}
  .mk-main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.mk-stage{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;justify-content:center;padding:12px;gap:10px}
- .mk-pv{width:150px;height:150px}.mk-selfie{width:auto}.mk-note{flex-basis:100%}.mk-body{max-height:none;flex:1}.mk-edit{min-height:0}.mk-tiles{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}.mk-tile .art{width:62px;height:62px}.mk-foot{padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))}}
+ .mk-stage{padding:12px 14px}.mk-pv{width:100%;height:clamp(170px,27vh,250px);border-radius:20px}.mk-pv canvas,.mk-pv img{width:auto;aspect-ratio:1;margin:0 auto}.mk-body2{position:absolute;left:22px;top:20px;z-index:2;background:rgba(20,14,11,.66);border-color:transparent}.mk-body2 button{font-size:12px;padding:6px 10px}.mk-stage{position:relative}.mk-selfie{width:auto}.mk-note{flex-basis:100%}.mk-body{max-height:none;flex:1}.mk-edit{min-height:0}.mk-tiles{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}.mk-foot{padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))}}
 .avopt.mk-add{display:grid;place-items:center;border:2px dashed var(--line2);background:transparent}
 .avopt.mk-add span{font-size:24px;font-weight:300;color:var(--ink);line-height:1}
 .avopt.mk-add:hover{border-color:var(--acc)}.avopt.mk-add:hover span{color:var(--acc)}
@@ -1788,7 +1791,7 @@ img.fq-mini{box-shadow:0 0 0 1px rgba(127,127,127,.35)}
 /* round summary: avatars on score columns */
 .sumpod{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,22px);height:clamp(300px,52vh,440px);padding:8px 0 0;min-width:0}
 .sp-col{flex:1 1 0;max-width:150px;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
-.sp-top{display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:8px;animation:spIn .5s ease calc(.25s + var(--i)*.12s) both}
+.sp-top{display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:8px;width:100%;min-width:0;animation:spIn .5s ease calc(.25s + var(--i)*.12s) both}
 .sp-top .av.xl{width:clamp(56px,9vw,96px);height:clamp(56px,9vw,96px)}
 .sp-nm{font-weight:700;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 .sp-col.me .sp-nm{color:var(--acc)}
@@ -1801,7 +1804,7 @@ img.fq-mini{box-shadow:0 0 0 1px rgba(127,127,127,.35)}
 .sumpod.many .sp-top .av.xl{width:clamp(44px,7vw,80px);height:clamp(44px,7vw,80px)}.sumpod.many .sp-nm{font-size:12px}
 @keyframes spGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes spIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (max-width:520px){.sumpod{gap:6px}.sp-bar b{font-size:16px}.sd{font-size:11px;padding:1px 6px}}
+@media (max-width:520px){.sumpod{gap:6px}.sp-bar b{font-size:16px}.sd{font-size:11px;padding:1px 6px}.sumpod.many{gap:4px}.sumpod.many .sp-nm{font-size:11px}.sumpod.many .sd{padding:1px 4px}.sumpod.many .sp-top .av.xl{width:min(44px,122%);height:auto;aspect-ratio:1}}
 @media (prefers-reduced-motion: reduce){.sp-bar,.sp-top{animation:none}}
 .ctry-in{color:#4ADE80;font-weight:700}
 /* Rank It */
@@ -4021,7 +4024,59 @@ function presetToon(id){ if(PRESET_CACHE[id]) return PRESET_CACHE[id]; const d=A
     top:["tee","hoodie","shirt","jumper","tee"][(h>>15)%5], topColour:d.shirt, hat:(d.hat==="beanie"||d.hat==="cap")?d.hat:"none", hijabColour:d.hijabc||d.shirt });
   if(d.hat==="beanie"||d.hat==="cap") t.topColour=d.hatc||d.shirt;
   return (PRESET_CACHE[id]=t); }
-function avToon(id){ return isToonAv(id)?decodeToon(id):presetToon(id); }
+function avToon(id){ return isToonAv(id)?decodeToon(id):isKitAv(id)?toonOfKit(decodeKit(id)):presetToon(id); }
+/* ---------------- avatars: people put together from parts ----------------
+   An avatar is one short line of choices, "k~face.skin.hair.…", so it fits in an account, a party or this phone's memory.
+   The shapes and pictures live in /av/ and are drawn by /av/av.js. Older avatars ("p7", "c~…", "t~…") are matched to the closest new look the moment they're read. */
+const KA={
+  V:["face","skin","hair","hcol","eye","eshape","brows","nose","lips","shape","beard","glasses","freckles","ear","lipc","outfit","ocol","bcol","hat","hatc","ph"],
+  face:["m1","m2","m3","m4","m5","m6","m7","m8","f1","f2","f3","f4","f5","f6"],
+  hair:{long:"Long straight",fringe:"Long with fringe",layers:"Layers",waves:"Long waves",bigcurls:"Big curls",bob:"Bob",sidebob:"Side bob",sweep:"Side sweep",shag:"Shaggy",pixie:"Pixie",short:"Short",bun:"Bun",pony:"Ponytail",tied:"Tied back",plaits:"Plaits",spacebuns:"Space buns",puffs:"Puffs",bigafro:"Afro",boxbraids:"Box braids",cornrows:"Cornrows",cropf:"Cropped",hijab:"Hijab",
+    crop:"Crop",neat:"Neat",fade:"Fade",buzz:"Buzz cut",quiff:"Quiff",swept:"Swept back",spiky:"Textured",messy:"Messy",slick:"Slicked back",curtains:"Curtains",curls:"Curls",afro:"Afro",twists:"Twists",locs:"Locs",wavy:"Shoulder length",manbun:"Man bun",fauxhawk:"Faux hawk",mohawk:"Mohawk",receding:"Receding",turban:"Turban",none:"Bald"},
+  hairF:["long","fringe","layers","waves","bigcurls","bob","sidebob","sweep","shag","pixie","short","bun","pony","tied","plaits","spacebuns","puffs","bigafro","boxbraids","cornrows","cropf","hijab"],
+  hairM:["crop","neat","fade","buzz","quiff","swept","spiky","messy","slick","curtains","curls","afro","twists","locs","cornrows","wavy","manbun","fauxhawk","mohawk","receding","none","turban"],
+  eshape:{almond:"Almond",round:"Round",narrow:"Narrow"}, brows:{own:"Natural",thin:"Thin",medium:"Medium",thick:"Thick",arched:"Arched",straight:"Straight"}, nose:{small:"Small",medium:"Medium",wide:"Wide",long:"Long"}, lips:{thin:"Thin",medium:"Medium",full:"Full"}, shape:{oval:"Oval",round:"Round",square:"Square",heart:"Heart",long:"Long"},
+  beard:{none:"None",stubble:"Stubble",short:"Short",goatee:"Trimmed",vandyke:"Goatee",tache:"Moustache",full:"Full",bushy:"Bushy"}, glasses:{none:"None",round:"Round",square:"Square",aviator:"Aviator",shades:"Shades"}, ear:{none:"None",stud:"Studs",hoop:"Hoops"},
+  outfit:{mtee:"T-shirt",mhoodie:"Hoodie",mshirt:"Shirt",mjumper:"Jumper",mdenim:"Denim jacket",mtrack:"Track top",mcheck:"Check shirt",mzip:"Zip-up",mpolo:"Polo shirt",margyle:"Argyle",mblazer:"Blazer",msuit:"Suit",mkurta:"Kurta",mfoot:"Football kit",mfire:"Firefighter",mbuild:"Builder",mdoc:"Doctor",mpilot:"Pilot",msanta:"Santa suit",melf:"Elf outfit",mxmas:"Christmas jumper",
+    ftee:"T-shirt",fhoodie:"Hoodie",fshirt:"Shirt",fknit:"Jumper",fjacket:"Jacket",fcardi:"Cardigan",ftop:"Top",fvest:"Strappy top",fdress:"Dress",fparty:"Party dress",fblazer:"Blazer",fsuit:"Suit jacket",fgym:"Gym kit",ffire:"Firefighter",fbuild:"Builder",fdoc:"Doctor",fpilot:"Pilot",fchef:"Chef",fsanta:"Santa suit",felf:"Elf outfit",fxmas:"Christmas jumper"},
+  hat:{none:"None",beanie:"Beanie",bobble:"Bobble hat",cap:"Cap",bucket:"Bucket hat",cowboy:"Cowboy hat",grad:"Mortarboard",party:"Party hat",wizard:"Wizard hat",phones:"Headphones",chef:"Chef's hat",hard:"Hard hat",santa:"Santa hat",elf:"Elf hat",antlers:"Antlers"},
+  fixed:["fire","build","doc","pilot","chef","santa","elf"], /* outfits that come in one colour */
+  dress:["foot","fire","build","doc","pilot","chef"], xmas:["santa","elf","xmas"],
+  def(g){ return {face:g==="f"?"f3":"m1",skin:"#E8B894",hair:g==="f"?"long":"crop",hcol:"#4A2F23",eye:"#6B4527",eshape:"almond",brows:"own",nose:"medium",lips:"medium",shape:"oval",beard:"none",glasses:"none",freckles:false,ear:"none",lipc:"",outfit:g==="f"?"ftee":"mtee",ocol:"#4D8BF5",bcol:"",hat:"none",hatc:"#7B61FF",ph:false}; },
+  /* a quick way to write a person down: face skin hair hair-colour eyes outfit outfit-colour, then anything unusual */
+  of(s){ const [face,skin,hair,hcol,eye,outfit,ocol,...x]=s.split(" "), o=Object.assign(this.def(face[0]),{face,skin:"#"+skin,hair,hcol:"#"+hcol,eye:"#"+eye,outfit,ocol:"#"+ocol}); for(const q of x){ const [k,v]=q.split("="); o[k]=k==="freckles"?true:/^(lipc|bcol|hatc)$/.test(k)?"#"+v:v; } return o; }
+};
+const kitFem=k=>k.face[0]==="f";
+function encodeKit(o){ return "k~"+KA.V.map(k=>{ let v=o[k]; if(k==="freckles"||k==="ph") return v?"1":"0"; v=String(v==null?"":v); if(v[0]==="#") v=v.slice(1).toLowerCase(); return v||"-"; }).join("."); }
+const KIT_SEEN=new Map();
+function decodeKit(v){ if(KIT_SEEN.has(v)) return KIT_SEEN.get(v); let o=null; const a=typeof v==="string"&&v.startsWith("k~")&&v.length<260?v.slice(2).split("."):[];
+  if(a.length===KA.V.length){ o={}; for(let i=0;i<a.length&&o;i++){ const k=KA.V[i], x=a[i], hex=/^[0-9a-f]{6}$/.test(x)?"#"+x:null;
+      if(["skin","hcol","eye","ocol","hatc"].includes(k)){ if(hex) o[k]=hex; else o=null; } else if(k==="lipc"||k==="bcol"){ if(x==="-"||hex) o[k]=hex||""; else o=null; } else if(k==="freckles"||k==="ph") o[k]=x==="1";
+      else if(k==="face"?KA.face.includes(x):Object.prototype.hasOwnProperty.call(KA[k],x)) o[k]=x; else o=null; } }
+  if(KIT_SEEN.size>300) KIT_SEEN.clear(); KIT_SEEN.set(v,o&&Object.freeze(o)); return o; }
+function isKitAv(v){ return !!decodeKit(v); }
+/* the ready-made people new players start as (one at random), and the look each older ready-made avatar becomes */
+const KIT_WHO={
+  p0:"m1 F1C7A8 quiff 6E4428 5E8FB8 mtee 4D8BF5", p1:"f3 F6D3BC long 4A2F23 6F8F63 ftee FF6FA3", p2:"m2 5A311D fade 16110F 46301F mdenim 4D7FB5", p3:"f1 80492C puffs 1E1512 46301F ftop FFC24A ear=stud", p4:"m3 E0AC88 slick 16110F 46301F mtrack C0392B", p5:"f4 F1C7A8 bob C8642B 6F8F63 fhoodie 22A193 freckles", p6:"m4 E8B894 messy 4A2F23 8A7242 mhoodie E4572E", p7:"f2 E0AC88 pony 16110F 46301F fjacket 7B61FF",
+  p8:"m6 A66A45 none 2B2220 6B4527 mblazer 1F3A73 beard=goatee", p9:"f5 D49C78 waves 6E4428 8A7242 fcardi 22A193", p10:"m5 F1C7A8 crop E2B86C 5E8FB8 mcheck 3E7A4A beard=stubble", p11:"f6 5A311D bigafro 16110F 46301F fparty E4572E ear=hoop", p12:"m8 C68863 neat 16110F 46301F mshirt F2F2F0 glasses=square", p13:"f3 F8DCC8 spacebuns E36FA6 5E8FB8 ftee 7B61FF", p14:"m1 F6D3BC spiky B5823F 6F8F63 mzip 4D8BF5",
+  p15:"f1 6A3B24 boxbraids 16110F 46301F fdress C0392B ear=stud", p16:"m7 F1C7A8 curtains C8642B 6F8F63 mjumper 3E7A4A freckles", p17:"f2 C68863 hijab 16110F 6B4527 fshirt F2F2F0 hatc=22A193", p18:"m2 80492C locs 2B2220 46301F mhoodie FFC24A", p19:"m4 D49C78 mohawk 7B61FF 6B4527 mzip 2B2F38 beard=stubble", p20:"f4 F6D3BC layers E2B86C 5E8FB8 fvest 4D8BF5", p21:"m3 E8B894 buzz 4A2F23 6B4527 mpolo FF6FA3 hat=party", p22:"m5 F8DCC8 swept C8642B 5E8FB8 mshirt 22A193 beard=full",
+  p23:"f6 80492C plaits 1E1512 46301F fhoodie E4572E", p24:"f5 E8B894 fringe 5B7BE8 8796A0 fblazer 1C1C1F", p25:"m8 9A5E3C curls 16110F 46301F mtee E4572E glasses=shades", p26:"f1 5A311D bob 16110F 46301F fknit FF6FA3 lipc=C0283C", p27:"f2 F1C7A8 bun B9B9BF 8796A0 fcardi 7B61FF glasses=round", p28:"m6 E8B894 receding B9B9BF 5E8FB8 margyle C0392B glasses=round" };
+const KIT_ID={}; for(const k in KIT_WHO) KIT_ID[k]=encodeKit(KA.of(KIT_WHO[k]));
+/* an avatar made in the old builder, matched piece by piece */
+const T2K={ hair:{crop:"crop",fade:"fade",fringe:"neat",messy:"messy",spiky:"spiky",quiff:"quiff",sidepart:"neat",slick:"slick",curlytop:"curls",curlycrop:"curls",twists:"twists",waves:"buzz",skinfade:"fade",buzz:"buzz",bald:"none",curtains:"curtains",manbun:"manbun",pixie:"pixie",bob:"bob",medium:"layers",midwavy:"shag",long:"long",longside:"sweep",longfringe:"fringe",wavy:"waves",curlylong:"bigcurls",ponytail:"pony",bun:"bun",afro:"afro",puffs:"puffs",braids:"plaits",locs:"locs",mohawk:"mohawk",hijab:"hijab"},
+  top:{tee:"tee",hoodie:"hoodie",shirt:"shirt",jumper:"jumper",xmas:"xmas",santa:"santa",elf:"elf"}, beard:{none:"none",stubble:"stubble",moustache:"tache",goatee:"vandyke",short:"short",full:"full"} };
+const lumHex=h=>{ const n=parseInt(h.slice(1),16); return (((n>>16)&255)*.3+((n>>8)&255)*.59+(n&255)*.11)/255; };
+function kitOfToon(t,id){ const f=t.gender==="f", g=f?"f":"m", L=lumHex(t.skin), pool=f?(L<.45?["f1","f6"]:L<.66?["f2","f5","f6"]:["f3","f4","f5","f2"]):(L<.45?["m2","m6"]:L<.66?["m3","m6","m8"]:["m1","m4","m5","m7"]); let h=7; for(const c of t.face+t.eyes+t.nose+t.lips+t.hair+t.eyeColour) h=(h*31+c.charCodeAt(0))>>>0;
+  const o=Object.assign(KA.def(g),{face:pool[h%pool.length],skin:t.skin,hair:T2K.hair[t.hair]||"crop",hcol:t.hairColour,eye:t.eyeColour,eshape:KA.eshape[t.eyes]?t.eyes:"almond",brows:t.brows==="medium"?"own":t.brows,nose:t.nose,lips:t.lips,shape:t.face,beard:f?"none":T2K.beard[t.facial]||"none",glasses:t.glasses,freckles:!!t.freckles,ear:t.earrings?"stud":"none",outfit:g+(T2K.top[t.top]||"tee"),ocol:t.topColour,hat:t.hair==="hijab"?"none":t.hat,hatc:t.hair==="hijab"?t.hijabColour:t.topColour,ph:t.eyes==="photohead"});
+  if(o.hair==="afro"&&f) o.hair="bigafro"; if(o.hair==="plaits"&&L<.5) o.hair="boxbraids"; if(o.outfit==="fjumper") o.outfit="fknit"; return o; }
+function toonOfOld(d){ const P=presetToon(d.beard?"p0":"p1")||TOON.def(); return Object.assign({},P,{gender:["long","wavy","bob","ponytail","bun","puffs","braids","hijab"].includes(d.hair)||d.earrings?"f":"m",skin:d.skHex||P.skin,hair:TOON.hair[d.hair]?d.hair:d.hair==="short"||d.hair==="side"?"crop":d.hair==="curly"?"curlytop":"crop",hairColour:d.hcHex||P.hairColour,eyeColour:d.iris||P.eyeColour,topColour:d.shirt||P.topColour,facial:d.beard?"full":d.stubble?"stubble":"none",glasses:d.glasses||"none",hat:TOON.hat[d.hat]?d.hat:"none",freckles:!!d.freckles,earrings:!!d.earrings,hijabColour:d.hijabc||P.hijabColour}); }
+/* any avatar, old or new, as a set of choices (don't change what this returns: copy it first) */
+const KIT_OF=new Map();
+function avKit(id){ let k=KIT_OF.get(id); if(k) return k; try{ if(isKitAv(id)) k=decodeKit(id); else if(KIT_WHO[id]) k=KA.of(KIT_WHO[id]); else if(isToonAv(id)) k=kitOfToon(decodeToon(id),id); else if(isCustomAv(id)) k=kitOfToon(toonOfOld(decodeAv(id)),id); }catch(e){} if(!k) k=KA.of(KIT_WHO.p1); if(KIT_OF.size>300) KIT_OF.clear(); KIT_OF.set(id,Object.freeze(k)); return k; }
+/* the other way round, for screens that can't draw in 3D (older TVs): the closest flat drawing */
+const K2T={long:"long",fringe:"longfringe",layers:"medium",waves:"wavy",bigcurls:"curlylong",bob:"bob",sidebob:"bob",sweep:"longside",shag:"midwavy",pixie:"pixie",short:"pixie",bun:"bun",pony:"ponytail",tied:"ponytail",plaits:"braids",spacebuns:"puffs",puffs:"puffs",bigafro:"afro",boxbraids:"braids",cornrows:"braids",cropf:"pixie",hijab:"hijab",crop:"crop",neat:"fringe",fade:"fade",buzz:"buzz",quiff:"quiff",swept:"slick",spiky:"spiky",messy:"messy",slick:"slick",curtains:"curtains",curls:"curlytop",afro:"afro",twists:"twists",locs:"locs",wavy:"medium",manbun:"manbun",fauxhawk:"mohawk",mohawk:"mohawk",receding:"buzz",turban:"bald",none:"bald"};
+function toonOfKit(k){ const f=kitFem(k), top=k.outfit.slice(1); return Object.assign(TOON.def(),{gender:f?"f":"m",skin:k.skin,face:k.shape,hair:K2T[k.hair]||"crop",hairColour:k.hcol,eyes:k.ph?"photohead":k.eshape,eyeColour:k.eye,brows:k.brows==="thin"?"thin":k.brows==="thick"?"thick":"medium",nose:k.nose,lips:k.lips,facial:{none:"none",stubble:"stubble",short:"short",goatee:"goatee",vandyke:"goatee",tache:"moustache",full:"full",bushy:"full"}[k.beard],glasses:k.glasses,freckles:!!k.freckles,earrings:k.ear!=="none",top:{hoodie:"hoodie",zip:"hoodie",shirt:"shirt",check:"shirt",jumper:"jumper",knit:"jumper",xmas:"xmas",santa:"santa",elf:"elf"}[top]||"tee",topColour:k.ocol,hat:TOON.hat[k.hat]?k.hat:k.hat==="bobble"?"beanie":"none",hijabColour:k.hatc}); }
+
 function figParts(id){
   const d=(typeof id==="string"&&id.startsWith("t~")&&decodeToon(id)&&toonTo3D(decodeToon(id)))||(typeof id==="string"&&id.startsWith("c~")&&decodeAv(id))||(AV_DEF[id]&&toonTo3D(presetToon(id)))||toonTo3D(presetToon("p1")), sk=d.skHex||SKIN[d.skin]||SKIN[1], hc=d.hcHex||HAIR[d.hc]||HAIR.dark;
   let hs=0; for(const c of String(id)) hs=(hs*31+c.charCodeAt(0))>>>0;
@@ -4070,7 +4125,7 @@ function figParts(id){
 }
 function headSVG(P){ return `${P.cover.join("")}<rect x="45" y="47" width="10" height="13" fill="${P.skD}"/><circle cx="33.5" cy="36" r="3.4" fill="${P.skD}"/><circle cx="66.5" cy="36" r="3.4" fill="${P.skD}"/><circle cx="50" cy="34" r="17" fill="${P.sk}"/><path d="M36 41 C40 49 45 51 50 51 C55 51 60 49 64 41 C60 46 55 48 50 48 C45 48 40 46 36 41 Z" fill="${P.skD}" opacity=".5"/>${P.hairF.join("")}${P.face.join("")}${P.top.join("")}`; }
 function torsoSVG(P){ const shD=shade(P.sh,.86); return `<path d="M31 72 C31 62 38 57 50 57 C62 57 69 62 69 72 L69 122 L31 122 Z" fill="${P.sh}"/><path d="M44 57 L50 66 L56 57 Z" fill="${P.skD}"/><path d="M31 110 L69 110 L69 122 L31 122 Z" fill="${shD}"/>`; }
-function figSVG(id){
+function figSVG(id){ if(!(typeof id==="string" && id.startsWith("t~") && figSVG.old)){ const u=figPic(id); return u?`<img class="figimg" data-fig="${esc(id)}" src="${u}" alt="">`:figDrawn(id); }
   const key="fig|"+id; if(avCache[key]) return avCache[key];
   const P=figParts(id), shD=shade(P.sh,.84);
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -16 100 214" class="figsvg" aria-hidden="true"><ellipse cx="50" cy="193" rx="26" ry="4.5" fill="#000" opacity=".25"/><g class="figall">${P.back.join("")}
@@ -4412,14 +4467,15 @@ const NB=24;
 const VS=`#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aU;
 layout(location=3) in vec4 aC; layout(location=4) in vec4 aJ; layout(location=5) in vec4 aW; layout(location=6) in vec3 aMt;
-uniform mat4 uM, uVP, uLVP; uniform mat3 uNM; uniform float uSkin; uniform mat4 uB[${NB}];
-out vec3 vN; out vec3 vW; out vec2 vU; out vec4 vL; out vec4 vC; out vec3 vMt; out vec3 vAN;
-void main(){ vec4 p=vec4(aP,1.); vec3 n=aN;
-  if(uSkin>.5){ mat4 S=uB[int(aJ.x)]*aW.x+uB[int(aJ.y)]*aW.y+uB[int(aJ.z)]*aW.z+uB[int(aJ.w)]*aW.w; p=S*p; n=mat3(S)*n; }
+uniform mat4 uM, uVP, uLVP; uniform mat3 uNM; uniform float uSkin, uHair; uniform mat4 uB[${NB}];
+out vec3 vN; out vec3 vW; out vec2 vU; out vec4 vL; out vec4 vC; out vec3 vMt; out vec3 vAN; out vec3 vT;
+void main(){ vec4 p=vec4(aP,1.); vec3 n=aN; vT=vec3(0.);
+  if(uHair>1.5){ mat4 S=uB[int(aJ.x)]; p=S*p; n=mat3(S)*n; vT=mat3(S)*(aW.yzw*2.-1.); } /* new avatars' hair: rides on the head, and carries the way it falls */
+  else if(uSkin>.5){ mat4 S=uB[int(aJ.x)]*aW.x+uB[int(aJ.y)]*aW.y+uB[int(aJ.z)]*aW.z+uB[int(aJ.w)]*aW.w; p=S*p; n=mat3(S)*n; }
   vec4 w=uM*p; vW=w.xyz; vN=uNM*n; vU=aU; vAN=aN; vC=aC; vMt=aMt; vL=uLVP*(w+vec4(normalize(vN)*.006,0.)); gl_Position=uVP*w; }`;
 const FS=`#version 300 es
 precision highp float;
-in vec3 vN; in vec3 vW; in vec2 vU; in vec4 vL; in vec4 vC; in vec3 vMt; in vec3 vAN;
+in vec3 vN; in vec3 vW; in vec2 vU; in vec4 vL; in vec4 vC; in vec3 vMt; in vec3 vAN; in vec3 vT;
 uniform vec3 uC, uSun, uSunC, uSky, uGnd, uEye, uFillD, uFillC; uniform float uSpec, uGloss, uWrap, uEmit, uTexOn, uShOn, uVC, uAlpha, uDecal, uFlat, uHair;
 uniform sampler2D uTex; uniform sampler2D uSh;
 out vec4 o;
@@ -4430,15 +4486,21 @@ void main(){
   if(uFlat>.5){ vec4 fx=texture(uTex,vU); if(fx.a<.02) discard; o=vec4(fx.rgb,fx.a*uAlpha); return; }
   vec3 n=normalize(vN); vec3 V=normalize(uEye-vW); if(dot(n,V)<-.2 && (uVC<.5 || uHair>.5)) n=-n;
   vec3 base=uC; float ao=1., spec=uSpec, gloss=uGloss, wrap=uWrap;
-  if(uVC>.5){ base=vC.rgb; ao=vC.a; spec=vMt.x; wrap=vMt.y; gloss=max(vMt.z*100.,4.); }
+  if(uVC>.5){ base=uHair>1.5?vC.rgb*uC:vC.rgb; ao=vC.a; spec=vMt.x; wrap=vMt.y; gloss=max(vMt.z*100.,4.); }
   if(wrap>.45){ float dist=length(uEye-vW); float fk=clamp(1.6-dist*.9,0.,1.); vec3 q=vW*620.;
     vec3 pn=vec3(sin(q.x+2.1*sin(q.y*1.7)), sin(q.y*1.3+2.*sin(q.z*1.9)), sin(q.z*1.1+1.8*sin(q.x*2.3)));
     vec3 q2=vW*170.; float blot=sin(q2.x+sin(q2.y))*sin(q2.y*1.2+sin(q2.z))*sin(q2.z*.9);
     n=normalize(n+pn*.03*fk); spec*=.75+.35*blot*fk+.15; gloss*=.8+.3*blot*fk; }
-  vec4 tx=vec4(1.); if(uTexOn>.5){ tx=texture(uTex,vU); if(uHair>.5 && tx.a<.12) discard; base*=pow(tx.rgb,vec3(2.2)); }
+  float hh=.5; if(uHair>1.5){ /* strands and curls: a height picture that bends the light and darkens the partings */
+    hh=texture(uTex,vU).g; vec2 e1=dFdx(vU), e2=dFdy(vU); float t1=max(1.,.0022/max(length(e1),1e-6)), t2=max(1.,.0022/max(length(e2),1e-6)); float hx=(texture(uTex,vU+e1*t1).g-texture(uTex,vU-e1*t1).g)/(2.*t1), hy=(texture(uTex,vU+e2*t2).g-texture(uTex,vU-e2*t2).g)/(2.*t2); vec3 sx=dFdx(vW), sy=dFdy(vW), r1=cross(sy,n), r2=cross(n,sx); float dt=dot(sx,r1);
+    float lt=smoothstep(.10,.55,dot(uC,vec3(.3,.59,.11))); /* fair and grey hair shows its partings more softly, or it looks like carved wood */
+    n=normalize(abs(dt)*n-mix(.0046,.0036,lt)*sign(dt)*(hx*r1+hy*r2)); base*=mix(mix(.58,.76,lt),mix(1.27,1.13,lt),smoothstep(.12,.88,hh)); }
+  vec4 tx=vec4(1.); if(uTexOn>.5 && uHair<1.5){ tx=texture(uTex,vU); if(uHair>.5 && tx.a<.12) discard; base*=pow(tx.rgb,vec3(2.2)); }
   if(uDecal>.5 && vU.x>=0. && vU.x<=1. && vU.y>=0. && vU.y<=1.){ vec4 dc=texture(uTex,vU); vec3 an=normalize(vAN); float da=dc.a*smoothstep(-.05,.32,an.z)*(1.-smoothstep(.5,.85,an.y)); base=mix(base,pow(dc.rgb,vec3(2.2)),da); spec*=1.-da*.5; }
   vec3 Ld=normalize(-uSun); float ndl=dot(n,Ld); float sh= uShOn>.5 ? shade(ndl) : 1.;
-  float dif=max((ndl+wrap)/(1.+wrap),0.);
+  float dif=max((ndl+wrap)/(1.+wrap),0.); dif=mix(dif,dif*dif*(3.-2.*dif),.25*step(.05,wrap));
+  /* a warm light from behind on one side and a cool one on the other, so nobody melts into the dark */
+  float rk=pow(max(dot(n,normalize(vec3(.82,.30,-.50))),0.),1.6), rk2=pow(max(dot(n,normalize(vec3(-.80,.35,-.52))),0.),1.8);
   vec3 sss=vec3(.55,.16,.08)*wrap*smoothstep(-.6,.1,ndl)*(1.-smoothstep(.1,.7,ndl));
   vec3 H=normalize(Ld+V); float ndh=max(dot(n,H),0.); float fr=.04+.96*pow(1.-max(dot(V,H),0.),5.);
   float sp=spec*fr*(gloss+8.)/8.*pow(ndh,gloss)*max(ndl,0.)*sh*.5;
@@ -4446,11 +4508,13 @@ void main(){
   float fill=max(dot(n,normalize(-uFillD)),0.);
   float ndv=max(dot(n,V),0.); float rim=pow(1.-ndv,4.)*.22;
   vec3 SP=vec3(sp);
-  if(uHair>.5){ vec3 dp1=dFdx(vW), dp2=dFdy(vW); vec2 du1=dFdx(vU), du2=dFdy(vU); vec3 T=dp2*du1.x-dp1*du2.x; T=length(T)>1e-9?normalize(T):normalize(cross(n,vec3(0.,0.,1.)));
+  if(uHair>1.5){ vec3 T=vT-n*dot(vT,n); T=length(T)>1e-5?normalize(T):normalize(cross(n,vec3(0.,0.,1.))); float sf=(hh-.5)*.30; float h1=dot(normalize(T+n*(.10+sf)),H), h2=dot(normalize(T+n*(-.14+sf)),H);
+    float k1=pow(sqrt(max(0.,1.-h1*h1)),40.), k2=pow(sqrt(max(0.,1.-h2*h2)),10.); SP=uSunC*(vec3(.050)*k1+(base*1.3+.010)*k2*.34)*smoothstep(-.12,.5,ndl)*mix(.35,1.,sh)*ao*spec*2.; sss=vec3(0.); }
+  else if(uHair>.5){ vec3 dp1=dFdx(vW), dp2=dFdy(vW); vec2 du1=dFdx(vU), du2=dFdy(vU); vec3 T=dp2*du1.x-dp1*du2.x; T=length(T)>1e-9?normalize(T):normalize(cross(n,vec3(0.,0.,1.)));
     vec3 T1=normalize(T+n*.12), T2=normalize(T-n*.18); float h1=dot(T1,H), h2=dot(T2,H);
     float k1=pow(sqrt(max(0.,1.-h1*h1)),90.), k2=pow(sqrt(max(0.,1.-h2*h2)),22.);
     SP=uSunC*(k1*.07+base*k2*1.2)*spec*smoothstep(-.1,.4,ndl)*sh; sss=vec3(0.); }
-  vec3 col=base*(hemi*ao + uSunC*(dif*sh) + uFillC*fill*mix(1.,ao,.6)) + uSunC*sss*sh*base*1.2 + SP + rim*uSky*ao*mix(.5,1.,spec) + base*uEmit;
+  vec3 col=base*(hemi*ao + uSunC*(dif*sh) + uFillC*fill*mix(1.,ao,.6)) + uSunC*sss*sh*base*1.2 + SP + rim*uSky*ao*mix(.5,1.,spec) + base*uEmit + (base*.92+.018)*(vec3(1.35,.92,.60)*rk*.95+vec3(.62,.74,1.)*rk2*.45)*mix(1.,ao,.5)*(uVC>.5?1.:0.);
   col*=.86; col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);
   float lum=dot(col,vec3(.2126,.7152,.0722)); col=max(mix(vec3(lum),col,1.08),0.);
   o=vec4(pow(clamp(col,0.,1.),vec3(1./2.2)), uAlpha*tx.a);
@@ -4504,7 +4568,7 @@ class GLX{
     let lastTex=null, lastB=null;
     const draw=(it)=>{ const m=it.m||ID16; gl.uniformMatrix4fv(u.uM,false,m); gl.uniformMatrix3fv(u.uNM,false,M4.nrm(m)); gl.uniform3fv(u.uC,it.c||[1,1,1]); gl.uniform1f(u.uSpec,it.spec??.12); gl.uniform1f(u.uGloss,it.gloss??24); gl.uniform1f(u.uWrap,it.wrap||0); gl.uniform1f(u.uEmit,it.emit||0); gl.uniform1f(u.uVC,it.mesh.vc?1:0); gl.uniform1f(u.uAlpha,it.alpha??1); gl.uniform1f(u.uShOn,this.shadowOn&&!it.noRecv?1:0);
       if(it.bones){ gl.uniform1f(u.uSkin,1); if(lastB!==it.bones){ gl.uniformMatrix4fv(u.uB,false,it.bones); lastB=it.bones; } } else gl.uniform1f(u.uSkin,0);
-      const t=it.tex||this.white; if(t!==lastTex){ gl.bindTexture(gl.TEXTURE_2D,t); lastTex=t; } gl.uniform1f(u.uTexOn,it.tex&&!it.decal?1:0); gl.uniform1f(u.uDecal,it.decal?1:0); gl.uniform1f(u.uFlat,it.flat?1:0); gl.uniform1f(u.uHair,it.hair?1:0); if(it.hair) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); else gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+      const t=it.tex||this.white; if(t!==lastTex){ gl.bindTexture(gl.TEXTURE_2D,t); lastTex=t; } gl.uniform1f(u.uTexOn,it.tex&&!it.decal?1:0); gl.uniform1f(u.uDecal,it.decal?1:0); gl.uniform1f(u.uFlat,it.flat?1:0); gl.uniform1f(u.uHair,it.hair===2?2:it.hair?1:0); if(it.hair && it.hair!==2) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); else gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
       gl.bindVertexArray(it.mesh.vao); gl.drawElements(gl.TRIANGLES,it.mesh.n,gl.UNSIGNED_INT,0); };
     gl.disable(gl.BLEND); for(const it of items) if(!it.blend) draw(it);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); for(const it of items) if(it.blend) draw(it); gl.depthMask(true); gl.disable(gl.BLEND);
@@ -4622,7 +4686,7 @@ function sculptMesh(sdf, bmin, bmax, h, o){
     PP[v*3]=x+off[0]; PP[v*3+1]=y+off[1]; PP[v*3+2]=z+off[2]; }
   const out={P:PP, N, C:Cc, J:Jj, W:Ww, M:Mt, I:new Uint32Array(I)}; if(UV) out.U=UV; return out;
 }
-const BIG={ get on(){ return true; } /* big heads for everyone: the switch was removed */, s:2.35,
+const BIG={ get on(){ return true; } /* big heads for everyone: the switch was removed */, s:1.95,
   set(v){ try{ localStorage.setItem("sq-bighead",v?"1":"0"); }catch(e){} } };
 /* spring-loaded bobblehead wobble, driven by how the body moves */
 function bobble(ch, dt){ const b=ch.bob, J=ch.J; if(!b || !(J.head.sc>1.01) || dt<=0){ return; }
@@ -5009,6 +5073,7 @@ function updateFace(gx,ch){ const ex=ch.ex||{}, q=v=>Math.round((v||0)*14)/14;
   const key=JSON.stringify(f); if(key===ch.faceKey) return; ch.faceKey=key; Object.assign(f,ch.faceOpts); drawFaceHuman(ch.faceCv,f,ch.P);
   const gl=gx.gl; gl.bindTexture(gl.TEXTURE_2D,ch.faceTex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ch.faceCv); gl.generateMipmap(gl.TEXTURE_2D); }
 function makeChar(gx, id, geo){
+  if(geo.kit) return KIT.makeChar(gx,id,geo.kit); if(geo.alt) id=geo.alt;
   const P=charSpec(id), d=P.d, b=BI;
   const body=gx.upload(geo.body), head=gx.upload(geo.head);
   const ch={id, P, body, head, parts:[], bones:new Float32Array(NB*16), ph:Math.random()*10, blinkT:2+Math.random()*3, blink:1, emote:null, x:0,z:0,ry:0, enter:0, look:[0,0], lookT:0, scale:.95+((chHash(id)>>>7)%6)*.016};
@@ -5081,11 +5146,12 @@ function makeChar(gx, id, geo){
   ch.J=J; ch.root=J.root; ch.meshes=[body,head]; ch.faceOpts={freckles:!!(P.acc&&P.acc.freckles), stubble:!!(P.acc&&P.acc.stubble), lipstick:!!(P.acc&&P.acc.lipstick)}; ch.parts.forEach(p=>{ if(p.mesh && !p.mesh.shared) {} }); return ch;
 }
 
-function freeChar(gx,ch){ gx.free(ch.body); gx.free(ch.head); ch.parts.slice(0,2).forEach(p=>gx.free(p.mesh)); if(ch.faceTex) gx.gl.deleteTexture(ch.faceTex); if(ch.relief){ gx.free(ch.relief.mesh); if(ch.relief.meshB) gx.free(ch.relief.meshB); } if(ch.hairMesh) gx.free(ch.hairMesh); if(ch.beardMesh) gx.free(ch.beardMesh); }
+function freeChar(gx,ch){ if(ch.kit){ KIT.free(gx,ch); if(ch.relief){ gx.free(ch.relief.mesh); for(const k of ch.reliefTex||[]){ gx.gl.deleteTexture(gx.texs[k]); delete gx.texs[k]; } } return; } gx.free(ch.body); gx.free(ch.head); ch.parts.slice(0,2).forEach(p=>gx.free(p.mesh)); if(ch.faceTex) gx.gl.deleteTexture(ch.faceTex); if(ch.relief){ gx.free(ch.relief.mesh); if(ch.relief.meshB) gx.free(ch.relief.meshB); } if(ch.hairMesh) gx.free(ch.hairMesh); if(ch.beardMesh) gx.free(ch.beardMesh); }
 
 function charWorld(ch){ const W=[]; const rec=(j,parent)=>{ let m=M4.ch(M4.T(j.off[0]+j.tx,j.off[1]+j.ty,j.off[2]+j.tz),M4.RY(j.ry),M4.RX(j.rx),M4.RZ(j.rz)); if(j===ch.root && ch.scale!==1) m=M4.mul(m,M4.S(ch.scale,ch.scale,ch.scale)); if(j.sc && j.sc!==1) m=M4.mul(m,M4.S(j.sc,j.sc,j.sc)); if(j.sy!==1) m=M4.mul(m,M4.S(1,j.sy,1)); if(j.pre) m=M4.mul(m,j.pre); const w=parent?M4.mul(parent,m):m; j.world=w; W[j.i]=w; j.kids.forEach(k=>rec(k,w)); }; rec(ch.root,null);
   for(let i=0;i<RIG.names.length;i++){ const p=RIG.piv[i]; const B=M4.mul(W[i],M4.T(-p[0],-p[1],-p[2])); ch.bones.set(B,i*16); } return W; }
 function charItems(ch, out, gx){
+  if(ch.kit) return KIT.items(ch,out,gx);
   charWorld(ch); const B=i=>ch.bones.subarray(i*16,i*16+16);
   const sp=!!ch.spriteTex; if(gx && !sp) updateFace(gx,ch);
   out.push({mesh:ch.body, bones:ch.bones}); if(!sp) out.push({mesh:ch.head, bones:ch.bones, tex:ch.faceTex, decal:true});
@@ -5235,8 +5301,12 @@ function poseChar(ch, t, dt){
 }
 /* name tags in the 3D room: first name only, trimmed, so a big group's tags don't run into each other */
 function shortTag(l,me){ if(me) return "You"; l=String(l||"").trim().replace(/\s*\(you\)$/i,""); let f=l.split(/\s+/)[0]||""; if(f.length>8) f=f.slice(0,7)+"…"; return f; }
-/* ---------------- character factory: sculpts people on background threads ---------------- */
-const CF={ pool:null, jobs:{}, jid:0, cache:new Map(), pending:new Map(), queue:[],
+/* ---------------- the avatar engine (/av/av.js) and its parts, fetched once ---------------- */
+const KIT_V="38594b8145";
+let KITP=null; function kitLoad(){ return KITP||(KITP=new Promise((res,rej)=>{ if(window.KIT) return res(window.KIT); const el=document.createElement("script"); el.src="/av/av.js?v="+KIT_V; el.async=true; el.onload=()=>window.KIT?res(window.KIT):rej(new Error("avatars")); el.onerror=()=>{ KITP=null; el.remove(); rej(new Error("avatars")); }; document.head.appendChild(el); })); }
+if(!IS_TV) kitLoad().catch(()=>{});
+/* ---------------- character factory: puts people together; the older sculpted people are only a stand-in for when the parts can't be fetched ---------------- */
+const CF={ kits:new Map(), pool:null, jobs:{}, jid:0, cache:new Map(), pending:new Map(), queue:[],
   start(){ if(this.pool) return; this.pool=[];
     const lib=document.getElementById("sculptlib");
     if(!lib && document.readyState==="loading"){ this.pool=null; document.addEventListener("DOMContentLoaded",()=>{ this.start(); this.pump(); },{once:true}); return; }
@@ -5259,7 +5329,10 @@ const CF={ pool:null, jobs:{}, jid:0, cache:new Map(), pending:new Map(), queue:
   async dbGet(id){ const db=await this.dbOpen(); if(!db) return null; return new Promise(res=>{ try{ const q=db.transaction("g").objectStore("g").get(this.dbKey(id)); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }catch(e){ res(null); } }); },
   async dbPut(id,g){ const db=await this.dbOpen(); if(!db) return; try{ const tx=db.transaction("g","readwrite"), st=tx.objectStore("g"); st.put(g,this.dbKey(id));
       const keys=JSON.parse(localStorage.getItem("sq-charkeys")||"[]").filter(k=>k!==id); keys.push(id); while(keys.length>40){ const old=keys.shift(); st.delete(this.dbKey(old)); } localStorage.setItem("sq-charkeys",JSON.stringify(keys)); }catch(e){} },
-  get(id, urgent){ if(this.cache.has(id)){ const g=this.cache.get(id); this.cache.delete(id); this.cache.set(id,g); return Promise.resolve(g); }
+  get(id, urgent){ const h=this.kits.get(id); if(h){ this.kits.delete(id); this.kits.set(id,h); return h; }
+    const p=kitLoad().then(K=>K.build(avKit(id),{n:AV_MOBILE?512:1024})).then(R=>({id,kit:R})).catch(e=>{ console.warn("avatar parts",e); this.kits.delete(id); const t=encodeToon(Object.assign(toonOfKit(avKit(id)),{eyes:"almond"})); return this.getOld(t,urgent).then(g=>Object.assign({},g,{alt:t})); });
+    this.kits.set(id,p); while(this.kits.size>14) this.kits.delete(this.kits.keys().next().value); return p; },
+  getOld(id, urgent){ if(this.cache.has(id)){ const g=this.cache.get(id); this.cache.delete(id); this.cache.set(id,g); return Promise.resolve(g); }
     if(this.pending.has(id)){ if(urgent){ const i=this.queue.findIndex(q=>q.id===id); if(i>0){ const [q]=this.queue.splice(i,1); this.queue.unshift(q); } } return this.pending.get(id); }
     const keep=g=>{ this.cache.set(id,g); while(this.cache.size>10) this.cache.delete(this.cache.keys().next().value); return g; };
     const p0=this.dbGet(id).then(hit=>{ if(hit && hit.body){ this.pending.delete(id); return keep(hit); } this.pending.delete(id); return this.build(id, urgent).then(g=>{ this.dbPut(id,g); return g; }); });
@@ -5269,6 +5342,21 @@ const CF={ pool:null, jobs:{}, jid:0, cache:new Map(), pending:new Map(), queue:
     const p=new Promise((res,rej)=>{ const j={job:++this.jid, id, res:(g)=>{ this.pending.delete(id); this.cache.set(id,g); while(this.cache.size>10) this.cache.delete(this.cache.keys().next().value); res(g); }, rej:(e)=>{ this.pending.delete(id); rej(e); }}; if(urgent) this.queue.unshift(j); else this.queue.push(j); this.pump(); });
     this.pending.set(id,p); return p; }
 };
+/* ---------------- photo heads: your cut-out photo becomes a rounded head that turns in 3D ---------------- */
+const PHEADS=new Map();
+function photoHead(ph, skin){ if(PHEADS.has(ph)) return PHEADS.get(ph); const p=new Promise((res,rej)=>{ const im=new Image(); im.onerror=rej; im.onload=()=>{ try{ const W=Math.round(im.width/2), H=im.height;
+      const col=document.createElement("canvas"); col.width=W; col.height=H; const cx=col.getContext("2d"); cx.drawImage(im,0,0); const cd=cx.getImageData(0,0,W,H);
+      const mk=document.createElement("canvas"); mk.width=W; mk.height=H; const mx=mk.getContext("2d"); mx.drawImage(im,-W,0); const md=mx.getImageData(0,0,W,H).data;
+      let r=0,g=0,b=0,n=0; for(let i=0;i<cd.data.length;i+=4){ const a=md[i]; cd.data[i+3]=a; const y=(i/4/W)|0; if(a>240 && y<H*.22){ r+=cd.data[i]; g+=cd.data[i+1]; b+=cd.data[i+2]; n++; } } cx.putImageData(cd,0,0);
+      /* same framing as the drawn heads: the avatar's 200-unit frame inside a 220-unit square starting at (-10,-20) */
+      const S=512, k=S/220, cv=document.createElement("canvas"); cv.width=cv.height=S; cv.getContext("2d").drawImage(col,10*k,20*k,200*k,200*k);
+      const g2=buildPhotoHead3D(cv, n?[r/n,g/n,b/n]:"#3a2a20", skin); if(!g2) throw new Error("no head"); res(g2); }catch(e){ rej(e); } }; im.src=ph; }).catch(e=>{ PHEADS.delete(ph); throw e; }); PHEADS.set(ph,p); while(PHEADS.size>12) PHEADS.delete(PHEADS.keys().next().value); return p; }
+/* sized so your eyes are as far apart as the avatar's own eyes and sit at the same height: same head size as everyone else */
+function photoFit(ch){ const E=ch.eyes3||{x:.0334*HEAD_S,y:.0882*HEAD_S}, sz=2*E.x/(40.2/220); return {sz, ey:E.y+sz*(95.5+20-110)/220}; }
+let PHN=0; function photoWear(gx,ch,h){ const f=photoFit(ch), id="phr_"+(++PHN); ch.relief={mesh:gx.upload(h.mesh), meshB:null, front:gx.texCanvas(id,h.tex), whole:true, topY:f.ey+f.sz*h.top}; ch.reliefTex=[id]; ch.spriteTex=ch.relief.front; }
+/* it only turns part of the way when the body turns side-on, so you never see it edge-on */
+function photoItems(c, camR, camF){ const hw=c.J.head.world, f=photoFit(c), fz=[hw[8],hw[9],hw[10]], fl=Math.hypot(fz[0],fz[1],fz[2])||1, fwd0=(fz[0]*camF[0]+fz[1]*camF[1]+fz[2]*camF[2])/fl, yaw=Math.atan2((fz[0]*camR[0]+fz[1]*camR[1]+fz[2]*camR[2])/fl, Math.abs(fwd0));
+  const m=M4.mul(hw,M4.ch(M4.T(0,f.ey,.012),M4.RY(-yaw*.5),M4.S(f.sz,f.sz,f.sz))), fr=c.relief.whole?{mesh:c.relief.mesh,m,c:[1,1,1],tex:c.relief.front,wrap:.25,noRecv:true}:{mesh:c.relief.mesh,m,c:[1,1,1],tex:c.relief.front,decal:true,noRecv:true}; return c.relief.meshB?[fr,{mesh:c.relief.meshB,m,c:[1,1,1],noRecv:true}]:[fr]; }
 /* ---------------- STUDIO: a calm, modern classroom space ---------------- */
 function cvs(w,h,draw){ const c=document.createElement("canvas"); c.width=w; c.height=h; draw(c.getContext("2d"),w,h); return c; }
 function rng(seed){ let s=seed>>>0||1; return ()=>((s=(s*1664525+1013904223)>>>0)/4294967296); }
@@ -5477,22 +5565,8 @@ const Room={
   },
   /* photo bobblehead: the cut-out photo head is drawn as a big, wobbling, camera-facing head on the 3D body (the drawn head is hidden).
      Until the photo arrives the player shows with a drawn head. */
-  photoSprite(ch){ const t=avToon(ch.av); ch.spriteTex=null; ch.spriteBack=null; ch.relief=null; if(!(t && t.eyes==="photohead") || !ch.photo) return; const ph=ch.photo, im=new Image();
-    im.onload=()=>{ try{ if(ch.photo!==ph) return; const W=Math.round(im.width/2), H=im.height;
-      const col=document.createElement("canvas"); col.width=W; col.height=H; const cx=col.getContext("2d"); cx.drawImage(im,0,0); const cd=cx.getImageData(0,0,W,H);
-      const mk=document.createElement("canvas"); mk.width=W; mk.height=H; const mx=mk.getContext("2d"); mx.drawImage(im,-W,0); const md=mx.getImageData(0,0,W,H).data;
-      let r=0,g=0,b=0,n=0; for(let i=0;i<cd.data.length;i+=4){ const a=md[i]; cd.data[i+3]=a; const y=(i/4/W)|0; if(a>240 && y<H*.22){ r+=cd.data[i]; g+=cd.data[i+1]; b+=cd.data[i+2]; n++; } } cx.putImageData(cd,0,0);
-      /* same framing as the drawn heads: the avatar's 200-unit frame inside a 220-unit square starting at (-10,-20) */
-      const S=512, k=S/220, cv=document.createElement("canvas"); cv.width=cv.height=S; const x=cv.getContext("2d"); x.drawImage(col,10*k,20*k,200*k,200*k);
-      const hc=n?`rgb(${r/n|0},${g/n|0},${b/n|0})`:"#3a2a20";
-      const bc=document.createElement("canvas"); bc.width=bc.height=S; const y=bc.getContext("2d"); y.translate(S,0); y.scale(-1,1); y.drawImage(cv,0,0); y.setTransform(1,0,0,1,0,0);
-      y.globalCompositeOperation="source-in"; y.fillStyle=hc; y.fillRect(0,0,S,S); y.globalCompositeOperation="source-atop";
-      const gr=y.createRadialGradient(S*.45,S*.3,20,S/2,S*.5,S*.5); gr.addColorStop(0,"rgba(255,255,255,.2)"); gr.addColorStop(.6,"rgba(0,0,0,0)"); gr.addColorStop(1,"rgba(0,0,0,.35)"); y.fillStyle=gr; y.fillRect(0,0,S,S);
-      const id=Math.random().toString(36).slice(2); ch.spriteTex=this.gx.texCanvas("phs_"+id,cv); ch.spriteBack=this.gx.texCanvas("phb_"+id,bc); ch.relief=null;
-      /* real depth: a rounded head (nose, cheeks, back of the head in your hair colour) built from the cut-out, so it turns in 3D */
-      try{ const g2=buildPhotoHead3D(cv, n?[r/n,g/n,b/n]:(t.hairColour||"#3a2a20"), t.skin); if(g2){ const sz=(2*.0334*HEAD_S)/(40.2/220), ey=.0882*HEAD_S+sz*(95.5+20-110)/220; ch.relief={mesh:this.gx.upload(g2.mesh), meshB:null, front:this.gx.texCanvas("phr_"+id,g2.tex), whole:true, topY:ey+sz*g2.top}; } }catch(e){ console.warn("photo head 3D",e); ch.relief=null; }
-    }catch(e){ console.warn("photo head",e); ch.spriteTex=null; } };
-    im.src=ph; },
+  photoSprite(ch){ const k=avKit(ch.av); ch.spriteTex=null; ch.spriteBack=null; ch.relief=null; if(!k.ph || !ch.photo) return; const ph=ch.photo;
+    photoHead(ph,k.skin).then(h=>{ if(ch.photo===ph && this.chars && ch.J) photoWear(this.gx,ch,h); }).catch(e=>{ console.warn("photo head",e); ch.spriteTex=null; }); },
   loadSprite(ch,av){ try{ const tt=(typeof avToon==="function")&&avToon(av); if(!tt) return; const SV="-10 -20 220 220", img=new Image(); ch.sprPending=true;
       img.onload=()=>{ try{ const cv=document.createElement("canvas"); cv.width=cv.height=512; const x=cv.getContext("2d"); x.drawImage(img,0,0,512,512); ch.spriteTex=this.gx.texCanvas("spr_"+Math.random().toString(36).slice(2),cv); ch.sprPending=false;
         try{ const fc=document.createElement("canvas"); fc.width=fc.height=512; const f=fc.getContext("2d"); for(const r of [10,6,3]) for(let k=0;k<8;k++){ const an=k*Math.PI/4; f.drawImage(img,Math.cos(an)*r,Math.sin(an)*r,512,512); } f.drawImage(img,0,0,512,512);
@@ -5539,7 +5613,7 @@ const Room={
   crownItems(c, e, items, refl){ if(e<.25) return; const gx=this.gx;
     if(!this.crownM){ this.crownM={ band:gx.upload(GEO.lathe2([[.92,0],[1,.02],[1,.34],[1.06,.4],[1.02,.46],[.9,.44],[.9,.02]],40)), spike:gx.upload(GEO.lathe2([[.26,0],[.2,.25],[.1,.6],[0,.82]],16)), gem:gx.upload(GEO.sphere(10,16)) }; }
     const d=Math.min(1,(e-.25)/.65), bounce=d<1?(1-d)*(1-d)*1.4 - Math.sin(d*Math.PI)*.12*(1-d):0, drop=Math.max(0,bounce);
-    const hw=c.J.head.world, top=c.relief?(c.relief.topY||.3):.215*HEAD_S, cr=.088, tilt=.16+Math.sin(e*2.1)*.03;
+    const hw=c.J.head.world, top=c.relief?(c.relief.topY||.3):c.kit?c.kit.crownY+.024:.215*HEAD_S, cr=.088, tilt=.16+Math.sin(e*2.1)*.03;
     const base=M4.mul(hw,M4.ch(M4.T(.004,top-.024+drop*.9,-.006),M4.RZ(tilt),M4.RX(-.08),M4.S(cr,cr,cr)));
     const gold=[.95,.52,.07], add=(mesh,m,o)=>{ const it=Object.assign({mesh,m,c:gold,spec:2.4,gloss:110,emit:.25,noCast:true},o||{}); items.push(it); refl.push(Object.assign({},it,{m:M4.mul(M4.S(1,-1,1),m)})); };
     add(this.crownM.band, M4.mul(base,M4.S(1,1.15,1)));
@@ -5551,27 +5625,27 @@ const Room={
   /* stage layout. Lobby: up to 4 across on a phone (8 on a wide screen); bigger groups get a second row standing on a riser
      behind, offset so everyone shows between the people in front. Podium: one row, winner in the middle, then outwards. */
   layout(){ const n=this.order.length, asp=(this.cv.clientWidth||800)/(this.cv.clientHeight||400), phone=asp<1.45;
-    if(this.pod && this.pod.rank){ const rk=this.pod.rank.filter(p=>this.order.includes(p)), back=rk.slice(3), m=back.length, fx=[0,-1.2,1.2]; this.rows=1;
+    if(this.pod && this.pod.rank){ const rk=this.pod.rank.filter(p=>this.order.includes(p)), back=rk.slice(3), m=back.length, fx=[0,-1.0,1.0]; this.rows=1;
       /* the champion in the middle, second on the left, third on the right; fourth and below in a row behind, best in the middle */
       rk.slice(0,3).forEach((p,i)=>{ const c=this.chars[p]; if(!c) return; c.row=0; c.baseLift=0; c.x=fx[i]; c.z=.55; c.ry=-c.x*.1; });
       /* 4th and below stand either side of the podium, nearest first (4th on the left, 5th on the right, and so on);
          big games put the rest in a row behind, in the gaps between the steps */
-      const side=[[-2.2,.3],[2.2,.3],[-3.0,.05],[3.0,.05],[-3.8,-.2],[3.8,-.2]], behind=[-.6,.6,-1.8,1.8,0,-2.6,2.6];
-      let wide=2.2; back.forEach((p,i)=>{ const c=this.chars[p]; if(!c) return; c.row=1; c.baseLift=0;
+      const side=[[-1.82,.3],[1.82,.3],[-2.42,.1],[2.42,.1],[-3.02,-.1],[3.02,-.1]], behind=[-.6,.6,-1.8,1.8,0,-2.6,2.6];
+      let wide=1.9; back.forEach((p,i)=>{ const c=this.chars[p]; if(!c) return; c.podSide=Math.floor(i/2); c.row=1; c.baseLift=0;
         if(i<side.length){ c.x=side[i][0]; c.z=side[i][1]; wide=Math.max(wide,Math.abs(c.x)); } else { c.x=behind[(i-side.length)%behind.length]; c.z=-1.0; }
         c.ry=-c.x*.09; });
-      this.span=m?2*wide+1.0:3.7; return; }
+      this.span=m?2*wide+.35:2.9; return; }
     const per = phone ? (n<=4?Math.max(1,n):Math.ceil(n/2)) : (n<=8?Math.max(1,n):Math.ceil(n/2)); const rows=Math.ceil(n/per)||1; this.rows=rows;
-    const gap = phone ? (per>=5?.88:per===4?1.0:1.12) : (per>6?.95:1.1);
+    const gap = phone ? (per>=5?.72:per===4?.78:.86) : (per>6?.8:.9);
     this.order.forEach((pid,i)=>{ const c=this.chars[pid]; if(!c) return; const r=Math.floor(i/per), inRow=Math.min(per, n-r*per), k=i-r*per; c.row=r;
-      c.x=(k-(inRow-1)/2)*gap + (rows>1 && inRow===per ? (r%2?gap/4:-gap/4) : 0); c.z = rows>1 ? .95-r*1.2 : .5; c.baseLift = r>0 ? .66*r : 0; c.ry=-c.x*.06; });
-    const across=Math.min(n,per); this.span=Math.max(1.8,(across-1)*gap+1.5+(rows>1?gap/2:0)); },
+      c.x=(k-(inRow-1)/2)*gap + (rows>1 && inRow===per ? (r%2?gap/4:-gap/4) : 0); c.z = rows>1 ? .95-r*1.2 : .5; c.baseLift = r>0 ? .68*r : 0; c.ry=-c.x*.06; });
+    const across=Math.min(n,per); this.span=Math.max(1.2,(across-1)*gap+.95+(rows>1?gap/2:0)); },
   loop(){ const f=(ts)=>{ if(!this.cv.isConnected){ this.raf=0; return; } this.raf=requestAnimationFrame(f); if(document.hidden) return; const LOWFPS=typeof AV_MOBILE!=="undefined"&&AV_MOBILE; if(LOWFPS && this.last && ts-this.last<30) return; const dt=Math.min(LOWFPS?.07:.05,this.last?(ts-this.last)/1000:.016); this.last=ts; this.time=(this.time||0)+dt; this.frame(dt); }; this.raf=requestAnimationFrame(f); },
   frame(dt){ const cv=this.cv, dpr=Math.min((typeof AV_MOBILE!=="undefined"&&AV_MOBILE)?1.5:2,window.devicePixelRatio||1), W=Math.max(10,Math.round(cv.clientWidth*dpr)), H=Math.max(10,Math.round(cv.clientHeight*dpr)); if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; this.layout(); }
     const asp=W/H, fov=38*Math.PI/180, rows=this.rows||1, t=this.time;
     if(Math.abs((this.boardHue||0)-ACC.hue)>25) this.drawBoard();
-    const need=(this.span/2+.5)/(Math.tan(fov/2)*asp), needV=(1.15+rows*.3)/Math.tan(fov/2); const dist=Math.max(4.2, need*1.08, needV)+(rows-1)*.6+(this.pod?1.9:0);
-    let sway=Math.sin(t*.11)*.2, eye=[sway, (this.pod?2.35+dist*.1:1.8+dist*.08)+(BIG.on?.12:0), .9+dist], ctr=[0,(this.pod?1.85:1.45)+(BIG.on?.14:0),.0+(rows-1)*.3];
+    const need=(this.span/2+.5)/(Math.tan(fov/2)*asp), needV=(1.15+rows*.3)/Math.tan(fov/2); const one=this.order.length<=1, half=(this.span/2+.1)/(Math.tan(fov/2)*asp), dist=this.pod?Math.max(5.0,need*1.05):Math.max(one?4.35:3.4, half)+(rows-1)*.74; /* close enough that people fill the stage, with the big screen over their heads */
+    let sway=Math.sin(t*.11)*.16, eye=this.pod?[sway,2.05+dist*.06,.7+dist]:[sway,rows>1?2.35:1.42,.5+dist], ctr=this.pod?[0,1.62,0]:[0,rows>1?1.475:(one?1.095:1.20),.3];
     /* the winner moment: the camera eases in on the champion as the crown lands, holds, then drifts back so everyone's in shot */
     if(this.pod && this.pod.fired && this.winF && !(typeof RM!=="undefined" && RM)){ const e=t-(this.pod.ft||t), sm=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
       const k=e<2.2?sm(e/2.2):e<6.5?1:1-sm((e-6.5)/2.5)*.7, w=this.winF, cw=[w.x, w.lift+1.55, w.z];
@@ -5597,13 +5671,7 @@ const Room={
         if(pod.rank[0]===pid && pod.done[pid] && t-pod.done[pid]>4.5){ pod.done[pid]=t; c.emote={e:["dance","cheer","jump"][Math.floor(t)%3], t0:t}; } }
       else { c.lift=c.baseLift||0; c.disp=null; }
       c.J.head.sc=BIG.on?BIG.s:1; poseChar(c,t,dt); bobble(c,dt); const ci=[]; charItems(c,ci,this.gx); for(const x of ci){ items.push(x); refl.push(Object.assign({},x,{m:M4.mul(M4.S(1,-1,1),x.m||M4.I()),noCast:true})); }
-      if(c.spriteTex && c.relief){ /* sized so your eyes are as far apart as an avatar's eyes and sit at the same height: same head size as everyone else */
-        const hw=c.J.head.world, sz=(2*.0334*HEAD_S)/(40.2/220), ey=.0882*HEAD_S+sz*(95.5+20-110)/220;
-        /* it only turns part of the way when the body turns side-on, so you never see it edge-on */
-        const fz=[hw[8],hw[9],hw[10]], fl=Math.hypot(fz[0],fz[1],fz[2])||1, fwd0=(fz[0]*camF[0]+fz[1]*camF[1]+fz[2]*camF[2])/fl, yaw=Math.atan2((fz[0]*camR[0]+fz[1]*camR[1]+fz[2]*camR[2])/fl, Math.abs(fwd0)), lim=yaw*.5;
-        const m=M4.mul(hw,M4.ch(M4.T(0,ey,.012),M4.RY(-lim),M4.S(sz,sz,sz)));
-        const fr=c.relief.whole?{mesh:c.relief.mesh,m,c:[1,1,1],tex:c.relief.front,wrap:.25,noRecv:true}:{mesh:c.relief.mesh,m,c:[1,1,1],tex:c.relief.front,decal:true,noRecv:true}, bk=c.relief.meshB?{mesh:c.relief.meshB,m,c:[1,1,1],noRecv:true}:null;
-        for(const it of [fr,bk]){ if(!it) continue; items.push(it); refl.push(Object.assign({},it,{m:M4.mul(M4.S(1,-1,1),m),noCast:true})); } }
+      if(c.spriteTex && c.relief){ for(const it of photoItems(c,camR,camF)){ items.push(it); refl.push(Object.assign({},it,{m:M4.mul(M4.S(1,-1,1),it.m),noCast:true})); } }
       else if(c.spriteTex){ const hw=c.J.head.world, sc=c.J.head.sc||1, k=sc/1.85, ux=hw[4],uy=hw[5],uz=hw[6], ul=Math.hypot(ux,uy,uz)||1; const up=.11*HEAD_S*sc*(c.scale||1)+.14*k;
         const P=[hw[12]+ux/ul*up, hw[13]+uy/ul*up, hw[14]+uz/ul*up], s=1.12*k*(c.scale||1), b=c.bob?c.bob.z*.8:0, cb=Math.cos(b), sb=Math.sin(b);
         const R=[camR[0]*cb+camU[0]*sb, camR[1]*cb+camU[1]*sb, camR[2]*cb+camU[2]*sb], Uu=[-camR[0]*sb+camU[0]*cb, -camR[1]*sb+camU[1]*cb, -camR[2]*sb+camU[2]*cb];
@@ -5616,7 +5684,7 @@ const Room={
       if(pod && pod.fired && pod.rank[0]===pid) this.crownItems(c, t-(pod.ft||t), items, refl);
       const lf=c.lift||0;
       if(pod && lf>.001){ const ri=pod.rank.indexOf(pid), x0=c.J.root.off[0], z0=c.J.root.off[2];
-        if(c.podTop){ const w=1.1, d=.88, mc=[[.86,.58,.14],[.66,.69,.75],[.62,.33,.15]][Math.min(2,c.podPl)], body=M4.ch(M4.T(x0,lf/2,z0),M4.S(w,lf,d));
+        if(c.podTop){ const w=.92, d=.8, mc=[[.86,.58,.14],[.66,.69,.75],[.62,.33,.15]][Math.min(2,c.podPl)], body=M4.ch(M4.T(x0,lf/2,z0),M4.S(w,lf,d));
           items.push({mesh:this.boxM,m:body,c:[.045,.045,.055],spec:1.6,gloss:100}); refl.push({mesh:this.boxM,m:M4.mul(M4.S(1,-1,1),body),c:[.045,.045,.055],noCast:true});
           const cap=M4.ch(M4.T(x0,lf-.025,z0),M4.S(w+.06,.05,d+.06)); items.push({mesh:this.boxM,m:cap,c:mc,spec:2.4,gloss:130,emit:.12}); refl.push({mesh:this.boxM,m:M4.mul(M4.S(1,-1,1),cap),c:mc,noCast:true});
           items.push({mesh:this.boxM,m:M4.ch(M4.T(x0,.03,z0+d/2+.002),M4.S(w,.024,.01)),c:mc,emit:1.4,spec:0,noCast:true,noRecv:true});
@@ -5627,7 +5695,8 @@ const Room={
         if(ba>0){ beams.push({mesh:this.beamM,m:M4.ch(M4.T(bx,0,bz),M4.S(ri===0?.75:.6,5.4,ri===0?.75:.6)),c:bc,emit:1.4,spec:0,blend:true,alpha:ba,noCast:true,noRecv:true});
           beams.push({mesh:this.discM,m:M4.ch(M4.T(bx,.004,bz),M4.S(ri===0?.85:.7,.002,ri===0?.85:.7)),c:bc,emit:1.2,spec:0,blend:true,alpha:ba*1.6,noCast:true,noRecv:true}); } }
       items.push({mesh:this.pad,m:M4.ch(M4.T(c.J.root.off[0],lf+.005,c.J.root.off[2]),M4.S(.34,.34,.34)),c:acc,emit:c.me?1.6:.7,spec:0,noCast:true,noRecv:true});
-      tags.push([c, pod ? (c.podTop ? [c.J.root.off[0],.01,c.J.root.off[2]+.62] : [c.J.root.off[0], lf+2.02+(BIG.on?.3:0), c.J.root.off[2]]) : (c.row>0 ? [c.J.root.off[0], lf+2.12+(BIG.on?.3:0), c.J.root.off[2]] : [c.J.root.off[0],-.02,c.J.root.off[2]+.32])]); }
+      { const over=c.kit?c.piv[5][1]+(c.relief?c.relief.topY:c.kit.top)*KIT.HD:1.95; /* tags float just over the hair or hat */
+        tags.push([c, pod ? (c.podTop ? [c.J.root.off[0],.01,c.J.root.off[2]+.62] : [c.J.root.off[0], lf+Math.max(2.0,over+.13)+((c.podSide||0)%2?.36:0)+.16, c.J.root.off[2]]) : (c.row>0 ? [c.J.root.off[0], lf+Math.max(1.98,over+.10), c.J.root.off[2]] : [c.J.root.off[0],.0,c.J.root.off[2]+.27])]); } }
     if(pod) this.confetti(t, items);
     if(!pod && (this.rows||1)>1){ /* a riser for the back row */ const back=this.order.map(p=>this.chars[p]).filter(c=>c&&c.row>0);
       if(back.length){ const x0=Math.min(...back.map(c=>c.x)), x1=Math.max(...back.map(c=>c.x)), z=back[0].z, hgt=back[0].baseLift, w=x1-x0+1.1;
@@ -5641,8 +5710,8 @@ const Room={
     const scene=pod?this.arena:this.items;
     const all=refl.concat(scene.filter(x=>!x.blend), items, scene.filter(x=>x.blend), beams, sprites);
     if(this.loading){ const tx=waiting?`Getting ${waiting===1?"1 player":waiting+" players"} ready…`:""; if(this.loading.textContent!==tx) this.loading.textContent=tx; this.loading.hidden=!waiting; }
-    if(pod) this.gx.render(all,{vp:VP,eye},{dir:V3.norm([.2,-.9,-.38]), center:[0,.9,.4], radius:5.5, sun:[1.7*dimL,1.55*dimL,1.3*dimL], sky:[.2*dimL,.19*dimL,.24*dimL], gnd:[.07,.06,.08], fillDir:V3.norm([-.3,-.2,-1]), fill:[(.22+this.flash*acc[0]*.6)*dimL,(.2+this.flash*acc[1]*.6)*dimL,(.26+this.flash*acc[2]*.6)*dimL]},[.02,.02,.03,1]);
-    else this.gx.render(all,{vp:VP,eye},{dir:V3.norm([.3,-.88,-.4]), center:[0,.9,.4], radius:5.5, sun:[1.75,1.62,1.42], sky:[.3,.29,.35], gnd:[.1,.09,.11], fillDir:V3.norm([-.3,-.2,-1]), fill:[.28+this.flash*acc[0]*.6,.27+this.flash*acc[1]*.6,.33+this.flash*acc[2]*.6]},[.02,.02,.03,1]);
+    if(pod) this.gx.render(all,{vp:VP,eye},{dir:V3.norm([.36,-.74,-.6]), center:[0,.9,.4], radius:5.5, sun:[1.38*dimL,1.3*dimL,1.18*dimL], sky:[.52*dimL,.50*dimL,.54*dimL], gnd:[.07,.06,.08], fillDir:V3.norm([-.3,-.2,-1]), fill:[(.22+this.flash*acc[0]*.6)*dimL,(.2+this.flash*acc[1]*.6)*dimL,(.26+this.flash*acc[2]*.6)*dimL]},[.02,.02,.03,1]);
+    else this.gx.render(all,{vp:VP,eye},{dir:V3.norm([.42,-.72,-.62]), center:[0,.9,.4], radius:5.5, sun:[1.34,1.27,1.18], sky:[.62,.60,.64], gnd:[.1,.09,.11], fillDir:V3.norm([-.3,-.2,-1]), fill:[.28+this.flash*acc[0]*.6,.27+this.flash*acc[1]*.6,.33+this.flash*acc[2]*.6]},[.02,.02,.03,1]);
     if(this.tags){ const crowd=this.order.length>4; if(this.tags._crowd!==crowd){ this.tags._crowd=crowd; this.tags.classList.toggle("rt-crowd",crowd); } const pd=!!pod; if(this.tags._pod!==pd){ this.tags._pod=pd; this.tags.classList.toggle("rt-pod",pd); } }
     /* podium with lots of players: alternate the name tags up and down so neighbours don't overlap */
     const alt=new Map(); if(false && pod && tags.length>5) tags.map(x=>x[0]).sort((a,b)=>a.J.root.off[0]-b.J.root.off[0]).forEach((c,i)=>alt.set(c,i%2));
@@ -5662,33 +5731,53 @@ const Room={
   }
 };
 
-/* ---------------- 3D portraits ---------------- */
-const PORT_V="v12"; /* bump when how characters look changes, so saved avatar pictures are redrawn */
+/* ---------------- small pictures of people ---------------- */
+const PORT_V="k1"; /* bump when how people look changes, so saved avatar pictures are redrawn */
 try{ for(let i=localStorage.length-1;i>=0;i--){ const k=localStorage.key(i); if(k && k.startsWith("sq-port-") && !k.startsWith("sq-port-"+PORT_V+"-")) localStorage.removeItem(k); } }catch(e){}
-const Portrait={ gx:null, ok:null, cache:{}, cv:null, busy:false, q:[], wait:new Set(),
-  key(id){ return id+(BIG.on?"B":""); },
-  get(id){ const k=this.key(id); if(this.cache[k]) return this.cache[k];
-    try{ const s=localStorage.getItem("sq-port-"+PORT_V+"-"+k); if(s){ this.cache[k]=s; return s; } }catch(e){}
-    if(!this.wait.has(k)){ this.wait.add(k); this.q.push(id); this.pump(); } return null; },
-  pump(){ if(this.busy || !this.q.length) return; const id=this.q.shift(); this.busy=true;
-    const k=this.key(id);
-    CF.get(id).then(g=>{ const u=this.render(id,g); this.busy=false; this.wait.delete(k); if(u){ this.cache[k]=u; try{ localStorage.setItem("sq-port-"+PORT_V+"-"+k,u); }catch(e){} document.querySelectorAll("img[data-pav]").forEach(i=>{ if(i.dataset.pav===id){ i.src=u; i.classList.add("r3"); } }); } setTimeout(()=>this.pump(),30); })
-      .catch(()=>{ this.busy=false; this.wait.delete(k); setTimeout(()=>this.pump(),30); }); },
-  render(id,g){
-    if(this.ok===null){ try{ this.cv=document.createElement("canvas"); this.cv.width=this.cv.height=192; this.gx=new GLX(this.cv,{alpha:true,keep:true}); this.ok=true; }catch(e){ this.ok=false; } }
-    if(!this.ok) return null;
-    try{ const ch=makeChar(this.gx,id,g); ch.enter=1; ch.ph=0; ch.blinkT=99; ch.scale=1; ch.face={cur:Object.assign({},EXPR.happy,{smile:.75,squint:.15}),tgt:"happy",tm:99}; poseChar(ch,0,0); ch.J.head.ry=-.2; ch.J.head.rz=.04; ch.J.neck.rx=-.04; ch.look=[.08,0];
-      const sc=ch.J.head.sc||1; const items=charItems(ch,[],this.gx); const hw=ch.J.head.world, hp=[hw[12],hw[13]+.1*HEAD_S*sc,hw[14]];
-      const eye=[hp[0]+.26*sc,hp[1]+.05*sc,hp[2]+.95*sc], V=M4.look(eye,[hp[0],hp[1]-.07*sc,hp[2]],[0,1,0]), VP=M4.mul(M4.persp(22*Math.PI/180,1,.1,20),V);
-      this.gx.render(items,{vp:VP,eye},{dir:V3.norm([.45,-.5,-.75]), center:hp, radius:1, sun:[1.75,1.68,1.55], sky:[.62,.62,.66], gnd:[.34,.31,.3], fillDir:V3.norm([-.6,-.1,-.8]), fill:[.3,.3,.32]},[0,0,0,0]);
-      const u=this.cv.toDataURL("image/png"); freeChar(this.gx,ch); return u; }catch(e){ console.warn(e); return null; } }
+/* ready-made people and bots come with finished pictures, so they show at once everywhere, even on screens that can't draw in 3D */
+const KIT_PICS=new Map(); const kitHead=k=>["face","skin","hair","hcol","glasses","beard"].map(q=>k[q]).join("|");
+const kitPic=id=>{ if(!KIT_PICS.size){ for(const k in KIT_WHO){ const o=KA.of(KIT_WHO[k]); KIT_PICS.set(encodeKit(o),k); KIT_PICS.set(kitHead(o),k); } for(const [n,w] of BOT_SET){ const o=KA.of(w), f="b-"+n.toLowerCase(); KIT_PICS.set(encodeKit(o),f); KIT_PICS.set(kitHead(o),f); } } return KIT_PICS.get(encodeKit(avKit(id)))||null; };
+const PICS={}; /* avatar → pictures sent by its owner, on screens that can't draw them (older TVs) */
+const Portrait={ ok:IS_TV?false:null, cache:new Map(), q:[], busy:false, wait:new Set(),
+  key(id,ph){ return avHashK(encodeKit(avKit(id))+(ph?"|"+ph.length+ph.slice(-40):"")); },
+  get(id,ph){ const k=this.key(id,ph), c=this.cache.get(k); if(c) return c; if(!ph){ const f=kitPic(id); if(f) return "/av/who-"+f.replace("b-","b")+".webp?v="+KIT_V; }
+    if(this.ok===false || Room.ok===false){ const s=PICS[id]; if(s) return s.face; const n=kitPic2(id); if(n&&!ph) return n; return avSrc(toonOfKit(avKit(id)),ph?{photo:ph}:{noPhoto:1},360); }
+    if(!ph) try{ const s=localStorage.getItem("sq-port-"+PORT_V+"-"+k); if(s){ this.cache.set(k,s); return s; } }catch(e){}
+    if(!this.wait.has(k)){ this.wait.add(k); this.q.push([id,ph,k]); this.pump(); } return null; },
+  async pump(){ if(this.busy || !this.q.length) return; const [id,ph,k]=this.q.shift(); this.busy=true;
+    try{ const u=await this.shot(id,ph,320); this.cache.set(k,u); while(this.cache.size>90) this.cache.delete(this.cache.keys().next().value); if(!ph) try{ localStorage.setItem("sq-port-"+PORT_V+"-"+k,u); const L=JSON.parse(localStorage.getItem("sq-ports")||"[]").filter(x=>x!==k); L.push(k); while(L.length>40) localStorage.removeItem("sq-port-"+PORT_V+"-"+L.shift()); localStorage.setItem("sq-ports",JSON.stringify(L)); }catch(e){} this.put(k,u); }
+    catch(e){ console.warn("avatar picture",e); if(!window.KIT || /WebGL/.test(String(e))){ this.fails=(this.fails||0)+1; if(this.fails>1||/WebGL/.test(String(e))) this.ok=false; } this.put(k,avSrc(toonOfKit(avKit(id)),ph?{photo:ph}:{noPhoto:1},360)); }
+    this.busy=false; this.wait.delete(k); setTimeout(()=>this.pump(),20); },
+  put(k,u){ document.querySelectorAll('img[data-pav="'+k+'"]').forEach(i=>{ i.src=u; }); },
+  /* head and shoulders on the orange backdrop, as a small JPEG */
+  async shot(id,ph,size){ const K=await kitLoad(), k=avKit(id), u=await K.Bust.shot(k,size,{n:512,head3d:ph?await photoHead(ph,k.skin):null}), im=new Image(); im.src=u; await im.decode(); const c=document.createElement("canvas"); c.width=c.height=size; const x=c.getContext("2d"), g=x.createLinearGradient(size*.2,0,size*.8,size); g.addColorStop(0,"#FFC08E"); g.addColorStop(.55,"#EC844E"); g.addColorStop(1,"#96462A"); x.fillStyle=g; x.fillRect(0,0,size,size); x.drawImage(im,0,0,size,size); return c.toDataURL("image/jpeg",.88); }
 };
-const TOON_URI={}; /* v2 */
-/* small avatars: a render of the player's actual 3D head (so it matches the character on stage); the flat drawing shows until the render is ready.
-   Selfie avatars keep the photo face. */
-function avSVG(id, bg, pid){ const tt=avToon(id); if(tt){ const ph=isPhotoT(tt)?(pid?photoOf(pid,id):((id===me.av||id===pubAv())?mySelfie():null)):null; const flat=avSrc(tt,ph?{photo:ph}:{noPhoto:1},360);
-    if(ph || Room.ok===false || typeof Worker==="undefined") return `<img class="avimg toon" src="${flat}" alt="" draggable="false">`;
-    const u=Portrait.get(id); return `<img class="avimg toon${u?" r3":""}" data-pav="${esc(id)}" data-flat="1" src="${u||flat}" alt="" draggable="false">`; } if(Room.ok===false || typeof Worker==="undefined") return avSVG2D(id, bg); const u=Portrait.get(id); return `<img class="avimg${u?" r3":""}" data-pav="${id}" src="${u||avURI(id)}" alt="" draggable="false">`; }
+/* the same person in different clothes (a bot dressed up for Christmas) still gets their usual picture on those screens */
+function kitPic2(id){ kitPic("p1"); const f=KIT_PICS.get(kitHead(avKit(id))); return f?"/av/who-"+f.replace("b-","b")+".webp?v="+KIT_V:null; }
+/* a plain outline in the right colours, for the moment before the picture is ready */
+function avGhost(k){ const h=k.hair==="hijab"||k.hair==="turban"?k.hatc:k.hair==="none"?k.skin:k.hcol; return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#FFC08E"/><stop offset=".55" stop-color="#EC844E"/><stop offset="1" stop-color="#96462A"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><path d="M22 100c0-19 11-26 28-26s28 7 28 26z" fill="${k.ocol}"/><path d="M27 40C27 20 38 9 50 9s23 11 23 31z" fill="${h}"/><ellipse cx="50" cy="43" rx="20" ry="26" fill="${k.skin}"/></svg>`); }
+/* every small avatar on the site */
+const GHOSTS=new Map();
+function avSVG(id, bg, pid){ const k=avKit(id), ph=k.ph?(pid?photoOf(pid,id):((id===me.av||id===pubAv())?mySelfie():null)):null, key=Portrait.key(id,ph), u=Portrait.get(id,ph); if(GHOSTS.size>200) GHOSTS.clear(); GHOSTS.set(key,k);
+  return `<img class="avimg r3" data-pav="${key}" src="${u||avGhost(k)}" alt="" draggable="false">`; }
+/* a whole person, for the simple line-up on screens that can't draw in 3D */
+function figPic(id){ if(PICS[id]) return PICS[id].fig; kitPic("p1"); const f=KIT_PICS.get(encodeKit(avKit(id)))||KIT_PICS.get(kitHead(avKit(id))); return f?"/av/fig-"+f.replace("b-","b")+".webp?v="+KIT_V:null; }
+/* and the drawn version, if there isn't a picture */
+function figDrawn(id){ const t=encodeToon(Object.assign(toonOfKit(avKit(id)),{eyes:"almond"})); figSVG.old=1; try{ return figSVG(t); }finally{ figSVG.old=0; } }
+/* a picture that didn't arrive: show the outline, try once more, and never leave a broken-image box */
+document.addEventListener("error",e=>{ const i=e.target; if(!i || i.tagName!=="IMG") return;
+  if(i.dataset.pav){ const g=GHOSTS.get(i.dataset.pav), s=i.getAttribute("src")||""; if(!g || s.startsWith("data:image/svg")) return; i.src=avGhost(g); if(!i.dataset.re && s.startsWith("/av/")){ i.dataset.re="1"; setTimeout(()=>{ if(i.isConnected) i.src=s+"&r=1"; },3000); } }
+  else if(i.dataset.fig && i.parentNode) try{ i.outerHTML=figDrawn(i.dataset.fig); }catch(x){} },true);
+/* phones send those screens a picture of themselves: a face, and a full-length one (colours on the left, outline on the right) */
+const PicShare={ sent:{}, room:null, busy:false,
+  /* on the TV: listen */
+  listen(){ if(!app.room || !app.party || this.room===app.code) return; const code=this.room=app.code; app.room.join("sq-"+code.toLowerCase()+"-pic").then(r=>{ this.r=r; r.onPeers(c=>{ let ch=false; for(const p of c.peers||[]){ const q=p.presence||{}, av=q.av; if(p.isMe || typeof av!=="string" || !isKitAv(av) || PICS[av]) continue; const n=q.kn|0; if(!n||n>90) continue; let s=""; for(let i=0;i<n;i++){ if(typeof q["k"+i]!=="string"){ s=null; break; } s+=q["k"+i]; } if(!s) continue; const [a,b]=s.split("|"); if(![a,b].every(v=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v||""))) continue; PICS[av]={face:a,fig:null}; ch=true; this.cut(b).then(u=>{ PICS[av].fig=u; stageKey=""; for(const k in figEls) figEls[k].dataset.av=""; try{ renderBoard(); renderStage(); }catch(e){} }); } }); }).catch(()=>{ this.room=null; }); },
+  async cut(b){ const im=new Image(); im.src=b; await im.decode(); const W=im.width/2, H=im.height, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d"); x.drawImage(im,-W,0); const m=x.getImageData(0,0,W,H).data; x.clearRect(0,0,W,H); x.drawImage(im,0,0); const d=x.getImageData(0,0,W,H); for(let i=0;i<m.length;i+=4) d.data[i+3]=m[i]; x.putImageData(d,0,0); return c.toDataURL("image/png"); },
+  /* on a phone: when a screen like that is in the party, send mine (the host sends the bots') */
+  tick(){ if(this.busy || !app.party || !app.room || Portrait.ok===false || app.tvMode) return; const lite=partyPeers().filter(p=>p.presence&&p.presence.lite).map(p=>p.id||p.presence.pid).join(); if(!lite) return;
+    const want=[pubAv()].concat(app.isHost?botList().map(b=>b.av):[]).filter(a=>isKitAv(a)&&!kitPic(a)&&this.sent[a]!==lite); if(!want.length) return; this.busy=true; this.send(want.slice(0,1)[0],lite).catch(e=>console.warn("picture",e)).then(()=>setTimeout(()=>{ this.busy=false; this.tick(); },400)); },
+  async send(av,lite){ const k=avKit(av), ph=k.ph&&av===pubAv()?mySelfie():null, a=await Portrait.shot(av,ph,200), K=await kitLoad(), S=400, u=await K.Bust.shot(k,S,{n:512,full:1,rad:1.3,head3d:ph?await photoHead(ph,k.skin):null}), im=new Image(); im.src=u; await im.decode(); const W=200, c=document.createElement("canvas"); c.width=W*2; c.height=S; const x=c.getContext("2d"); x.fillStyle="#5a4a42"; x.fillRect(0,0,W*2,S); x.drawImage(im,(S-W)/2,0,W,S,0,0,W,S); const t=document.createElement("canvas"); t.width=W; t.height=S; const y=t.getContext("2d"); y.drawImage(im,(S-W)/2,0,W,S,0,0,W,S); const d=y.getImageData(0,0,W,S); for(let i=0;i<d.data.length;i+=4){ const v=d.data[i+3]; d.data[i]=d.data[i+1]=d.data[i+2]=v; d.data[i+3]=255; } y.putImageData(d,0,0); x.drawImage(t,W,0);
+    const s=a+"|"+c.toDataURL("image/jpeg",.72), pr={av,kn:Math.ceil(s.length/1000)}; for(let i=0;i<pr.kn;i++) pr["k"+i]=s.slice(i*1000,(i+1)*1000); const r=await app.room.join("sq-"+app.code.toLowerCase()+"-pic"); await r.presence(pr); await new Promise(z=>setTimeout(z,2500)); r.leave(); this.sent[av]=lite; } };
 
 const PCOL = ["#FFFFFF","#B9B9BF","#8C8C93","#E2E2E0","#6E6E75","#CFCFD4","#A2A2A8","#F4F4F2"];
 function pcol(pid){ let h=0; for(const c of String(pid)) h=(h*31+c.charCodeAt(0))>>>0; return PCOL[h%PCOL.length]; }
@@ -7516,12 +7605,12 @@ const RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: redu
 const XH_OPTS=[["santasuit","🎅","Santa outfit"],["elfsuit","🧝","Elf outfit"],["jumper","🧶","Christmas jumper"],["santa","❤️","Santa hat"],["elf","💚","Elf hat"],["antlers","🦌","Antlers"],["none","🙂","As I am"]];
 me.xh=(()=>{ const v=LS.get("sq-xh"); return XH_OPTS.some(o=>o[0]===v)?v:"santasuit"; })();
 function xsOn(){ return !!(app.party && S && S.xs && app.view==="party"); }
-function festAv(av, xh){ const t=xh && xh!=="none" && avToon(av); if(!t) return av; const o=Object.assign({},t);
-  if(xh==="jumper"){ o.top="xmas"; o.topColour="#B71C1C"; }
-  else if(xh==="santasuit"){ o.top="santa"; o.topColour="#C8102E"; o.hat="santa"; }
-  else if(xh==="elfsuit"){ o.top="elf"; o.topColour="#2E8B57"; o.hat="elf"; }
+function festAv(av, xh){ if(!xh || xh==="none") return av; const o=Object.assign({},avKit(av)), g=kitFem(o)?"f":"m";
+  if(xh==="jumper"){ o.outfit=g+"xmas"; o.ocol="#b71c1c"; }
+  else if(xh==="santasuit"){ o.outfit=g+"santa"; o.hat="santa"; }
+  else if(xh==="elfsuit"){ o.outfit=g+"elf"; o.hat="elf"; }
   else o.hat=xh;
-  if(o.hair==="hijab") o.hat="none"; try{ return encodeToon(o); }catch(e){ return av; } }
+  if(o.hair==="hijab"||o.hair==="turban") o.hat="none"; try{ return encodeKit(o); }catch(e){ return av; } }
 function pubAv(){ return xsOn() ? festAv(me.av, me.xh) : me.av; }
 const XH_BOT=["santasuit","elfsuit","jumper","antlers","santa","elf"];
 function xsDressHTML(){ if(!(S&&S.xs) || app.tvMode) return ""; return `<section class="panel xs-dress"><div class="eyebrow">🎄 Dress up for Christmas</div><div class="xs-dress-opts">${XH_OPTS.map(([k,e,l])=>`<button class="xs-dress-b${me.xh===k?" on":""}" data-act="xh" data-v="${k}" aria-pressed="${me.xh===k}"><span aria-hidden="true">${e}</span>${l}</button>`).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:13px">Just for this party. Your saved avatar stays the same.</p></section>`; }
@@ -7547,19 +7636,23 @@ function snowOn(on){
 function avOf(pid){ if(pid===me.pid) return pubAv(); const p=players().find(x=>x.pid===pid); if(p && p.av) return p.av; if(S && S.avs && validAv(S.avs[pid])) return S.avs[pid]; let h=0; for(const c of String(pid)) h=(h*33+c.charCodeAt(0))>>>0; return AVATARS[h%AVATARS.length]; }
 function avatar(pid, size="", title){ return `<span class="av ${size}" style="--c:${pcol(pid)}"${title?` title="${esc(title)}"`:""} aria-hidden="true">${avSVG(avOf(pid),undefined,pid)}</span>`; }
 /* ---------------- avatar maker: Bitmoji-style editor in a full-screen sheet ---------------- */
-function validAv(v){ return AVATARS.includes(v) || isCustomAv(v) || isToonAv(v); }
+function validAv(v){ return AVATARS.includes(v) || isKitAv(v) || isCustomAv(v) || isToonAv(v); }
 const MK={
-  skins:["#FBE0CC","#F6D3BC","#F1C7A8","#E8B894","#E0AC88","#D49C78","#C68863","#B87B57","#B0714A","#9A5E3C","#8A5234","#80492C","#6A3B24","#5A311D","#4B2918","#3B1F12"],
-  hcols:["#16110F","#2B2220","#4A2F23","#6E4428","#9B6A3C","#B5823F","#C8642B","#A63A22","#E2B86C","#EDD9A6","#B9B9BF","#F2F2F2","#E36FA6","#5B7BE8","#7B61FF","#2FB38A"],
-  eyes:["#2A1A10","#3A2414","#5A3A1E","#6B5530","#8A6A3A","#3B6A8F","#5C88B0","#4F6B35","#6E8F5A","#6B7B85"],
-  tops:["#F2F2F0","#1C1C1F","#4D8BF5","#1F3A73","#E4572E","#C0392B","#FFC24A","#22A193","#7B61FF","#FF6FA3","#3E7A4A","#8C6A4A","#B9B9BF","#F59E0B"],
-  tabs:[["body","Male / Female"],["skin","Skin"],["hair","Hair"],["face","Face"],["eyes","Eyes"],["brows","Brows"],["nose","Nose & lips"],["beard","Facial hair"],["glasses","Glasses"],["outfit","Outfit"],["extras","Extras"]]
+  skins:["#F8DCC8","#F6D3BC","#F1C7A8","#E8B894","#E0AC88","#D49C78","#C68863","#B87B57","#B0714A","#9A5E3C","#8A5234","#80492C","#6A3B24","#5A311D","#4B2918","#3B1F12"],
+  hcols:["#16110F","#2B2220","#4A2F23","#6E4428","#9B6A3C","#B5823F","#E2B86C","#EDD9A6","#C8642B","#A63A22","#B9B9BF","#F2F2F2","#E36FA6","#7B61FF","#5B7BE8","#2FB38A"],
+  eyes:["#46301F","#6B4527","#9A6B3A","#8A7242","#6F8F63","#4F7F6B","#5E8FB8","#3F6FA8","#8796A0"],
+  tops:["#F2F2F0","#1C1C1F","#4D8BF5","#1F3A73","#7B61FF","#FF6FA3","#E4572E","#C0392B","#FFC24A","#3E7A4A","#22A193","#8C6A4A","#B9B9BF","#F59E0B"],
+  bots:["#2F3E5C","#5B7FA6","#1C1C1F","#6B6F78","#C9B48A","#6B4A33","#F2F2F0","#3E5A46","#A63A3A"], lipcs:["#D98A84","#D8568C","#C0283C","#8E2442","#B0573F","#7A3FA0"],
+  tabs:[["skin","Skin"],["hair","Hair"],["face","Face"],["eyes","Eyes"],["brows","Brows"],["nose","Nose & lips"],["beard","Beard"],["glasses","Glasses"],["outfit","Outfit"],["hat","Hats"],["extras","Extras"]],
+  oneBottom:["msuit","mkurta","fdress","mfoot"], /* the trousers or skirt are part of the outfit */
+  plainHats:["none","santa","elf","antlers","chef"],
+  /* how each tab frames the little pictures */
+  shot:{hair:{tight:.90},face:{tight:.90},shape:{tight:.90},hat:{tight:.86},outfit:{Hv:1.40,pad:.03},eyes:{cy:.098,Hv:.36},brows:{cy:.098,Hv:.36},nose:{cy:.062,Hv:.34},lips:{cy:.045,Hv:.30},glasses:{cy:.085,Hv:.46},beard:{cy:.055,Hv:.46},ear:{cy:.062,Hv:.46}}
 };
-const HEAD_VB="18 0 164 168";
 /* change your avatar: this device, your account, and everyone in your party all get it.
    Until the account has confirmed the new look, a slow or older copy of the account can't switch you back. */
 function setMyAv(id){
-  if(!validAv(id)) return; me.av=id; LS.set("sq-av",id); if(isToonAv(id)) LS.set("sq-av-custom",id);
+  if(!validAv(id)) return; me.av=id; LS.set("sq-av",id); if(isKitAv(id)) LS.set("sq-av-custom",id);
   if(app.acct){ LS.set("sq-av-sync",id); avPush(); }
   avEverywhere();
 }
@@ -7572,25 +7665,35 @@ function avEverywhere(){
   document.querySelectorAll("#avpick").forEach(pk=>{ const tmp=document.createElement("div"); tmp.innerHTML=avPickerHTML(); pk.replaceWith(...tmp.childNodes); });
   try{ AVR.png.clear(); }catch(e){}
 }
-function mkState(){ return app.mk||(app.mk=Object.assign({},avToon(me.av)||(isToonAv(LS.get("sq-av-custom"))&&decodeToon(LS.get("sq-av-custom")))||TOON.def())); }
-function genderSwap(m0,v){ const m=Object.assign({},m0); if(m.gender===v) return m; if(v==="f"){ if(["crop","buzz","quiff","sidepart","bald","mohawk","curlytop"].includes(m.hair)) m.hair="long"; m.facial="none"; } else { if(["long","wavy","curlylong","bob","ponytail","bun","puffs","pixie","hijab"].includes(m.hair)) m.hair="crop"; m.earrings=false; } m.gender=v; return m; }
-function mkTiles(key,opts,vb){ const m=mkState(); return `<div class="mk-tiles">${Object.entries(opts).map(([v,l])=>{ const t=key==="gender"?genderSwap(m,v):Object.assign({},m,{[key]:v}); return `<button type="button" class="mk-tile ${m[key]===v?"on":""}" data-act="mkset" data-k="${key}" data-v="${v}" aria-pressed="${m[key]===v}"><span class="art"><img src="${avSrc(t,{vb:vb||HEAD_VB},180)}" alt="" draggable="false"></span><span class="lb">${l}</span></button>`; }).join("")}</div>`; }
-function mkSw(key,list,label){ const m=mkState(); const has=list.some(c=>c.toLowerCase()===String(m[key]).toLowerCase());
-  return `<div class="mk-sec"><div class="mk-h">${label}</div><div class="mk-sws">${list.map(c=>`<button type="button" class="mk-sw ${String(m[key]).toLowerCase()===c.toLowerCase()?"on":""}" style="--c:${c}" data-act="mkset" data-k="${key}" data-v="${c}" aria-label="${label} ${c}"></button>`).join("")}${has?"":`<button type="button" class="mk-sw on" style="--c:${m[key]}" aria-label="From your selfie" title="From your selfie"></button>`}<label class="mk-sw pick" title="Any colour"><input type="color" data-mk="${key}" value="${m[key]}"><span>+</span></label></div></div>`; }
-function mkToggle(key,label){ const m=mkState(); return `<button type="button" class="mk-tile tg ${m[key]?"on":""}" data-act="mkset" data-k="${key}" data-v="${m[key]?"0":"1"}" aria-pressed="${!!m[key]}"><span class="art"><img src="${avSrc(Object.assign({},m,{[key]:true}),{vb:HEAD_VB},180)}" alt="" draggable="false"></span><span class="lb">${label}${m[key]?" ✓":""}</span></button>`; }
-function mkTabBody(tab){ const m=mkState(), sec=(h,b)=>`<div class="mk-sec"><div class="mk-h">${h}</div>${b}</div>`;
+function mkState(){ return app.mk||(app.mk=buildBase()); }
+/* switching body: everything you picked comes across to the nearest match */
+const MK_SWAP={ hair:{f:{crop:"cropf",neat:"short",fade:"cropf",buzz:"cropf",quiff:"pixie",swept:"sweep",spiky:"pixie",messy:"shag",slick:"tied",curtains:"bob",curls:"bigcurls",afro:"bigafro",twists:"puffs",locs:"boxbraids",wavy:"layers",manbun:"bun",fauxhawk:"cropf",receding:"cropf"}, m:{long:"wavy",fringe:"wavy",layers:"wavy",waves:"wavy",bigcurls:"curls",bob:"curtains",sidebob:"curtains",sweep:"swept",shag:"messy",pixie:"messy",short:"neat",bun:"manbun",pony:"manbun",tied:"slick",plaits:"wavy",spacebuns:"manbun",puffs:"twists",bigafro:"afro",boxbraids:"locs",cropf:"crop",hijab:"crop"}},
+  outfit:{f:{jumper:"knit",denim:"jacket",track:"jacket",check:"shirt",zip:"hoodie",polo:"tee",argyle:"knit",kurta:"shirt",foot:"gym"}, m:{knit:"jumper",jacket:"denim",cardi:"jumper",top:"tee",vest:"tee",dress:"shirt",party:"shirt",gym:"foot",chef:"doc"}} };
+function bodySwap(m0,v){ const m=Object.assign({},m0); if(kitFem(m)===(v==="f")) return m; const i=+m.face.slice(1)-1; m.face=v+(v==="f"?i%6+1:i+1); m.hair=MK_SWAP.hair[v][m.hair]||m.hair; const t=m.outfit.slice(1), o=v+(MK_SWAP.outfit[v][t]||t); m.outfit=KA.outfit[o]?o:v+"tee"; if(v==="f") m.beard="none"; else { m.ear="none"; m.lipc=""; } return m; }
+/* little pictures for each choice, drawn one at a time so the builder never freezes */
+const MKT={ c:new Map(), q:[], busy:false,
+  key(tab,k){ return tab+"|"+encodeKit(k)+(k.ph?"|ph":""); },
+  get(tab,k){ const key=this.key(tab,k), u=this.c.get(key); if(u) return u; if(!this.q.some(j=>j[0]===key)) this.q.push([key,tab,k]); setTimeout(()=>this.pump(),0); return ""; },
+  async pump(){ if(this.busy) return; const j=this.q.shift(); if(!j) return; const [key,tab,k]=j, on=()=>document.querySelector('img[data-th="'+CSS.escape(key)+'"]'); if(!on()){ return this.pump(); } this.busy=true;
+    try{ let u; if(Portrait.ok===false||Room.ok===false) u=avSrc(Object.assign(toonOfKit(k),{eyes:"almond"}),{noPhoto:1},180); else { const K=await kitLoad(); u=await K.Bust.shot(k,AV_MOBILE?168:200,Object.assign({n:512,type:"image/webp",head3d:k.ph&&mySelfie()?await photoHead(mySelfie(),k.skin):null},MK.shot[tab]||{})); } this.c.set(key,u); while(this.c.size>160) this.c.delete(this.c.keys().next().value); document.querySelectorAll('img[data-th="'+CSS.escape(key)+'"]').forEach(i=>{ i.src=u; i.classList.add("in"); }); }catch(e){ console.warn("option picture",e); }
+    this.busy=false; setTimeout(()=>this.pump(),AV_MOBILE?12:4); } };
+function mkTiles(key,opts,tab){ const m=mkState(), T=tab||app.mkTab; return `<div class="mk-tiles">${opts.map(([v,l])=>{ const k=Object.assign({},m,{[key]:v}), u=MKT.get(T,k); return `<button type="button" class="mk-tile ${m[key]===v?"on":""}" data-act="mkset" data-k="${key}" data-v="${v}" aria-pressed="${m[key]===v}"><span class="art"><img data-th="${esc(MKT.key(T,k))}"${u?` class="in" src="${u}"`:""} alt="" draggable="false"></span><span class="lb">${esc(l)}</span></button>`; }).join("")}</div>`; }
+function mkSw(key,list,label,none){ const m=mkState(), cur=String(m[key]||"").toLowerCase(), has=!cur||list.some(c=>c.toLowerCase()===cur);
+  return `<div class="mk-sec"><div class="mk-h">${label}</div><div class="mk-sws">${none?`<button type="button" class="mk-sw nil ${cur?"":"on"}" data-act="mkset" data-k="${key}" data-v="" aria-label="${label}: ${none}"><span>${none}</span></button>`:""}${list.map(c=>`<button type="button" class="mk-sw ${cur===c.toLowerCase()?"on":""}" style="--c:${c}" data-act="mkset" data-k="${key}" data-v="${c}" aria-label="${label} ${c}"></button>`).join("")}${has?"":`<button type="button" class="mk-sw on" style="--c:${m[key]}" aria-label="Your own colour"></button>`}<label class="mk-sw pick" title="Any colour"><input type="color" data-mk="${key}" value="${m[key]||list[0]}"><span>+</span></label></div></div>`; }
+function mkTabBody(tab){ const m=mkState(), f=kitFem(m), cloth=m.hair==="hijab"||m.hair==="turban", sec=(h,b)=>`<div class="mk-sec"><div class="mk-h">${h}</div>${b}</div>`, E=(o,only)=>(only||Object.keys(o)).map(k=>[k,o[k]]);
   switch(tab){
-    case "body": return sec("Choose",mkTiles("gender",TOON.gender,"10 0 180 200"));
     case "skin": return mkSw("skin",MK.skins,"Skin tone");
-    case "hair": return (m.hair==="hijab"?mkSw("hijabColour",MK.tops,"Hijab colour"):mkSw("hairColour",MK.hcols,"Hair colour"))+sec("Style",mkTiles("hair",TOON.hair));
-    case "face": return sec("Face shape",mkTiles("face",TOON.face));
-    case "eyes": return mkSw("eyeColour",MK.eyes,"Eye colour")+sec("Eye shape",mkTiles("eyes",Object.fromEntries(Object.entries(TOON.eyes).filter(([k])=>!isPhotoT({eyes:k})))));
-    case "brows": return sec("Eyebrows",mkTiles("brows",TOON.brows));
-    case "nose": return sec("Nose",mkTiles("nose",TOON.nose))+sec("Lips",mkTiles("lips",TOON.lips));
-    case "beard": return m.hair==="hijab"?`<p class="muted">Not available with a hijab.</p>`:sec("Facial hair",mkTiles("facial",TOON.facial));
-    case "glasses": return sec("Glasses",mkTiles("glasses",TOON.glasses));
-    case "outfit": return mkSw("topColour",MK.tops,"Colour")+sec("Top",mkTiles("top",TOON.top,"10 40 180 180"))+((m.hair==="hijab"||m.eyes==="photohead")?"":sec("Hat",mkTiles("hat",TOON.hat)));
-    case "extras": return sec("Extras",`<div class="mk-tiles">${mkToggle("freckles","Freckles")}${mkToggle("earrings","Earrings")}</div>`);
+    case "hair": { const a=f?KA.hairF:KA.hairM, b=(f?KA.hairM:KA.hairF).filter(x=>!a.includes(x)&&x!=="turban"&&x!=="hijab"); return (cloth?mkSw("hatc",MK.tops,m.hair==="hijab"?"Hijab colour":"Turban colour"):m.hair==="none"?"":mkSw("hcol",MK.hcols,"Hair colour"))+sec("Style",mkTiles("hair",E(KA.hair,a)))+(app.mkMore?sec("More styles",mkTiles("hair",E(KA.hair,b))):`<button type="button" class="btn ghost mk-more" data-act="mkmore">More styles</button>`); }
+    case "face": return sec("Face",mkTiles("face",KA.face.filter(x=>(x[0]==="f")===f).map((x,i)=>[x,"Face "+(i+1)])))+sec("Shape",mkTiles("shape",E(KA.shape),"face"));
+    case "eyes": return mkSw("eye",MK.eyes,"Eye colour")+sec("Eye shape",mkTiles("eshape",E(KA.eshape)));
+    case "brows": return sec("Eyebrows",mkTiles("brows",E(KA.brows)));
+    case "nose": return sec("Nose",mkTiles("nose",E(KA.nose)))+sec("Lips",mkTiles("lips",E(KA.lips),"lips"))+mkSw("lipc",MK.lipcs,"Lip colour","None");
+    case "beard": return sec("Beard",mkTiles("beard",E(KA.beard)));
+    case "glasses": return sec("Glasses",mkTiles("glasses",E(KA.glasses)));
+    case "outfit": { const g=f?"f":"m", all=Object.keys(KA.outfit).filter(x=>x[0]===g), t=x=>x.slice(1), kind=m.outfit.slice(1), mon=String(todayKey()).slice(5), fest=mon>="11-20"||mon<="01-06"||KA.xmas.includes(kind);
+      return (KA.fixed.includes(kind)?"":mkSw("ocol",MK.tops,"Colour"))+(KA.fixed.includes(kind)||MK.oneBottom.includes(m.outfit)?"":mkSw("bcol",MK.bots,"Bottoms","As is"))+sec("Everyday",mkTiles("outfit",E(KA.outfit,all.filter(x=>!KA.dress.includes(t(x))&&!KA.xmas.includes(t(x))))))+sec("Dress up",mkTiles("outfit",E(KA.outfit,all.filter(x=>KA.dress.includes(t(x))))))+(fest?sec("Christmas",mkTiles("outfit",E(KA.outfit,all.filter(x=>KA.xmas.includes(t(x)))))):""); }
+    case "hat": return cloth?`<p class="muted">Hats aren't available with a ${m.hair}.</p>`:(MK.plainHats.includes(m.hat)?"":mkSw("hatc",MK.tops,"Hat colour"))+sec("Hat",mkTiles("hat",E(KA.hat)));
+    case "extras": return sec("Freckles",mkTiles("freckles",[["0","None"],["1","Freckles"]],"nose"))+sec("Earrings",mkTiles("ear",E(KA.ear)));
   } return ""; }
 /* ---------- real-face photos ---------- */
 const PHOTOS={}, AVPH={};
@@ -7601,11 +7704,11 @@ function isPhotoT(t){ return !!t && (t.eyes==="photo"||t.eyes==="photohead"); }
 const PHD={face:[150,182,66,85], dome:[150,138,82,100], ring:4, k:.664, ox:.4, oy:-5.3};
 function phdShape(x,k,g){ x.beginPath(); for(const [cx,cy,rx,ry] of [PHD.face,PHD.dome]){ x.moveTo((cx+rx+g)*k,cy*k); x.ellipse(cx*k,cy*k,(rx+g)*k,(ry+g)*k,0,0,Math.PI*2); } }
 /* the body you build, without anything a real head replaces */
-function buildBase(){ const t=Object.assign({}, avToon(me.av)||(isToonAv(LS.get("sq-av-custom"))&&decodeToon(LS.get("sq-av-custom")))||TOON.def()); if(isPhotoT(t)) t.eyes="almond"; return t; }
+function buildBase(){ const own=LS.get("sq-av-custom"), k=Object.assign({},avKit(me.av)); if(k.ph && own && isKitAv(own) && !decodeKit(own).ph) return Object.assign({},decodeKit(own)); k.ph=false; return k; }
 function mySelfie(){ const v=LS.get("sq-selfie"); return (typeof v==="string" && v.startsWith("data:image/jpeg;base64,"))?v:null; }
-function photoOf(pid, av){ const t=av&&avToon(av); if(!isPhotoT(t)) return null; if(pid===me.pid) return mySelfie(); return PHOTOS[pid]||null; }
+function photoOf(pid, av){ if(!av || !avKit(av).ph) return null; if(pid===me.pid) return mySelfie(); return PHOTOS[pid]||null; }
 /* photos travel in presence as 1000-character pieces; Claude rooms cap presence at 4 KiB, so there a small copy is sent */
-function sharePhoto(){ if(!app.phRoom) return; const t=avToon(me.av), on=isPhotoT(t); let ph=on?(window.SQ_STANDALONE?mySelfie():(LS.get("sq-selfie-s")||null)):null;
+function sharePhoto(){ if(!app.phRoom) return; const on=!!avKit(me.av).ph; let ph=on?(window.SQ_STANDALONE?mySelfie():(LS.get("sq-selfie-s")||null)):null;
   const patch={pid:me.pid, av:me.av, pn:0}; for(let i=0;i<40;i++) patch["p"+i]=null; if(ph){ const n=Math.ceil(ph.length/1000); patch.pn=n; for(let i=0;i<n;i++) patch["p"+i]=ph.slice(i*1000,(i+1)*1000); }
   app.phRoom.presence(patch).catch(e=>console.warn("photo share",e)); }
 function photoFromPres(q){ const n=q.pn|0; if(!n || n>40) return null; let s=""; for(let i=0;i<n;i++){ if(typeof q["p"+i]!=="string") return null; s+=q["p"+i]; } return (s.startsWith("data:image/jpeg;base64,") && s.length<70000)?s:null; }
@@ -7666,7 +7769,7 @@ function autoHeadBuild(im, P, mask){ const W=256, u=W/200, out=document.createEl
 function photoHeadSave(out, skin, hair){ ev("face"); let q=.84, url=out.toDataURL("image/jpeg",q); while(url.length>38000 && q>.4){ q-=.06; url=out.toDataURL("image/jpeg",q); }
   { const c2=document.createElement("canvas"); c2.width=128; c2.height=64; c2.getContext("2d").drawImage(out,0,0,128,64); let q2=.6, sm=c2.toDataURL("image/jpeg",q2); while(sm.length>2900 && q2>.2){ q2-=.08; sm=c2.toDataURL("image/jpeg",q2); } LS.set("sq-selfie-s",sm); }
   app.feDraft=url; LS.set("sq-selfie",url); AVR.png.clear(); AVR.lite.clear();
-  const base=(app.mkMode==="photo" && app.mk)?app.mk:buildBase(); app.mk=Object.assign({},base,{eyes:"photohead", skin}, hair?{hairColour:hair}:{}); app.mkMode="photo"; app.mkTab="outfit";
+  const base=(app.mkMode==="photo" && app.mk)?app.mk:buildBase(); app.mk=Object.assign({},base,{ph:true, skin}, hair?{hcol:hair}:{}); app.mkMode="photo"; app.mkTab="outfit";
   if(document.getElementById("mkmodal")) renderMaker(); else { app.mkOpen=true; openMaker(); } }
 async function faceAuto(file){ const u=URL.createObjectURL(file), im=new Image(); try{ await new Promise((res,rej)=>{ im.onload=res; im.onerror=rej; im.src=u; }); }catch(e){ toast("Couldn't open that photo"); return; }
   FE.img=im; FE.auto=null; faceBusy("Finding your face…"); let P=null; try{ P=await faceFind(im); }catch(e){ console.warn("face find",e); }
@@ -7710,12 +7813,19 @@ function faceEditorUse(){ if(!FE.img) return; const S=256, c=document.createElem
   o.fillStyle=skin; o.fillRect(0,0,W,W); o.save(); o.transform(...T); phdShape(o,1,PHD.ring); o.fillStyle="#fff"; o.fill(); phdShape(o,1,0); o.clip(); o.fillStyle=skin; o.fillRect(-60,-60,420,420); faceEditorPaint(o,300); o.restore();
   o.save(); o.translate(W,0); o.fillStyle="#000"; o.fillRect(0,0,W,W); o.transform(...T); o.filter="blur(0.5px)"; phdShape(o,1,PHD.ring+.6); o.fillStyle="#fff"; o.fill(); o.restore();
   faceEditorClose(); photoHeadSave(out, skin, null); }
-function makerHTML(){ const m=mkState(), photo=app.mkMode==="photo";
-  const tabs=photo?[["outfit","Outfit"]]:MK.tabs.filter(([k])=>!(k==="beard" && m.gender==="f")), tab=tabs.some(([k])=>k===app.mkTab)?app.mkTab:tabs[0][0];
+/* the live preview: your avatar turning gently, blinking, and giving a little bobble whenever you change something. Drag to spin it round. */
+const MKV={ sp:null, run:0,
+  async show(){ const box=document.getElementById("mkpv"); if(!box) return; const m=mkState(); if(Portrait.ok===false||Room.ok===false){ box.innerHTML=`<img src="${avSrc(toonOfKit(m),m.ph&&mySelfie()?{photo:mySelfie()}:{noPhoto:1},480)}" alt="Your avatar" draggable="false">`; return; }
+    try{ const K=await kitLoad(); if(!document.getElementById("mkpv")) return; const L=this.L||(this.L=new K.Live()); if(this.L.cv.parentNode!==document.getElementById("mkpv")){ const b=document.getElementById("mkpv"); b.innerHTML=""; b.appendChild(this.L.cv); } this.L.zoom=app.mkTab==="outfit"?"body":["eyes","brows","nose","beard","glasses","face"].includes(app.mkTab)?"face":"head"; await L.set(Object.assign({},m,{freckles:!!m.freckles}),m.ph&&mySelfie()?await photoHead(mySelfie(),m.skin):null); if(this.L===L) L.play(); }
+    catch(e){ console.warn("preview",e); if(/WebGL/.test(String(e))) Portrait.ok=false; const b=document.getElementById("mkpv"); if(b) b.innerHTML=`<img src="${avSrc(toonOfKit(m),{noPhoto:1},480)}" alt="Your avatar" draggable="false">`; } },
+  stop(){ if(this.L){ this.L.close(); this.L=null; } } };
+function makerHTML(){ const m=mkState(), photo=app.mkMode==="photo", f=kitFem(m);
+  const tabs=photo?[["outfit","Outfit"],["hat","Hats"]]:MK.tabs.filter(([k])=>!(k==="beard" && f)), tab=tabs.some(([k])=>k===app.mkTab)?app.mkTab:tabs[0][0]; app.mkTab=tab;
   return `<div class="mk-sheet" role="dialog" aria-modal="true" aria-label="${photo?"Your bobblehead":"Build your avatar"}">
     <div class="mk-top"><b>${photo?"Your bobblehead":"Build your avatar"}</b><button type="button" class="mk-x" data-act="maker" aria-label="Close">✕</button></div>
     <div class="mk-main">
-      <div class="mk-stage"><div class="mk-pv" id="mkpv"><img src="${avSrc(m,{},480)}" alt="Your avatar" draggable="false">${app.mkBusy?`<div class="busy"><span class="spin"></span>${esc(app.mkBusy)}</div>`:""}</div>
+      <div class="mk-stage"><div class="mk-pv" id="mkpv"><img src="${avGhost(m)}" alt="" draggable="false"></div>
+        <div class="mk-body2" role="group" aria-label="Body">${[["m","Male"],["f","Female"]].map(([v,l])=>`<button type="button" class="${(v==="f")===f?"on":""}" data-act="mkbody" data-v="${v}" aria-pressed="${(v==="f")===f}">${l}</button>`).join("")}</div>
         ${photo?`<label class="btn mk-selfie"><input type="file" accept="image/*" capture="user" id="mkface" hidden>📸 Retake photo</label>${FE.img?`<button type="button" class="btn ghost mk-selfie" data-act="mkhand">Line it up by hand</button>`:""}
         <p class="mk-note">Your photo is only shown to players in your party.</p>`:""}</div>
       <div class="mk-edit">
@@ -7725,92 +7835,16 @@ function makerHTML(){ const m=mkState(), photo=app.mkMode==="photo";
     </div>
     <div class="mk-foot">${photo?"":`<button type="button" class="btn ghost" data-act="mkrandom">Shuffle</button>`}<span class="grow"></span><button type="button" class="btn" data-act="maker">Cancel</button><button type="button" class="btn primary" data-act="mksave">Save avatar</button></div>
   </div>`; }
-function openMaker(){ let el=document.getElementById("mkmodal"); if(!el){ el=document.createElement("div"); el.id="mkmodal"; el.className="mk-modal"; document.body.appendChild(el); el.addEventListener("mousedown",e=>{ if(e.target===el) closeMaker(); }); } el.innerHTML=makerHTML(); document.body.classList.add("mk-lock"); }
-function closeMaker(){ const el=document.getElementById("mkmodal"); if(el) el.remove(); document.body.classList.remove("mk-lock"); app.mkOpen=false; }
-function renderMaker(){ const el=document.getElementById("mkmodal"); if(!el) return; const b=document.getElementById("mkbody"), sc=b?b.scrollTop:0, tb=el.querySelector(".mk-tabs"), ts=tb?tb.scrollLeft:0; el.innerHTML=makerHTML(); const b2=document.getElementById("mkbody"); if(b2) b2.scrollTop=sc; const t2=el.querySelector(".mk-tabs"); if(t2) t2.scrollLeft=ts; }
-function mkPreview(){ renderMaker(); }
-function mkPreviewSoon(){ renderMaker(); }
-function mkRandom(){ const pick=a=>a[Math.floor(Math.random()*a.length)], keys=o=>Object.keys(o); const hair=pick(keys(TOON.hair).filter(h=>h!=="hijab"||Math.random()<.3));
-  app.mk={gender:pick(["m","f"]),skin:pick(MK.skins),face:pick(keys(TOON.face)),hair,hairColour:pick(MK.hcols.slice(0,11)),eyes:pick(keys(TOON.eyes).filter(k=>k!=="photo")),eyeColour:pick(MK.eyes),brows:pick(keys(TOON.brows)),nose:pick(keys(TOON.nose)),lips:pick(keys(TOON.lips)),facial:Math.random()<.6?"none":pick(keys(TOON.facial)),glasses:Math.random()<.6?"none":pick(keys(TOON.glasses)),freckles:Math.random()<.2,earrings:Math.random()<.3,top:pick(keys(TOON.top)),topColour:pick(MK.tops),hat:Math.random()<.8?"none":pick(["beanie","cap"]),hijabColour:pick(MK.tops)}; if(app.mk.gender==="f"){ app.mk.facial="none"; } else { app.mk.earrings=false; if(app.mk.hair==="hijab") app.mk.hair="crop"; } renderMaker(); }
-const HAIR_GUIDE=[
- "buzz: clipped very short all over", "bald: no hair on top", "fade: short faded sides with a short textured top", "crop: short all over, brushed forward",
- "fringe: short with a straight fringe across the forehead", "messy: short-to-medium tousled top", "spiky: short with spikes", "quiff: short sides with tall volume swept up at the front",
- "sidepart: short and neatly combed to one side", "slick: combed straight back", "curlytop: short curls or coils on top, shorter sides", "curtains: ear-length with a middle parting",
- "manbun: hair tied into a small knot on top, short look from the front", "pixie: very short feminine cut", "bob: chin length", "medium: straight, reaching the shoulders",
- "midwavy: wavy, reaching the shoulders", "long: straight, past the shoulders, middle parting", "longside: straight, past the shoulders, side parting", "longfringe: long with full bangs",
- "wavy: long and wavy", "curlylong: long curls", "ponytail: tied back in a ponytail", "bun: tied up in a bun on top", "afro: big rounded natural coils", "puffs: two puffs",
- "braids: braided", "locs: locs or dreadlocks", "mohawk: a strip down the middle, shaved sides", "hijab: hair covered by a headscarf"].join("; ");
-/* Measure a colour straight from the photo inside a box Claude points at. */
-function kmeans(pts,k){ if(!pts.length) return []; const s=pts.slice().sort((a,b)=>(a[0]+a[1]+a[2])-(b[0]+b[1]+b[2])); let C=[]; for(let j=0;j<k;j++) C.push(s[Math.floor((j+.5)/k*s.length)].slice());
-  let A=new Array(pts.length).fill(0); for(let it=0;it<10;it++){ pts.forEach((p,i)=>{ let bi=0,bd=1e9; C.forEach((c,j)=>{ const q=(p[0]-c[0])**2+(p[1]-c[1])**2+(p[2]-c[2])**2; if(q<bd){bd=q;bi=j;} }); A[i]=bi; });
-    C=C.map((c,j)=>{ let r=0,g=0,b=0,n=0; pts.forEach((p,i)=>{ if(A[i]===j){ r+=p[0]; g+=p[1]; b+=p[2]; n++; } }); return n?[r/n,g/n,b/n]:c; }); }
-  return C.map((c,j)=>({c, n:A.filter(a=>a===j).length})); }
-function photoColour(img, box, kind, avoid, hintHex){
-  if(!Array.isArray(box) || box.length!==4) return null;
-  let [x0,y0,x1,y1]=box.map(Number); if(![x0,y0,x1,y1].every(isFinite)) return null;
-  if(Math.max(x0,y0,x1,y1)>1.5){ x0/=img.width; x1/=img.width; y0/=img.height; y1/=img.height; } // pixel coords given by mistake
-  if(x1<x0) [x0,x1]=[x1,x0]; if(y1<y0) [y0,y1]=[y1,y0];
-  const sh=kind==="skin"?.2:.12, w=x1-x0, hh=y1-y0; x0+=w*sh; x1-=w*sh; y0+=hh*sh; y1-=hh*sh;
-  const X0=Math.max(0,Math.floor(x0*img.width)), X1=Math.min(img.width,Math.ceil(x1*img.width)), Y0=Math.max(0,Math.floor(y0*img.height)), Y1=Math.min(img.height,Math.ceil(y1*img.height));
-  if(X1-X0<3 || Y1-Y0<3) return null;
-  const d=img.data, all=[], keep=[]; const hint=kind==="hair"?hintHex:null; const step=Math.max(1, Math.floor(Math.sqrt((X1-X0)*(Y1-Y0)/6000)));
-  let bg=null; if(kind==="hair"){ bg=[]; const E=[]; const W=img.width, Hh=img.height; for(let k=0;k<200;k++){ const t=k/200; for(const [x,y] of [[t*W,0],[t*W,Hh-1],[0,t*Hh],[W-1,t*Hh]]){ const i=((Math.floor(y))*W+Math.floor(x))*4; E.push([d[i],d[i+1],d[i+2]]); } } bg=kmeans(E,3).filter(c=>c.n>E.length*.2).map(c=>c.c); }
-  const av=avoid?[parseInt(avoid.slice(1,3),16),parseInt(avoid.slice(3,5),16),parseInt(avoid.slice(5,7),16)]:null;
-  for(let y=Y0;y<Y1;y+=step) for(let x=X0;x<X1;x+=step){ const i=(y*img.width+x)*4, R=d[i], G=d[i+1], B=d[i+2]; const L=.299*R+.587*G+.114*B; all.push([R,G,B,L]);
-    if(kind==="skin"){ const cb=128-.169*R-.331*G+.5*B, cr=128+.5*R-.419*G-.081*B; if(L>25 && L<245 && cr>=130 && cr<=180 && cb>=72 && cb<=130 && R>=G) keep.push([R,G,B,L]); }
-    else { if(av && Math.hypot(R-av[0],G-av[1],B-av[2])<38) continue; if(bg && bg.some(c=>Math.hypot(R-c[0],G-c[1],B-c[2])<30)) continue; keep.push([R,G,B,L]); } }
-  let pool=keep.length>=Math.max(20, all.length*.15)?keep:all; if(pool.length<10) return null;
-  let use=pool; if(kind==="hair" && pool.length>40){ const cl=kmeans(pool.map(p=>[p[0],p[1],p[2]]),3).sort((a,b)=>b.n-a.n); let best=cl[0];
-    if(hint){ const hv=[parseInt(hint.slice(1,3),16),parseInt(hint.slice(3,5),16),parseInt(hint.slice(5,7),16)]; const dd=c=>Math.hypot(c.c[0]-hv[0],c.c[1]-hv[1],c.c[2]-hv[2]); const near=cl.filter(c=>c.n>=pool.length*.22).sort((a,b)=>dd(a)-dd(b))[0]; if(near && dd(near)+40<dd(best)) best=near; }
-    use=pool.filter(p=>{ let bi=0,bd=1e9; cl.forEach((c,j)=>{ const q=Math.hypot(p[0]-c.c[0],p[1]-c.c[1],p[2]-c.c[2]); if(q<bd){bd=q;bi=j;} }); return cl[bi]===best; }); }
-  pool=use.length>=10?use:pool;
-  pool.sort((a,b)=>a[3]-b[3]);
-  // skin: the lit middle of the face (skip shadow and shine); hair: the mid tones (skip shine and deep shadow)
-  const lo=kind==="skin"?.4:.3, hi=kind==="skin"?.85:.75; const sl=pool.slice(Math.floor(pool.length*lo), Math.max(Math.floor(pool.length*lo)+1, Math.floor(pool.length*hi)));
-  let r=0,g=0,b=0; for(const p of sl){ r+=p[0]; g+=p[1]; b+=p[2]; } r/=sl.length; g/=sl.length; b/=sl.length;
-  if(kind==="skin"){ // undo strong camera casts a little, and keep it reading as skin
-    const m=(r+g+b)/3; if(b>r){ b=m*.9; } if(g>r){ g=r*.92; }
-  }
-  const hex=v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,"0");
-  return "#"+hex(r)+hex(g)+hex(b);
-}
-async function avatarFromPhoto(file){
-  if(!file || !app.sample) return;
-  app.mkBusy="Reading your selfie…"; renderMaker();
-  try{
-    const bmp=await createImageBitmap(file); const k=Math.min(1,900/Math.max(bmp.width,bmp.height)); const c=document.createElement("canvas"); c.width=Math.round(bmp.width*k); c.height=Math.round(bmp.height*k); c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.9));
-    const opts=o=>Object.keys(o).map(x=>JSON.stringify(x)).join("|");
-    const prompt=`A player uploaded a selfie to make a cartoon, Bitmoji-style avatar of themselves for a party quiz game. Describe only the visible appearance of the main person, like an avatar designer would. Don't guess identity or anything that isn't visible.
-Return JSON only with exactly these keys:
-{"gender":"m"|"f" (how they present), "skin":"#rrggbb, the face's mid skin tone in neutral light (ignore shadows, highlights and colour casts)",
-"face":${opts(TOON.face)} (most faces are "oval"; choose another only when it is clearly that shape: "round" wide and soft with a short chin, "square" a strong broad jaw, "heart" wide cheekbones and a narrow pointed chin, "long" clearly longer than wide),
-"hairNotes":"look closely at the head hair first and describe it in a few words: length (shaved / short / ear length / chin / shoulder / past shoulders), texture (straight / wavy / curly / coily), parting (none / middle / side), fringe (none / short / full bangs / swept), sides (same length / faded / shaved), and whether it is tied up",
-"hair":${opts(TOON.hair)} (the style that best matches your notes, using this guide: ${HAIR_GUIDE}),
-"hairColour":"#rrggbb, the mid tone of the hair, not the shine or shadows",
-"eyes":${opts(TOON.eyes)} ("almond" unless the eyes are clearly very round or very narrow), "eyeColour":"#rrggbb iris (dark brown if unclear)", "brows":${opts(TOON.brows)}, "nose":${opts(TOON.nose)}, "lips":${opts(TOON.lips)},
-"facial":${opts(TOON.facial)}, "glasses":${opts(TOON.glasses)}, "freckles":true|false, "earrings":true|false,
-"top":${opts(TOON.top)}, "topColour":"#rrggbb", "hat":${opts(TOON.hat)}, "hijabColour":"#rrggbb (headscarf colour, or any colour if none)",
-"skinBox":[x0,y0,x1,y1] (a box of bare skin only: the cheeks and nose between the eyes and the mouth, no hair, glasses, beard or background),
-"hairBox":[x0,y0,x1,y1] (a box covering only head hair, no skin, hat or background; null if bald or hair is covered)}
-Box coordinates are fractions of the image width and height, from 0 (left/top) to 1 (right/bottom).
-Choose the closest option for each, and make "hair" agree with "hairNotes".`;
-    const r=await app.sample.json(prompt,{images:[blob]});
-    const hx=v=>/^#?[0-9a-f]{6}$/i.test(String(v||""))?("#"+String(v).replace("#","").toLowerCase()):null;
-    const m=Object.assign(TOON.def(),app.mk||{});
-    for(const k of ["skin","hairColour","eyeColour","topColour","hijabColour"]) if(hx(r[k])) m[k]=hx(r[k]);
-    const px=c.getContext("2d").getImageData(0,0,c.width,c.height);
-    const skinPx=photoColour(px, r.skinBox, "skin"); if(skinPx) m.skin=skinPx;
-    if(!["bald","buzz","hijab"].includes(r.hair)){ const hairPx=photoColour(px, r.hairBox, "hair", skinPx||m.skin, hx(r.hairColour)); if(hairPx) m.hairColour=hairPx; }
-    const sets={gender:TOON.gender,face:TOON.face,hair:TOON.hair,eyes:TOON.eyes,brows:TOON.brows,nose:TOON.nose,lips:TOON.lips,facial:TOON.facial,glasses:TOON.glasses,top:TOON.top,hat:TOON.hat};
-    for(const k in sets) if(sets[k][r[k]]) m[k]=r[k];
-    m.freckles=!!r.freckles; m.earrings=!!r.earrings;
-    app.mk=m; app.mkBusy=""; toast("Matched to your selfie. Tweak anything, then tap Save avatar.");
-  }catch(e){ app.mkBusy=""; toast(e&&e.code==="not_granted"?"Access was declined, so the selfie can't be read.":"Couldn't read that photo. Try another, or build your look by hand."); }
-  renderMaker();
-}
-
-function avPickerHTML(){ const t=avToon(me.av), ph=!!(t && t.eyes==="photohead" && mySelfie()), built=!!(t && !isPhotoT(t) && isToonAv(me.av));
+function openMaker(){ let el=document.getElementById("mkmodal"); if(!el){ el=document.createElement("div"); el.id="mkmodal"; el.className="mk-modal"; document.body.appendChild(el); el.addEventListener("mousedown",e=>{ if(e.target===el) closeMaker(); }); } app.mkMore=false; Room.init(); el.innerHTML=makerHTML(); document.body.classList.add("mk-lock"); mkCentre(true); MKV.show(); }
+function closeMaker(){ MKV.stop(); MKT.q=[]; const el=document.getElementById("mkmodal"); if(el) el.remove(); document.body.classList.remove("mk-lock"); app.mkOpen=false; }
+/* after a change only the parts that differ are redrawn, so the preview keeps moving and nothing jumps */
+function renderMaker(keep){ const el=document.getElementById("mkmodal"); if(!el) return; if(!el.querySelector("#mkpv")){ el.innerHTML=makerHTML(); return MKV.show(); }
+  const t=document.createElement("div"); t.innerHTML=makerHTML(); const b=el.querySelector("#mkbody"), y=b.scrollTop, x=el.querySelector(".mk-tabs").scrollLeft; for(const q of [".mk-tabs","#mkbody",".mk-body2",".mk-foot"]) el.querySelector(q).replaceWith(t.querySelector(q)); el.querySelector("#mkbody").scrollTop=keep===false?0:y; el.querySelector(".mk-tabs").scrollLeft=x; mkCentre(); MKV.show(); }
+function mkCentre(now){ const tb=document.querySelector("#mkmodal .mk-tabs"), on=tb&&tb.querySelector(".on"); if(on) try{ tb.scrollTo({left:on.offsetLeft-tb.offsetLeft+on.offsetWidth/2-tb.clientWidth/2,behavior:now||RM?"auto":"smooth"}); }catch(e){} }
+function mkRandom(){ const pick=a=>a[Math.floor(Math.random()*a.length)], g=pick(["m","f"]), f=g==="f", L=(p,a,b)=>Math.random()<p?a:b, m=KA.def(g); m.face=pick(KA.face.filter(x=>x[0]===g)); m.skin=pick(MK.skins); m.hair=pick((f?KA.hairF:KA.hairM).filter(x=>!["hijab","turban","none","receding"].includes(x)||Math.random()<.35));
+  m.hcol=pick(lumHex(m.skin)<.42?MK.hcols.slice(0,4):L(.8,MK.hcols.slice(0,10),MK.hcols.slice(10))); m.eye=pick(lumHex(m.skin)<.42?MK.eyes.slice(0,3):MK.eyes); m.shape=L(.5,"oval",pick(Object.keys(KA.shape))); m.brows=L(.6,"own",pick(Object.keys(KA.brows))); m.nose=L(.5,"medium",pick(Object.keys(KA.nose))); m.lips=L(.5,"medium",pick(Object.keys(KA.lips))); if(!f) m.beard=L(.55,"none",pick(Object.keys(KA.beard))); m.glasses=L(.68,"none",pick(Object.keys(KA.glasses))); m.freckles=Math.random()<.15; if(f){ m.ear=L(.55,"none",pick(["stud","hoop"])); m.lipc=L(.7,"",pick(MK.lipcs)); }
+  m.outfit=pick(Object.keys(KA.outfit).filter(x=>x[0]===g&&!KA.xmas.includes(x.slice(1))&&(!KA.dress.includes(x.slice(1))||Math.random()<.3))); m.ocol=pick(MK.tops); m.hat=m.hair==="hijab"||m.hair==="turban"?"none":L(.82,"none",pick(["beanie","bobble","cap","bucket","phones","grad","party"])); m.hatc=pick(MK.tops); app.mk=m; renderMaker(); }
+function avPickerHTML(){ const ph=!!(avKit(me.av).ph && mySelfie()), built=!ph && !AVATARS.includes(me.av);
   return `<div class="avpick avchoose" id="avpick" role="group" aria-label="Your avatar">
     ${ph?`<button type="button" class="avc cur" data-act="mkphotoedit">`:`<label class="avc">`}<span class="avc-ic" aria-hidden="true">📸</span><span><b>${ph?"Your bobblehead":"Use my face"}</b><small>${ph?"Change your outfit or retake your photo":"Take a selfie and your real face becomes a bobblehead"}</small></span>${ph?`</button>`:`<input type="file" accept="image/*" capture="user" id="mkface" hidden></label>`}
     <button type="button" class="avc${built?" cur":""}" data-act="mkbuild"><span class="avc-ic" aria-hidden="true">🎨</span><span><b>${built?"Edit my avatar":"Build an avatar"}</b><small>Pick your hair, face, outfit and more</small></span></button>
@@ -8245,13 +8279,14 @@ function privacyHTML(){ const signed=!!(window.SQ_AUTH && window.SQ_AUTH.signedI
   <ul>
     <li>Pick a name you'd be happy for anyone to see. Offensive names are blocked, and names reported by several players are hidden.</li>
     <li>Don't cheat the daily leaderboards. We may remove scores that clearly aren't genuine.</li>
+    <li>The avatars are built from Microsoft's Rocketbox people (MIT licence), restyled for Dougle.</li>
     <li>Dougle is free and provided as it is. We work hard on the questions, but if you spot a wrong answer, please report it.</li>
   </ul></div></div>`; }
 function openPrivacy(){ openSheet("privsheet","Privacy, terms and your data",privacyHTML()); }
 async function privAct(a, b){
   if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent=a==="privacct"?"Tap again to delete your account for good":a==="privlocal"?"Tap again to clear this device":"Tap again to remove your photo"; return; }
   if(a==="privphoto"){ try{ localStorage.removeItem("sq-selfie"); localStorage.removeItem("sq-selfie-s"); }catch(e){} try{ AVR.png.clear(); AVR.lite.clear(); }catch(e){}
-    try{ const t=avToon(me.av); if(t && isPhotoT(t)){ t.eyes="almond"; setMyAv(encodeToon(t)); } }catch(e){} try{ sharePhoto&&sharePhoto(); }catch(e){} toast("Your photo has been removed"); openPrivacy(); render(); return; }
+    try{ const k=avKit(me.av); if(k.ph) setMyAv(encodeKit(Object.assign({},k,{ph:false}))); }catch(e){} try{ sharePhoto&&sharePhoto(); }catch(e){} toast("Your photo has been removed"); openPrivacy(); render(); return; }
   if(a==="privacct"){ try{ await window.SQ_AUTH.deleteAccount(); toast("Your account and its data have been deleted"); app.acct=null; const el=$("#privsheet"); if(el) el.remove(); render(); }catch(e){ toast((e&&e.message)||("Couldn't delete it. Email "+CONTACT)); } return; }
   if(a==="privlocal"){ try{ for(const k of Object.keys(localStorage)) if(/^sq-|^dougle/i.test(k)) localStorage.removeItem(k); }catch(e){} try{ window.SQ_AUTH && window.SQ_AUTH.logout && window.SQ_AUTH.logout(); }catch(e){} location.reload(); }
 }
@@ -8763,7 +8798,7 @@ async function openParty(code, host, solo){
   pr.onPeers(onPartyPeers, ()=>{ toast("Lost connection to the party"); });
   app.phRoom=null; if(app.room && !pr.local){ app.room.join("sq-"+code.toLowerCase()+"-ph").then(r=>{ if(app.party!==pr){ try{ r.leave(); }catch(e){} return; } app.phRoom=r; r.onPeers(c=>{ let ch=false; for(const p of c.peers||[]){ const q=p.presence||{}; if(!q.pid || p.isMe) continue; const ph=photoFromPres(q); if((PHOTOS[q.pid]||null)!==ph){ PHOTOS[q.pid]=ph; ch=true; } } if(ch){ renderBoard(); if(S && ["lobby","intro","roundEnd","final"].includes(S.phase)){ stageKey=""; renderStage(); } } }); sharePhoto(); }).catch(()=>{}); }
   try{ document.body.classList.toggle("tvmode", !!app.tvMode); fitTV(); }catch(e){}
-  setMyPresence({role: app.tvMode?"tv":(host?"host":"player"), pid:me.pid, uid:(app.acct&&app.acct.id)||null, nick:app.tvMode?"TV":me.nick, av:pubAv(), topic:null, wc:null, ans:null, emo:null, sd:dayList().slice(-220).join(".")||null});
+  setMyPresence({role: app.tvMode?"tv":(host?"host":"player"), lite:Room.init()===false?1:null, pid:me.pid, uid:(app.acct&&app.acct.id)||null, nick:app.tvMode?"TV":me.nick, av:pubAv(), topic:null, wc:null, ans:null, emo:null, sd:dayList().slice(-220).join(".")||null});
   if(host){
     let saved = SS.get("sq-host-"+code);
     if(!saved){ const bk=LS.get("sq-hostbak"); if(bk && bk.code===code && Date.now()-(bk.t||0)<PARTY_RESUME_MS) saved=bk; }
@@ -8818,27 +8853,28 @@ function leaveParty(){
 }
 
 function partyPeers(){ return app.party ? app.party.peers() : []; }
+setInterval(()=>{ try{ if(!app.party) return; if(Room.ok===false) PicShare.listen(); else PicShare.tick(); }catch(e){} },2500);
 /* ---------------- bots: computer players the host can add (great for testing, or playing solo) ---------------- */
 /* the same twelve bots every time: a fixed name and look for each */
 const BOT_SET=[
- ["John",{gender:"m",hair:"crop",hairColour:"#4A2F23",skin:"#E8B896",eyeColour:"#4F7BA0",top:"tee",topColour:"#2E86C1"}],
- ["Sarah",{gender:"f",hair:"long",hairColour:"#C9974F",skin:"#F3CFB3",eyeColour:"#5E8C4F",top:"tee",topColour:"#C0392B"}],
- ["Michael",{gender:"m",hair:"sidepart",hairColour:"#2A1A12",skin:"#C58C64",eyeColour:"#5A3A1E",facial:"stubble",top:"tee",topColour:"#27AE60"}],
- ["Emma",{gender:"f",hair:"bob",hairColour:"#7A2E1E",skin:"#F0C8A8",eyeColour:"#3B6A8F",top:"tee",topColour:"#8E44AD"}],
- ["David",{gender:"m",hair:"fade",hairColour:"#16110F",skin:"#7A4A2E",eyeColour:"#3A2418",facial:"short",top:"tee",topColour:"#F39C12"}],
- ["Laura",{gender:"f",hair:"ponytail",hairColour:"#3A2418",skin:"#E8B896",eyeColour:"#5A3A1E",top:"tee",topColour:"#16A085"}],
- ["James",{gender:"m",hair:"messy",hairColour:"#6B4A2E",skin:"#F3CFB3",eyeColour:"#4F7BA0",top:"tee",topColour:"#34495E"}],
- ["Sophie",{gender:"f",hair:"curlylong",hairColour:"#2A1A12",skin:"#8D5A3B",eyeColour:"#3A2418",top:"tee",topColour:"#E84393"}],
- ["Chris",{gender:"m",hair:"buzz",hairColour:"#4A2F23",skin:"#D49C78",eyeColour:"#5E8C4F",glasses:"round",top:"tee",topColour:"#D35400"}],
- ["Rachel",{gender:"f",hair:"wavy",hairColour:"#1A120E",skin:"#C58C64",eyeColour:"#5A3A1E",top:"tee",topColour:"#2980B9"}],
- ["Daniel",{gender:"m",hair:"quiff",hairColour:"#C9974F",skin:"#F0C8A8",eyeColour:"#3B6A8F",top:"tee",topColour:"#7F8C8D"}],
- ["Kate",{gender:"f",hair:"medium",hairColour:"#6B4A2E",skin:"#F3CFB3",eyeColour:"#4F7BA0",top:"tee",topColour:"#9B59B6"}]];
+ ["John","m2 5A311D fade 16110F 46301F mdenim 4D7FB5"],
+ ["Sarah","f3 F6D3BC spacebuns E36FA6 6F8F63 fhoodie 2B2F38 glasses=square"],
+ ["Michael","m3 E0AC88 swept 16110F 46301F mtrack C0392B"],
+ ["Emma","f1 80492C bigafro 1E1512 6B4527 fdress 22A193 ear=hoop"],
+ ["David","m6 A66A45 none 2B2220 6B4527 mblazer 1F3A73 beard=goatee glasses=shades"],
+ ["Laura","f2 C68863 hijab 16110F 6B4527 fshirt F2F2F0 hatc=7B61FF"],
+ ["James","m5 F1C7A8 spiky 5B7BE8 5E8FB8 mtee FFC24A"],
+ ["Sophie","f6 5A311D boxbraids 16110F 46301F fparty E4572E ear=stud"],
+ ["Chris","m4 E8B894 buzz 4A2F23 6F8F63 mjumper 3E7A4A glasses=round beard=stubble"],
+ ["Rachel","f5 E0AC88 waves 6E4428 8A7242 fcardi E4572E"],
+ ["Daniel","m7 F6D3BC quiff E2B86C 5E8FB8 mpolo 22A193"],
+ ["Kate","f4 F8DCC8 fringe C8642B 6F8F63 ftee 7B61FF freckles"]];
 const BOT_LV={easy:{acc:.4, spd:[5,11], err:.45, words:.06}, medium:{acc:.62, spd:[3,9], err:.25, words:.12}, hard:{acc:.82, spd:[2,6], err:.1, words:.22}};
 let botPlan={};
 function botList(){ return (app.isHost && G ? G.bots : (S && S.bots)) || []; }
 function addBot(lv){ if(!app.isHost || !G || G.phase!=="lobby") return; G.bots=G.bots||[]; if(G.bots.length>=11) return toast("That's plenty of bots");
   const used=new Set(G.bots.map(b=>b.nick)), pick=BOT_SET.find(x=>!used.has(x[0]))||BOT_SET[G.bots.length%BOT_SET.length], nick=pick[0];
-  let av=null; try{ av=encodeToon(Object.assign(TOON.def(), pick[1])); }catch(e){} if(!validAv(av)) av=AVATARS[G.bots.length%AVATARS.length];
+  let av=null; try{ av=encodeKit(KA.of(pick[1])); }catch(e){} if(!validAv(av)) av=AVATARS[G.bots.length%AVATARS.length];
   G.bots.push({pid:"bot"+rid(8), nick, av, lv:BOT_LV[lv]?lv:"medium"}); pushState(); render(); }
 function removeBot(pid){ if(!app.isHost || !G) return; G.bots=(G.bots||[]).filter(b=>b.pid!==pid); pushState(); render(); }
 /* every grid word a bot could find, from the dictionary */
@@ -12042,7 +12078,7 @@ function acctApply(p, quiet){
   if(p.sj && typeof p.sj==="object" && !LS.get("sq-subj-pend")) LS.set("sq-subj", p.sj);
   const pend=LS.get("sq-av-sync");
   if(pend && validAv(pend)){ if(p.av===pend) LS.set("sq-av-sync",null); else { p.av=pend; avPush(); } }
-  if(p.av && validAv(p.av) && p.av!==me.av){ me.av=p.av; LS.set("sq-av",p.av); if(isToonAv(p.av)) LS.set("sq-av-custom",p.av); avEverywhere(); }
+  if(p.av && validAv(p.av) && p.av!==me.av){ me.av=p.av; LS.set("sq-av",p.av); if(isKitAv(p.av)) LS.set("sq-av-custom",p.av); avEverywhere(); }
   for(const [d,t] of Object.entries(p.dgr||{})){ const a=LS.get(DG_LS+d); if(a && (a.at||0)<t && !LS.get("sq-dgr-"+d+"-"+t)){ try{ localStorage.removeItem(DG_LS+d); }catch(e){} LS.set("sq-dgr-"+d+"-"+t,1); } } /* a Word Grid go that was reset for this account */
   for(const [d,t] of Object.entries(p.dqr||{})){ const a=LS.get(DQ_LS+d); if(a && (a.at||0)<t && !LS.get("sq-dqr-"+d+"-"+t)){ try{ localStorage.removeItem(DQ_LS+d); }catch(e){} LS.set("sq-dqr-"+d+"-"+t,1); } } /* a daily go that was reset for this account */
   for(const [d,v] of Object.entries(p.dq||{})) if(!LS.get(DQ_LS+d) && !resetStale(d,v) && !(d===DQ_RESET_DAY && !v.v12) && dqValid(d,v)) LS.set(DQ_LS+d, v.ip && d===todayKey() && !v.guest
@@ -12154,18 +12190,17 @@ document.addEventListener("click", async e=>{
   if(a==="lgjoin"){ const c=($("#lgcode")||{}).value||""; leagueJoin(c); return; }
   if(a==="lgleave"){ leagueLeave(b.dataset.code); return; }
   if(a==="lgshare"){ const c=b.dataset.code, u=(window.SQ_STANDALONE?location.origin:"https://"+SITE_URL)+"/?league="+c, t=`Join my Dougle league "${b.dataset.name}" and we'll see who wins the Daily Dougle: ${u}`; shareOrCopy(t); return; }
-  if(a==="bighead"){ BIG.set(!BIG.on); document.querySelectorAll('[data-act="bighead"]').forEach(x=>x.setAttribute("aria-pressed",String(BIG.on))); document.querySelectorAll("img[data-pav]").forEach(im=>{ const u=Portrait.get(im.dataset.pav); im.src=u||(im.dataset.flat?im.src:avURI(im.dataset.pav)); im.classList.toggle("r3",!!u); }); return; }
+  if(a==="bighead") return;
   if(a==="maker"){ if(document.getElementById("mkmodal")) closeMaker(); else { app.mkOpen=true; app.mk=null; mkState(); openMaker(); } return; }
-  if(a==="mktab"){ app.mkTab=b.dataset.tab; renderMaker(); const bd=document.getElementById("mkbody"); if(bd) bd.scrollTop=0; return; }
+  if(a==="mkmore"){ app.mkMore=true; renderMaker(); return; }
+  if(a==="mkbody"){ app.mk=bodySwap(mkState(),b.dataset.v); renderMaker(false); return; }
+  if(a==="mktab"){ app.mkTab=b.dataset.tab; MKT.q=[]; renderMaker(false); return; }
   if(a==="mkrandom"){ mkRandom(); return; }
-  if(a==="mkset"){ const v=b.dataset.v, k=b.dataset.k; if(k==="gender" && app.mk.gender!==v){ app.mk=genderSwap(app.mk,v); } app.mk[k]=(k==="freckles"||k==="earrings")?v==="1":v; renderMaker(); return; }
-  if(a==="mkfacedel"){ app.mk=Object.assign({},mkState(),{eyes:"almond"}); renderMaker(); return; }
-  if(a==="fe-cancel"){ faceEditorClose(); return; }
-  if(a==="fe-use"){ faceEditorUse(); return; }
+  if(a==="mkset"){ const v=b.dataset.v, k=b.dataset.k, m=mkState(); m[k]=k==="freckles"?v==="1":v; if(k==="hair" && (v==="hijab"||v==="turban")) m.hat="none"; renderMaker(); return; }
   if(a==="mkhand"){ if(FE.img) faceEditorStart(FE.img); return; }
-  if(a==="mkbuild"){ closeMaker(); app.mkMode="build"; app.mk=buildBase(); app.mkTab="body"; app.mkOpen=true; openMaker(); return; }
-  if(a==="mkphotoedit"){ closeMaker(); const t=avToon(me.av); if(!(t && t.eyes==="photohead")) return; app.mkMode="photo"; app.mk=Object.assign({},t); app.mkTab="outfit"; app.mkOpen=true; openMaker(); return; }
-  if(a==="mksave"){ const id=encodeToon(app.mk); if(isPhotoT(app.mk) && app.feDraft){ LS.set("sq-selfie",app.feDraft); app.feDraft=null; } closeMaker(); setMyAv(id); toast("Avatar saved. You're using it now."); return; }
+  if(a==="mkbuild"){ closeMaker(); app.mkMode="build"; app.mk=buildBase(); app.mkTab="skin"; app.mkOpen=true; openMaker(); return; }
+  if(a==="mkphotoedit"){ closeMaker(); const k=avKit(me.av); if(!k.ph) return; app.mkMode="photo"; app.mk=Object.assign({},k); app.mkTab="outfit"; app.mkOpen=true; openMaker(); return; }
+  if(a==="mksave"){ const id=encodeKit(app.mk); if(app.mk.ph && app.feDraft){ LS.set("sq-selfie",app.feDraft); app.feDraft=null; } closeMaker(); setMyAv(id); toast("Avatar saved. You're using it now."); return; }
   if(a==="pickav"){ const v=b.dataset.av; if(!validAv(v)) return; setMyAv(v); return; }
   if(a==="advcatch" && b.dataset.k){ if(b.classList.contains("opening")) return; const k=b.dataset.k, done=advCaught(k); if(!done) b.classList.add("opening"); setTimeout(()=>startDaily(k), RM||done?0:650); return; }
   if(a==="advopen"){ if(b.classList.contains("opening")) return; b.classList.add("opening"); setTimeout(startDaily, RM?0:650); return; }
@@ -12262,7 +12297,7 @@ document.addEventListener("keydown", e=>{
   if(!e.target.closest("input") && S && S.phase==="q" && (isMC(S.q.t)||S.q.t==="sp"||S.q.t==="lead") && !myAns && app.view==="party"){ const i="abcd".indexOf(e.key.toLowerCase()); if(i>=0){ submitAnswer(i); } }
   if(!e.target.closest("input") && S && S.phase==="q" && S.q.t==="hl" && !myAns && app.view==="party"){ if(e.key==="ArrowUp"||e.key.toLowerCase()==="h"){ e.preventDefault(); submitAnswer(0); } if(e.key==="ArrowDown"||e.key.toLowerCase()==="l"){ e.preventDefault(); submitAnswer(1); } }
 });
-document.addEventListener("change", e=>{ const t=e.target; if(t && t.id==="mkface" && t.files && t.files[0]){ faceAuto(t.files[0]); t.value=""; } else if(t && t.id==="mkphoto" && t.files && t.files[0]){ avatarFromPhoto(t.files[0]); t.value=""; } else if(t && t.dataset && t.dataset.mk){ app.mk[t.dataset.mk]= t.type==="checkbox"?t.checked:t.value; renderMaker(); } });
+document.addEventListener("change", e=>{ const t=e.target; if(t && t.id==="mkface" && t.files && t.files[0]){ faceAuto(t.files[0]); t.value=""; } else if(t && t.dataset && t.dataset.mk){ app.mk[t.dataset.mk]= t.type==="checkbox"?t.checked:t.value; renderMaker(); } });
 document.addEventListener("toggle", e=>{ const t=e.target; if(t && t.classList && t.classList.contains("lb-look")) app.lookOpen=t.open; if(t && t.classList && t.classList.contains("rp-fold")) app.rpOpen=t.open; if(t && t.classList && t.classList.contains("av-drop")) app.homeLookOpen=t.open; if(t && t.open) setTimeout(()=>{ try{ avPump(); }catch(e){} },30); }, true);
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && document.getElementById("mkmodal")) closeMaker(); if(e.key==="Escape" && document.getElementById("acctmodal")) closeAcct(); });
 document.addEventListener("input", e=>{

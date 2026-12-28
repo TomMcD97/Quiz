@@ -589,14 +589,14 @@ function adventICS(req, res) {
 }
 
 const BGF = new Map(), BGT = { js: "text/javascript; charset=utf-8", bin: "application/octet-stream", webp: "image/webp" };
-function bgFile(req, res, url) { /* the page asks for these with ?v=, so a versioned copy can be kept for good */
-  const rel = url.pathname.slice(4), fp = path.join(__dirname, "bg", rel);
+function bgFile(req, res, url) { /* the page asks for these with ?v=, so a versioned copy can be kept for good (backgrounds in /bg/, avatar parts in /av/) */
+  const dir = url.pathname.slice(1, 3), rel = url.pathname.slice(4), fp = path.join(__dirname, dir, rel);
   if (!/^(s\/)?[a-z0-9\-]{2,30}\.(webp|js|bin)$/.test(rel)) { res.writeHead(404); return res.end(); }
   fs.stat(fp, (e0, st) => { if (e0) { res.writeHead(404); return res.end(); }
-    const ext = rel.split(".").pop(), h = { "content-type": BGT[ext], "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "public, max-age=3600" }, c = BGF.get(rel);
+    const ext = rel.split(".").pop(), h = { "content-type": BGT[ext], "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "public, max-age=3600" }, c = BGF.get(dir + rel);
     const send = f => { if (f.gz) { h.vary = "accept-encoding"; const ae = req.headers["accept-encoding"] || ""; if (/\bbr\b/.test(ae)) { h["content-encoding"] = "br"; res.writeHead(200, h); return res.end(f.br); } if (/\bgzip\b/.test(ae)) { h["content-encoding"] = "gzip"; res.writeHead(200, h); return res.end(f.gz); } } res.writeHead(200, h); res.end(f.body); };
     if (c && c.m === st.mtimeMs) return send(c);
-    fs.readFile(fp, (e1, body) => { if (e1) { res.writeHead(404); return res.end(); } const f = { m: st.mtimeMs, body }; if (ext !== "webp") { const z = require("zlib"); f.gz = z.gzipSync(body, { level: 9 }); f.br = z.brotliCompressSync(body); } BGF.set(rel, f); send(f); }); }); }
+    fs.readFile(fp, (e1, body) => { if (e1) { res.writeHead(404); return res.end(); } const f = { m: st.mtimeMs, body }; if (ext !== "webp") { const z = require("zlib"); f.gz = z.gzipSync(body, { level: 9 }); f.br = z.brotliCompressSync(body); } BGF.set(dir + rel, f); send(f); }); }); }
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
@@ -648,7 +648,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     /* the globe behind Flags & Shapes (code, pictures, a small world map) and the Word Grid's wooden letters, fetched when those quizzes open */
-    if (req.method === "GET" && url.pathname.startsWith("/bg/")) return bgFile(req, res, url);
+    if (req.method === "GET" && /^\/(bg|av)\//.test(url.pathname)) return bgFile(req, res, url);
     /* face finding and head cut-out models, loaded only when someone uses "Use my face" */
     if (req.method === "GET" && url.pathname.startsWith("/face/")) {
       const rel = url.pathname.slice(6), fp = path.join(__dirname, "face", rel);
