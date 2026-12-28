@@ -2129,8 +2129,8 @@ body.tvmode .fs.lob{flex:1;height:auto;min-height:700px;border-radius:47px 0 0 0
 /* the podium without 3D */
 .fs.pod{--pb:56px;--pf:158px;background:radial-gradient(60% 62% at 50% 46%,#6A2C16,rgba(60,26,14,.55) 46%,rgba(21,16,13,0) 84%);padding:26px 0 0;margin:0 -24px}.fsp{display:flex;align-items:flex-end;justify-content:center;height:calc(var(--pb) * 3 + var(--pf) + 26px);overflow:hidden;width:100%}.fsp-c{width:calc(var(--pb) * 1.24);display:flex;justify-content:center;align-items:flex-end}.fsp-m{display:flex;flex-direction:column;align-items:center;animation:fspUp 1s cubic-bezier(.2,.8,.3,1) calc(var(--d) + var(--w,.1s)) both}.fsp-c.p0 .fsp-m{--w:.75s}.fsp-c.p1 .fsp-m{--w:.35s}@keyframes fspUp{from{transform:translateY(104%)}}.fs.wait3d .fsp-m,.fs.wait3d .fs-n .wb{animation:none;visibility:hidden}
 .fsp-f{position:relative;height:var(--pf);display:block;margin-bottom:-4px;z-index:2}.fsp-f .figimg,.fsp-f svg.figsvg{height:100%;width:auto;display:block}.fsp-f .ld-c{top:-8%;width:calc(var(--pb) * .52);margin-left:calc(var(--pb) * -.27)}.fsp .wb{width:var(--pb);height:var(--pb);margin-top:2px}
-.fs-n{display:flex;justify-content:center;gap:2px;padding:12px 0 6px;--nb:min(44px,calc((100vw - 60px) / var(--nl)))}.fs-n .wb{width:var(--nb);height:var(--nb);animation:nbDrop .62s calc(var(--d) + 1.7s + var(--i) * .08s) both}.fs-n .wb.sp{visibility:hidden;width:calc(var(--nb) * .4);box-shadow:none}@keyframes nbDrop{0%{transform:translateY(-420px);opacity:0;animation-timing-function:cubic-bezier(.5,0,1,.6)}30%{opacity:1}66%{transform:none;animation-timing-function:ease-out}82%{transform:translateY(-7px);animation-timing-function:ease-in}100%{transform:none}}
-body.tvmode .fs.pod{--pb:114px;--pf:322px;margin:0;padding:0;background:radial-gradient(62% 60% at 50% 46%,#6A2C16,rgba(60,26,14,.5) 46%,rgba(21,16,13,0) 82%);justify-content:flex-start}body.tvmode .fs-n{--nb:min(60px,calc(640px / var(--nl)));padding:14px 0 0;gap:3px}
+.fs-n{display:flex;justify-content:center;padding:12px 0 6px;--nb:min(44px,calc((100vw - 60px) / var(--nl)))}.fs-n .wb{width:var(--nb);height:var(--nb);margin:0 1.5px;animation:nbDrop .62s calc(var(--d) + 1.7s + var(--i) * .08s) both}.fs-n .wb.sp{visibility:hidden;width:calc(var(--nb) * .4);box-shadow:none}@keyframes nbDrop{0%{transform:translateY(-420px);opacity:0;animation-timing-function:cubic-bezier(.5,0,1,.6)}30%{opacity:1}66%{transform:none;animation-timing-function:ease-out}82%{transform:translateY(-7px);animation-timing-function:ease-in}100%{transform:none}}
+body.tvmode .fs.pod{--pb:114px;--pf:322px;margin:0;padding:0;background:radial-gradient(62% 60% at 50% 46%,#6A2C16,rgba(60,26,14,.5) 46%,rgba(21,16,13,0) 82%);justify-content:flex-start}body.tvmode .fs-n{--nb:min(60px,calc(640px / var(--nl)));padding:14px 0 0}
 @media (prefers-reduced-motion: reduce){.fsp-m,.fs-n .wb,.wb.turn,.fs .fig.enter .fig-body{animation:none!important}}
 /* the line over the lobby's stage, and "And the winner is" over the podium */
 .lo:not(.tv) .lstage-cap{height:auto!important;bottom:auto!important;top:17px;opacity:1!important;overflow:visible;text-align:center;font:500 14.5px/1.3 var(--f-body)!important;letter-spacing:0;text-transform:none;color:rgba(245,237,225,.74)!important;z-index:3;min-height:0}.lo:not(.tv) .lo-name+*~.lstage-cap{top:39px}
@@ -5850,7 +5850,7 @@ Object.assign(Room,{ word:"", wordT:[],
     const asp=W/H, fov=34*Math.PI/180, tf=Math.tan(fov/2), t=this.time||0, pod=this.pod, rows=this.rows||1, acc=ACC.lin, n=this.order.length;
     /* the camera: close enough to fill the stage with people, far enough that nothing's cut off. In the finale it follows the show, then pulls back as the winner goes up */
     const cam=this.cam||(this.cam={}), CV=["top","bot","hw","x","zf"], sho=pod&&!pod.showDone&&!pod.fired&&!(pod.rs||{})[pod.rank[0]], drum=!!(pod && pod.started && !pod.fired && pod.rank.length>1 && pod.rank.slice(1).every(p=>pod.done[p]||!this.chars[p])), fc=sho&&pod.rs?this.chars[Object.keys(pod.rs).sort((x,y)=>pod.rs[y]-pod.rs[x])[0]]:null;
-    const T=!pod?{top:BLK+2.0+(rows-1)*.58+(rows>1?.24:.06)+(this.home?0:.36),bot:-.22,hw:2*BLK+.17,x:0,zf:.78}:sho?{top:(drum?2*PBK:Math.max(0,...pod.rank.slice(1,3).map(p=>pod.rs&&pod.rs[p]&&this.chars[p]?(3-Math.min(2,pod.place[p]))*PBK:0)))+(drum?2.75:2.15),bot:-.26,hw:1.18,x:!drum&&fc&&fc.toX?fc.toX*.84:0,zf:.5}:{top:3*PBK+2.42,bot:-.80,hw:1.56,x:0,zf:.5};
+    const T=!pod?{top:BLK+2.0+(rows-1)*.58+(rows>1?.40:.06)+(this.home?0:.36),bot:-.22,hw:2*BLK+.17,x:0,zf:.78}:sho?{top:(drum?2*PBK:Math.max(0,...pod.rank.slice(1,3).map(p=>pod.rs&&pod.rs[p]&&this.chars[p]?(3-Math.min(2,pod.place[p]))*PBK:0)))+(drum?2.75:2.15),bot:-.26,hw:1.18,x:!drum&&fc&&fc.toX?fc.toX*.84:0,zf:.5}:{top:3*PBK+2.42,bot:-.80,hw:1.56,x:0,zf:.5};
     if(cam.k!==!!pod || RM || dt<=0&&cam.top==null){ Object.assign(cam,T); cam.k=!!pod; } else { const k=Math.min(1,dt*(sho?2.2:2.0)); for(const v of CV) cam[v]+=(T[v]-cam[v])*k; }
     const dist=Math.max((cam.top-cam.bot)/2/tf,cam.hw/(tf*asp)), vis=2*dist*tf, free=Math.max(0,vis-(cam.top-cam.bot)), cy=cam.bot+vis/2-free*(pod?.25:.30), sway=RM?0:Math.sin(t*.13)*.22, eye=[cam.x+sway,cy+dist*.115,cam.zf+dist], ctr=[cam.x,cy,0];
     const V=M4.look(eye,ctr,[0,1,0]), VP=M4.mul(M4.persp(fov,asp,.1,80),V), camR=[V[0],V[4],V[8]], camU=[V[1],V[5],V[9]], camF=[V[2],V[6],V[10]];
@@ -5865,7 +5865,7 @@ Object.assign(Room,{ word:"", wordT:[],
     for(const pid of this.order){ const c=this.chars[pid]; if(!c){ waiting++; continue; }
       if(c.toX!=null){ const k=Math.min(1,dt*7); c.x+=(c.toX-c.x)*k; c.z+=(c.toZ-c.z)*k; }
       let want=1;
-      if(pod){ const s=pod.sc[pid]||0, ri=pod.rank.indexOf(pid), pl=pod.place[pid]!=null?pod.place[pid]:ri, tp=ri>=0&&ri<3, Hh=tp?(3-Math.min(2,pl))*PBK:0, k=pod.started?Math.max(0,Math.min(1,(t-pod.t0-(pod.del[pid]||0))/1.5)):0, e=k<1?1-Math.pow(1-k,3):1;
+      if(pod){ const s=pod.sc[pid]||0, ri=pod.rank.indexOf(pid), pl=pod.place[pid]!=null?pod.place[pid]:ri, tp=ri>=0&&ri<3, Hh=tp?(3-Math.min(2,pl))*PBK:0, k=RM?1:pod.started?Math.max(0,Math.min(1,(t-pod.t0-(pod.del[pid]||0))/1.5)):0, e=k<1?1-Math.pow(1-k,3):1;
         c.podTop=tp; c.podPl=pl; if(tp && k<=0) continue; c.lift=tp?-2.05+(Hh+2.05)*e:0; want=tp?1:k>0?.74:.30; pod.rs=pod.rs||{}; if(k>0 && !pod.rs[pid]) pod.rs[pid]=t;
         c.disp=k>0?`${shortTag(c.label,c.me)}\n${Math.round(Math.max(0,s)*e).toLocaleString("en-GB")}`:"";
         if(k>=1 && !pod.done[pid]){ pod.done[pid]=t; const win=ri===0; c.emote={e:win?"cheer":tp?"wave":"clap",t0:t}; if(win && !pod.fired){ pod.fired=true; pod.ft=t; try{ this.onPodium&&this.onPodium(); }catch(e2){} } }
@@ -5879,7 +5879,7 @@ Object.assign(Room,{ word:"", wordT:[],
       if(c.lit==null) c.lit=want; if(want>c.lit+.3 && !c.up){ c.up=1; c.glow=1; if(!pod && !RM && !c.emote) c.emote={e:"hype",t0:t}; } else if(want<=c.lit) c.up=0; c.lit+=(want-c.lit)*Math.min(1,dt*7); c.glow=Math.max(0,(c.glow||0)-dt*1.3); const K=c.lit*(1+.5*(c.glow||0));
       c.J.head.sc=BIG.on?BIG.s:1; poseChar(c,t,dt); bobble(c,dt); const ci=[]; charItems(c,ci,gx); const under=pod&&(c.lift||0)<-.02; for(const x of ci){ x.k=K; items.push(x); if(!under) refl.push(Object.assign({},x,{m:M4.mul(M4.S(1,-1,1),x.m||M4.I()),noCast:true})); }
       if(c.spriteTex && c.relief){ for(const it of photoItems(c,camR,camF)){ it.k=K; items.push(it); refl.push(Object.assign({},it,{m:flip(it.m),noCast:true})); } }
-      if(pod && pod.fired && pod.rank[0]===pid) this.crownItems(c,t-(pod.ft||t),items,refl);
+      if(pod && pod.fired && pod.place[pid]===0) this.crownItems(c,t-(pod.ft||t),items,refl);
       const lf=c.lift||0, x0=c.J.root.off[0], z0=c.J.root.off[2];
       if(pod){ if(c.podTop){ const h=3-Math.min(2,c.podPl); for(let j=0;j<h;j++){ const y=lf-PBK*(j+.5); if(y<-PBK*.5) break; block(M4.ch(M4.T(c.x,y,c.z),M4.S(PBK,PBK,PBK)),j?c.podPl+j+(j>1?1:0):1,j?"":String(c.podPl+1),{paint:PAINT[Math.min(2,c.podPl)],solo:y<PBK*.49}); } }
         if(!under) soft.push({mesh:this.discM,m:M4.ch(M4.T(c.x,(c.podTop?lf:0)+.006,c.z),M4.S(.5,1,.5)),c:[0,0,0],tex:this.poolT,flat:false,blend:true,alpha:.5,spec:0,noCast:true,noRecv:true});
@@ -5899,15 +5899,17 @@ Object.assign(Room,{ word:"", wordT:[],
   nameBlocks(t,block){ const pod=this.pod; if(!pod || !pod.fired) return; if(pod.nm==null) pod.nm=winLetters(pod.sc,p=>(this.want[p]||{}).label);
     const N=pod.nm, s=Math.min(.36,2.86/Math.max(1,N.length)), e0=t-(pod.ft||t)-.35; N.forEach((ch,i)=>{ if(ch===" ") return; const e=e0-i*.085, T0=.46; if(e<0 && !RM) return; const y=RM||e>T0+.24?0:e<T0?3.4*(1-(e/T0)*(e/T0)):.05*Math.sin((e-T0)/.24*Math.PI); block(M4.ch(M4.T((i-(N.length-1)/2)*(s+.012),s/2+y,1.78),M4.S(s,s,s)),i+N.length,ch,{S:128}); }); }
 });
+/* on a slow or metered connection the Party tab uses pictures instead */
+const slowNet=()=>{ const c=navigator.connection; return !!(c && (c.saveData || /2g|3g/.test(c.effectiveType||""))); };
 /* ---------- the Party tab's four: you, and three friends who drop in once you're up there ---------- */
 let palN=0, palT=0;
-function homeStage(){ const av=me.av||AVATARS[0], P=["Emma","David","Sarah"].map((n,i)=>({pid:"pal"+i,av:encodeKit(KA.of(BOT_SET.find(x=>x[0]===n)[1])),label:n,color:"#FFFFFF"})), M={pid:me.pid,av,label:me.nick||"You",me:true,color:pcol(me.pid),ph:photoOf(me.pid,av)};
+function homeStage(){ const av=me.av||AVATARS[0], P=["Laura","David","Sarah"].map((n,i)=>({pid:"pal"+i,av:encodeKit(KA.of(BOT_SET.find(x=>x[0]===n)[1])),label:n,color:"#FFFFFF"})), M={pid:me.pid,av,label:me.nick||"You",me:true,color:pcol(me.pid),ph:photoOf(me.pid,av)};
   Room.home=true; Room.slots={[me.pid]:1,pal0:0,pal1:2,pal2:3}; Room.setPodium(null); codeSync(); Room.sync([M].concat(P.slice(0,palN))); clearTimeout(palT);
   if(palN<3) palT=setTimeout(()=>{ if(app.view==="home" && $("#room3d")){ if(Room.chars[me.pid]) palN++; homeStage(); } },Room.chars[me.pid]?260:200); }
 /* ---------- the same blocks and people without 3D: for TVs and older phones ---------- */
 const FACES=new Map();
 /* the front of a block, as a picture */
-function blkFace(ch,w,paint){ const k=ch+"|"+w+(paint?paint[0]:""); let u=FACES.get(k); if(u) return u; const S=300, c=document.createElement("canvas"); c.width=c.height=S; const x=c.getContext("2d"); WOODC[w%3]=WOODC[w%3]||woodCv(w%3,300); x.filter="none"; x.drawImage(WOODC[w%3],0,0,S,S); x.fillStyle="rgba(255,190,110,.20)"; x.fillRect(0,0,S,S);
+function blkFace(ch,w,paint){ const k=ch+"|"+w+(paint?paint[0]:""); let u=FACES.get(k); if(u) return u; const S=300, c=document.createElement("canvas"); c.width=c.height=S; const x=c.getContext("2d"); WOODC[w%3]=WOODC[w%3]||woodCv(w%3,300); x.drawImage(WOODC[w%3],0,0,S,S); x.fillStyle="rgba(255,190,110,.20)"; x.fillRect(0,0,S,S);
   let g=x.createLinearGradient(0,0,0,S); g.addColorStop(0,"rgba(255,226,180,.34)"); g.addColorStop(.09,"rgba(255,226,180,.05)"); g.addColorStop(.86,"rgba(40,14,0,0)"); g.addColorStop(1,"rgba(40,14,0,.46)"); x.fillStyle=g; x.fillRect(0,0,S,S);
   g=x.createLinearGradient(0,0,S,0); g.addColorStop(0,"rgba(255,226,180,.20)"); g.addColorStop(.05,"rgba(255,226,180,0)"); g.addColorStop(.94,"rgba(40,14,0,0)"); g.addColorStop(1,"rgba(40,14,0,.34)"); x.fillStyle=g; x.fillRect(0,0,S,S);
   if(ch) x.drawImage(carveCv(ch,S,paint),0,0); u=c.toDataURL("image/jpeg",.86); if(FACES.size>70) FACES.clear(); FACES.set(k,u); return u; }
@@ -5918,7 +5920,7 @@ function figHTML(id,pid){ const u=figPic(id); if(u) return figSVG(id);
   if(Portrait.ok===false || Room.ok===false){ /* their phone's about to send one: an outline until it lands, and a drawing if it never does */ const t=FIG_AT.get(id)||Date.now(); FIG_AT.set(id,t); if(PICS[id] || Date.now()-t>9000) return figSVG(id); setTimeout(()=>{ if(figPic(id)||!S) return; const f=pid&&figEls[pid]; if(f&&f.dataset.av===id){ f.dataset.av=""; renderLobbyStage(); } },9200); return `<img class="figimg" src="${FIG_WAIT}" alt="">`; } const k=avKit(id), ph=k.ph?(pid?photoOf(pid,id):mySelfie()):null, key=Portrait.key(id,ph), h=FIGS.get(key); if(h) return `<img class="figimg" src="${h}" alt="">`;
   if(figB!==key){ figB=key; (async()=>{ try{ const K=await kitLoad(), S=440, src=await K.Bust.shot(k,S,{n:512,full:1,rad:1.3,head3d:ph?await photoHead(ph,k.skin):null}), im=new Image(); im.src=src; await im.decode(); const c=document.createElement("canvas"); c.width=220; c.height=S; c.getContext("2d").drawImage(im,(S-220)/2,0,220,S,0,0,220,S); const o=c.toDataURL("image/webp",.9); if(FIGS.size>30) FIGS.clear(); FIGS.set(key,o); document.querySelectorAll(`img[data-fs="${key}"]`).forEach(i=>{ i.src=o; }); }catch(e){ console.warn("figure",e); } figB=null; })(); }
   return `<img class="figimg" data-fs="${key}" src="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="440"/>')}" alt="">`; }
-const flatHome=()=>`<div class="fs home"><div class="fs-p">${["Emma",null,"David","Sarah"].map((n,i)=>`<span class="fs-f" style="--i:${i}">${n?figSVG(encodeKit(KA.of(BOT_SET.find(x=>x[0]===n)[1]))):figHTML(me.av||AVATARS[0])}</span>`).join("")}</div><div class="fs-b" id="fsb">${[..."PLAY"].map((c,i)=>blkEl(c,i)).join("")}</div></div>`;
+const flatHome=()=>`<div class="fs home"><div class="fs-p">${["Laura",null,"David","Sarah"].map((n,i)=>`<span class="fs-f" style="--i:${i}">${n?figSVG(encodeKit(KA.of(BOT_SET.find(x=>x[0]===n)[1]))):figHTML(me.av||AVATARS[0])}</span>`).join("")}</div><div class="fs-b" id="fsb">${[..."PLAY"].map((c,i)=>blkEl(c,i)).join("")}</div></div>`;
 function flatWord(w){ const b=$("#fsb"); if(!b) return; w=String(w||"").toUpperCase(); [...b.children].forEach((e,i)=>{ const c=w[i]||"", u=`url("${blkFace(c,i)}")`; if((e.dataset.c||"")!==c || !e.dataset.s){ if(e.dataset.s && !RM){ e.classList.remove("turn"); void e.offsetWidth; e.classList.add("turn"); } e.dataset.c=c; e.dataset.s="1"; e.style.backgroundImage=u; } }); }
 /* where everyone stands on the flat stage: the same rows as in 3D */
 function figFit(){ const el=$("#lstage"); if(!el || !el.closest(".fs")) return; const W=el.clientWidth, H=el.clientHeight; if(!W || !H) return; const tv=app.tvMode, ps=players(), n=ps.length, bk=Math.floor(Math.min((W-(tv?90:26))/4.1,H*(tv?.275:.26))), bt=Math.round(H*(tv?.045:.06)), R=Math.max(1,Math.ceil(n/6)), up=.33, fh=Math.round(Math.min(bk*2.12,(H-bk-bt-(tv?R>1?56:26:R>1?30:14))/(1+(R-1)*up))), base=Math.floor(n/R), st=el.parentNode.style; let ex=n-base*R;
@@ -5932,6 +5934,7 @@ function flatPod(ps,wait,D){ const T=[ps[1],ps[0],ps[2]].filter(Boolean), sc={};
 function waitHTML(){ const h=app.isHost; if(app.tvMode) return `<div class="intro"><div class="spinner"></div><h2>Joining party ${esc(app.code)}</h2><p>Waiting for the host to answer. If nothing happens, check the code with them.</p><div class="row"><button class="btn" data-act="leave">Back</button></div></div>`;
   return `<div class="lo wt"><div class="lb-stage">${stageHTML(h?"Setting up your party":`Joining ${esc(app.code)}`)}</div><div class="lo-side">${h?"":`<p class="lo-w">Waiting for the host to answer. If nothing happens, check the code with them.</p>`}<div class="pbar"><button class="btn" data-act="leave">Back</button></div></div></div>`; }
 function waitStage(){ if(app.tvMode) return; const r3=$("#room3d"); if(r3 && Room.attach(r3)){ Room.home=false; Room.setPodium(null); Room.setWord(app.code||"PLAY"); Room.sync(players().filter(p=>p.isMe).map(p=>({pid:p.pid,av:p.av||avOf(p.pid),label:p.nick,me:true,color:pcol(p.pid),ph:photoOf(p.pid,p.av||avOf(p.pid))}))); } else flatWord(app.code||""); }
+try{ document.fonts.load("800 100px 'Dougle Display'").then(()=>{ FACES.clear(); const b=$("#fsb"); if(b) [...b.children].forEach((e,i)=>{ e.style.backgroundImage=`url("${blkFace(e.dataset.c||"",i)}")`; }); }); }catch(e){} /* drawn again once the site's own lettering has arrived */
 
 /* ---------------- small pictures of people ---------------- */
 const PORT_V="k1"; /* bump when how people look changes, so saved avatar pictures are redrawn */
@@ -10283,7 +10286,7 @@ function accShow(){ const pod=Room.pod; if(!pod || pod.showing || pod.showDone |
   if(accRun) clearInterval(accRun); drumSay(0);
   accRun=setInterval(()=>{ if(!S || S.phase!=="final" || S.gid!==gid || Room.pod!==pod){ clearInterval(accRun); accRun=null; return; }
     const now=Date.now(), p=order[idx], win=idx===n-1;
-    if(st==="rise"){ if((pod.done && pod.done[p]) || now-at>4000){ st="land"; at=now; } } /* a player whose figure never loaded still gets their card */
+    if(st==="rise"){ if((pod.done && pod.done[p]) || now-at>4000){ st="land"; at=now; if(win) finSay(p); } } /* a player whose figure never loaded still gets their card */
     else if(st==="land"){ if(now-at>=(win?3200:600)){ show(p); st="card"; at=now; } }
     else if(st==="card"){ if(now-at>=(win?6500:per)){ hide(); idx++; if(idx>=n){ finSay("end"); clearInterval(accRun); accRun=null; pod.showing=false; pod.showDone=true; return; }
         if(idx===n-1){ st="drum"; at=now; finSay("drum"); drumSay(1); } else { Room.revealOnly(order[idx]); st="rise"; at=now; } } }
@@ -10725,7 +10728,7 @@ function lobbyHTML(){ const host=app.isHost, ps=players(), hp=ps.find(p=>p.host)
   const cap=host?(local?((G.bots||[]).length?"Tap ready when you are":"Add some bots to play against"):"Friends join with this code"):`Waiting for ${hp?hp.nick:"the host"} to start`;
   if(app.tvMode){ const url=joinUrl(S.code); return `<div class="lo tv"><div class="lb-stage">${stageHTML(esc(cap))}</div><div class="lo-side"><h2>${esc(S.pname||"Scan to join")}</h2><div class="inv-qr">${QR.svg(url,"#000","#fff")}</div><p>${S.pname?"Scan to join, or":"Or"} go to <b>${esc((window.SQ_STANDALONE?location.host:SITE_URL).replace(/^www\./,""))}</b> and type the letters on the blocks</p><div class="lo-tvs" id="lor">${loRoundsHTML()}</div><div class="lo-tvr" id="tvgo">${tvReadyHTML()}</div></div></div>`; }
   return `<div class="lo"><div class="lb-stage">${S.pname?`<h2 class="lo-name">${esc(S.pname)}</h2>`:""}${stageHTML(esc(cap))}</div>
-    <div class="lo-side"><div class="lo-bs${S.xs&&!local?" five":""}">${local?"":loB("","invite",LO_QR,"Invite")}${loB("lop","players","","")}${loB("lor","rounds","","")}${S.xs?loB("lod","dress","",""):""}${loB("","you",avatar(me.pid,"sm"),"Your look")}</div>
+    <div class="lo-side"><div class="lo-bs${S.xs&&!local?" five":""}">${local?"":loB("","invite",LO_QR,"Invite")}${loB("lop","players","","")}${loB("lor","rounds","","")}${S.xs?loB("lod","dress","",""):""}${loB("","you",avatar(me.pid,"sm"),S.xs?"You":"Your look")}</div>
     <div class="pbar">${alone?`<button class="btn primary" data-act="sheet" data-s="invite">Invite friends</button><button class="btn ghost small" data-act="sheet" data-s="players">Add a bot</button>`:`<span data-rdybtn>${rdyBtnHTML("I'm ready")}</span>${host?`<button class="btn ghost small" data-act="start">Start now</button>`:""}<span class="pbar-n" data-rdyn>${rdyText()}</span>`}</div></div>
   </div>`; }
 
@@ -10749,7 +10752,7 @@ function roundSummaryHTML(t){ if(S.ri+1>=S.active.length) setTimeout(()=>{ try{ 
 /* ---------- home, Party tab ---------- */
 function homePartyHTML(){ const named=me.nick && !app.nickEdit; return `${xsBannerHTML()}${rejoinHTML()}
     <section class="panel hero-main hp">
-      ${!lowEnd()&&Room.init()?`<div class="room3d home3d" id="room3d"></div>`:flatHome()}
+      ${!lowEnd()&&!slowNet()&&Room.init()?`<div class="room3d home3d" id="room3d"></div>`:flatHome()}
       <div class="hp-b"><h1 class="party-h vh">Party mode</h1>
         ${named?`<input type="hidden" id="nick" value="${esc(me.nick)}">`:`<div class="field"><label for="nick">Your name</label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" value="${esc(me.nick)}" autocomplete="nickname"></div>`}
         <div class="cdr"><label for="joincode">Got a code?</label><span class="cd"><i></i><i></i><i></i><i></i><input id="joincode" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Party code, four letters"></span></div>
