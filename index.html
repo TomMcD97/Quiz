@@ -2151,6 +2151,21 @@ body.tvmode .fs.pod{--pw:166px;--pf:304px;--fb:66px;height:auto;min-height:720px
 .lo-bs.five .lo-b b{font-size:13px;letter-spacing:-.01em}@media (max-width:380px){.cd{grid-template-columns:repeat(4,42px);gap:6px}.lo-b b,.lo-bs.five .lo-b b{font-size:12.5px;letter-spacing:-.015em}}
 @media (min-width:621px){html.pui .lo:not(.tv) .emotes,html.pui .fin-stage .emotes{margin-inline:auto}.lo-bs{width:100%;max-width:480px;margin-inline:auto;box-sizing:border-box}html.pui .fin-stage .emotes,html.pui .lo:not(.tv) .emotes{width:100%}}@media (max-width:620px){html.pui .sumpod.many .sp-nm{font-size:10.5px;letter-spacing:-.02em;max-width:calc(100% + 8px);margin-inline:-4px}html.pui .sumpod.many.k .sd{font-size:11px;letter-spacing:-.03em}}.lo-w{margin:14px 0 6px;color:var(--muted);font-size:15px;line-height:1.45}.lo.wt .emotes{display:none!important}
 @media (max-width:620px){html.pui .room-tags.rt-crowd .room-tag{font-size:10.5px!important;padding:3px 6px!important;max-width:64px}}
+/* ---------- the other tabs, matched to the party redesign: the same calm rounded panels, the four code boxes, one ▾ ---------- */
+:root{--hue:48}
+.stat-card{border-radius:20px;border-color:rgba(255,235,220,.08);background:#191411;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);padding:16px;gap:12px}
+:not(.stats-sec)>.stat-card+.stat-card{margin-top:12px}
+.htab-stats .stats-sec{margin-top:0;padding-top:0;border-top:0;gap:12px}
+.st-me{display:flex;align-items:center;gap:12px;padding:2px 2px 4px}.st-me h3{margin:0;font-size:21px}
+.subj-top{margin:0}.subj-top>div{border:0;background:var(--s2);border-radius:14px;padding:12px 14px}.subj-top .eyebrow::before{display:none}
+.dc-tile .scoreline .muted{letter-spacing:0;margin-left:4px;font-family:var(--f-body);font-weight:600}
+.hjoin{gap:12px}.hjoin .cdr{gap:8px}.hjoin .cdr label{white-space:normal;font-size:15px;line-height:1.3}.hjoin .cd{grid-template-columns:repeat(4,42px);gap:5px}.hjoin .cd i{height:50px;font-size:24px}.hjoin .cd #joincode{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;font-size:18px;letter-spacing:30px;background:none;cursor:pointer}
+.hjoin .btn.big{justify-content:center;width:100%}.hjoin .btn[hidden]{display:none!important}.hj-me{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:14px}.hj-me b{color:var(--ink)}
+.lbt-lg>summary,.lg-more>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}.lbt-lg>summary::-webkit-details-marker,.lg-more>summary::-webkit-details-marker{display:none}.lbt-lg>summary::after,.lg-more>summary::after{content:"▾";font-size:12px;color:var(--muted);transition:transform .2s}.lbt-lg[open]>summary::after,.lg-more[open]>summary::after{transform:rotate(180deg)}
+.nk-box{background:#191411;border-color:rgba(255,235,220,.1)}
+/* the Daily tab on narrower phones: nothing runs off the edge */
+@media (max-width:420px){.daily-card .dc-tile>b{font-size:min(19px,calc(6.4vw - 5.9px))!important}.daily-card .dc-mast .dc-date{letter-spacing:clamp(0px,calc((100vw - 330px)/40),1.76px)!important}}
+@media (max-width:384px){.daily-card .dc-tile>small{font-size:clamp(10.5px,3.25vw,12.5px);letter-spacing:-.01em}}
 </style>
 
 
@@ -8149,9 +8164,9 @@ function avPickerHTML(){ const ph=!!(avKit(me.av).ph && mySelfie()), built=!ph &
     ${ph?`<button type="button" class="avc cur" data-act="mkphotoedit">`:`<label class="avc">`}<span class="avc-ic" aria-hidden="true">📸</span><span><b>${ph?"Your bobblehead":"Use my face"}</b><small>${ph?"Change your outfit or retake your photo":"Take a selfie and your real face becomes a bobblehead"}</small></span>${ph?`</button>`:`<input type="file" accept="image/*" capture="user" id="mkface" hidden></label>`}
     <button type="button" class="avc${built?" cur":""}" data-act="mkbuild"><span class="avc-ic" aria-hidden="true">🎨</span><span><b>${built?"Edit my avatar":"Build an avatar"}</b><small>Pick your hair, face, outfit and more</small></span></button>
   </div>`; }
-(function accentTick(){ let last=0; const root=document.documentElement; const t0=performance.now();
-  const step=window.accentStep=()=>{ const t=(performance.now()-t0)/1000; const h=window.accentHold||(30+t*1.5)%360; if(Math.abs(h-last)>.6){ last=h; root.style.setProperty("--hue",h.toFixed(1)); if(typeof ACC!=="undefined") ACC.set(h); } };
-  step(); setInterval(()=>{ if(!document.hidden) step(); },120); })();
+(function accentTick(){ let last=0; const root=document.documentElement; /* Dougle orange everywhere (until 28 Dec 2026 it drifted round the colour wheel) */
+  const step=window.accentStep=()=>{ const h=window.accentHold||48; if(Math.abs(h-last)>.6){ last=h; root.style.setProperty("--hue",h.toFixed(1)); if(typeof ACC!=="undefined") ACC.set(h); } };
+  step(); })();
 function strobe(){ if(RM || IS_TV) return; const d=document.createElement("div"); d.className="strobe-fx"; document.body.appendChild(d); setTimeout(()=>d.remove(),700); }
 function confetti(n=140, palette){ if(IS_TV) n=Math.min(n,50);
   if(RM) return;
@@ -8423,7 +8438,7 @@ function render(){
   if(mapView){ mapView.destroy(); mapView=null; }
   stageKey="";
   const v=$("#view"); document.documentElement.classList.toggle("pui", app.view==="party"); if(app.view!=="party") sheetSync();
-  if(app.view==="home"){ v.innerHTML = homeHTML(); requestAnimationFrame(()=>{ const g=v.querySelector(".daily-card .adv-g"), t=g&&g.querySelector(".adv-d.today, .adv-d.open:last-of-type"); if(g&&t) g.scrollLeft=Math.max(0,t.offsetLeft-g.clientWidth/2+t.offsetWidth/2); }); }
+  if(app.view==="home"){ const j0=$("#joincode"), jv=j0?j0.value:"", jf=j0&&document.activeElement===j0; v.innerHTML = homeHTML(); if(jv||jf){ const j=$("#joincode"); if(j){ j.value=jv; if(jf) j.focus({preventScroll:true}); codeSync(); } } requestAnimationFrame(()=>{ const g=v.querySelector(".daily-card .adv-g"), t=g&&g.querySelector(".adv-d.today, .adv-d.open:last-of-type"); if(g&&t) g.scrollLeft=Math.max(0,t.offsetLeft-g.clientWidth/2+t.offsetWidth/2); }); }
   else if(app.view==="party") v.innerHTML = `<div class="show" id="show"><section class="stage panel" id="stage"></section><div class="crewbar" id="board" role="group" aria-label="Players and scores"></div></div>`;
   else if(app.view==="daily") v.innerHTML = `<div class="game"><section class="stage panel" id="dstage"></section><aside class="board panel" id="dboard"></aside></div>`;
   else if(app.view==="dgrid") v.innerHTML = `<div class="game"><section class="stage panel" id="gstage"></section><aside class="board panel" id="gboard"></aside></div>`;
@@ -8798,7 +8813,7 @@ function homeHTML(){
     let inner="";
     if(tab==="daily") inner=`${xsBannerHTML()}<div class="hero htab-one">${homeDailyHTML(true)}</div>
       ${rejoinHTML()}
-      <section class="panel hjoin"><div class="eyebrow">Got a party code?</div>${me.nick?`<div class="lb-me" style="margin:6px 0 8px">Playing as <b>${esc(me.nick)}</b><button type="button" class="linkbtn" data-act="nickdlg">Change name</button></div>`:""}<div class="hjoin-row">${me.nick?"":`<input class="input" id="nick" maxlength="18" placeholder="Your name" aria-label="Your name" autocomplete="nickname">`}<input class="input" id="joincode" maxlength="4" placeholder="CODE" aria-label="Party code"><button class="btn primary" data-act="join">Join</button></div></section>`;
+      ${homeJoinHTML()}`;
     else if(tab==="party") inner=`<div class="hero htab-one">${homePartyHTML()}</div><details class="rp-fold"${app.rpOpen?" open":""}><summary>See all ${ROUND_ORDER.length} rounds</summary>${homeRoundsHTML()}</details>`;
     else if(tab==="lb") inner=lbTabHTML();
     else inner=`<div class="htab-stats">${statsHTML()}</div>`;
@@ -10841,13 +10856,18 @@ function roundSummaryHTML(t){ if(S.ri+1>=S.active.length) setTimeout(()=>{ try{ 
     <div class="rs-n">${rlineHTML(S.ri+1)}<span>${nx?`Next: ${esc(RT[S.active[S.ri+1]].name)}`:"Next: the final results"}</span></div>
     <div class="pbar">${app.isHost?`<button class="btn primary" data-act="next">${nx?"Start the next round":"Show the results"}</button>`:""}<span class="pbar-n" data-adv></span></div>`; }
 
+/* the four code boxes, on the Party tab and at the foot of the Daily tab */
+function codeRow(l){ return `<div class="cdr"><label for="joincode">${l}</label><span class="cd"><i></i><i></i><i></i><i></i><input id="joincode" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Party code, four letters"></span></div>`; }
+function homeJoinHTML(){ return `<section class="panel hjoin">${codeRow("Got a party code?")}${me.nick?"":`<input class="input" id="nick" maxlength="18" placeholder="Your name" aria-label="Your name" autocomplete="nickname">`}<button type="button" class="btn primary big" id="hpgo" data-act="join" hidden>Join</button>${me.nick?`<p class="hj-me">Playing as <b>${esc(me.nick)}</b><button type="button" class="linkbtn" data-act="nickdlg">Change name</button></p>`:""}</section>`; }
+/* Stats: you at the top, with your avatar */
+function statsHeadHTML(){ return `<div class="st-me">${me.nick||me.av?`<span class="avcur" aria-hidden="true">${avSVG(me.av||AVATARS[0])}</span>`:""}<h3>Your stats</h3></div>`; }
 /* ---------- home, Party tab ---------- */
 function homePartyHTML(){ const named=me.nick && !app.nickEdit; return `${xsBannerHTML()}${rejoinHTML()}
     <section class="panel hero-main hp">
       ${!lowEnd()&&!slowNet()&&Room.init()?`<div class="room3d home3d" id="room3d"></div>`:flatHome()}
       <div class="hp-b"><h1 class="party-h vh">Party mode</h1>
         ${named?`<input type="hidden" id="nick" value="${esc(me.nick)}">`:`<div class="field"><label for="nick">Your name</label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" value="${esc(me.nick)}" autocomplete="nickname"></div>`}
-        <div class="cdr"><label for="joincode">Got a code?</label><span class="cd"><i></i><i></i><i></i><i></i><input id="joincode" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Party code, four letters"></span></div>
+        ${codeRow("Got a code?")}
         <button class="btn primary big" id="hpgo" data-act="host">Host a party</button>
         <p class="hp-s">Everyone plays on their own phone. Put it on the TV if you've got one.</p>
         <details class="av-drop"${app.homeLookOpen?" open":""}><summary><span class="avcur" aria-hidden="true">${avSVG(me.av||AVATARS[0])}</span><span class="avd-t"><b>${named?esc(me.nick):"Your look"}</b><small>${named?"Change your name or look":"Pick a face, or use your own"}</small></span><span class="avd-chev" aria-hidden="true">▾</span></summary><div class="avd-in">${named?`<button type="button" class="linkbtn" data-act="nickdlg">Change name</button>`:""}${avPickerHTML()}</div></details>
@@ -10859,7 +10879,7 @@ function homePartyHTML(){ const named=me.nick && !app.nickEdit; return `${xsBann
 let cdT=0;
 function codeSync(go){ const i=$("#joincode"); if(!i || !i.closest(".cd")) return; const v=i.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4); if(i.value!==v) i.value=v; const on=document.activeElement===i;
   i.parentNode.querySelectorAll("i").forEach((e,k)=>{ e.textContent=v[k]||""; e.classList.toggle("at",on&&k===Math.min(3,v.length)&&v.length<4); e.classList.toggle("in",k<v.length); });
-  const w=v||(on?"":"PLAY"); if($("#room3d")) Room.setWord(w); else flatWord(w); const b=$("#hpgo"); if(b){ const j=v.length===4, l=j?`Join ${v}`:"Host a party"; if(b.textContent!==l){ b.textContent=l; b.dataset.act=j?"join":"host"; } }
+  const w=v||(on?"":"PLAY"); if($("#room3d")) Room.setWord(w); else flatWord(w); const b=$("#hpgo"); if(b){ const j=v.length===4, dj=b.closest(".hjoin"), l=j?`Join ${v}`:dj?"Join":"Host a party"; if(dj){ b.hidden=!j; b.textContent=l; } else if(b.textContent!==l){ b.textContent=l; b.dataset.act=j?"join":"host"; } }
   clearTimeout(cdT); if(go && v.length===4) cdT=setTimeout(()=>{ const j=$("#joincode"); if(j && j.value===v && app.view==="home"){ j.blur(); const b2=$("#hpgo"); if(b2) b2.click(); } },RM?250:900); }
 for(const ev of ["input","focusin","focusout"]) document.addEventListener(ev,e=>{ if(e.target && e.target.id==="joincode"){ if(ev==="focusin"){ const i=e.target; setTimeout(()=>{ try{ i.setSelectionRange(4,4); }catch(x){} },0); } codeSync(ev==="input"); } });
 document.addEventListener("click",e=>{ if(e.target && e.target.id==="joincode") try{ e.target.setSelectionRange(4,4); }catch(x){} });
@@ -12261,7 +12281,7 @@ function subjCardHTML(){ const o=subjLoad(), list=Object.entries(o).map(([k,[r,t
   const {best,worst}=subjBestWorst(list), pc=x=>Math.round(x.p*100)+"%";
   const head = best ? `<div class="subj-top"><div><span class="eyebrow">Best</span><b>${esc(best.k)}</b><span class="num">${pc(best)} right</span></div>${worst?`<div><span class="eyebrow">Worst</span><b>${esc(worst.k)}</b><span class="num">${pc(worst)} right</span></div>`:""}</div>` : `<p class="muted" style="margin:6px 0 0;font-size:13px">Answer at least ${SUBJ_MIN} questions in a subject to rank it.</p>`;
   return `<div class="stat-card">${title}${head}<div class="subj-list">${list.map(x=>`<div class="subj-row"><span class="subj-n">${esc(x.k)}</span><span class="subj-bar"><i style="width:${Math.round(x.p*100)}%"></i></span><span class="num subj-p">${pc(x)}</span><span class="muted num subj-c">${x.r}/${x.t}</span></div>`).join("")}</div></div>`; }
-function statsHTML(){ return `<section class="stats-sec"><h3 style="margin:0">Your stats</h3>${statsCardHTML("dq")}${subjCardHTML()}${statsCardHTML("dg")}</section>`; }
+function statsHTML(){ return `<section class="stats-sec">${statsHeadHTML()}${statsCardHTML("dq")}${subjCardHTML()}${statsCardHTML("dg")}</section>`; }
 function dayKeyBack(i){ const d=ukNow(); d.setDate(d.getDate()-i); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 async function acctInit(){
   const A=window.SQ_AUTH; if(!A) return;
@@ -12620,7 +12640,6 @@ function bgWant(){
   if(app.view==="dgrid") return {s:"squares", art:1};
   if(app.view==="fquiz"){ const q=FQ.qs&&FQ.qs[FQ.i]; return {s:"globe", v:{nb:q&&q.t==="shape"&&(FQ.phase==="read"||FQ.phase==="q")?1:0}}; } /* no borders on the globe while you are naming an outline */
   return null; }
-/* the accent colour drifts round the wheel while the page is open; next to the line art it stays Dougle orange */
 function accentAt(h){ if((window.accentHold||0)!==h){ window.accentHold=h; try{ window.accentStep(); }catch(e){} } }
 function artShow(w){ const st=document.querySelector("#dstage,#gstage,#stage"); if(!st) return; const R=Math.round, y=window.scrollY||0, rc=e=>{ const r=e.getBoundingClientRect(); return {l:R(r.left),t:R(r.top+y),r:R(r.right),b:R(r.bottom+y)}; }, c=rc(st); if(c.r-c.l<60) return;
   const W=document.documentElement.clientWidth, H=innerHeight, cw=w.party&&document.querySelector("#board .cw-t"), o={k:w.s,W,H,b:{l:c.l,t:cw?rc(cw).t:c.t,r:c.r},hd:[...document.querySelectorAll("header.top .brand,#status")].map(rc).filter(q=>q.r-q.l>4)}, bd=document.querySelector("#dboard,#gboard"); if(bd && !bd.hidden){ const q=rc(bd); if(q.l>=c.r-4 && q.b>q.t) o.sd={b:q.b}; }
