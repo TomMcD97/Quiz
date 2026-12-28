@@ -4332,7 +4332,7 @@ const T2K={ hair:{crop:"crop",fade:"fade",fringe:"neat",messy:"messy",spiky:"spi
 const lumHex=h=>{ const n=parseInt(h.slice(1),16); return (((n>>16)&255)*.3+((n>>8)&255)*.59+(n&255)*.11)/255; };
 function kitOfToon(t,id){ const f=t.gender==="f", g=f?"f":"m", L=lumHex(t.skin), pool=f?(L<.45?["f1","f6"]:L<.66?["f2","f5","f6"]:["f3","f4","f5","f2"]):(L<.45?["m2","m6"]:L<.66?["m3","m6","m8"]:["m1","m4","m5","m7"]); let h=7; for(const c of t.face+t.eyes+t.nose+t.lips+t.hair+t.eyeColour) h=(h*31+c.charCodeAt(0))>>>0;
   const o=Object.assign(KA.def(g),{face:pool[h%pool.length],skin:t.skin,hair:T2K.hair[t.hair]||"crop",hcol:t.hairColour,eye:t.eyeColour,eshape:KA.eshape[t.eyes]?t.eyes:"almond",brows:t.brows==="medium"?"own":t.brows,nose:t.nose,lips:t.lips,shape:t.face,beard:f?"none":T2K.beard[t.facial]||"none",glasses:t.glasses,freckles:!!t.freckles,ear:t.earrings?"stud":"none",outfit:g+(T2K.top[t.top]||"tee"),ocol:t.topColour,hat:t.hair==="hijab"?"none":t.hat,hatc:t.hair==="hijab"?t.hijabColour:t.topColour,ph:t.eyes==="photohead"});
-  if(o.hair==="curls"&&!f) o.hair="afro"; if(o.hair==="afro"&&f) o.hair="bigafro"; if(o.hair==="plaits"&&L<.5) o.hair="boxbraids"; if(o.outfit==="fjumper") o.outfit="fknit"; return o; }
+  if(o.hair==="curls"&&!f) o.hair="afro"; if(o.hair==="afro"&&f) o.hair="bigafro"; if(o.hair==="plaits"&&L<.5) o.hair="boxbraids"; if(o.outfit==="fjumper") o.outfit="fknit"; if(o.ph&&f&&!["santa","elf","xmas"].includes(t.top)&&readyMade(t)) return plainBody(o); return o; }
 function toonOfOld(d){ const P=presetToon(d.beard?"p0":"p1")||TOON.def(); return Object.assign({},P,{gender:["long","wavy","bob","ponytail","bun","puffs","braids","hijab"].includes(d.hair)||d.earrings?"f":"m",skin:d.skHex||P.skin,hair:TOON.hair[d.hair]?d.hair:d.hair==="short"||d.hair==="side"?"crop":d.hair==="curly"?"curlytop":"crop",hairColour:d.hcHex||P.hairColour,eyeColour:d.iris||P.eyeColour,topColour:d.shirt||P.topColour,facial:d.beard?"full":d.stubble?"stubble":"none",glasses:d.glasses||"none",hat:TOON.hat[d.hat]?d.hat:"none",freckles:!!d.freckles,earrings:!!d.earrings,hijabColour:d.hijabc||P.hijabColour}); }
 /* any avatar, old or new, as a set of choices (don't change what this returns: copy it first) */
 const KIT_OF=new Map();
@@ -4747,7 +4747,7 @@ float shade(float ndl){ vec3 p=vL.xyz/vL.w*.5+.5; if(p.x<0.||p.x>1.||p.y<0.||p.y
   float bias=.0006+.0016*(1.-clamp(ndl,0.,1.));
   for(int x=-2;x<=2;x++) for(int y=-2;y<=2;y++){ float d=texture(uSh,p.xy+vec2(float(x),float(y))*ts*1.3).r; s+= (p.z-bias>d)?0.:1.; } return s/25.; }
 void main(){
-  if(uFlat>.5){ vec4 fx=texture(uTex,vU); if(fx.a<.02) discard; o=vec4(fx.rgb,fx.a*uAlpha); return; }
+  if(uFlat>.5){ vec4 fx=texture(uTex,vU); if(fx.a<.02) discard; o=vec4(fx.rgb*uC*min(uK,1.),fx.a*uAlpha); return; }
   vec3 n=normalize(vN); vec3 V=normalize(uEye-vW); if(dot(n,V)<-.2 && (uVC<.5 || uHair>.5)) n=-n;
   vec3 base=uC; float ao=1., spec=uSpec, gloss=uGloss, wrap=uWrap;
   if(uVC>.5){ base=uHair>1.5?vC.rgb*uC:vC.rgb; ao=vC.a; spec=vMt.x; wrap=vMt.y; gloss=max(vMt.z*100.,4.); }
@@ -4834,7 +4834,7 @@ class GLX{
       if(it.bones){ gl.uniform1f(u.uSkin,1); if(lastB!==it.bones){ gl.uniformMatrix4fv(u.uB,false,it.bones); lastB=it.bones; } } else gl.uniform1f(u.uSkin,0);
       const t=it.tex||this.white; if(t!==lastTex){ gl.bindTexture(gl.TEXTURE_2D,t); lastTex=t; } gl.uniform1f(u.uTexOn,it.tex&&!it.decal?1:0); gl.uniform1f(u.uDecal,it.decal?1:0); gl.uniform1f(u.uFlat,it.flat?1:0); gl.uniform1f(u.uHair,it.hair===2?2:it.hair?1:0); if(it.hair && it.hair!==2) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); else gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
       gl.bindVertexArray(it.mesh.vao); gl.drawElements(gl.TRIANGLES,it.mesh.n,gl.UNSIGNED_INT,0); };
-    gl.disable(gl.BLEND); for(const it of items) if(!it.blend) draw(it);
+    gl.disable(gl.BLEND); for(const it of items) if(!it.blend && !it.castOnly) draw(it);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); for(const it of items) if(it.blend) draw(it); gl.depthMask(true); gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
   }
@@ -5410,7 +5410,7 @@ function makeChar(gx, id, geo){
   ch.J=J; ch.root=J.root; ch.meshes=[body,head]; ch.faceOpts={freckles:!!(P.acc&&P.acc.freckles), stubble:!!(P.acc&&P.acc.stubble), lipstick:!!(P.acc&&P.acc.lipstick)}; ch.parts.forEach(p=>{ if(p.mesh && !p.mesh.shared) {} }); return ch;
 }
 
-function freeChar(gx,ch){ if(ch.kit){ KIT.free(gx,ch); if(ch.relief){ gx.free(ch.relief.mesh); for(const k of ch.reliefTex||[]){ gx.gl.deleteTexture(gx.texs[k]); delete gx.texs[k]; } } return; } gx.free(ch.body); gx.free(ch.head); ch.parts.slice(0,2).forEach(p=>gx.free(p.mesh)); if(ch.faceTex) gx.gl.deleteTexture(ch.faceTex); if(ch.relief){ gx.free(ch.relief.mesh); if(ch.relief.meshB) gx.free(ch.relief.meshB); } if(ch.hairMesh) gx.free(ch.hairMesh); if(ch.beardMesh) gx.free(ch.beardMesh); }
+function freeChar(gx,ch){ if(ch.kit){ KIT.free(gx,ch); if(ch.relief){ for(const m of [ch.relief.mesh,ch.relief.meshB]) if(m) gx.free(m); for(const k of ch.reliefTex||[]){ gx.gl.deleteTexture(gx.texs[k]); delete gx.texs[k]; } } return; } gx.free(ch.body); gx.free(ch.head); ch.parts.slice(0,2).forEach(p=>gx.free(p.mesh)); if(ch.faceTex) gx.gl.deleteTexture(ch.faceTex); if(ch.relief){ gx.free(ch.relief.mesh); if(ch.relief.meshB) gx.free(ch.relief.meshB); } if(ch.hairMesh) gx.free(ch.hairMesh); if(ch.beardMesh) gx.free(ch.beardMesh); }
 
 function charWorld(ch){ const W=[]; const rec=(j,parent)=>{ let m=M4.ch(M4.T(j.off[0]+j.tx,j.off[1]+j.ty,j.off[2]+j.tz),M4.RY(j.ry),M4.RX(j.rx),M4.RZ(j.rz)); if(j===ch.root && ch.scale!==1) m=M4.mul(m,M4.S(ch.scale,ch.scale,ch.scale)); if(j.sc && j.sc!==1) m=M4.mul(m,M4.S(j.sc,j.sc,j.sc)); if(j.sy!==1) m=M4.mul(m,M4.S(1,j.sy,1)); if(j.pre) m=M4.mul(m,j.pre); const w=parent?M4.mul(parent,m):m; j.world=w; W[j.i]=w; j.kids.forEach(k=>rec(k,w)); }; rec(ch.root,null);
   for(let i=0;i<RIG.names.length;i++){ const p=RIG.piv[i]; const B=M4.mul(W[i],M4.T(-p[0],-p[1],-p[2])); ch.bones.set(B,i*16); } return W; }
@@ -5566,7 +5566,7 @@ function poseChar(ch, t, dt){
 /* name tags in the 3D room: first name only, trimmed, so a big group's tags don't run into each other */
 function shortTag(l,me){ if(me) return "You"; l=String(l||"").trim().replace(/\s*\(you\)$/i,""); let f=l.split(/\s+/)[0]||""; if(f.length>8) f=f.slice(0,7)+"…"; return f; }
 /* ---------------- the avatar engine (/av/av.js) and its parts, fetched once ---------------- */
-const KIT_V="e626f8fd04";
+const KIT_V="ab50d0ee77";
 let KITP=null; function kitLoad(){ return KITP||(KITP=new Promise((res,rej)=>{ if(window.KIT) return res(window.KIT); const el=document.createElement("script"); el.src="/av/av.js?v="+KIT_V; el.async=true; el.onload=()=>window.KIT?res(window.KIT):rej(new Error("avatars")); el.onerror=()=>{ KITP=null; el.remove(); rej(new Error("avatars")); }; document.head.appendChild(el); })); }
 if(!IS_TV) kitLoad().catch(()=>{});
 /* ---------------- character factory: puts people together; the older sculpted people are only a stand-in for when the parts can't be fetched ---------------- */
@@ -5607,20 +5607,6 @@ const CF={ kits:new Map(), pool:null, jobs:{}, jid:0, cache:new Map(), pending:n
     this.pending.set(id,p); return p; }
 };
 /* ---------------- photo heads: your cut-out photo becomes a rounded head that turns in 3D ---------------- */
-const PHEADS=new Map();
-function photoHead(ph, skin){ if(PHEADS.has(ph)) return PHEADS.get(ph); const p=new Promise((res,rej)=>{ const im=new Image(); im.onerror=rej; im.onload=()=>{ try{ const W=Math.round(im.width/2), H=im.height;
-      const col=document.createElement("canvas"); col.width=W; col.height=H; const cx=col.getContext("2d"); cx.drawImage(im,0,0); const cd=cx.getImageData(0,0,W,H);
-      const mk=document.createElement("canvas"); mk.width=W; mk.height=H; const mx=mk.getContext("2d"); mx.drawImage(im,-W,0); const md=mx.getImageData(0,0,W,H).data;
-      let r=0,g=0,b=0,n=0; for(let i=0;i<cd.data.length;i+=4){ const a=md[i]; cd.data[i+3]=a; const y=(i/4/W)|0; if(a>240 && y<H*.22){ r+=cd.data[i]; g+=cd.data[i+1]; b+=cd.data[i+2]; n++; } } cx.putImageData(cd,0,0);
-      /* same framing as the drawn heads: the avatar's 200-unit frame inside a 220-unit square starting at (-10,-20) */
-      const S=512, k=S/220, cv=document.createElement("canvas"); cv.width=cv.height=S; cv.getContext("2d").drawImage(col,10*k,20*k,200*k,200*k);
-      const g2=buildPhotoHead3D(cv, n?[r/n,g/n,b/n]:"#3a2a20", skin); if(!g2) throw new Error("no head"); res(g2); }catch(e){ rej(e); } }; im.src=ph; }).catch(e=>{ PHEADS.delete(ph); throw e; }); PHEADS.set(ph,p); while(PHEADS.size>12) PHEADS.delete(PHEADS.keys().next().value); return p; }
-/* sized so your eyes are as far apart as the avatar's own eyes and sit at the same height: same head size as everyone else */
-function photoFit(ch){ const E=ch.eyes3||{x:.0334*HEAD_S,y:.0882*HEAD_S}, sz=2*E.x/(40.2/220); return {sz, ey:E.y+sz*(95.5+20-110)/220}; }
-let PHN=0; function photoWear(gx,ch,h){ const f=photoFit(ch), id="phr_"+(++PHN); ch.relief={mesh:gx.upload(h.mesh), meshB:null, front:gx.texCanvas(id,h.tex), whole:true, topY:f.ey+f.sz*h.top}; ch.reliefTex=[id]; ch.spriteTex=ch.relief.front; }
-/* it only turns part of the way when the body turns side-on, so you never see it edge-on */
-function photoItems(c, camR, camF){ const hw=c.J.head.world, f=photoFit(c), fz=[hw[8],hw[9],hw[10]], fl=Math.hypot(fz[0],fz[1],fz[2])||1, fwd0=(fz[0]*camF[0]+fz[1]*camF[1]+fz[2]*camF[2])/fl, yaw=Math.atan2((fz[0]*camR[0]+fz[1]*camR[1]+fz[2]*camR[2])/fl, Math.abs(fwd0));
-  const m=M4.mul(hw,M4.ch(M4.T(0,f.ey,.012),M4.RY(-yaw*.5),M4.S(f.sz,f.sz,f.sz))), fr=c.relief.whole?{mesh:c.relief.mesh,m,c:[1,1,1],tex:c.relief.front,wrap:.25,noRecv:true}:{mesh:c.relief.mesh,m,c:[1,1,1],tex:c.relief.front,decal:true,noRecv:true}; return c.relief.meshB?[fr,{mesh:c.relief.meshB,m,c:[1,1,1],noRecv:true}]:[fr]; }
 /* ---------------- STUDIO: a calm, modern classroom space ---------------- */
 function cvs(w,h,draw){ const c=document.createElement("canvas"); c.width=w; c.height=h; draw(c.getContext("2d"),w,h); return c; }
 function rng(seed){ let s=seed>>>0||1; return ()=>((s=(s*1664525+1013904223)>>>0)/4294967296); }
@@ -5713,7 +5699,7 @@ function buildPhotoHead3D(cv, hair, skin){
   /* the "pillow": your cut-out's own outline (smoothed), puffed up into a soft cushion. Gently domed on the front so the photo
      is never stretched, rounded at the rim, a shallower dome behind in your hair colour. */
   let KS=new Float32Array(N*N); for(let i=0;i<N*N;i++) KS[i]=keep[i]; for(let pass=0;pass<2;pass++) for(const dir of [1,N]){ const Tq=new Float32Array(N*N); for(let i=0;i<N*N;i++){ const x=i%N,y=(i/N)|0; let w=0,v=0; for(let k=-2;k<=2;k++){ const xx=dir===1?x+k:x, yy=dir===1?y:y+k; if(xx<0||yy<0||xx>=N||yy>=N) continue; v+=KS[yy*N+xx]; w++; } Tq[i]=v/w; } KS=Tq; }
-  const AN=144, c0x=fx(100), c0y=fy(108), rmin=fx(100+40)-fx(100), rmax=fx(100+100)-fx(100); let RR=new Float32Array(AN);
+  const AN=144, c0x=fx(100), c0y=fy(108), rmin=fx(100+10)-fx(100), rmax=fx(100+100)-fx(100); let RR=new Float32Array(AN);
   for(let k=0;k<AN;k++){ const an=k/AN*Math.PI*2, dx=Math.cos(an), dy=-Math.sin(an); let last=0; for(let r=0;r<rmax;r+=.5){ const x=Math.round(c0x+dx*r), y=Math.round(c0y+dy*r); if(x<0||y<0||x>=N||y>=N) break; if(KS[y*N+x]>.5) last=r; } RR[k]=Math.max(rmin,last); }
   for(let pass=0;pass<3;pass++){ const T2=new Float32Array(AN); for(let k=0;k<AN;k++){ let v=0; for(let j=-4;j<=4;j++) v+=RR[(k+j+AN)%AN]; T2[k]=v/9; } RR=T2; }
   const ctrX=c0x/N-.5, ctrY=.5-c0y/N, rAvg=RR.reduce((p,v)=>p+v,0)/AN/N, DF=rAvg*.34, DB=rAvg*.26, RG=34;
@@ -5729,7 +5715,37 @@ function buildPhotoHead3D(cv, hair, skin){
     for(let i=i0;i<=i1;i++) for(let k=0;k<=AN;k++){ const q=gi(i,k), g=G[q], n=GN[q]; P.push(g[0],g[1],g[2]); Nn.push(n[0],n[1],n[2]); const u=Math.max(0,Math.min(1,g[0]+.5)), v=Math.max(0,Math.min(1,g[1]+.5)); U.push(back?.5+u*.5:u*.5, v); C.push(1,1,1,1); M.push(.1,.25,.18); }
     const W=AN+1; for(let i=0;i<i1-i0;i++) for(let k=0;k<AN;k++){ const a=base+i*W+k,b=a+1,c=a+W,d=c+1; I.push(a,c,b, b,c,d); } }
   let topY=-1; for(let q=1;q<P.length;q+=3) if(P[q]>topY) topY=P[q];
-  return {top:topY, mesh:{P:new Float32Array(P),N:new Float32Array(Nn),U:new Float32Array(U),C:new Float32Array(C),M:new Float32Array(M),I:new Uint32Array(I)}, tex:T}; }
+  return {top:topY, mesh:{P:new Float32Array(P),N:new Float32Array(Nn),U:new Float32Array(U),C:new Float32Array(C),M:new Float32Array(M),I:new Uint32Array(I)}, tex:T, N, keep, RR, ctrX, ctrY, DF}; }
+/* ---------------- photo heads (28 Dec 2026): your photo just as it is, with its own outline, hair, ears and colours, on a gently curved card. Behind it is a rounded head for when you turn, and it throws the same shadow on the neck as a drawn head does ---------------- */
+const PHEADS=new Map();
+function photoHead(ph, skin){ if(PHEADS.has(ph)) return PHEADS.get(ph); const p=new Promise((res,rej)=>{ const im=new Image(); im.onerror=rej; im.onload=()=>{ try{ const W=Math.round(im.width/2), H=im.height;
+      const col=document.createElement("canvas"); col.width=W; col.height=H; const cx=col.getContext("2d"); cx.drawImage(im,0,0); const cd=cx.getImageData(0,0,W,H);
+      const mk=document.createElement("canvas"); mk.width=W; mk.height=H; const mx=mk.getContext("2d"); mx.drawImage(im,-W,0); const md=mx.getImageData(0,0,W,H).data;
+      let r=0,g=0,b=0,n=0; for(let i=0;i<cd.data.length;i+=4){ const a=md[i]; cd.data[i+3]=a; const y=(i/4/W)|0; if(a>240 && y<H*.22){ r+=cd.data[i]; g+=cd.data[i+1]; b+=cd.data[i+2]; n++; } } cx.putImageData(cd,0,0);
+      /* same framing as the drawn heads: the avatar's 200-unit frame inside a 220-unit square starting at (-10,-20) */
+      const S=640, k=S/220, cv=document.createElement("canvas"); cv.width=cv.height=S; const x=cv.getContext("2d"); x.imageSmoothingQuality="high"; x.drawImage(col,10*k,20*k,200*k,200*k);
+      const g2=buildPhotoHead3D(cv, n?[r/n,g/n,b/n]:"#3a2a20", skin); if(!g2) throw new Error("no head"); g2.card=photoCard(cv,g2); res(g2); }catch(e){ rej(e); } }; im.src=ph; }).catch(e=>{ PHEADS.delete(ph); throw e; }); PHEADS.set(ph,p); while(PHEADS.size>12) PHEADS.delete(PHEADS.keys().next().value); return p; }
+/* the card: the photo inside its own outline. Colours at the very edge come from just inside the head, so no old background shows, and the rim is a touch darker so it looks round */
+function photoCard(cv,h){ const S=cv.width, {N,keep,RR,ctrX,ctrY,DF}=h, ss=(a,b,v)=>{ const t=Math.max(0,Math.min(1,(v-a)/(b-a))); return t*t*(3-2*t); };
+  const soft=(src,r,pass)=>{ let A=Float32Array.from(src); for(let p=0;p<pass;p++) for(const dir of [1,N]){ const T=new Float32Array(N*N); for(let i=0;i<N*N;i++){ const x=i%N, y=(i/N)|0; let w=0,v=0; for(let k=-r;k<=r;k++){ const xx=dir===1?x+k:x, yy=dir===1?y:y+k; if(xx<0||yy<0||xx>=N||yy>=N) continue; v+=A[yy*N+xx]; w++; } T[i]=v/w; } A=T; } return A; };
+  const near=soft(keep,2,1), round=soft(keep,5,2), at=(F,px,py)=>{ const fx=Math.max(0,Math.min(N-1.001,(px+.5)/S*N-.5)), fy=Math.max(0,Math.min(N-1.001,(py+.5)/S*N-.5)), x=fx|0, y=fy|0, u=fx-x, v=fy-y, i=y*N+x; return (F[i]*(1-u)+F[i+1]*u)*(1-v)+(F[i+N]*(1-u)+F[i+N+1]*u)*v; };
+  const c=document.createElement("canvas"); c.width=c.height=S; const x=c.getContext("2d"); x.drawImage(h.tex,0,0,S,S,0,0,S,S); const d=x.getImageData(0,0,S,S), q=d.data, src=cv.getContext("2d").getImageData(0,0,S,S).data;
+  for(let y=0;y<S;y++) for(let X=0;X<S;X++){ const i=(y*S+X)*4, a=src[i+3]/255; if(a<.05){ q[i+3]=0; continue; } const k=.88+.12*ss(.42,.98,at(round,X,y)); q[i]*=k; q[i+1]*=k; q[i+2]*=k; q[i+3]=255*ss(.34,.80,a)*ss(.04,.30,at(near,X,y)); }
+  x.putImageData(d,0,0);
+  /* the curve of the card */ let x0=N,x1=0,y0=N,y1=0; for(let i=0;i<N*N;i++) if(near[i]>.04){ const X=i%N, Y=(i/N)|0; if(X<x0)x0=X; if(X>x1)x1=X; if(Y<y0)y0=Y; if(Y>y1)y1=Y; } x0-=2; y0-=2; x1+=3; y1+=3;
+  const GX=22, GY=26, P=[],U=[],I=[], AN=RR.length; for(let j=0;j<=GY;j++) for(let i=0;i<=GX;i++){ const X=(x0+(x1-x0)*i/GX)/N-.5, Y=.5-(y0+(y1-y0)*j/GY)/N, dx=X-ctrX, dy=Y-ctrY, an=(Math.atan2(dy,dx)/(2*Math.PI)+1)%1*AN, k=Math.floor(an), f=an-k, R=(RR[k%AN]*(1-f)+RR[(k+1)%AN]*f)/N, e=Math.hypot(dx,dy)/R; P.push(X,Y,DF*1.15*Math.sqrt(Math.max(0,1-Math.pow(Math.min(1,e*.93),3.2)))); U.push(Math.max(0,Math.min(1,X+.5)),Math.max(0,Math.min(1,Y+.5))); if(i<GX&&j<GY){ const a=j*(GX+1)+i; I.push(a,a+GX+1,a+1,a+1,a+GX+1,a+GX+2); } }
+  const n=P.length/3, C=new Float32Array(n*4).fill(1), M=new Float32Array(n*3).fill(.2), Nn=new Float32Array(n*3); for(let i=0;i<n;i++) Nn[i*3+2]=1; return {tex:c,mesh:{P:new Float32Array(P),N:Nn,U:new Float32Array(U),C,M,I:new Uint32Array(I)}}; }
+/* the photo's eyes, chin and size line up with where the drawn heads have theirs, so everyone's head is about as big */
+function photoFit(){ const sz=.420; return {sz, ey:.1040+sz*(95.5+20-110)/220, z:.040}; }
+/* under a hat your hair is tucked in at the brim, and what's left at the sides rounds off */
+const HATCUT=["beanie","bobble","cap","bucket","cowboy","grad","wizard","chef","hard","santa","elf"];
+function hatTuck(h,yc){ const k=Math.round(yc*200), c0=h.tuck||(h.tuck={}); if(c0[k]) return c0[k]; const T=h.card.tex, S=T.width, c=document.createElement("canvas"); c.width=c.height=S; const x=c.getContext("2d"); x.drawImage(T,0,0); x.globalCompositeOperation="destination-out"; x.beginPath(); x.moveTo(0,0); for(let i=0;i<=40;i++){ const X=i/40-.5, d=Math.max(0,Math.abs(X)-.185)/.315; x.lineTo((X+.5)*S,(.5-yc+.17*Math.pow(d,1.5))*S); } x.lineTo(S,0); x.closePath(); x.fill();
+  const P=new Float32Array(h.mesh.P); for(let i=1;i<P.length;i+=3) if(P[i]>yc-.02) P[i]=yc-.02+(P[i]-yc+.02)*.2; return c0[k]={tex:c,mesh:Object.assign({},h.mesh,{P})}; }
+let PHN=0; function photoWear(gx,ch,h){ const f=photoFit(), id="phr_"+(++PHN), R=ch.kit, t=R&&HATCUT.includes(R.sp.hat)?hatTuck(h,(R.K.eu+.064-f.ey)/f.sz):null; ch.relief={mesh:gx.upload(h.card.mesh), meshB:gx.upload(t?t.mesh:h.mesh), front:gx.texCanvas(id,t?t.tex:h.card.tex), back:gx.texCanvas(id+"b",h.tex), whole:true, topY:t?R.crownY+.024:f.ey+f.sz*h.top}; ch.reliefTex=[id,id+"b"]; ch.spriteTex=ch.relief.front; }
+/* it only turns part of the way when the body turns side-on, so you never see it edge-on. K is how brightly it's lit */
+function photoItems(c, camR, camF){ const hw=c.J.head.world, f=photoFit(), r=c.relief, fz=[hw[8],hw[9],hw[10]], fl=Math.hypot(fz[0],fz[1],fz[2])||1, fwd0=(fz[0]*camF[0]+fz[1]*camF[1]+fz[2]*camF[2])/fl, yaw=Math.atan2((fz[0]*camR[0]+fz[1]*camR[1]+fz[2]*camR[2])/fl, Math.abs(fwd0));
+  const b=M4.mul(hw,M4.ch(M4.T(0,f.ey,f.z),M4.RY(-yaw*.5))), m=M4.mul(b,M4.S(f.sz,f.sz,f.sz)), out=[{mesh:r.meshB,m:M4.mul(b,M4.ch(M4.T(0,.004,-.030),M4.S(f.sz*.89,f.sz*.89,f.sz))),c:[.82,.82,.82],tex:r.back,flat:true,noRecv:true,noCast:true},{mesh:r.mesh,m,c:[1,1,1],tex:r.front,flat:true,blend:true,noRecv:true,noCast:true}];
+  if(c.kit) out.push({mesh:c.head,bones:c.bones,castOnly:true}); return out; } /* the drawn head isn't seen, but its shadow still falls on the neck and shoulders */
 const Room={
   ok:null, gx:null, cv:null, wrap:null, tags:null, chars:{}, order:[], items:[], raf:0, last:0, board:{code:null,cap:"",title:""}, want:{}, flash:0,
   init(){
@@ -5931,7 +5947,7 @@ Object.assign(Room,{ word:"", wordT:[],
         if(this.home && !c.emote && t>(c.nx||0)){ if(c.nx){ const E=["vibe","floss","wave","hype","flex","robot"]; c.emote={e:E[Math.floor(Math.random()*E.length)],t0:t}; } c.nx=t+3.4+Math.random()*4.5; } }
       if(c.lit==null) c.lit=want; if(want>c.lit+.3 && !c.up){ c.up=1; c.glow=1; if(!pod && !RM && !c.emote) c.emote={e:"hype",t0:t}; } else if(want<=c.lit) c.up=0; c.lit+=(want-c.lit)*Math.min(1,dt*7); c.glow=Math.max(0,(c.glow||0)-dt*1.3); const K=c.lit*(1+.5*(c.glow||0));
       c.J.head.sc=BIG.on?BIG.s:1; poseChar(c,t,dt); bobble(c,dt); const under=pod&&(c.lift||0)<-.02, ci=[]; charItems(c,ci,gx); for(const x of ci){ x.k=K; items.push(x); if(!under) refl.push(Object.assign({},x,{m:flip(x.m||M4.I()),noCast:true})); }
-      if(c.spriteTex && c.relief){ for(const it of photoItems(c,camR,camF)){ it.k=K; items.push(it); if(!under) refl.push(Object.assign({},it,{m:flip(it.m),noCast:true})); } }
+      if(c.spriteTex && c.relief){ for(const it of photoItems(c,camR,camF)){ it.k=K; items.push(it); if(!under&&!it.castOnly) refl.push(Object.assign({},it,{m:flip(it.m),noCast:true})); } }
       if(pod && pod.fired && pod.place[pid]===0) this.crownItems(c,t-(pod.ft||t),items,refl);
       const lf=c.lift||0, x0=c.J.root.off[0], z0=c.J.root.off[2];
       if(pod){ if(c.podTop) this.step(c,lf,dimL,items,refl,soft,pid);
@@ -8022,19 +8038,25 @@ async function segRun(im){ const ss=await segLoad(); const W=im.naturalWidth||im
 function faceBusy(msg){ let el=document.getElementById("febusy"); if(!msg){ if(el) el.remove(); return; } if(!el){ el=document.createElement("div"); el.id="febusy"; el.className="fe-modal"; document.body.appendChild(el); }
   el.innerHTML=`<div class="fe-sheet" role="status" aria-live="polite" style="align-items:center;text-align:center;gap:14px"><span class="spin"></span><b>${esc(msg)}</b><p class="muted">This takes a few seconds the first time.</p></div>`; }
 const hex2=c=>"#"+c.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,"0")).join("");
+/* how much smaller the head has to be for all of it to fit, from the chin up */
+function hairRoom(mask,F,W,u,chin){ const n=2, S=W*n, c=document.createElement("canvas"); c.width=c.height=S>>1; const x=c.getContext("2d"), o=W/2; x.scale(.5,.5); x.transform(F.a,F.b,-F.b,F.a,F.tx+o,F.ty+o); x.drawImage(mask,0,0); const Q=S>>1, d=x.getImageData(0,0,Q,Q).data, X0=(100*u+o)/2, half=62*u/2; let top=chin; for(let y=0;y<Q;y++){ let m=0; for(let i=Math.round(X0-half);i<X0+half;i++) if(i>=0&&i<Q&&d[(y*Q+i)*4+3]>150) m++; if(m>half*.35){ top=(y*2-o)/u; break; } }
+  let wide=0; const y0=Math.round((top*u+o)/2), y1=Math.round(((chin-30)*u+o)/2); for(let y=Math.max(0,y0);y<y1&&y<Q;y++) for(const s of [-1,1]){ let g=0; for(let i=1;i<Q/2;i++){ const X=Math.round(X0+s*i); if(X<0||X>=Q) break; if(d[(y*Q+X)*4+3]>150){ g=0; wide=Math.max(wide,i*2/u); } else if(++g>3) break; } }
+  return Math.max(.74,Math.min(1,(chin-4)/Math.max(1,chin-top),94/Math.max(1,Math.min(wide,125)))); }
 /* the photo, lined up and cut out: colour on the left, mask on the right, in the avatar's 200-unit frame (256px) */
-function autoHeadBuild(im, P, mask){ const W=256, u=W/200, out=document.createElement("canvas"); out.width=W*2; out.height=W; const o=out.getContext("2d");
+function autoHeadBuild(im, P, mask){ const W=320, u=W/200, out=document.createElement("canvas"); out.width=W*2; out.height=W; const o=out.getContext("2d");
   const eyeY=PHD.oy+151.8*PHD.k, eyeX=PHD.ox+119.7*PHD.k, mouthY=PHD.oy+205*PHD.k, dst=[[eyeX*u,eyeY*u],[(200-eyeX)*u,eyeY*u],[100*u,mouthY*u]];
-  const F=simFit(facePts(P),dst,[1,1,.6]), map=([x,y])=>[F.a*x-F.b*y+F.tx, F.b*x+F.a*y+F.ty];
+  let F=simFit(facePts(P),dst,[1,1,.6]); { const cy=(F.b*P[8][0]+F.a*P[8][1]+F.ty)/u, k=mask?hairRoom(mask,F,W,u,cy):1; if(k<1){ const px=100*u, py=cy*u; F={a:F.a*k,b:F.b*k,tx:px+(F.tx-px)*k,ty:py+(F.ty-py)*k}; } } const map=([x,y])=>[F.a*x-F.b*y+F.tx, F.b*x+F.a*y+F.ty];
   const tmp=document.createElement("canvas"); tmp.width=tmp.height=W; const t=tmp.getContext("2d"); t.setTransform(F.a,F.b,-F.b,F.a,F.tx,F.ty); t.drawImage(im,0,0); const C=t.getImageData(0,0,W,W).data;
   const Q=P.map(map), med=a=>{ a=a.slice().sort((p,q)=>p-q); return a[a.length>>1]||0; }, patch=pts=>{ const R=[],G=[],B=[]; for(const [x0,y0] of pts) for(let dy=-3;dy<=3;dy++) for(let dx=-3;dx<=3;dx++){ const x=Math.round(x0+dx), y=Math.round(y0+dy); if(x<0||y<0||x>=W||y>=W) continue; const i=(y*W+x)*4; R.push(C[i]); G.push(C[i+1]); B.push(C[i+2]); } return [med(R),med(G),med(B)]; };
-  const skin=patch([[(Q[2][0]+Q[31][0])/2,(Q[2][1]+Q[31][1])/2],[(Q[14][0]+Q[35][0])/2,(Q[14][1]+Q[35][1])/2]]);
+  const skin=patch([[(Q[2][0]+Q[31][0])/2,(Q[2][1]+Q[31][1])/2],[(Q[14][0]+Q[35][0])/2,(Q[14][1]+Q[35][1])/2]]); { const v=Math.max(...skin), s=v?(v-Math.min(...skin))/v:0, mx=.62-.28*v/255; if(s>mx) for(let i=0;i<3;i++) skin[i]=v-(v-skin[i])*mx/s; }
   const ed=Math.hypot(Q[45][0]-Q[36][0],Q[45][1]-Q[36][1])*.75||30, cx=Q[30][0], chinY=Q[8][1], browY=Math.min(...Q.slice(17,27).map(p=>p[1]));
   let M=null; if(mask){ const mc=document.createElement("canvas"); mc.width=mc.height=W; const m=mc.getContext("2d"); m.setTransform(F.a,F.b,-F.b,F.a,F.tx,F.ty); m.drawImage(mask,0,0); M=m.getImageData(0,0,W,W).data; }
+  /* a headscarf: the same cloth over the head, beside the cheeks and under the chin. It carries on over the neck instead of being cut off at the jaw */
+  const scarf=(()=>{ if(!M) return false; const on=([x,y])=>{ const X=Math.round(x), Y=Math.round(y); return X>2&&Y>2&&X<W-3&&Y<W-3&&M[(Y*W+X)*4+3]>120; }, far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]), U=[[cx,chinY+ed*.5],[cx-ed*.42,chinY+ed*.48],[cx+ed*.42,chinY+ed*.48]], top=[cx,(Q[36][1]+Q[45][1])/2-ed*1.5], S=[[Q[1][0]-ed*.16,Q[1][1]],[Q[15][0]+ed*.16,Q[15][1]]].filter(on); if(!U.every(on)||!on(top)||!S.length) return false; const c=U.map(q=>patch([q])); return c.every(v=>far(v,skin)>42&&far(v,c[0])<60) && far(patch([top]),c[0])<72 && S.some(q=>far(patch([q]),c[0])<72); })();
   /* keep only the head: under the face cut along the jawline (no neck or collar), beside it stop just above chin height, and nothing far out to the sides */
   const J=Q.slice(2,15).sort((p,q)=>p[0]-q[0]), jawY=X=>{ if(X<=J[0][0]||X>=J[J.length-1][0]) return null; for(let i=1;i<J.length;i++) if(X<=J[i][0]){ const f=(X-J[i-1][0])/((J[i][0]-J[i-1][0])||1); return J[i-1][1]+(J[i][1]-J[i-1][1])*f; } return null; };
   const A=new Uint8ClampedArray(W*W), fe=ed*.12; let hr=0,hg=0,hb=0,hn=0;
-  for(let x=0;x<W;x++){ const jy=jawY(x), lim=jy==null?chinY-ed*.35:jy+ed*.05, fx=Math.max(0,Math.min(1,1-(Math.abs(x-cx)-ed*2.4)/(ed*.35)));
+  for(let x=0;x<W;x++){ const jy=jawY(x), lim=scarf?Math.min(W*.985,chinY+ed*(.62-.42*((x-cx)/(ed*1.7))**2)):jy==null?chinY-ed*.35:jy+ed*.05, fx=Math.max(0,Math.min(1,1-(Math.abs(x-cx)-ed*2.4)/(ed*.35)));
     for(let y=0;y<W;y++){ const i=y*W+x, fy=Math.max(0,Math.min(1,1-(y-lim)/fe)); let a=M?M[i*4+3]/255:0;
       if(!M){ /* no cut-out available: fall back to the head outline */ const e=[(x/u-PHD.ox)/PHD.k,(y/u-PHD.oy)/PHD.k], inE=([cx2,cy2,rx,ry])=>((e[0]-cx2)/rx)**2+((e[1]-cy2)/ry)**2<=1; a=(inE(PHD.face)||inE(PHD.dome))?1:0; }
       a=a*fy*fx; A[i]=Math.round(a*255); if(a>.9 && y<browY-ed*.25){ hr+=C[i*4]; hg+=C[i*4+1]; hb+=C[i*4+2]; hn++; } } }
@@ -8042,10 +8064,12 @@ function autoHeadBuild(im, P, mask){ const W=256, u=W/200, out=document.createEl
   o.fillStyle=hex2(hair); o.fillRect(0,0,W,W); o.drawImage(tmp,0,0); /* soft edges fade into hair colour, not a dark halo */
   const md=o.createImageData(W,W); for(let i=0;i<W*W;i++){ md.data[i*4]=md.data[i*4+1]=md.data[i*4+2]=A[i]; md.data[i*4+3]=255; } o.putImageData(md,W,0);
   return {out, skin:hex2(skin), hair:hex2(hair), F}; }
+const plainBody=k=>Object.assign({},bodySwap(k,"m"),{outfit:"mhoodie",beard:"none"});
+const readyMade=t=>AVATARS.some(a=>{ const p=presetToon(a); return p&&["gender","face","hair","eyes","brows","nose","lips","glasses"].every(k=>k==="eyes"||String(p[k])===String(t[k])); });
 function photoHeadSave(out, skin, hair){ ev("face"); let q=.84, url=out.toDataURL("image/jpeg",q); while(url.length>38000 && q>.4){ q-=.06; url=out.toDataURL("image/jpeg",q); }
   { const c2=document.createElement("canvas"); c2.width=128; c2.height=64; c2.getContext("2d").drawImage(out,0,0,128,64); let q2=.6, sm=c2.toDataURL("image/jpeg",q2); while(sm.length>2900 && q2>.2){ q2-=.08; sm=c2.toDataURL("image/jpeg",q2); } LS.set("sq-selfie-s",sm); }
   app.feDraft=url; LS.set("sq-selfie",url); AVR.png.clear(); AVR.lite.clear();
-  const base=(app.mkMode==="photo" && app.mk)?app.mk:buildBase(); app.mk=Object.assign({},base,{ph:true, skin}, hair?{hcol:hair}:{}); app.mkMode="photo"; app.mkTab="outfit";
+  const base=(app.mkMode==="photo" && app.mk)?app.mk:AVATARS.includes(me.av)?plainBody(buildBase()):buildBase(); app.mk=Object.assign({},base,{ph:true, skin}, hair?{hcol:hair}:{}); app.mkMode="photo"; app.mkTab="outfit";
   if(document.getElementById("mkmodal")) renderMaker(); else { app.mkOpen=true; openMaker(); } }
 async function faceAuto(file){ const u=URL.createObjectURL(file), im=new Image(); try{ await new Promise((res,rej)=>{ im.onload=res; im.onerror=rej; im.src=u; }); }catch(e){ toast("Couldn't open that photo"); return; }
   FE.img=im; FE.auto=null; faceBusy("Finding your face…"); let P=null; try{ P=await faceFind(im); }catch(e){ console.warn("face find",e); }
@@ -8085,14 +8109,14 @@ function faceEditorUse(){ if(!FE.img) return; const S=256, c=document.createElem
   let r=0,g=0,b=0,n=0; for(const [u,v] of [[.36,.62],[.64,.62],[.5,.45]]){ const d=x.getImageData(Math.round(S*u)-6,Math.round(S*v)-6,12,12).data; for(let i=0;i<d.length;i+=4){ r+=d[i]; g+=d[i+1]; b+=d[i+2]; n++; } }
   const hx=v=>Math.round(Math.max(0,Math.min(255,v/n))).toString(16).padStart(2,"0"), skin="#"+hx(r)+hx(g)+hx(b);
   /* the bobblehead: your head cut to the outline with a white sticker edge, placed in the avatar's 200-unit frame */
-  const W=256, out=document.createElement("canvas"); out.width=W*2; out.height=W; const o=out.getContext("2d"), u=W/200, T=[u*PHD.k,0,0,u*PHD.k,u*PHD.ox,u*PHD.oy];
+  const W=320, out=document.createElement("canvas"); out.width=W*2; out.height=W; const o=out.getContext("2d"), u=W/200, T=[u*PHD.k,0,0,u*PHD.k,u*PHD.ox,u*PHD.oy];
   o.fillStyle=skin; o.fillRect(0,0,W,W); o.save(); o.transform(...T); phdShape(o,1,PHD.ring); o.fillStyle="#fff"; o.fill(); phdShape(o,1,0); o.clip(); o.fillStyle=skin; o.fillRect(-60,-60,420,420); faceEditorPaint(o,300); o.restore();
   o.save(); o.translate(W,0); o.fillStyle="#000"; o.fillRect(0,0,W,W); o.transform(...T); o.filter="blur(0.5px)"; phdShape(o,1,PHD.ring+.6); o.fillStyle="#fff"; o.fill(); o.restore();
   faceEditorClose(); photoHeadSave(out, skin, null); }
 /* the live preview: your avatar turning gently, blinking, and giving a little bobble whenever you change something. Drag to spin it round. */
 const MKV={ sp:null, run:0,
   async show(){ const box=document.getElementById("mkpv"); if(!box) return; const m=mkState(); if(Portrait.ok===false||Room.ok===false){ box.innerHTML=`<img src="${avSrc(toonOfKit(m),m.ph&&mySelfie()?{photo:mySelfie()}:{noPhoto:1},480)}" alt="Your avatar" draggable="false">`; return; }
-    try{ const K=await kitLoad(); if(!document.getElementById("mkpv")) return; const L=this.L||(this.L=new K.Live()); if(this.L.cv.parentNode!==document.getElementById("mkpv")){ const b=document.getElementById("mkpv"); b.innerHTML=""; b.appendChild(this.L.cv); } this.L.zoom=app.mkTab==="outfit"?"body":["eyes","brows","nose","beard","glasses","face"].includes(app.mkTab)?"face":"head"; await L.set(Object.assign({},m,{freckles:!!m.freckles}),m.ph&&mySelfie()?await photoHead(mySelfie(),m.skin):null); if(this.L===L) L.play(); }
+    try{ const K=await kitLoad(); if(!document.getElementById("mkpv")) return; const L=this.L||(this.L=new K.Live()); if(this.L.cv.parentNode!==document.getElementById("mkpv")){ const b=document.getElementById("mkpv"); b.innerHTML=""; b.appendChild(this.L.cv); } this.L.zoom=m.ph&&app.mkTab==="outfit"?"half":app.mkTab==="outfit"?"body":["eyes","brows","nose","beard","glasses","face"].includes(app.mkTab)?"face":"head"; await L.set(Object.assign({},m,{freckles:!!m.freckles}),m.ph&&mySelfie()?await photoHead(mySelfie(),m.skin):null); if(this.L===L) L.play(); }
     catch(e){ console.warn("preview",e); if(/WebGL/.test(String(e))) Portrait.ok=false; const b=document.getElementById("mkpv"); if(b) b.innerHTML=`<img src="${avSrc(toonOfKit(m),{noPhoto:1},480)}" alt="Your avatar" draggable="false">`; } },
   stop(){ if(this.L){ this.L.close(); this.L=null; } } };
 function makerHTML(){ const m=mkState(), photo=app.mkMode==="photo", f=kitFem(m);
@@ -8414,7 +8438,7 @@ function render(){
 }
 
 /* home page: your avatar standing on the studio stage, so the first screen shows the look you'll play with */
-function renderHomeStage(){ if(app.view!=="home") return; const r3=$("#room3d"); if(!r3 || !Room.attach(r3)) return;
+function renderHomeStage(){ if(app.view!=="home") return; const me2=document.querySelector(".fs.home .fs-f:nth-child(2)"); if(me2) me2.innerHTML=figHTML(me.av||AVATARS[0]); const r3=$("#room3d"); if(!r3 || !Room.attach(r3)) return;
   homeStage(); }
 /* HOME_TABS (trial, separate test version): Daily / Party / Stats tabs instead of one long page */
 /* tiny QR code generator (byte mode, error correction M, versions 1-10), after Project Nayuki's reference design */
@@ -10765,7 +10789,7 @@ const loB=(id,s,big,lab)=>`<button type="button" class="lo-b" data-act="sheet" d
 function loPlayersHTML(){ const n=players().length; return loIn(`<em class="num">${n}</em>`,n===1?"Player":"Players"); }
 function loDressHTML(){ const o=XH_OPTS.find(x=>x[0]===(me.xh||"none"))||XH_OPTS[XH_OPTS.length-1]; return loIn(`<span class="lo-em" aria-hidden="true">${o[0]==="none"?"🎅":o[1]}</span>`,"Dress up"); }
 function loRoundsHTML(){ const on=S.rounds.filter(r=>r.on), m=estMinutes(S.rounds); if(app.tvMode) return `<b>${on.length} round${on.length===1?"":"s"}, about ${m} minute${m===1?"":"s"}</b>${rlineHTML(-1)}`; return loIn(`<em class="num">${on.length}</em>`,`Round${on.length===1?"":"s"}`); }
-function lbLive(){ clearTimeout(Cut.t); Cut.t=setTimeout(()=>Cut.warm(),1500); const set=(id,h)=>{ const el=document.getElementById(id); if(el && el._h!==h){ el._h=h; el.innerHTML=h; } }; set("lop",loPlayersHTML()); set("lor",loRoundsHTML()); if(S&&S.xs) set("lod",loDressHTML()); set("lbcast",lbCastHTML()); set("lbprog",lbProgHTML()); set("tvgo",tvReadyHTML()); rdyLive(); sheetSync(); }
+function lbLive(){ clearTimeout(Cut.t); Cut.t=setTimeout(()=>Cut.warm(),1500); const set=(id,h)=>{ const el=document.getElementById(id); if(el && el._h!==h){ el._h=h; el.innerHTML=h; } }; set("lop",loPlayersHTML()); set("lor",loRoundsHTML()); if(!app.tvMode) set("loy",loIn(avatar(me.pid,"sm"),S&&S.xs?"You":"Your look")); if(S&&S.xs) set("lod",loDressHTML()); set("lbcast",lbCastHTML()); set("lbprog",lbProgHTML()); set("tvgo",tvReadyHTML()); rdyLive(); sheetSync(); }
 function lbCastHTML(){ const ps=players(), host=app.isHost, rk=rdyKey();
   const row=p=>`<li class="${p.isMe?"me":""}">${avatar(p.pid,"lg")}<span><b>${esc(p.nick)}${p.isMe?" (you)":""}</b><small>${p.host?"Host":p.bot?`${esc(p.lv?p.lv[0].toUpperCase()+p.lv.slice(1):"")} bot`:"Player"}${isRdy(p,rk)?", ready":""}</small></span>${host&&p.bot?`<button type="button" class="btn small ghost" data-act="rmbot" data-pid="${esc(p.pid)}" aria-label="Remove ${esc(p.nick)}">Remove</button>`:FEAT.kick&&host&&!p.isMe?(()=>{ const sure=app.kickSure&&app.kickSure.pid===p.pid&&Date.now()-app.kickSure.t<6000; return `<button type="button" class="btn small ghost${sure?" sure":""}" data-act="kick" data-pid="${esc(p.pid)}" data-n="${esc(p.nick)}" aria-label="${sure?"Tap again to remove":"Remove"} ${esc(p.nick)} from the party">${sure?"Sure?":"Remove"}</button>`; })():""}</li>`;
   return `${host?`<div class="sh-bots"><b>Add a bot</b><div class="seg"><button type="button" data-act="addbot" data-lv="easy">Easy</button><button type="button" data-act="addbot" data-lv="medium">Medium</button><button type="button" data-act="addbot" data-lv="hard">Hard</button></div></div>`:""}<ul class="sh-ps">${ps.map(row).join("")}</ul>`; }
@@ -10796,7 +10820,7 @@ function lobbyHTML(){ const host=app.isHost, ps=players(), hp=ps.find(p=>p.host)
   const cap=host?(local?((G.bots||[]).length?"Tap ready when you are":"Add some bots to play against"):"Friends join with this code"):`Waiting for ${hp?hp.nick:"the host"} to start`;
   if(app.tvMode){ const url=joinUrl(S.code); return `<div class="lo tv"><div class="lb-stage">${stageHTML(esc(cap))}</div><div class="lo-side"><h2>${esc(S.pname||"Scan to join")}</h2><div class="inv-qr">${QR.svg(url,"#000","#fff")}</div><p>${S.pname?"Scan to join, or":"Or"} go to <b>${esc((window.SQ_STANDALONE?location.host:SITE_URL).replace(/^www\./,""))}</b> and type the letters on the blocks</p><div class="lo-tvs" id="lor">${loRoundsHTML()}</div><div class="lo-tvr" id="tvgo">${tvReadyHTML()}</div></div></div>`; }
   return `<div class="lo"><div class="lb-stage">${stageHTML(esc(cap))}</div>
-    <div class="lo-side"><div class="lo-bs${S.xs&&!local?" five":""}">${local?"":loB("","invite",LO_QR,"Invite")}${loB("lop","players","","")}${loB("lor","rounds","","")}${S.xs?loB("lod","dress","",""):""}${loB("","you",avatar(me.pid,"sm"),S.xs?"You":"Your look")}</div>
+    <div class="lo-side"><div class="lo-bs${S.xs&&!local?" five":""}">${local?"":loB("","invite",LO_QR,"Invite")}${loB("lop","players","","")}${loB("lor","rounds","","")}${S.xs?loB("lod","dress","",""):""}${loB("loy","you",avatar(me.pid,"sm"),S.xs?"You":"Your look")}</div>
     <div class="pbar">${alone?`<button class="btn primary" data-act="sheet" data-s="invite">Invite friends</button><button class="btn ghost small" data-act="sheet" data-s="players">Add a bot</button>`:`<span data-rdybtn>${rdyBtnHTML("I'm ready")}</span>${host?`<button class="btn ghost small" data-act="start">Start now</button>`:""}<span class="pbar-n" data-rdyn>${rdyText()}</span>`}</div></div>
   </div>`; }
 
@@ -12378,6 +12402,8 @@ document.addEventListener("click", async e=>{
   if(a==="mktab"){ app.mkTab=b.dataset.tab; MKT.q=[]; renderMaker(false); return; }
   if(a==="mkrandom"){ mkRandom(); return; }
   if(a==="mkset"){ const v=b.dataset.v, k=b.dataset.k, m=mkState(); m[k]=k==="freckles"?v==="1":v; if(k==="hair" && (v==="hijab"||v==="turban")) m.hat="none"; renderMaker(); return; }
+  if(a==="fe-cancel"){ faceEditorClose(); return; }
+  if(a==="fe-use"){ faceEditorUse(); return; }
   if(a==="mkhand"){ if(FE.img) faceEditorStart(FE.img); return; }
   if(a==="mkbuild"){ closeMaker(); app.mkMode="build"; app.mk=buildBase(); app.mkTab="skin"; app.mkOpen=true; openMaker(); return; }
   if(a==="mkphotoedit"){ closeMaker(); const k=avKit(me.av); if(!k.ph) return; app.mkMode="photo"; app.mk=Object.assign({},k); app.mkTab="outfit"; app.mkOpen=true; openMaker(); return; }
