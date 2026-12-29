@@ -18,20 +18,25 @@
 </script>
 <script>/* Stand-in for the Claude runtime when the game runs on its own server. */
 (function(){
-  const NET=(()=>{ let ws=null, id=null, open=false, retry=0; const rooms=new Map(), connFns=new Set();
+  const NET=(()=>{ let ws=null, id=null, open=false, retry=0, redo=0, heard=0; const rooms=new Map(), connFns=new Set();
     const send=o=>{ if(open && ws.readyState===1) ws.send(JSON.stringify(o)); };
     function connect(){
-      try{ ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws"); }catch(e){ setTimeout(connect,3000); return; }
+      try{ ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws"); }catch(e){ redo=setTimeout(connect,3000); return; }
       ws.onopen=()=>{ open=true; retry=0; for(const [n,r] of rooms) send({t:"join", room:n, pres:r.pres}); connFns.forEach(f=>{ try{ f(); }catch(e){} }); };
-      ws.onmessage=e=>{ let m; try{ m=JSON.parse(e.data); }catch(x){ return; }
+      ws.onmessage=e=>{ heard=Date.now(); let m; try{ m=JSON.parse(e.data); }catch(x){ return; }
         if(m.t==="hello"){ id=m.id; return; }
         if(m.t==="peers"){ const r=rooms.get(m.room); if(!r) return;
           r.peers=m.peers.map(p=>Object.freeze({peer:p.id, by:null, isMe:p.id===id, sameTab:p.id===id, kind:"viewer", guest:true, presence:Object.freeze(p.pres||{}), updatedAt:p.at}));
           const c={peers:r.peers, joined:[], left:[], updated:r.peers}; r.fns.forEach(f=>{ try{ f(c); }catch(x){ console.error(x); } }); } };
-      ws.onclose=()=>{ const was=open; open=false; if(was) connFns.forEach(f=>{ try{ f(); }catch(e){} }); setTimeout(connect, Math.min(8000, 400*Math.pow(2, retry++))); };
+      ws.onclose=()=>{ const was=open; open=false; if(was) connFns.forEach(f=>{ try{ f(); }catch(e){} }); redo=setTimeout(connect, Math.min(8000, 400*Math.pow(2, retry++))); };
       ws.onerror=()=>{};
     }
     connect();
+    /* back from another app: ask the server for an answer on the old line, and start a new one if nothing comes back */
+    function again(){ clearTimeout(redo); const o=ws, was=open; if(o){ o.onopen=o.onmessage=o.onclose=o.onerror=null; try{ o.close(); }catch(e){} } open=false; if(was) connFns.forEach(f=>{ try{ f(); }catch(e){} }); connect(); }
+    function check(){ if(!rooms.size) return; if(!open){ if(!ws || ws.readyState>1) again(); return; } const o=ws, at=Date.now(); for(const n of rooms.keys()) send({t:"pres", room:n, patch:{}}); setTimeout(()=>{ if(ws===o && open && heard<at) again(); },2500); }
+    document.addEventListener("visibilitychange",()=>{ if(!document.hidden) check(); });
+    let beat=Date.now(); setInterval(()=>{ const n=Date.now(), gap=n-beat; beat=n; if(gap>2500 && !document.hidden) check(); },1000);
     function room(name){
       if(!rooms.has(name)){ rooms.set(name,{pres:{}, peers:[], fns:new Set()}); send({t:"join", room:name, pres:{}}); }
       const r=rooms.get(name);
@@ -2308,6 +2313,9 @@ body.tvmode .tcd{gap:0;padding:0;min-height:0}body.tvmode .tcd h2{margin:30px 0}
 .stage.kept>.progress,.stage.kept>.stagehead,.stage.kept>.qtext,.stage.kept>.opts,.stage.kept>.hlg,.stage.kept>.fq-q,.stage.kept .opt:not(.right):not(.mine){animation:none}#fqstage .stagehead{min-height:46px}
 /* the TV lobby with 7 or 8 rounds: the icons all fit (the last one used to run off the edge) */
 body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7),body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7)~li{height:44px;flex-basis:58px}body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7)~li:last-child{flex-basis:44px}body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7)>span,body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7)~li>span{width:44px;height:44px}body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7) svg,body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7)~li svg{width:23px;height:23px}body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7)::before,body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7)~li::before{top:21px}
+/* the host's phone has dropped out for a moment (29 Dec) */
+html.pui .hgone{flex:none;margin:0 0 10px;padding:10px 14px;border:1px solid rgba(255,154,98,.5);border-radius:12px;background:#2A1B12;color:#F7EFE6;font-size:14px;font-weight:600;line-height:1.35;text-align:center}
+html.pui body.tvmode .hgone{font-size:26px;padding:12px 22px;margin:0 0 16px}
 </style>
 
 
@@ -8325,7 +8333,7 @@ let G = null;        // host's authoritative game
 let S = null;        // last game state seen (everyone)
 let plan = null;     // host-only: full questions
 let myAns = null, draft = null, qLocalEnd = 0, advLocalEnd = 0, qShownAt = 0;
-let hostLastSeen = 0, hostGone = false, joinedAt = 0;
+let hostLastSeen = 0, hostGone = false, hostBye = false, hostNm = "", hostAt = 0, hostWas = 0, hostFrom = 0, peersAt = 0, joinedAt = 0;
 let stageKey = "", mapView = null, lastStageBuilt = "";
 let userReady;
 let mmSeenI=null, mmLocalEnd=0, mmShownAt=0, mmMyAnsK=null;
@@ -9214,7 +9222,7 @@ async function openParty(code, host, solo){
   let pr=null;
   if(app.room && !solo){ try{ pr = await app.room.join("sq-"+code.toLowerCase()); }catch(e){ toast("Couldn't open a live party, so this one is solo"); } }
   if(!pr) pr = localParty();
-  app.party=pr; app.code=code; app.isHost=host; app.view="party"; hostGone=false; joinedAt=Date.now(); hostLastSeen=0;
+  app.party=pr; app.code=code; app.isHost=host; app.view="party"; hostGone=hostBye=false; hostNm=""; hostAt=hostWas=hostFrom=peersAt=0; joinedAt=Date.now(); hostLastSeen=0;
   /* remember the party so a refresh (or the browser reloading the tab) drops you straight back in, with the same player id and score */
   if(!solo){ const cur={code, host:!!host, tv:!!app.tvMode, pid:me.pid, nick:me.nick, t:Date.now()}; SS.set("sq-cur",cur); if(!app.tvMode) LS.set("sq-last",cur); }
   myAns=null; draft=null; S=null;
@@ -9225,7 +9233,7 @@ async function openParty(code, host, solo){
   if(host){
     let saved = SS.get("sq-host-"+code);
     if(!saved){ const bk=LS.get("sq-hostbak"); if(bk && bk.code===code && Date.now()-(bk.t||0)<PARTY_RESUME_MS) saved=bk; }
-    if(saved && saved.G){ G=saved.G; plan=saved.plan; }
+    if(saved && saved.G){ G=saved.G; plan=saved.plan; hostFrom=Date.now(); } /* hear from everybody first here too */
     else G = newGame(code);
     if(G.pub===undefined){ G.pub=LS.get("sq-pub")===true; G.pname=String(LS.get("sq-pname")||"").slice(0,30); }
     pushState();
@@ -9267,7 +9275,7 @@ setInterval(()=>{ try{
 }catch(e){} }, 40);
 function leaveParty(){
   if(app.tvMode){ app.tvMode=false; try{ document.body.classList.remove("tvmode"); }catch(e){} }
-  if(app.party){ try{ app.party.leave(); }catch(e){} }
+  if(app.party){ const pr=app.party; if(app.isHost && !pr.local){ try{ pr.presence({bye:1}); }catch(e){} setTimeout(()=>{ try{ pr.leave(); }catch(e){} },400); } else try{ pr.leave(); }catch(e){} } /* a host who presses End says so first */
   if(app.phRoom){ try{ app.phRoom.leave(); }catch(e){} app.phRoom=null; }
   if(app.isHost && app.code) SS.del("sq-host-"+app.code);
   SS.del("sq-cur"); LS.del("sq-last"); if(app.isHost) LS.del("sq-hostbak");
@@ -9277,7 +9285,7 @@ function leaveParty(){
   app.view="home"; render();
 }
 
-function partyPeers(){ return app.party ? app.party.peers() : []; }
+function partyPeers(){ return app.party ? newestPeers(app.party.peers()) : []; }
 setInterval(()=>{ try{ if(!app.party) return; if(Room.ok===false) PicShare.listen(); else PicShare.tick(); }catch(e){} },2500);
 /* ---------------- bots: computer players the host can add (great for testing, or playing solo) ---------------- */
 /* the same twelve bots every time: a fixed name and look for each */
@@ -9347,11 +9355,11 @@ function players(){
 }
 
 function onPartyPeers(){
-  const peers=partyPeers();
+  const peers=partyPeers(); peersAt=Date.now();
   if(app.isHost){ hostSyncNames(); hostCollect(); hostTopics(); }
   else {
-    const hp = peers.find(p=>p.presence && p.presence.role==="host" && p.presence.game);
-    if(hp){ hostLastSeen=Date.now(); hostGone=false; const g=hp.presence.game; if(!S || g.seq!==S.seq || g.gid!==S.gid) onState(g); }
+    const hp = hostPeer(peers);
+    if(hp && hp.presence.game){ hostAt=hp.updatedAt||0; hostSeen(hp.presence); const g=hp.presence.game; if(!S || g.seq!==S.seq || g.gid!==S.gid) onState(g); }
   }
   if(app.view==="party"){ renderBoard(); updateLive(); }
 }
@@ -9360,7 +9368,7 @@ let subjSeen="";
 function subjFromReveal(g){ if(!g || g.phase!=="reveal" || !g.rev || !g.q || !g.rev.rows) return; const k=g.gid+"|"+g.q.k; if(k===subjSeen) return; subjSeen=k;
   const r=g.rev.rows.find(x=>x.p===me.pid); if(!r || r.a==null && r.v==null && r.pts==null) return; const subject=subjOf(Object.assign({}, g.q, {t:g.rev.t||g.q.t})); if(!subject) return;
   const right = typeof r.ok==="boolean" ? r.ok : (r.pts||0)>=50; subjNote(subject, right); }
-function onState(g){
+function onState(g){ Awake.at=Date.now();
   if(FEAT.kick && !app.isHost && Array.isArray(g.kicked) && g.kicked.includes(me.pid)){ toast("The host removed you from this party"); setTimeout(()=>{ try{ leaveParty(); }catch(e){} },50); return; }
   const prev=S; S=g; try{ subjFromReveal(g); }catch(e){} try{ xsSync(); }catch(e){}
   if(g.q && (!prev || !prev.q || prev.q.k!==g.q.k)){ try{ noteDay(qDayKeys(g.q)); }catch(e){}
@@ -10026,7 +10034,7 @@ function hostAdvance(){
 }
 function hostTick(){
   if(!app.isHost || !G) return;
-  const now=Date.now();
+  const now=Date.now(); if(hostBack(now)) return;
   try{ botTick(now); }catch(e){ console.warn("bots",e); }
   hostReadyTick(now);
   if(G.phase==="q" && G.q && G.q.t==="mf"){ mfTick(now); }
@@ -10227,7 +10235,7 @@ function renderStage(){
   else if(S.phase==="reveal") h = revealHTML(S.q, S.rev);
   else if(S.phase==="roundEnd") h = roundSummaryHTML(R);
   else if(S.phase==="final") h = finalHTML();
-  if(hostGone) h = `<div class="banner">The host has left, so this game can't continue.</div>` + h;
+  if(hostAway()) h = hostGoneHTML() + h;
   el.classList.remove("done"); document.documentElement.dataset.ph=S.phase; el.dataset.ph=S.phase; el.dataset.t=(S.q&&["q","judging","reveal"].includes(S.phase)&&S.q.t)||""; el.innerHTML = h; el.classList.toggle("wide", S.phase==="lobby"||S.phase==="final"); sheetSync();
   if(app.tvMode) tvFitNow(); afterStage(); renderBoard(); hlFit(); tcdFit();
   if(S.phase==="final"){ const go=quiet=>{ if(!S||S.phase!=="final") return; document.querySelectorAll(".wait3d").forEach(e=>e.classList.remove("wait3d")); el.classList.add("done"); if(app.tvMode) setTimeout(tvFitNow,60); { const GOLD=["#FFD15C","#FFB703","#FFF3C4","#F59E0B","#FFFFFF"]; if(!Room.ok){ confetti(240,GOLD); setTimeout(()=>confetti(180,GOLD),700); setTimeout(()=>confetti(120),1400); } } if(quiet!==1) cheer(5000); }; /* with the 3D stage, confetti falls on the stage itself */
@@ -11115,6 +11123,28 @@ function codeSync(go){ const i=$("#joincode"); if(!i || !i.closest(".cd")) retur
 for(const ev of ["input","focusin","focusout"]) document.addEventListener(ev,e=>{ if(e.target && e.target.id==="joincode"){ if(ev==="focusin"){ const i=e.target; setTimeout(()=>{ try{ i.setSelectionRange(4,4); }catch(x){} },0); } codeSync(ev==="input"); } });
 document.addEventListener("click",e=>{ if(e.target && e.target.id==="joincode") try{ e.target.setSelectionRange(4,4); }catch(x){} });
 
+/* ---------- when the host's phone drops out for a while: they've gone to send the link, or to read comments. Players see a line about it until they're back, and nothing else on the screen is redrawn ---------- */
+const hostAway=()=>hostGone && !!S && (S.phase!=="final" || hostBye);
+function hostSeen(q){ hostNm=String(q.nick||"").slice(0,18); if(q.bye){ hostBye=hostGone=true; hostGoneSync(); return; } hostLastSeen=Date.now(); hostBye=false; if(hostGone){ hostGone=false; hostGoneSync(); } }
+function hostGoneText(){ const n=hostNm||"The host"; return hostBye?`${n} has ended the party.`:Date.now()-hostLastSeen>180000?`${n} hasn't come back, so this game can't carry on.`:S && S.phase==="lobby"?`${n} has popped out. You'll start when they're back.`:`${n} has popped out. The game carries on when they're back.`; }
+function hostGoneHTML(){ return `<div class="banner hgone" role="status">${esc(hostGoneText())}</div>`; }
+function hostGoneSync(){ const el=$("#stage"); if(!el) return; const b=el.querySelector(":scope > .hgone"); if(!hostAway()){ if(b){ b.remove(); if(app.tvMode) tvFitNow(); } return; }
+  const t=hostGoneText(); if(b){ if(b.textContent!==t) b.textContent=t; return; } el.insertAdjacentHTML("afterbegin",hostGoneHTML()); if(app.tvMode) tvFitNow(); }
+/* the host in the list. An old line that hasn't been cleared away yet doesn't count, or everyone would be sent back to where the game was when it was dropped */
+function hostPeer(L){ return L.find(p=>p.presence && p.presence.role==="host" && (p.updatedAt||0)>=hostAt-1500)||null; }
+/* the host, just back: hear from everybody before moving on, so answers given while they were away still count. The same while the line's down, because nobody would see the next screen */
+function hostBack(now){ const gap=now-(hostWas||now); hostWas=now; if(!app.party || app.party.local || !app.room || !app.room.connected) return false;
+  const down=!app.room.connected(), away=gap>3000 && !document.hidden; if(away || down) hostFrom=now; if(!hostFrom) return false;
+  if(!down && (peersAt>=hostFrom || now-hostFrom>12000) || !partyPeers().some(p=>!p.isMe && p.presence && (p.presence.role==="player"||p.presence.role==="tv"))){ hostFrom=0; return false; } return true; }
+/* a phone that's been away can be in the party twice for a while, on its old line and its new one. The newest is the one that counts */
+function newestPeers(L){ const at=new Map(), out=[]; for(const p of L||[]){ const q=p.presence||{}, k=q.pid?q.role+"|"+q.pid:"", i=k&&at.has(k)?at.get(k):-1; if(i<0){ if(k) at.set(k,out.length); out.push(p); } else if((p.updatedAt||0)>=(out[i].updatedAt||0)) out[i]=p; } return out; }
+/* the screen stays on during a party. If the host's phone locked itself, the game would stop for everybody. It gives up after ten minutes with nothing happening */
+const Awake={ l:null, at:Date.now(), busy:false, wait:0,
+  sync(tap){ const w=navigator.wakeLock, on=!!w && app.view==="party" && !!app.party && !document.hidden && Date.now()-this.at<600000; if(!on){ const l=this.l; this.l=null; if(l) try{ l.release().catch(()=>{}); }catch(e){} return; }
+    if(this.l || this.busy || !tap && Date.now()<this.wait) return; this.busy=true; let r; try{ r=w.request("screen"); }catch(e){ r=Promise.reject(e); }
+    r.then(l=>{ this.l=l; l.addEventListener("release",()=>{ if(this.l===l) this.l=null; }); }).catch(()=>{ this.wait=Date.now()+20000; }).then(()=>{ this.busy=false; }); } };
+setInterval(()=>Awake.sync(),2000); document.addEventListener("visibilitychange",()=>Awake.sync()); for(const ev of ["pointerup","click"]) document.addEventListener(ev,()=>{ Awake.at=Date.now(); if(app.view==="party") Awake.sync(true); },true);
+
 /* ---------- the finale ---------- */
 /* the same cut-out, sharp enough to fill the screen: the small one goes up at once and is swapped when the big one is ready */
 Cut.B=new Map(); Cut.bq=[]; Cut.bb=false;
@@ -11250,7 +11280,7 @@ setInterval(()=>{
   const adv=$("[data-adv]"); if(adv && S && advLocalEnd){ const s=Math.max(0,Math.ceil((advLocalEnd-now)/1000)); adv.textContent = s?`${s}s`:""; }
   if(app.view==="party" && S && S.phase==="q" && S.q && S.q.t!=="mf" && !S.q.sim && !myAns && now>qLocalEnd) autoSubmit();
   if(app.view==="party" && S && S.phase==="q" && S.q && S.q.sim){ const m=S.mm&&S.mm[me.pid]; if(m && m.i<m.n && mmMyAnsK!==mmKey(m.i) && now>mmLocalEnd){ const i=$("#ansin"); submitMM(i?i.value.trim():""); } }
-  if(app.view==="party" && !app.isHost && S && !app.party.local){ const hp=partyPeers().some(p=>p.presence&&p.presence.role==="host"); if(hp) hostLastSeen=now; else if(!hostGone && hostLastSeen && now-hostLastSeen>8000){ hostGone=true; stageKey=""; renderStage(); } }
+  if(app.view==="party" && !app.isHost && S && !app.party.local){ const hp=!!hostPeer(partyPeers()); if(hp && !hostBye) hostLastSeen=now; else if(hostBye || hostLastSeen && now-hostLastSeen>8000){ hostGone=true; hostGoneSync(); } }
   if(app.view==="party" && !app.isHost && !S && joinedAt && now-joinedAt>9000 && stageKey==="wait"){ stageKey="nf"; const el=$("#stage"); if(el) el.innerHTML=`<div class="intro"><h2>No party found for ${esc(app.code)}</h2><p>Check the code with the host, and make sure they still have the page open.</p><div class="row"><button class="btn primary" data-act="leave">Back</button></div></div>`; }
   spPtsTick(now);
   hostTick();
