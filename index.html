@@ -1929,12 +1929,12 @@ html.pui .stage.panel>.clk{animation:none;margin:0}.clk{position:absolute;left:2
 html.pui .qtext{font-size:clamp(25px,6.6vw,36px);line-height:1.1;margin:2px 0 4px;text-wrap:balance}@media (max-height:720px){html.pui .qtext.rv{font-size:clamp(19px,4.8vw,25px)}}
 /* answers */
 html.pui .opts{gap:9px}html.pui .opt{min-height:60px;border-radius:15px;background:rgba(255,240,226,.055);border:1px solid rgba(255,240,226,.05)}html.pui .opt .k,html.pui .opts .opt:nth-child(n) .k{background:rgba(255,240,226,.08)!important;width:32px;height:32px}
-html.pui .opt.sel{border-color:var(--acc);background:rgba(255,154,98,.15);box-shadow:none;animation:optSel .22s ease-out both}@keyframes optSel{from{transform:scale(.975)}}html.pui .opt{transition:background .25s,border-color .25s}html.pui .stage.still .opt{animation:none}html.pui .opts.rv .opt.right,html.pui .hl-btns .opt.right{animation:optOn .6s ease-out both!important}@keyframes optOn{0%{box-shadow:0 0 0 0 rgba(74,222,128,.55)}100%{box-shadow:0 0 0 12px rgba(74,222,128,0)}}.ansarea{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+html.pui .opt.sel{border-color:var(--acc);background:rgba(255,154,98,.15);box-shadow:none;animation:optSel .22s ease-out both}@keyframes optSel{from{transform:scale(.975)}}html.pui .opt{transition:background .25s,border-color .25s}html.pui .stage.still .opt:not(.sel),html.pui .stage.still .rk-drag{animation:none}html.pui .opts.rv .opt.right,html.pui .hl-btns .opt.right{animation:optOn .6s ease-out both!important}@keyframes optOn{0%{box-shadow:0 0 0 0 rgba(74,222,128,.55)}100%{box-shadow:0 0 0 12px rgba(74,222,128,0)}}.ansarea{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 html.pui .opt.right{background:linear-gradient(rgba(34,197,94,.20),rgba(34,197,94,.20)),#14150F!important;border-color:rgba(74,222,128,.6)!important}
 html.pui .opt.dim{opacity:1;background:transparent!important;border-color:rgba(255,240,226,.09)!important}html.pui .opt.dim .k{opacity:.55}html.pui .opt.dim>span:not(.fcs):not(.k){color:var(--muted)}
 html.pui .opt.wrong{background:linear-gradient(rgba(239,68,68,.16),rgba(239,68,68,.16)),#1A100E!important;border-color:rgba(248,113,113,.55)!important}
 .fcs{display:flex;flex:none;align-items:center;justify-content:flex-end}.fcs .av{width:27px;height:27px;margin-left:-8px;box-shadow:0 0 0 2px #1A1410;border:0}.fcs .av:first-child{margin-left:0}.fcs em{font:600 13px/1 var(--f-body);color:var(--muted);margin-left:6px}
-.mine{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font:700 18px/1.25 var(--f-display);letter-spacing:-.02em}.mine.ok b{color:#4ADE80}.mine.no b{color:#FF8A7A}.mine span{font:500 14px/1.35 var(--f-body);letter-spacing:0;color:var(--muted)}
+.mine:not(.opt){display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font:700 18px/1.25 var(--f-display);letter-spacing:-.02em}.mine.ok b{color:#4ADE80}.mine.no b{color:#FF8A7A}.mine:not(.opt) span{font:500 14px/1.35 var(--f-body);letter-spacing:0;color:var(--muted)}
 .abig{font:800 clamp(30px,8.4vw,46px)/1.02 var(--f-display);letter-spacing:-.035em;color:#FFB07E;text-wrap:balance}.abig.sm{font-size:clamp(22px,6vw,30px);line-height:1.1}
 .pbar{display:flex;align-items:center;gap:12px;position:sticky;bottom:var(--bh,0px);z-index:5;margin:2px -24px -22px;padding:14px 24px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(19,15,12,0),rgba(19,15,12,.96) 26%);border-radius:0 0 22px 22px}
 .pbar .btn.primary,.pbar .rdy-btn{padding:15px 24px;font-size:16px}.pbar .rdy-btn.on{background:rgba(34,197,94,.16)!important;color:#7BEBA2!important;border:1px solid rgba(74,222,128,.4)!important}
@@ -2096,7 +2096,7 @@ body.tvmode .fr-list{align-self:center}body.tvmode .fr summary,body.tvmode .fr.f
 body.tvmode .fr-list.many .fr summary,body.tvmode .fr-list.many .fr.first summary{min-height:var(--rh,44px);gap:16px}body.tvmode .fr-list.many .fr-f,body.tvmode .fr-list.many .fr-f .av{width:calc(var(--rh,44px) - 8px);height:calc(var(--rh,44px) - 8px)}body.tvmode .fr-list.many .fr-t small{display:none}body.tvmode .fr-list.many .fr-t b,body.tvmode .fr-list.many .fr.first .fr-t b{font-size:23px}body.tvmode .fr-list.many .fr-n{font-size:21px}body.tvmode .fr-list.many .fr-r .fr-p,body.tvmode .fr-list.many .fr.first .fr-p{font-size:26px}body.tvmode .fr-list.many .fr-r .fr-d{font-size:21px}body.tvmode .fr-list.many .fr.first .fr-f .ld-c{width:20px;margin-left:-10px;top:-8px}
 body.tvmode .fr-list.few .fr summary,body.tvmode .fr-list.few .fr.first summary{min-height:82px;gap:20px}body.tvmode .fr-list.few .fr-f,body.tvmode .fr-list.few .fr-f .av{width:62px;height:62px}body.tvmode .fr-list.few .fr-t b,body.tvmode .fr-list.few .fr.first .fr-t b{font-size:33px}body.tvmode .fr-list.few .fr-t small{font-size:21px}body.tvmode .fr-list.few .fr-r .fr-p,body.tvmode .fr-list.few .fr.first .fr-p{font-size:40px}body.tvmode .fr-list.few .fr-p{width:140px}body.tvmode .fr-list.few .fr-r .fr-d{font-size:30px}body.tvmode .fr-list.few .fr.first .fr-f .ld-c{width:36px;margin-left:-18px;top:-17px}
 html.pui body.tvmode .accshow{border-radius:47px 47px 0 0;z-index:9}body.tvmode .acc2{flex-direction:row-reverse;align-items:flex-end;padding:60px 90px 0;gap:50px}body.tvmode .a2-t{flex:1.15;align-self:center;gap:30px 34px;padding-bottom:60px}body.tvmode .a2-p{font-size:250px}body.tvmode .acc2.dr .a2-p{font-size:120px;letter-spacing:-.045em;line-height:1;white-space:normal}body.tvmode .a2-n b{font-size:72px}body.tvmode .a2-n span{font-size:32px}body.tvmode .a2-a b{font-size:38px}body.tvmode .a2-a span{font-size:29px}body.tvmode .a2-h{flex:1;height:100%;justify-content:center}body.tvmode .a2-h .cut{width:560px;height:560px;max-width:none;max-height:none}body.tvmode .a2-c{bottom:530px;width:120px;margin-left:-60px}body.tvmode .acc2::before{height:92%;background:radial-gradient(36% 88% at 26% 100%,rgba(255,104,44,.36),rgba(255,104,44,.10) 55%,rgba(255,104,44,0))}body.tvmode .acc2.win::before{background:radial-gradient(38% 94% at 26% 100%,rgba(255,196,80,.44),rgba(255,160,60,.13) 55%,rgba(255,160,60,0))}
-html.pui body.tvmode .fin-stage{margin:-32px 0 -24px -80px;display:flex;flex-direction:column}html.pui body.tvmode .stage[data-ph=final]:not(.done) .fin-stage{grid-column:1/-1;margin-right:-80px}html.pui body.tvmode .fin-stage .room3d{flex:1;height:auto!important;min-height:720px;border-radius:47px 0 0 0}
+html.pui body.tvmode .fin-stage{margin:-32px 0 -24px -80px;display:flex;flex-direction:column}html.pui body.tvmode .stage[data-ph=final]:not(.done) .fin-stage{grid-column:1/-1;margin-right:-80px}html.pui body.tvmode .fin-stage .room3d{flex:1;height:auto!important;min-height:720px;border-radius:47px 0 0 0}html.pui body.tvmode .stage[data-ph=final]:not(.done) .fin-stage{overflow:hidden;border-radius:47px 47px 0 0}html.pui body.tvmode .stage[data-ph=final]:not(.done) .fin-stage .room3d,html.pui body.tvmode .stage[data-ph=final]:not(.done) .fin-stage .accshow{border-radius:0}
 html.pui body.tvmode .room-tags .room-tag{font-size:21px!important;padding:5px 13px!important;max-width:none}
 .lo.gen .emotes{padding-bottom:14px}html.pui body.tvmode .stage.panel .lo.gen{flex:1;margin:-32px -80px -24px;grid-template-columns:minmax(0,1fr)}body.tvmode .lo.gen .fs.lob,body.tvmode .lo.gen .room3d{border-radius:47px 47px 0 0}
 /* ---- the stage: no edges, it melts into the card ---- */
@@ -2304,6 +2304,8 @@ html.pui body.tvmode .stage[data-t=hl]>.stagehead.ph{width:40%;box-sizing:border
 @media (prefers-reduced-motion: reduce){.tcd{animation:none!important}}
 body.tvmode .tcd{gap:0;padding:0;min-height:0}body.tvmode .tcd h2{margin:30px 0}body.tvmode .tcd h2{font-size:220px;font-size:min(222px,calc(1640px/(var(--lw)*.57)));line-height:.92}body.tvmode .tcd-e{font-size:36px;gap:6px 20px}body.tvmode .tcd-e i{width:9px;height:9px}body.tvmode .tcd-n{font-size:38px}body.tvmode .tcd.ld1 h2{margin:18px 0}body.tvmode .tcd.ld1 h2{font-size:140px;font-size:min(170px,calc(1560px/(var(--ln)*.53)))}body.tvmode .tcd .ld{position:static;flex-direction:row;text-align:left;gap:30px;margin-top:22px}body.tvmode .tcd .ld-p{width:164px;height:164px}body.tvmode .tcd .ld>div>b{font-size:52px}
 @media (min-width:621px){html.pui body:not(.tvmode) .tcd h2{font-size:min(calc(680px/(var(--lw)*.57)),176px)}html.pui body:not(.tvmode) .tcd{gap:20px}html.pui body:not(.tvmode) .tcd-e{font-size:17px}html.pui body:not(.tvmode) .tcd-n{font-size:20px}}
+/* daily, Premier League and Flags: the same question with its answer. Nothing that was already there comes in again */
+.stage.kept>.progress,.stage.kept>.stagehead,.stage.kept>.qtext,.stage.kept>.opts,.stage.kept>.hlg,.stage.kept>.fq-q,.stage.kept .opt:not(.right):not(.mine){animation:none}#fqstage .stagehead{min-height:46px}
 </style>
 
 
@@ -10226,8 +10228,9 @@ function renderStage(){
   if(hostGone) h = `<div class="banner">The host has left, so this game can't continue.</div>` + h;
   el.classList.remove("done"); document.documentElement.dataset.ph=S.phase; el.dataset.ph=S.phase; el.dataset.t=(S.q&&["q","judging","reveal"].includes(S.phase)&&S.q.t)||""; el.innerHTML = h; el.classList.toggle("wide", S.phase==="lobby"||S.phase==="final"); sheetSync();
   if(app.tvMode) tvFitNow(); afterStage(); renderBoard(); hlFit(); tcdFit();
-  if(S.phase==="final"){ const go=()=>{ if(!S||S.phase!=="final") return; document.querySelectorAll(".wait3d").forEach(e=>e.classList.remove("wait3d")); el.classList.add("done"); if(app.tvMode) setTimeout(tvFitNow,60); { const GOLD=["#FFD15C","#FFB703","#FFF3C4","#F59E0B","#FFFFFF"]; if(!Room.ok){ confetti(240,GOLD); setTimeout(()=>confetti(180,GOLD),700); setTimeout(()=>confetti(120),1400); } } cheer(5000); }; /* with the 3D stage, confetti falls on the stage itself */
-    if(Room.ok && !RM){ if(Room.pod && Room.pod.fired) go(); else Room.onPodium=go; } else if(!accPlain(go)) setTimeout(go, (RM?0:finalRevealDelay()*1000)+200); }
+  if(S.phase==="final"){ const go=quiet=>{ if(!S||S.phase!=="final") return; document.querySelectorAll(".wait3d").forEach(e=>e.classList.remove("wait3d")); el.classList.add("done"); if(app.tvMode) setTimeout(tvFitNow,60); { const GOLD=["#FFD15C","#FFB703","#FFF3C4","#F59E0B","#FFFFFF"]; if(!Room.ok){ confetti(240,GOLD); setTimeout(()=>confetti(180,GOLD),700); setTimeout(()=>confetti(120),1400); } } if(quiet!==1) cheer(5000); }; /* with the 3D stage, confetti falls on the stage itself */
+    const won=!app.tvMode?go:()=>{ const pod=Room.pod, t0=Date.now(); cheer(5000); (function w(){ if(!S||S.phase!=="final"||Room.pod!==pod) return; const a=$("#accshow"); if(!pod || Date.now()-t0>15000 || pod.showDone&&(!a||a.hidden)) return go(1); setTimeout(w,150); })(); };
+    if(Room.ok && !RM){ if(Room.pod && Room.pod.fired) won(); else Room.onPodium=won; } else if(!accPlain(go)) setTimeout(go, (RM?0:finalRevealDelay()*1000)+200); }
   if(S.phase==="intro") cheer(1600);
 
   updateLive();
@@ -11220,7 +11223,7 @@ function submitAnswer(v){
   myAns={k:S.q.k, v, t:Date.now()-qShownAt}; if(S.q.t==="lead" && S.q.mode==="heist" && S.q.lead!==me.pid) myAns.steal=!!app.hsSteal;
   setMyPresence({ans:myAns});
   if(app.isHost) hostCollect();
-  const a=$("#ansarea"); if(a){ if(S.q.t==="pin"||S.q.t==="ctry"){ const b=$("#lockpin"); if(b) b.remove(); const hint=$(".maphint"); if(hint) hint.textContent="Pin locked in"; if(mapView) mapView.lock(); } else a.innerHTML=answerAreaHTML(S.q); if(S.q.t==="grid") renderWordList(); }
+  const a=$("#ansarea"); if(a){ if(S.q.t==="pin"||S.q.t==="ctry"){ const b=$("#lockpin"); if(b) b.remove(); const hint=$(".maphint"); if(hint) hint.textContent="Pin locked in"; if(mapView) mapView.lock(); } else { $("#stage").classList.add("still"); /* the answers stay where they are when you pick one */ a.innerHTML=answerAreaHTML(S.q); } if(S.q.t==="grid") renderWordList(); }
   renderBoard(); updateLive();
 }
 let tuK=null;
@@ -11233,7 +11236,7 @@ function autoSubmit(){
   else if(t==="rank"){ if(rkMoved===S.q.k && Array.isArray(draft) && draft.length===S.q.items.length) submitAnswer(draft.join(",")); }
   else if(t==="pin"||t==="ctry"){ if(draft) submitAnswer(draft); }
   else if(!isMC(t) && t!=="sp" && t!=="lead" && t!=="rank" && t!=="ctry"){ const i=$("#ansin"); if(i && i.value.trim()) submitAnswer(i.value.trim()); }
-  const a=$("#ansarea"); if(a && !myAns && t!=="pin" && t!=="ctry") a.innerHTML = answerAreaHTML(S.q) + `<div class="locked">Time's up.</div>`;
+  const a=$("#ansarea"); if(a && !myAns && t!=="pin" && t!=="ctry") $("#stage").classList.add("still"), a.innerHTML = answerAreaHTML(S.q) + `<div class="locked">Time's up.</div>`;
 }
 
 
@@ -12087,6 +12090,8 @@ function countUpScore(root){ const n=root&&root.querySelector(".scorecard .score
   const t=n.firstChild; if(!t||t.nodeType!==3) return; const to=parseInt(t.nodeValue.replace(/[^0-9]/g,""),10)||0; if(to<10) return;
   if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const t0=performance.now(), dur=Math.min(1400,500+to/2); const step=now=>{ const u=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-u,3); t.nodeValue=Math.round(to*e).toLocaleString("en-GB"); if(u<1) requestAnimationFrame(step); }; t.nodeValue="0"; requestAnimationFrame(step); }
+/* the same question drawn again with its answer: what was already there doesn't come in a second time */
+function keepSame(el,k){ el.classList.toggle("kept",!!k&&el.dataset.q===k); el.dataset.q=k||""; }
 function renderDaily(){
   { const bd=$("#dboard"); if(bd) bd.hidden = D.phase!=="done" || plOn(); } /* keep the screen on the quiz until it's finished */
   const el=$("#dstage"); if(!el) return;
@@ -12139,7 +12144,7 @@ function renderDaily(){
     const txt=shareText(r);
     h=`<div class="intro scorecard"><div class="eyebrow">${advDoor(D.key)?`Door ${advDoor(D.key)} · `:""}Today's quiz</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${doneLine(r)} ${calcStreak()>1?`You're on a ${calcStreak()}-day streak.`:""} Come back tomorrow for a new set.</p>${dougVs("q", r.score, D.key)}</div>${guestDone(r)?acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device."):""}<div id="donerank" class="donerank"></div>${advDoor(D.key)?`<div class="adv-res">${advBarHTML(true)}</div>`:""}<div class="sharecard" id="sharecard"></div><div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>${advDoor(D.key)?advRemindHTML():""}<div style="margin-top:18px">${statsCardHTML("dq")}${subjCardHTML()}</div>`;
   }
-  el.innerHTML=h; lpSync(el, D.phase==="intro" && !D.resume, D.phase==="loading"); if(D.phase==="done") countUpScore(el);
+  keepSame(el,(D.phase==="q"||D.phase==="fb")&&/^(gk|hl)$/.test(D.qs[D.i].t)&&D.key+"|"+D.i); el.innerHTML=h; lpSync(el, D.phase==="intro" && !D.resume, D.phase==="loading"); if(D.phase==="done") countUpScore(el);
   if(D.phase==="intro" && D.land) fillLandTop();
   if(D.phase==="done" && plOn() && !D.needName){ fillDoneRank(); if(app.db && $("#pllb")) subscribePLLB(D.key, "#pllb", 15); }
   else if(D.phase==="done" && !D.practice && !D.needName){ fillDoneRank(); showShareCard("q"); if(app.db && $("#dailylb")) subscribeDailyLB(todayKey(), "#dailylb", 15); /* unlock the board below now they've played */ }
@@ -12386,7 +12391,7 @@ function renderFQ(){
     h=`<div class="intro scorecard"><div class="eyebrow">Today's Flags &amp; Shapes</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div><p>${r.right} of ${FQ_N} right${r.unfinished?" (you left part-way through)":""}. New flags tomorrow.</p>${dougVs("f", Number(r.score)||0, FQ.key)}</div><div id="fqrank" class="donerank"></div><ol class="fq-res">${rows}</ol>`;
     if(guestDone(r)) h+=acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device.");
     h+=`<pre class="fq-share" id="sharetxt">${esc(fqShareText(r))}</pre><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nsharefq">Share</button>`:""}<button class="btn" data-act="copyfq">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>`; }
-  el.innerHTML=h; lpSync(el, FQ.phase==="intro", FQ.phase==="loading"); if(FQ.phase==="done" && !FQ.needName){ countUpScore(el); fqRankFill(); } if(FQ.phase==="intro") fillLandTop("f");
+  keepSame(el,(FQ.phase==="q"||FQ.phase==="fb")&&FQ.key+"|"+FQ.i); el.innerHTML=h; lpSync(el, FQ.phase==="intro", FQ.phase==="loading"); if(FQ.phase==="done" && !FQ.needName){ countUpScore(el); fqRankFill(); } if(FQ.phase==="intro") fillLandTop("f");
 }
 function renderFQBoard(){ const el=$("#fqboard"); if(!el) return;
   el.innerHTML=`<h3>The Daily Dougle · Flags &amp; Shapes</h3><p class="muted" style="font-size:13px;margin:0">Same 10 questions for everyone today. ${app.db?"":"The shared leaderboard isn't available on this view."}</p><div id="fqlb"></div><div class="row"><button class="btn small ghost" data-act="home">Back home</button></div>`;
