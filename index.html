@@ -82,7 +82,7 @@
   const parseJSON=t=>{ let s=String(t||"").trim().replace(/^```(?:json)?\s*/i,"").replace(/```\s*$/,""); try{ return JSON.parse(s); }catch(e){}
     const i=Math.min(...["[","{"].map(c=>{ const k=s.indexOf(c); return k<0?1e9:k; })); const j=Math.max(s.lastIndexOf("]"), s.lastIndexOf("}"));
     if(i<1e9 && j>i) return JSON.parse(s.slice(i,j+1)); throw Object.assign(new Error("Reply was not JSON"),{code:"bad_json"}); };
-  let aiCfg=null; const ai=()=>aiCfg||(aiCfg=fetch("/api/config").then(r=>r.json()).catch(()=>({ai:false})));
+  let aiCfg=null; const ai=()=>aiCfg||(aiCfg=(async()=>{ for(const w of [500,1500,3000,6000,0]){ try{ const r=await fetch("/api/config"); if(r.ok) return await r.json(); }catch(e){} if(w) await new Promise(f=>setTimeout(f,w)); } return {ai:false, failed:1}; })()); /* a blip as the page opens used to mean no accounts for the whole visit */
   async function makeSample(){
     if(!(await ai()).ai) return null;
     const sample=async(input,opts)=>{ opts=opts||{}; const images=opts.images?await Promise.all(opts.images.map(blobToData)):[]; const r=await post("/api/sample",{input, images, tier:opts.modelTier, web:!!opts.web}); return {text:r.text, truncated:false}; };
@@ -109,6 +109,7 @@
 
   const A={
     enabled:async()=>!!(await ai()).auth,
+    known:async()=>!(await ai()).failed,
     signedIn:()=>!!sess,
     recovery:()=>recovery,
     async signup(name,email,password,av){ const j=await post("/api/auth/signup",{name,email,password,av}); if(j.session) keep(j.session); return j; },
@@ -9233,7 +9234,7 @@ async function openParty(code, host, solo){
   if(host){
     let saved = SS.get("sq-host-"+code);
     if(!saved){ const bk=LS.get("sq-hostbak"); if(bk && bk.code===code && Date.now()-(bk.t||0)<PARTY_RESUME_MS) saved=bk; }
-    if(saved && saved.G){ G=saved.G; plan=saved.plan; hostFrom=Date.now(); } /* hear from everybody first here too */
+    if(saved && saved.G){ G=saved.G; plan=saved.plan; hostResume(saved.mf); }
     else G = newGame(code);
     if(G.pub===undefined){ G.pub=LS.get("sq-pub")===true; G.pname=String(LS.get("sq-pname")||"").slice(0,30); }
     pushState();
@@ -9393,8 +9394,8 @@ function pushState(){
   if(JSON.stringify(g).length>3700){ g=clone(G); if(g.rev && g.rev.rows) g.rev.rows.forEach(r=>{ if(typeof r.a==="string") r.a=r.a.slice(0,20); }); if(g.rev && g.rev.spare) g.rev.spare=g.rev.spare.slice(0,3); if(g.rev && g.rev.t==="grid"){ g.rev.rows.forEach(r=>{ r.best=r.best.slice(0,3); r.bad=r.bad.slice(0,3); }); g.rev.top=(g.rev.top||[]).slice(0,3); } }
   setMyPresence({game:g});
   advertiseParty();
-  SS.set("sq-host-"+G.code, {G, plan});
-  if(!(app.party&&app.party.local)) LS.set("sq-hostbak", {code:G.code, G, plan, t:Date.now()}); /* survives the browser killing the tab, not just a refresh */
+  const mf=mfKeep(); SS.set("sq-host-"+G.code, {G, plan, mf});
+  if(!(app.party&&app.party.local)) LS.set("sq-hostbak", {code:G.code, G, plan, mf, t:Date.now()}); /* survives the browser killing the tab, not just a refresh */
   onState(clone(g));
 }
 function hostSyncNames(){ let ch=false; G.avs=G.avs||{}; for(const p of players()){ if(p.av && G.avs[p.pid]!==p.av){ G.avs[p.pid]=p.av; ch=true; } if(G.names[p.pid]!==p.nick){ G.names[p.pid]=p.nick; ch=true; } if(G.scores[p.pid]==null && G.phase!=="lobby"){ G.scores[p.pid]=0; ch=true; } } if(ch && G.phase==="lobby") pushState(); }
@@ -10148,6 +10149,7 @@ function mfTurn(last){
 }
 function mfTick(now){
   const q=G.q; if(!q || closing) return;
+  if(mfH.redo || !q.pick && !q.loading && !(mfH.board && mfH.board.tiles)){ mfRedo(); return; }
   hostCollect();
   if(q.pick){ const a=(ansCache[q.k]||{})[q.chooser]; if(a) mfChoose(Number(a.v)); else if(now>hostQEnd || !players().some(p=>p.pid===q.chooser)) mfChoose(-1); return; }
   if(q.loading) return;
@@ -11145,6 +11147,20 @@ const Awake={ l:null, at:Date.now(), busy:false, wait:0,
     r.then(l=>{ this.l=l; l.addEventListener("release",()=>{ if(this.l===l) this.l=null; }); }).catch(()=>{ this.wait=Date.now()+20000; }).then(()=>{ this.busy=false; }); } };
 setInterval(()=>Awake.sync(),2000); document.addEventListener("visibilitychange",()=>Awake.sync()); for(const ev of ["pointerup","click"]) document.addEventListener(ev,()=>{ Awake.at=Date.now(); if(app.view==="party") Awake.sync(true); },true);
 
+/* ---------- the host's page reloaded part-way through a game ---------- */
+/* Minefield's answers are only on the host's phone, so they're saved with the rest of the game */
+function mfKeep(){ return mfH && mfH.order ? {board:mfH.board||null, opts:mfH.opts||null, chooser:mfH.chooser||null, order:mfH.order, turnIdx:mfH.turnIdx||0, turnNo:mfH.turnNo||0, used:[...(mfH.used||[])]} : null; }
+function hostResume(mf){ hostFrom=Date.now(); /* hear from everybody before moving on */
+  mfH=Object.assign({}, mf||{}, {used:new Set((mf&&mf.used)||[]), redo:G.phase==="q" && !!G.q && G.q.t==="mf"});
+  if(G.phase==="gen"){ G.phase="lobby"; G.msg=""; } /* it was still picking the questions, so back to the lobby to start again */
+  if(G.phase==="judging") G.phase="q";
+  if(["reveal","roundEnd","tcard"].includes(G.phase)) hostAdvAt=Date.now()+Math.max(3,Math.min(15,G.adv||5))*1000+1500; }
+/* the same go, or the same choice of topic, starts again with a full clock */
+function mfRedo(){ const q=G.q, all=players().map(p=>p.pid); mfH.redo=false; mfH.order=mfH.order||all; mfH.chooser=mfH.chooser||q.chooser||all[0]; closing=false;
+  if(q.pick){ mfH.opts=q.opts; G.q=Object.assign({},q,{k:q.k+"r"}); hostQEnd=Date.now()+durFor("mf")*1000+1500; pushState(); return; }
+  if(q.loading || !(mfH.board && mfH.board.tiles)){ mfH.opts=[q.topic]; mfChoose(0); return; }
+  mfTurn(null); }
+
 /* ---------- the finale ---------- */
 /* the same cut-out, sharp enough to fill the screen: the small one goes up at once and is swapped when the big one is ready */
 Cut.B=new Map(); Cut.bq=[]; Cut.bb=false;
@@ -12069,6 +12085,7 @@ async function dailyFinishStale(prev){ /* left part-way through: it ends with th
 }
 async function postScore(kind, key, res){
   if(!app.db || res.posted || res.blocked) return;
+  await ACCT.ready; if(!ACCT.known || res.posted || res.blocked) return; /* if we couldn't find out, it goes up next time instead */
   /* a guest go: flagged as one, or played with no account (also covers a go started before the page knew accounts were on) */
   const asGuest=ACCT.on && (res.guest || (!res.acct && !app.acct));
   if(ACCT.on && !asGuest && (!app.acct || res.acct!==app.acct.id)) return;
@@ -12514,7 +12531,7 @@ function mskTick(now){ const n=Math.min(2, Math.floor((now-qShownAt)/MSK_GAP));
   document.querySelectorAll(".xs-clues li[data-clue]").forEach(li=>{ if(+li.dataset.clue<=n && li.hidden) li.hidden=false; });
   const w=document.querySelector("[data-worth] b"); if(w && w.textContent!==String([100,70,40][n])) w.textContent=[100,70,40][n]; }
 /* ---------------- accounts (own-server version only: email + password via Supabase) ---------------- */
-const ACCT={on:false, view:"login", busy:false, msg:"", err:""};
+const ACCT={on:false, view:"login", busy:false, msg:"", err:"", known:true}; ACCT.ready=new Promise(r=>{ ACCT.done=r; });
 function myScoreId(){ return app.acct ? app.acct.id : guestScoreId(); }
 /* with accounts on, a guest's scores go up under g_ + this phone's id (the server allows one per day) */
 function guestScoreId(){ return (ACCT.on?"g_":"")+safeSeg(me.pid); }
@@ -12598,9 +12615,10 @@ function subjCardHTML(){ const o=subjLoad(), list=Object.entries(o).map(([k,[r,t
   return `<div class="stat-card">${title}${head}<div class="subj-list">${list.map(x=>`<div class="subj-row"><span class="subj-n">${esc(x.k)}</span><span class="subj-bar"><i style="width:${Math.round(x.p*100)}%"></i></span><span class="num subj-p">${pc(x)}</span><span class="muted num subj-c">${x.r}/${x.t}</span></div>`).join("")}</div></div>`; }
 function statsHTML(){ return `<section class="stats-sec">${statsHeadHTML()}${statsCardHTML("dq")}${subjCardHTML()}${statsCardHTML("dg")}</section>`; }
 function dayKeyBack(i){ const d=ukNow(); d.setDate(d.getDate()-i); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-async function acctInit(){
+async function acctInit(){ try{ await acctInit1(); }finally{ ACCT.done(); } }
+async function acctInit1(){
   const A=window.SQ_AUTH; if(!A) return;
-  try{ ACCT.on=await A.enabled(); }catch(e){ ACCT.on=false; }
+  try{ ACCT.on=await A.enabled(); ACCT.known=!A.known || await A.known(); }catch(e){ ACCT.on=ACCT.known=false; }
   if(!ACCT.on) return;
   renderStatus();
   if(window.SQ_AUTH_ERR) toast(window.SQ_AUTH_ERR.includes("expired")?"That link has expired. Ask for a new one.":window.SQ_AUTH_ERR);
