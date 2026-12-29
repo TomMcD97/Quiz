@@ -2260,6 +2260,7 @@ html.lp-on .game{grid-template-columns:minmax(0,1fr)}
 @media(max-width:350px){.dt-go>*{transform:scale(.8);transform-origin:100% 100%}}
 header.top #status{min-height:29.5px}
 html:not(.lp-on) .stage.lpon{display:none}
+.fq-grid{width:calc(min(100%,560px)*var(--g,1));margin-inline:auto}.fq-real{aspect-ratio:var(--b,1.5)}.fq-real img{position:absolute;inset:0;margin:auto;max-width:calc(100% - 20px);max-height:calc(100% - 20px)}
 </style>
 
 
@@ -12174,7 +12175,7 @@ function renderDGridBoard(){
 const FQ_LS="sq-fq2-", FQ_DB="fq2", /* fq1: the first morning's set, replaced at 8:40 on 22 Dec by a fresh, harder-ending one */ FQ_FROM="2026-12-22", FQ_SECS=10, FQ_N=10;
 const FQ={key:null, phase:"loading", qs:null, i:0, pts:[], ans:[], secs:[], end:0, start:0, result:null, needName:false, rank:null};
 let FQD=null, FQIMG={};
-async function fqData(){ if(FQD) return FQD; const r=await fetch("/fq/fq.json?v=1"); if(!r.ok) throw new Error("fq"); FQD=await r.json(); return FQD; }
+async function fqData(){ if(FQD) return FQD; const r=await fetch("/fq/fq.json?v=2"); if(!r.ok) throw new Error("fq"); FQD=await r.json(); return FQD; }
 const fqSrc=h=>`/fq/${h}.webp`;
 function fqDayN(key){ return Math.round((Date.parse(key+"T12:00:00Z")-Date.parse(FQ_FROM+"T12:00:00Z"))/864e5); }
 /* each pool is gone through in its own fixed shuffled order, a few a day, so a country doesn't come straight back */
@@ -12212,7 +12213,8 @@ function fqSet1(key, D, prev){ const n=fqDayN(key), rnd=mulberry(hashStr("fq2-"+
 const fqRight=(q,i)=>i!=null && i>=0 && (q.t==="real" ? q.opts[i]===0 : q.opts[i]===q.c);
 const fqPts=(q,i,secs)=>fqRight(q,i) ? Math.round(100-50*Math.min(1, Math.max(0, secs-2)/(FQ_SECS-2))) : 0; /* full 100 for the first 2 seconds, then a steady slide to 50 at the buzzer */
 function fqPics(q){ const D=FQD; return q.t==="flag" ? [fqSrc(D.flag[q.c])] : q.t==="real" ? q.opts.map(o=>fqSrc(o===0?D.flag[q.c]:D.fake[q.c][o-1])) : []; }
-function fqPreload(qs){ return Promise.race([Promise.all(qs.flatMap(fqPics).map(u=>FQIMG[u]||(FQIMG[u]=new Promise(r=>{ const im=new Image(); im.onload=im.onerror=()=>r(); im.src=u; })))), new Promise(r=>setTimeout(r,5000))]); }
+const FQAR={}; /* how wide each flag is for its height, noted as it loads */
+function fqPreload(qs){ return Promise.race([Promise.all(qs.flatMap(fqPics).map(u=>FQIMG[u]||(FQIMG[u]=new Promise(r=>{ const im=new Image(); im.onload=()=>{ FQAR[u]=im.naturalWidth/(im.naturalHeight||1); r(); }; im.onerror=()=>r(); im.src=u; })))), new Promise(r=>setTimeout(r,5000))]); }
 function fqShapeSVG(c, cls){ const s=FQD.shape[c]; if(!s) return ""; const [w,h,d]=s, p=Math.max(w,h)*.06; return `<svg class="${cls||"fq-shape"}" viewBox="${-p} ${-p} ${w+2*p} ${h+2*p}" role="img" aria-label="A country's outline"><path d="${d}" fill-rule="evenodd"/></svg>`; }
 async function startFQ(){
   await Promise.race([userReady, new Promise(r=>setTimeout(r,3000))]);
@@ -12261,7 +12263,7 @@ function fqPrompt(q){ const D=FQD, nm=esc(D.names[q.c]||q.c);
   return `<p class="fq-ask">Which is the real flag of <b>${nm}</b>?</p>`; }
 function fqOpts(q){ const fb=FQ.phase==="fb", mine=FQ.ans[FQ.i], D=FQD;
   const cls=i=>fb ? (fqRight(q,i)?" right":i===mine?" wrong":" dim") : "";
-  if(q.t==="real") return `<div class="fq-grid">${q.opts.map((o,i)=>`<button class="fq-real${cls(i)}" data-act="fqans" data-i="${i}" ${fb?"disabled":""} aria-label="Flag ${"ABCD"[i]}"><img src="${fqPics(q)[i]}" alt="" draggable="false"><span class="k">${"ABCD"[i]}</span></button>`).join("")}</div>`;
+  if(q.t==="real") return `<div class="fq-grid" style="${(b=>`--b:${b.toFixed(3)};--g:${Math.min(1,b*.747).toFixed(3)}`)(Math.max(1,Math.min(1.5,FQAR[fqPics(q)[0]]||1.5)))}">${q.opts.map((o,i)=>`<button class="fq-real${cls(i)}" data-act="fqans" data-i="${i}" ${fb?"disabled":""} aria-label="Flag ${"ABCD"[i]}"><img src="${fqPics(q)[i]}" alt="" draggable="false"><span class="k">${"ABCD"[i]}</span></button>`).join("")}</div>`;
   return `<div class="opts fq-opts">${q.opts.map((o,i)=>`<button class="opt${cls(i)}" data-act="fqans" data-i="${i}" ${fb?"disabled":""}><span class="k">${"ABCD"[i]}</span><span>${esc(D.names[o]||o)}</span></button>`).join("")}</div>`; }
 function renderFQ(){
   { const bd=$("#fqboard"); if(bd) bd.hidden = FQ.phase!=="done"; }
