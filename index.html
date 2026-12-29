@@ -2261,6 +2261,14 @@ html.lp-on .game{grid-template-columns:minmax(0,1fr)}
 header.top #status{min-height:29.5px}
 html:not(.lp-on) .stage.lpon{display:none}
 .fq-grid{width:calc(min(100%,560px)*var(--g,1));margin-inline:auto}.fq-real{aspect-ratio:var(--b,1.5)}.fq-real img{position:absolute;inset:0;margin:auto;max-width:calc(100% - 20px);max-height:calc(100% - 20px)}
+/* Word Grid: score and clock on the top line, the words underneath, all of it on the screen */
+.wgside{display:grid;gap:10px;min-width:0}#wmsg{font-size:14px;line-height:1.5;min-height:1.5em}.wgb{display:flex;align-items:center;gap:12px}.wgs{display:flex;align-items:baseline;gap:9px;min-width:0;white-space:nowrap}.wgb .btn{margin-left:auto;flex:none;width:auto}
+.stagehead.wgh{flex-wrap:nowrap;gap:14px}.wgh .wgs{flex-direction:column;align-items:flex-start;gap:4px}.wgh .wgs b{font:800 clamp(19px,5.5vw,25px)/1 var(--f-display);letter-spacing:-.03em}.wgh .wgs span{font-size:14px;line-height:1}.stagehead.wgh .btn{margin-left:auto;flex:none;width:auto;min-height:0;height:38px;padding:0 15px;border-radius:999px;font-size:14px}
+.words.blk{font-size:26px}
+.words.fit{align-content:flex-start;gap:.2em .5em;--fall:-1.1em}.words.fit.blk .w sup{font-size:max(9px,.42em);margin:0 0 0 .14em}.words.fit:not(.blk) .w{font-size:inherit;padding:.36em .62em!important}.wl-h{width:100%;height:100%;display:grid;place-items:center;color:var(--muted);font-size:14px}
+@media(max-width:759px){html.wg-on header.top{margin-bottom:6px}html.wg-on .wrap{padding-bottom:0}html.wg-on #gstage{padding:13px 16px 12px;gap:10px;min-height:0}html.wg-on .wgwrap{gap:10px}.wgside{gap:6px!important}html.wg-on .answer-row .input{height:46px}#wmsg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:27px;line-height:27px;min-height:0}html.wg-on .game{grid-template-columns:minmax(0,1fr)}html.wg-on .stagehead.wgh{gap:10px}.wgb .btn,html.pui.sh .wgb .btn{padding:7px 14px;min-height:34px}.wg-tiny .answer-row{display:none!important}.wg-tiny .wgwrap{gap:8px}html.pui .wgside .answer-row .input{height:44px!important}html.pui .show .stage.panel:has(.wgwrap){padding-bottom:12px}}
+@media(max-width:350px){.wgh .timer svg{display:none}}
+.words.bare .w sup{display:none}
 </style>
 
 
@@ -8533,6 +8541,7 @@ function render(){
   if(mapView){ mapView.destroy(); mapView=null; }
   stageKey="";
   const v=$("#view"); document.documentElement.classList.toggle("pui", app.view==="party"); if(app.view!=="party") sheetSync();
+  if(app.view!=="dgrid") document.documentElement.classList.remove("wg-on");
   if(!/^(daily|dgrid|fquiz|opening)$/.test(app.view)){ document.documentElement.classList.remove("lp-on"); window.__lpgo=0; }
   if(app.view==="home"){ const j0=$("#joincode"), jv=j0?j0.value:"", jf=j0&&document.activeElement===j0; v.innerHTML = homeHTML(); if(jv||jf){ const j=$("#joincode"); if(j){ j.value=jv; if(jf) j.focus({preventScroll:true}); codeSync(); } } requestAnimationFrame(()=>{ const g=v.querySelector(".daily-card .adv-g"), t=g&&g.querySelector(".adv-d.today, .adv-d.open:last-of-type"); if(g&&t) g.scrollLeft=Math.max(0,t.offsetLeft-g.clientWidth/2+t.offsetWidth/2); }); }
   else if(app.view==="party") v.innerHTML = `<div class="show" id="show"><section class="stage panel" id="stage"></section><div class="crewbar" id="board" role="group" aria-label="Players and scores"></div></div>`;
@@ -10552,10 +10561,31 @@ function sendTopic(){
   if(app.isHost) hostTopics();
   stageKey=""; renderStage();
 }
-function gridAreaHTML(q, done){
+/* the letters, the box to type in and the words you've made. solo is the daily: there the score and "I'm done" sit on the top line with the clock, so your words get the space */
+const wgScore=`<div class="wgs"><b id="wscore" class="num">0 points</b><span class="muted" id="wcount">0 words</span></div>`, wgDone=`<button class="btn small" type="button" data-act="wdone">I'm done</button>`;
+function gridAreaHTML(q, done, solo){
   const tiles=q.grid.map((c,i)=>`<button class="tile" type="button" data-ti="${i}" ${done?"disabled":""}>${esc(c)}</button>`).join("") + `<svg class="wgline" id="wgline" aria-hidden="true"></svg>`;
-  return `<div class="wgwrap"><div class="wg" id="wg">${tiles}</div><div style="display:grid;gap:10px;min-width:0">${done?`<p class="ph-n">Locked in with ${gridWords.length} word${gridWords.length===1?"":"s"}.</p>`:`<form class="answer-row" data-form="word"><input class="input" id="wordin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a word" maxlength="16"><button class="btn primary">Add</button></form><div class="muted" id="wmsg" style="font-size:14px;min-height:1.5em">Drag across letters that touch, or type.</div>`}<div class="pbar wgb"><b id="wscore" class="num">0 points</b><span class="muted" id="wcount"></span>${done?"":`<button class="btn small" type="button" data-act="wdone">I'm done</button>`}</div><div class="words" id="wlist"></div></div></div>`;
+  return `<div class="wgwrap"><div class="wg" id="wg">${tiles}</div><div class="wgside">${done?`<p class="ph-n">Locked in with ${gridWords.length} word${gridWords.length===1?"":"s"}.</p>`:`<form class="answer-row" data-form="word"><input class="input" id="wordin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a word" maxlength="16"><button class="btn primary">Add</button></form><div class="muted" id="wmsg">Drag across letters that touch, or type.</div>`}${solo?"":`<div class="wgb">${wgScore}${done?"":wgDone}</div>`}<div class="words" id="wlist"></div></div></div>`;
 }
+/* phones: letters, typing box and words all fit on one screen (29 Dec 2026: the blocks were landing below the bottom of it). The words get whatever height is left, at least two rows' worth;
+   if that's too tight the letters give up a little size. Worked out once for each screen size, so nothing moves while you play. */
+function wgFit(l){
+  const w=$("#wg"), c=l.closest(".stage"), bar=app.view==="party"?$(".crewbar"):null, crew=bar&&bar.offsetHeight?bar.offsetHeight+4:0; if(!w||!c) return; const key=innerWidth+"x"+innerHeight+"x"+crew;
+  if(l.dataset.fit===key || (l.dataset.fit && document.activeElement===$("#wordin") && matchMedia("(pointer:coarse)").matches)) return; /* second half: the keyboard is up, so leave things where they are */
+  l.dataset.fit=key; c.classList.remove("wg-tiny"); w.style.width=w.style.maxWidth=""; l.style.height="0px";
+  const y=window.scrollY||0, H=innerHeight, over=!!w.querySelector(".tile[disabled]"), set=(g,b)=>{ w.style.width=Math.round(g)+"px"; w.style.maxWidth="none"; l.style.height=Math.round(b)+"px"; if(!over) wgFit.last={key,g}; };
+  if(l.parentNode.getBoundingClientRect().left>w.getBoundingClientRect().right-4){ /* a phone on its side: letters on the left, words on the right */
+    set(Math.min(w.offsetWidth, Math.max(210,H-(w.getBoundingClientRect().top+y)-20)), Math.max(56,Math.min(168,H-(l.getBoundingClientRect().top+y)-26))); return; }
+  const rest=()=>c.getBoundingClientRect().bottom+y-w.offsetHeight; let r=H-crew-8-rest(); /* what's left for letters and words once everything else has its place */
+  if(r<266) r=H-8-rest(); /* a short screen in a party: the players' row starts just below the fold */ if(r<250){ c.classList.add("wg-tiny"); r=H-8-rest(); }
+  const G0=Math.min(340,innerWidth-100), g=over&&wgFit.last&&wgFit.last.key===key?wgFit.last.g:Math.max(204,Math.min(G0,r-62-Math.max(0,(r-300)/2))); set(g, Math.max(44,Math.min(168,r-g)));
+}
+/* as big as they can be with every word still showing. When it gets crowded the little points go first (the score is on the top line), and only a very long list on a small phone
+   drops its oldest words from view: they still count, and they're all on the results page */
+function wgSize(l, inn){
+  const W=l.clientWidth, H=l.clientHeight, mx=Math.max(3,...gridWords.map(x=>x.w.length)), end=()=>{ const e=l.lastElementChild; return e?e.offsetTop+e.offsetHeight-l.offsetTop:0; };
+  const fit=(Z,bare)=>{ l.classList.toggle("bare",bare); return Z.some(z=>{ if(inn && z>12 && z*mx+(bare?2:16)>W) return false; l.style.fontSize=z+"px"; return end()<=H; }); };
+  if(!(inn ? fit([34,31,28,26,24,22,20,18,17,16],false)||fit([21,20,19,18,17,16,15,14,13,12],true) : fit([16,15,14,13],false)||fit([15,14,13,12],true))) while(end()>H && l.children.length>1) l.firstElementChild.remove(); }
 /* the daily Word Grid sets each word you make in wooden letter blocks (27 Dec 2026): on a phone (or a short screen) they are the word list, on a wide one they line up along
    the bottom of the screen. Only the new word moves. Without the picture of the blocks, or with backgrounds off, the plain list stays. */
 let blkOK=false; function blkLoad(){ if(blkLoad.on) return; blkLoad.on=true; const i=new Image(); i.onload=()=>{ blkOK=true; if(gridNow()) renderWordList(); }; i.src="/bg/blocks.webp?v="+BG_V; }
@@ -10568,9 +10598,11 @@ function blkTray(ws, fresh){
   for(const z of [48,42,36,30]){ t.style.fontSize=z+"px"; if(t.offsetHeight<=room) break; } while(t.offsetHeight>room && t.children.length>1) t.firstChild.remove(); }
 function renderWordList(){
   const l=$("#wlist"); if(!l) return; const n=gridWords.length, fresh=n>(renderWordList.n||0); renderWordList.n=n;
-  const blk=blkOK && !BG_OFF, inn=blk && (innerWidth<760 || innerHeight<620); l.classList.toggle("blk",inn);
-  l.innerHTML=gridWords.slice().reverse().map((x,k)=>`<span class="w ${x.pend?"pend":""}${fresh&&!k?" in":""}"${inn?` role="img" aria-label="${esc(x.w)}, ${wordPts(x.w.length)} points" style="font-size:${Math.min(26,(innerWidth-92)/x.w.length).toFixed(1)}px"`:""}>${inn?blkHTML(x.w):esc(x.w.toUpperCase())}<sup>${x.pend?"?":wordPts(x.w.length)}</sup></span>`).join("");
-  blkTray(blk&&!inn?gridWords:null, fresh);
+  const ph=innerWidth<760 && !app.tvMode, blk=blkOK && !BG_OFF, inn=blk && !app.tvMode && (ph || innerHeight<620 || app.view==="party"), box=ph||inn; l.classList.toggle("blk",inn); l.classList.toggle("fit",box);
+  const one=(x,nw)=>`<span class="w ${x.pend?"pend":""}${nw?" in":""}"${inn?` role="img" aria-label="${esc(x.w)}, ${wordPts(x.w.length)} points"`:""}>${inn?blkHTML(x.w):esc(x.w.toUpperCase())}<sup>${x.pend?"?":wordPts(x.w.length)}</sup></span>`;
+  if(box){ l.innerHTML=n?gridWords.map((x,k)=>one(x,fresh&&k===n-1)).join(""):`<span class="wl-h">Your words land here</span>`; if(ph) wgFit(l); else { const w=$("#wg"); w.style.width=w.style.maxWidth=""; l.style.height=Math.max(110,Math.round(w.getBoundingClientRect().bottom-l.getBoundingClientRect().top))+"px"; } if(n) wgSize(l,inn); else l.style.fontSize=""; if(ph && app.view==="party" && !l.dataset.r){ l.dataset.r=1; requestAnimationFrame(()=>{ if(l.isConnected){ wgFit(l); if(gridWords.length) wgSize(l,inn); } }); } } /* in blocks they build up in the order you find them. In a party they stay in the card: along the bottom they would be behind the players */
+  else { l.removeAttribute("style"); l.innerHTML=gridWords.slice().reverse().map((x,k)=>one(x,fresh&&!k)).join(""); const w=$("#wg"); if(w) w.style.width=w.style.maxWidth=""; }
+  blkTray(blk&&!inn&&app.view!=="party"?gridWords:null, fresh);
   const sc=gridWords.filter(x=>!x.pend).reduce((t,x)=>t+wordPts(x.w.length),0), pend=gridWords.some(x=>x.pend);
   $("#wscore").textContent=`${sc}${pend?"+":""} point${sc===1&&!pend?"":"s"}`; $("#wcount").textContent=`${gridWords.length} word${gridWords.length===1?"":"s"}`;
 }
@@ -10631,13 +10663,13 @@ function addWord(raw){
   const W=w.toUpperCase(), say0=say; say=t=>{ say0(t); MUSIC.sting("nope"); gridNope(); };
   if(w.length<3) return say("Words need at least 3 letters.");
   if(gridWords.some(x=>x.w===w)) return say(`You already have ${W}.`);
-  if(!findPath(G0, w)) return say(`${W} can't be made from touching letters.`);
+  if(!findPath(G0, w)) return say(`${W}: those letters don't touch.`);
   const iw=isWord(w);
   if(iw===false && (daily || !S.q.judge)) return say(`${W} isn't in the dictionary.`);
   if(daily && iw!==true) return say(`${W} isn't in the dictionary.`);
   gridWords.push({w, pend:iw!==true}); { const mm=$("#wmsg"); if(mm) mm.classList.remove("nope"); }
   { const now=Date.now(); addWord.combo = now-(addWord.last||0)<4000 ? (addWord.combo||0)+1 : 0; addWord.last=now; MUSIC.sting("word",{len:w.length, combo:addWord.combo}); }
-  say0(iw===true ? `${W} +${wordPts(w.length)}` : `${W} added. It gets checked at the end.`);
+  say0(iw===true ? `${W} +${wordPts(w.length)}` : `${W} added. Checked at the end.`);
   gridPath=[]; paintTiles(); const inp=$("#wordin"); if(inp) inp.value="";
   renderWordList(); if(daily){ flashWord(w); const cur=LS.get(DG_LS+DG.key); if(cur && cur.inProgress){ cur.words=gridWords.filter(x=>!x.pend).map(x=>x.w); LS.set(DG_LS+DG.key, cur); } return; } setMyPresence({wc:{k:S.q.k, n:gridWords.length}}); renderBoard();
 }
@@ -12145,7 +12177,7 @@ function renderDGrid(){
   if(DG.phase==="loading" && !LS.get(DG_LS+DG.key)) h=lpHTML("grid");
   else if(DG.phase==="loading") h=`<div class="intro"><div class="spinner"></div><h2>Loading today's grid</h2></div>`;
   else if(DG.phase==="intro") h=lpHTML("grid",{act:"dgstart"});
-  else if(DG.phase==="play") h=`<div class="stagehead"><div><div class="eyebrow">The Daily Dougle · Word Grid</div><div class="muted num" style="font-size:14px">${date}</div></div>${timerHTML(DG.end, DG_SECS)}</div>`+gridAreaHTML({grid:DG.grid}, false);
+  else if(DG.phase==="play") h=`<div class="stagehead wgh">${wgScore}${wgDone}${timerHTML(DG.end, DG_SECS)}</div>`+gridAreaHTML({grid:DG.grid}, false, 1);
   else if(DG.phase==="done" && DG.needName){
     const r=DG.result||{score:0,n:0};
     h=`<div class="intro land scorecard"><div class="eyebrow">Word Grid done</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div><p class="land-sub">${r.n} word${r.n===1?"":"s"}. Add your name to put it on today's leaderboard.</p><div class="field" style="max-width:360px"><label for="nick">Your name</label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" autocomplete="nickname" enterkeyhint="done"></div><button class="btn spot land-go" data-act="dgpost">Post my score</button></div>`;
@@ -12160,7 +12192,7 @@ function renderDGrid(){
     if(guestDone(r)) h+=acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device.");
     h+=`<div class="sharecard" id="sharecard"></div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nsharegrid">Share</button>`:""}<button class="btn" data-act="copygrid">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>`;
   }
-  el.innerHTML=h; lpSync(el, DG.phase==="intro", DG.phase==="loading"); if(DG.phase==="done") countUpScore(el); if(DG.phase==="intro") fillLandTop("g"); if(DG.phase==="done" && !DG.needName){ showShareCard("g"); gridRankFill(); if(app.db && $("#gridlb")) subscribeLB(`${DG_DB}/${todayKey()}/scores`, "#gridlb", 15, "Today's grid leaderboard"); /* unlock the board below now they've played */ }
+  document.documentElement.classList.toggle("wg-on",DG.phase==="play"); el.innerHTML=h; lpSync(el, DG.phase==="intro", DG.phase==="loading"); if(DG.phase==="done") countUpScore(el); if(DG.phase==="intro") fillLandTop("g"); if(DG.phase==="done" && !DG.needName){ showShareCard("g"); gridRankFill(); if(app.db && $("#gridlb")) subscribeLB(`${DG_DB}/${todayKey()}/scores`, "#gridlb", 15, "Today's grid leaderboard"); /* unlock the board below now they've played */ }
   if(DG.phase==="play"){ renderWordList(); paintTiles(); }
 }
 function renderDGridBoard(){
