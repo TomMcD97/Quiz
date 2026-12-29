@@ -351,21 +351,36 @@ function advDoorNow() { const k = new Date().toLocaleDateString("en-CA", { timeZ
 function pageV(kind0) { const door = (kind0 === "daily" || kind0 === "grid") ? advDoorNow() : 0, kind = door ? kind0 + door : kind0;
   const v = !door ? OGV[kind0] : kind0 === "grid" ? { t: "Today's Word Grid is live 🎄 Can you beat me?", d: "One grid, 60 seconds, same for everyone. Free, no download.", i: "og-grid-xmas.png", u: "grid" }
     : { t: `Door ${door} is open 🎄 Can you beat Doug today?`, d: "The Daily Dougle advent calendar: 15 questions behind every door, 2 of them Christmas ones. Free, no download.", i: "og-xmas.png", u: "daily" };
-  if (!v) return pageC(); const base = pageC(); if (PAGEV[kind] && PAGEV[kind].m === base.m) return PAGEV[kind];
+  if (!v && !LPK[kind0]) return pageC(); const base = pageC(); if (PAGEV[kind] && PAGEV[kind].m === base.m) return PAGEV[kind];
+  if (PAGEW[kind] === base.m) return base; PAGEW[kind] = base.m; /* being squashed down in the background: until it's ready (a few seconds after the server starts) the plain page goes out, so nobody waits */
   const z = require("zlib"); let html = base.body.toString("utf8");
-  html = html.replace(/(<meta property="og:title" content=")[^"]*/, "$1" + v.t).replace(/(<meta property="og:description" content=")[^"]*/, "$1" + v.d)
+  if (v) html = html.replace(/(<meta property="og:title" content=")[^"]*/, "$1" + v.t).replace(/(<meta property="og:description" content=")[^"]*/, "$1" + v.d)
     .replace(/(<meta property="og:image" content="https:\/\/dougle\.app\/)og\.png(?:\?v=\w+)?/, "$1" + imgV(v.i)).replace(/(<meta name="twitter:image" content="https:\/\/dougle\.app\/)og\.png(?:\?v=\w+)?/, "$1" + imgV(v.i))
     .replace(/(<meta property="og:url" content="https:\/\/dougle\.app\/)/, "$1" + v.u);
+  if (LPK[kind0] && !(door && kind0 === "daily")) html = withStart(html, kind0);
   const body = Buffer.from(html);
-  PAGEV[kind] = { m: base.m, body, br: z.brotliCompressSync(body), gz: z.gzipSync(body, { level: 9 }), etag: '"' + kind + "-" + crypto.createHash("sha1").update(body).digest("hex").slice(0, 20) + '"' };
-  return PAGEV[kind]; }
+  z.brotliCompress(body, { params: { [z.constants.BROTLI_PARAM_QUALITY]: 10, [z.constants.BROTLI_PARAM_SIZE_HINT]: body.length } }, (e1, br) => z.gzip(body, { level: 9 }, (e2, gz) => { if (e1 || e2) { PAGEW[kind] = 0; return; }
+    PAGEV[kind] = { m: base.m, body, br, gz, etag: '"' + kind + "-" + crypto.createHash("sha1").update(body).digest("hex").slice(0, 20) + '"' }; if (LPQ.length) setTimeout(() => pageV(LPQ.shift()), 50); }));
+  return base; }
+/* a daily's start page goes into the page itself, so it shows while the rest is still arriving. What it looks like comes from the page's own LPH list.
+   Somebody who has already played today's doesn't get it: their results are on the way instead. */
+const LPK = { daily: "DQ_LS", grid: "DG_LS", flags: "FQ_LS", pl: "PL_LS" }, PAGEW = {}, LPQ = ["daily", "flags", "grid", "pl"];
+function withStart(html, kind) { try {
+  const m = /\/\*LPH\*\/(\{.*?\})\/\*LPH\*\//.exec(html), k = new RegExp("[ ,]" + LPK[kind] + '\\s*=\\s*"([^"]+)"').exec(html); if (!m || !k || !html.includes('<main id="view"></main>')) return html;
+  const h = JSON.parse(m[1])[kind], src = /<img src="([^"]+)"/.exec(h)[1];
+  /* first thing on the page: has this phone already played today's? (decided before anything is drawn, so nobody sees the wrong page for a moment) */
+  const js0 = `(function(){var k=${JSON.stringify(k[1])},w=0;try{var d=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});for(var i=0;i<localStorage.length;i++){var n=localStorage.key(i);if(n.indexOf(k)===0){var r=n.slice(k.length);if(r===d||(r.charAt(0)==="w"&&Date.now()-Date.parse(r.slice(1)+"T06:00:00Z")<6048e5))w=1}}}catch(e){}if(!w)document.documentElement.classList.add("lp-on")})()`;
+  /* then, right after the start page: a tap on Play before the game has arrived is remembered */
+  const js1 = `(function(){var v=document.getElementById("view");if(!document.documentElement.classList.contains("lp-on")){v.innerHTML="";return}v.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-act=lpgo]");if(b){window.__lpgo=1;b.classList.add("wait")}})})()`;
+  return html.replace("<head>", () => `<head><script>${js0}</script><link rel="preload" as="image" href="${src}" fetchpriority="high">`).replace('<main id="view"></main>', () => `<main id="view"><div class="game"><section class="stage panel lpon"><div class="intro land lp lp-${kind}">${h}</div></section></div></main><script>${js1}</script>`);
+} catch (e) { return html; } }
 function pageC() { const z = require("zlib"), st = fs.statSync(PAGE); if (PAGEC && PAGEC.m === st.mtimeMs) return PAGEC; const raw = fs.readFileSync(PAGE);
   /* the page carries its own version, so an old copy left open on a phone can tell a newer one is live (see /ver) */
   const ver = crypto.createHash("sha1").update(raw).digest("hex").slice(0, 16), body = Buffer.from(raw.toString("utf8").replace('const DV="__DV__"', 'const DV="' + ver + '"').replace(/(content="https:\/\/dougle\.app\/)og\.png"/g, (m, a) => a + imgV("og.png") + '"')); /* a new share picture gets a new address, so nobody is shown an old saved copy */
   PAGEC = { ver, m: st.mtimeMs, body, br: z.brotliCompressSync(body, { params: { [z.constants.BROTLI_PARAM_QUALITY]: 11, [z.constants.BROTLI_PARAM_SIZE_HINT]: body.length } }), gz: z.gzipSync(body, { level: 9 }), etag: '"' + crypto.createHash("sha1").update(body).digest("base64").replace(/[^A-Za-z0-9]/g, "").slice(0, 20) + '"' }; return PAGEC; }
 /* the word grid dictionary: its own file, so it isn't part of the first download and phones keep it */
 let DICTC = null; function dictC() { if (!DICTC) DICTC = fs.readFileSync(path.join(__dirname, "dict.gz")); return DICTC; }
-setTimeout(() => { try { pageC(); } catch (e) {} }, 100);
+setTimeout(() => { try { pageC(); pageV(LPQ.shift()); } catch (e) {} }, 100);
 const STATIC = { "/og.png": ["og.png", "image/png"], "/og-daily.png": ["og-daily.png", "image/png"], "/og-grid.png": ["og-grid.png", "image/png"], "/og-xmas.png": ["og-xmas.png", "image/png"], "/og-grid-xmas.png": ["og-grid-xmas.png", "image/png"], "/icon-192.png": ["icon-192.png", "image/png"], "/icon-512.png": ["icon-512.png", "image/png"], "/apple-touch-icon.png": ["icon-180.png", "image/png"], "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json"] };
 const hits = new Map(); /* simple per-IP rate limit for reports and error logs */
 function tooMany(req, kind, max) { const k = kind + ":" + ipOf(req), now = Date.now(), h = (hits.get(k) || []).filter(t => now - t < 3600e3); h.push(now); hits.set(k, h); return h.length > max; }
@@ -604,7 +619,7 @@ const server = http.createServer(async (req, res) => {
     if (moveIfOld(req, res, url)) return;
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html" || /^\/(grid|daily|quiz|pl|party|flags)\/?$/i.test(url.pathname))) {
       /* the page is sent compressed (about a third of the size), and a phone that already has this version is told "no change" instead of downloading it again */
-      const pm = /^\/(grid|daily|quiz|pl)\/?$/i.exec(url.pathname) /* /party has no preview card of its own: it gets the home one */, pk = pm && pm[1].toLowerCase() !== "pl" ? (pm[1].toLowerCase() === "grid" ? "grid" : "daily") : null;
+      const pm = /^\/(grid|daily|quiz|pl|flags)\/?$/i.exec(url.pathname) /* /party has no preview card of its own: it gets the home one */, pk = pm ? ({ grid: "grid", pl: "pl", flags: "flags" }[pm[1].toLowerCase()] || "daily") : null;
       const pc = pk ? pageV(pk) : pageC(), ae = req.headers["accept-encoding"] || "";
       const h = { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "etag": pc.etag, "vary": "accept-encoding" };
       if ((req.headers["if-none-match"] || "") === pc.etag) { res.writeHead(304, h); return res.end(); }

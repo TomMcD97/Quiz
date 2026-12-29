@@ -2231,6 +2231,35 @@ body.tvmode .mpin .hd{width:74px;height:74px;border-width:4px}body.tvmode .mpin.
 @media(max-width:392px){.lo-set .gs-i{display:none}}
 body.tvmode .lo-side{min-width:0}body.tvmode .lo-side>*{max-width:100%;min-width:0}body.tvmode .lo-tvs .rl.many{display:flex;flex-wrap:nowrap;gap:0;justify-content:space-between;width:100%}body.tvmode .lo-tvs .rl.many li{flex:0 0 auto;margin:0;width:34px;height:34px}body.tvmode .lo-tvs .rl.many li::before,body.tvmode .lo-tvs .rl.many li::after{display:none}body.tvmode .lo-tvs .rl.many li span{width:34px;height:34px}body.tvmode .lo-tvs .rl.many li svg{width:19px;height:19px}
 body.tvmode .lo-side h2.gs-lng{font-size:42px;line-height:1.05}
+/* ---- the first screen of each daily: picture, short title, one button. No card, and the quiz's own background waits until you press Play ---- */
+html .stage.panel.lpon,html.qbg-on .stage.panel.lpon{background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding-top:0!important}
+html.lp-on #qart,html.lp-on #qbg{opacity:0!important}
+.intro.land.lp{align-items:center;text-align:center;gap:0;padding:0;width:100%;max-width:460px;margin-inline:auto;overflow:visible}
+.lp-pic{--w:min(100vw,600px);width:var(--w);flex:none;margin-inline:calc((100% - var(--w))/2)!important;height:clamp(168px,41vh,340px);height:clamp(168px,41svh,340px);margin:0 0 4px;pointer-events:none;-webkit-mask-image:linear-gradient(#0000,#000 13%,#000 84%,#0000);mask-image:linear-gradient(#0000,#000 13%,#000 84%,#0000)}.lp-pic img{display:block;width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);mask-image:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)}
+.lp .land-h{font-size:clamp(38px,11.4vw,54px)!important;margin:0;line-height:1!important}.lp .land-sub{font-size:clamp(15px,4.4vw,17px);margin:8px 0 0;max-width:none}
+.lp .btn.land-go{margin-top:18px;gap:11px;min-height:62px;display:flex;align-items:center;justify-content:center}.lp .land-top{background:none;padding:0;margin:14px 0 0;font-size:15px;color:var(--ink)}.lp .land-small{margin:12px 0 0;font-size:13.5px}.lp .land-top+.land-small{margin-top:8px}.lp .land-how{margin-top:10px}.lp .land-how p{max-width:40ch;margin-inline:auto}
+.lp-t{display:inline-block;width:0;height:0;border-style:solid;border-width:.42em 0 .42em .68em;border-color:transparent transparent transparent currentColor;border-radius:2px;flex:none}
+.land-go.wait .lp-t{width:.95em;height:.95em;border:.17em solid currentColor;border-right-color:transparent;border-radius:50%;animation:lpspin .8s linear infinite}@keyframes lpspin{to{transform:rotate(360deg)}}
+/* ---- the home page's picture tiles: the whole tile is the button ---- */
+.dc-tiles.dts{grid-template-columns:1fr 1fr!important;gap:10px!important}
+.dt.dc-tile{position:relative;overflow:hidden;padding:0 0 11px!important;gap:0;background:linear-gradient(180deg,#2A1D15,#1A130F)!important;border-color:rgba(255,200,165,.13)!important}
+.dt-pic{aspect-ratio:174/104;overflow:hidden;position:relative}.dt-pic img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .3s,transform .5s cubic-bezier(.2,.7,.2,1)}
+.dt.dc-tile>b{font-size:clamp(16px,4.85vw,19px);line-height:1.1;padding:9px 12px 0;white-space:nowrap}.dc-tile.dt>div.dt-in{margin:0;padding:2px 52px 0 12px;min-height:18px}.dt-in small{display:block;font-size:12.5px;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt-go{position:absolute;inset:0;z-index:2;width:100%;height:100%;border:0;border-radius:18px;background:none;padding:0;margin:0;color:#17100B;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dt-go>*{position:absolute;right:11px;bottom:12px;z-index:1}.dt-go .lp-t{width:36px;height:36px;border:0;border-radius:50%;background:#FF9A62;box-shadow:0 6px 16px rgba(255,120,50,.32)}.dt-go .lp-t::before{content:"";position:absolute;left:14px;top:11px;border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent #17100B}
+.dt-go svg{width:36px;height:36px;border-radius:50%;padding:8px;fill:none;stroke:#0C2A19;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;background:#3ECF7A}
+.dt-go:focus-visible{outline:3px solid var(--spot);outline-offset:-3px}.dt:active .dt-pic img{transform:scale(1.04)}@media(hover:hover){.dt:hover .dt-pic img{transform:scale(1.04)}}
+.dt.done .dt-pic img{opacity:.26}.dt-sc{position:absolute;left:0;right:0;top:0;aspect-ratio:174/104;display:grid;place-content:center;justify-items:center;font:800 33px/1 var(--f-display);letter-spacing:-.04em;color:var(--ink);pointer-events:none}.dt-sc i{font:600 12px/1 var(--f-body);letter-spacing:0;color:var(--muted);margin-top:5px}
+.dt.done small .dc-rank{font-size:13px}.dt-plb{margin-top:10px}
+@media(min-width:760px){.dt.dc-tile>b{font-size:21px;padding:12px 16px 0}.dc-tile.dt>div.dt-in{padding:3px 60px 0 16px}.dt-go>*{right:15px;bottom:15px}.dt-sc{font-size:42px}}
+@media(prefers-reduced-motion:reduce){.dt-pic img{transition:none!important;transform:none!important}.land-go.wait .lp-t{animation-duration:2.4s}}
+html.lp-on .game,html.lp-on .stage.lpon,html.lp-on .stage.lpon .lp,html.lp-on .stage.lpon .lp>*{animation:none!important}
+html.lp-on .game{grid-template-columns:minmax(0,1fr)}
+@media(max-height:480px) and (min-width:560px){.intro.land.lp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;max-width:none;align-content:center}.lp .lp-pic{grid-column:1;grid-row:1/span 9;width:100%;height:calc(100svh - 112px);margin:0!important}.intro.land.lp>*:not(.lp-pic){grid-column:2}.intro.land.lp{text-align:left;justify-items:start}.lp .land-h{font-size:40px!important}.lp .land-sub{margin-top:5px}.lp .btn.land-go{margin-top:12px;min-height:54px}.lp .land-how p{margin-inline:0}html.lp-on .wrap{padding-bottom:0}}
+@media(min-width:760px) and (min-height:481px){.lp .lp-pic{--h:clamp(200px,47svh,430px);--w:min(600px,calc(var(--h)*1.31));height:var(--h)}}
+@media(max-width:350px){.dt-go>*{transform:scale(.8);transform-origin:100% 100%}}
+header.top #status{min-height:29.5px}
+html:not(.lp-on) .stage.lpon{display:none}
 </style>
 
 
@@ -8256,7 +8285,7 @@ let gridWords=[], gridPath=[], topicSentK=null, mmSets={}, mmStarting=false, top
 
 /* ---------------- capabilities ---------------- */
 function boot(){
-  renderStatus(); render();
+  renderStatus(); if(/^(daily|grid|flags|pl)$/.test(LAND)) lpBoot(LAND); else render();
   const C = window.claude;
   if(!C || typeof C.use !== "function"){ userReady = Promise.resolve(); return; }
   userReady = C.use("user").then(async u=>{
@@ -8503,6 +8532,7 @@ function render(){
   if(mapView){ mapView.destroy(); mapView=null; }
   stageKey="";
   const v=$("#view"); document.documentElement.classList.toggle("pui", app.view==="party"); if(app.view!=="party") sheetSync();
+  if(!/^(daily|dgrid|fquiz|opening)$/.test(app.view)){ document.documentElement.classList.remove("lp-on"); window.__lpgo=0; }
   if(app.view==="home"){ const j0=$("#joincode"), jv=j0?j0.value:"", jf=j0&&document.activeElement===j0; v.innerHTML = homeHTML(); if(jv||jf){ const j=$("#joincode"); if(j){ j.value=jv; if(jf) j.focus({preventScroll:true}); codeSync(); } } requestAnimationFrame(()=>{ const g=v.querySelector(".daily-card .adv-g"), t=g&&g.querySelector(".adv-d.today, .adv-d.open:last-of-type"); if(g&&t) g.scrollLeft=Math.max(0,t.offsetLeft-g.clientWidth/2+t.offsetWidth/2); }); }
   else if(app.view==="party") v.innerHTML = `<div class="show" id="show"><section class="stage panel" id="stage"></section><div class="crewbar" id="board" role="group" aria-label="Players and scores"></div></div>`;
   else if(app.view==="daily") v.innerHTML = `<div class="game"><section class="stage panel" id="dstage"></section><aside class="board panel" id="dboard"></aside></div>`;
@@ -8777,8 +8807,8 @@ function miniBoardHTML(L, i, kind){ const row=(r,k)=>`<li class="mb-r${k===i?" m
   return `<div class="mb"><div class="mb-h"><span>You're <b>${ORD(i+1)}</b> of ${L.length}${L.length>=100?"+":""} ${kind==="pl"?"this week":"today"}${i===0?" 🥇":i<3?" 🏅":""}</span>${kind==="pl"?"":`<button type="button" class="dc-go" data-act="golb">Full leaderboard →</button>`}</div><ol class="mb-l">${h}</ol></div>`; }
 /* the teaser line on the Daily tab: who's top today, and where you are */
 /* the home tiles say where you placed today, as soon as the boards load */
-async function fillHomePlaces(){ if(!app.db) return; for(const [kind,id] of [["q","#dqplace"],["g","#dgplace"]]){ const el=$(id); if(!el || !lbPlayed(kind)) continue;
-  try{ const L=await scoresOf(kind, todayKey()), i=L.findIndex(r=>r.id===myScoreId()), e2=$(id); if(e2 && i>=0) e2.innerHTML=`<b class="dc-rank">${i===0?"🥇":i===1?"🥈":i===2?"🥉":"🏅"} ${ORD(i+1)}</b> of ${L.length}${L.length>=100?"+":""} today`; }catch(e){} } }
+async function fillHomePlaces(){ if(!app.db) return; for(const [kind,id] of [["q","#dqplace"],["g","#dgplace"],["f","#fqplace"]]){ const el=$(id); if(!el || !lbPlayed(kind)) continue;
+  try{ const L=await scoresOf(kind, todayKey()), i=L.findIndex(r=>r.id===myScoreId()), e2=$(id); if(e2 && i>=0) e2.innerHTML=`<b class="dc-rank">${i===0?"🥇":i===1?"🥈":i===2?"🥉":"🏅"} ${ORD(i+1)}</b> of ${L.length}${L.length>=100?"+":""}`; }catch(e){} } }
 async function loadTeaser(){ fillHomePlaces(); const el=$("#dcteaser"); if(!el) return; const go=`<button type="button" class="dc-go" data-act="htab" data-v="lb">Leaderboards →</button>`;
   if(!lbPlayed("q")){ el.innerHTML=""; return; } /* nothing until you've played: the Play buttons already say it */
   if(!app.db){ el.innerHTML=go; return; } const L=await scoresOf("q", todayKey()); if(!$("#dcteaser")) return;
@@ -8861,19 +8891,15 @@ const HTABS=[["daily","Daily"],["party","Party"],["lb","Leaderboards"],["stats",
 function rejoinHTML(){ const c=lastParty(); return c?`<section class="panel rejoin-card"><div><b>You were in party ${esc(c.code)}</b><span class="muted">${c.host?"You were hosting. Rejoin to carry on where you left off.":"Rejoin to carry on with your score."}</span></div><button class="btn primary" data-act="rejoin">Rejoin</button></section>`:""; }
 function homeDailyHTML(tabs){ return `
     <section class="panel daily-card dc-compact" id="dailycard">
-      <div class="dc-head dc-mast"><span class="dc-title">The Daily Dougle</span><span class="dc-date">${ukNow().toLocaleDateString("en-GB",{weekday:"long", day:"numeric", month:"long"})} · Today's edition</span></div>
-      <div class="dc-tiles">
-        <div class="dc-tile"><b>The Quiz</b><small>15 questions · 3 min</small><div id="dailyinfo"></div></div>
-        <div class="dc-tile"><b>The Word Grid</b><small>60 seconds · words</small><div id="gridinfo"></div></div>
-        <div class="dc-tile dc-fq"><b>🚩 Flags &amp; Shapes <span class="dc-new">New</span></b><small>10 flags and outlines · faster = more points</small><div id="fqinfo"></div></div>
-        <div class="dc-tile dc-pl"><b>⚽ The Weekly Premier League Quiz</b><small>10 questions · new every Saturday</small><div id="plinfo"></div><div id="homepllb" class="pl-lb"></div></div>
-      </div>
+      <div class="dc-head dc-mast"><span class="dc-title">The Daily Dougle</span><span class="dc-date" id="dcdate">${dtDate()}</span></div>
+      <div class="dc-tiles dts">${dtTile("daily","dailyinfo")}${dtTile("grid","gridinfo")}${dtTile("flags","fqinfo")}${dtTile("pl","plinfo")}</div>
+      ${tabs?"":`<div class="dt-plb"><button type="button" class="btn ghost small" data-act="pllb">PL Quiz leaderboard</button><div id="homepllb" class="pl-lb"></div></div>`}
       ${advBarHTML()}
       ${tabs?`<div class="dc-teaser" id="dcteaser"></div>`:`      <div class="dc-lb"><button type="button" class="bigtog dc-lbtog" data-act="dclbshow" aria-pressed="${!LS.get("sq-dclb-off")}"><span class="sw" aria-hidden="true"></span>Show leaderboard</button><div class="dc-lbin"${LS.get("sq-dclb-off")?" hidden":""}>${dcTabsHTML()}<div id="homelb"${dcT()!=="q"?" hidden":""}></div><div id="homegridlb"${dcT()!=="g"?" hidden":""}></div><div id="homefqlb"${dcT()!=="f"?" hidden":""}></div><div id="homeweek"${dcT()!=="w"?" hidden":""}></div><div id="homeleague"${dcT()!=="l"?" hidden":""}></div></div></div>`}
     </section>`; }
 function homeRoundsHTML(){ return `<div class="rounds-preview">${ROUND_ORDER.map(t=>`<div class="rp">${ICON[t]}<b>${RT[t].name}</b><span>${esc(RT[t].short)}</span></div>`).join("")}</div>`; }
 function homeHTML(){
-  if(HOME_TABS && homeNarrow()){ const tab=HTABS.some(t=>t[0]===app.homeTab)?app.homeTab:((r=>r&&!r.inProgress)(LS.get(DQ_LS+todayKey()))?"party":"daily"); /* opens on The Daily Dougle until today's quiz is finished, then on Party */
+  if(HOME_TABS && homeNarrow()){ const tab=HTABS.some(t=>t[0]===app.homeTab)?app.homeTab:(dtDone()===3?"party":"daily"); /* opens on The Daily Dougle until all three of today's are done, then on Party */
     const bar=`<nav class="htabs" role="tablist" aria-label="Home">${HTABS.map(([k,l])=>`<button type="button" role="tab" data-act="htab" data-v="${k}" aria-selected="${k===tab}">${l}</button>`).join("")}</nav>`;
     let inner="";
     if(tab==="daily") inner=`${xsBannerHTML()}<div class="hero htab-one">${homeDailyHTML(true)}</div>
@@ -8909,30 +8935,26 @@ async function loadHomeDaily(){
       if(g && g.exists && !resetStale(key, g.data()) && !LS.get(DG_LS+key)){ const d=g.data()||{}; LS.set(DG_LS+key,{score:Number(d.score)||0, n:Number(d.n)||(d.words||[]).length||0, words:d.words||[], posted:1}); ch=true; }
       if(ch && app.view==="home") loadHomeDaily(); }); }
   const streak=calcStreak();
-  let h = "";
-  if(mine && mine.inProgress){ const nq=Math.min(15,Math.max((mine.pts||[]).length,(mine.seen==null?-1:+mine.seen)+1)+1); /* left part-way through: invite them back in, don't make it look finished (same next question as the resume screen) */
-    h += `<div class="row"><div class="muted">You're part-way through: on question ${nq} of 15 with <b class="num">${Number(mine.score||0).toLocaleString("en-GB")}</b> pts so far.</div></div><div class="row"><button class="btn spot" data-act="daily">Continue quiz</button>${streak?`<span class="muted dc-streak">${streak}-day streak</span>`:""}</div>`; }
-  else if(mine){ h += `<div class="row"><div class="scoreline num">${mine.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><div class="muted dc-place" id="dqplace">${streak>1?`🔥 ${streak}-day streak`:"Played today"}</div></div><div class="row"><button class="btn" data-act="dailyresult">See results</button></div>`; }
-  else h += `<div class="row"><button class="btn spot" data-act="daily">Play</button>${streak?`<span class="muted dc-streak">${streak}-day streak</span>`:""}</div>`;
-  el.innerHTML = h;
+  { const d=$("#dcdate"); if(d) d.textContent=dtDate(); }
+  if(mine && mine.inProgress){ const nq=Math.min(15,Math.max((mine.pts||[]).length,(mine.seen==null?-1:+mine.seen)+1)+1); /* left part-way through: invite them back in (same next question as the resume screen) */ dtFill(el,"daily","part","daily",`On question ${nq}`); }
+  else if(mine) dtFill(el,"daily","done","dailyresult",streak>1?`🔥 ${streak}-day streak`:"Played today",mine.score,"dqplace");
+  else dtFill(el,"daily","new","daily",streak>1?`🔥 ${streak}-day streak`:"");
   if(app.db) subscribeDailyLB(key, "#homelb", 10);
   const gi=$("#gridinfo"); if(gi){ const g=LS.get(DG_LS+key);
-    gi.innerHTML = (g ? `<div class="row"><div class="scoreline num">${Number(g.score||0).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><div class="muted dc-place" id="dgplace">${g.n} word${g.n===1?"":"s"} found</div></div><div class="row"><button class="btn" data-act="dgrid">See results</button></div>` : `<div class="row"><button class="btn spot" data-act="dgrid">Play</button></div>`);
+    if(g && !g.inProgress) dtFill(gi,"grid","done","dgrid",`${g.n} word${g.n===1?"":"s"} found`,g.score,"dgplace"); else dtFill(gi,"grid",g?"part":"new","dgrid",g?"See your score":"");
     if(app.db) subscribeLB(`${DG_DB}/${key}/scores`, "#homegridlb", 10, "Today's grid leaderboard"); }
   const fi=$("#fqinfo"); if(fi){ const f=LS.get(FQ_LS+key);
-    fi.innerHTML = f && !f.inProgress ? `<div class="row"><div class="scoreline num">${Number(f.score||0).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><span class="muted dc-place">${f.right||0} of ${FQ_N} right</span><button class="btn" data-act="fquiz">See results</button></div>` : f ? `<div class="row"><button class="btn spot" data-act="fquiz">Finish</button><span class="muted dc-place">You left part-way through</span></div>` : `<div class="row"><button class="btn spot" data-act="fquiz">Play</button><span class="muted dc-place" id="fqplace"></span></div>`;
-    if(app.db){ subscribeLB(`${FQ_DB}/${key}/scores`, "#homefqlb", 10, "Today's Flags & Shapes"); if(!f) scoresOf("f", key).then(L=>{ const e=$("#fqplace"); if(e) e.textContent=L.length?`${L.length} played · top score ${Number(L[0].score||0).toLocaleString("en-GB")}`:"Be the first to play today"; }); } }
+    if(f && !f.inProgress) dtFill(fi,"flags","done","fquiz",`${f.right||0} of ${FQ_N} right`,f.score,"fqplace"); else dtFill(fi,"flags",f?"part":"new","fquiz",f?"See your score":"");
+    if(app.db){ subscribeLB(`${FQ_DB}/${key}/scores`, "#homefqlb", 10, "Today's Flags & Shapes"); } }
   loadHomePL();
 }
 async function loadHomePL(){ const el=$("#plinfo"); if(!el) return; const key=plKey(), mine=LS.get(PL_LS+key);
   if(app.db && app._plChecked!==key+"|"+myScoreId() && !mine){ app._plChecked=key+"|"+myScoreId(); app.db.doc(`${PL_DB}/${key}/scores/${myScoreId()}`).get().then(q=>{ if(q && q.exists && !LS.get(PL_LS+key)){ const d=q.data()||{}; LS.set(PL_LS+key,{score:Number(d.score)||0, pts:d.pts||[], max:d.max||null, posted:1, at:d.at||Date.now()}); if(app.view==="home") loadHomePL(); } }).catch(()=>{}); }
-  if(mine && mine.inProgress) el.innerHTML=`<div class="row"><button class="btn spot" data-act="plquiz">Continue quiz</button><span class="muted">You're part-way through this week's set.</span></div>`;
-  else if(mine) el.innerHTML=`<div class="row"><div class="scoreline num">${Number(mine.score||0).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><span class="muted dc-place" id="plplace">Played this week</span><button class="btn" data-act="plquiz">See results</button><button class="btn ghost" data-act="pllb">Leaderboard</button></div>`;
-  else el.innerHTML=`<div class="row"><button class="btn spot" data-act="plquiz">Play</button><button class="btn ghost" data-act="pllb">Leaderboard</button><span class="muted" id="plplace"></span></div>`;
-  el.querySelectorAll('[data-act="pllb"]').forEach(b=>{ b.textContent=app.plLbOpen?"Hide leaderboard":"Leaderboard"; b.setAttribute("aria-expanded", app.plLbOpen?"true":"false"); });
+  if(mine && mine.inProgress) dtFill(el,"pl","part","plquiz","Carry on"); else if(mine) dtFill(el,"pl","done","plquiz","Played this week",mine.score,"plplace"); else dtFill(el,"pl","new","plquiz");
+  document.querySelectorAll('#dailycard [data-act="pllb"]').forEach(b=>{ b.textContent=app.plLbOpen?"Hide PL leaderboard":"PL Quiz leaderboard"; b.setAttribute("aria-expanded", app.plLbOpen?"true":"false"); });
   const lb=$("#homepllb"); if(lb){ if(app.plLbOpen && app.db){ if(!lb.dataset.on){ lb.dataset.on=1; lb.innerHTML=`<p class="muted" style="font-size:13px;margin:8px 0 0">Loading…</p>`; subscribePLLB(key, "#homepllb", 10); } } else { if(LBS["#homepllb"]){ try{ LBS["#homepllb"](); }catch(e){} delete LBS["#homepllb"]; } lb.innerHTML=""; delete lb.dataset.on; } }
   if(!app.db) return; const L=await scoresOf("pl", key), pl=$("#plplace"); if(!pl) return;
-  const i=L.findIndex(r=>r.id===myScoreId()); if(i>=0) pl.textContent=`${ORD(i+1)} of ${L.length} this week`; else if(!mine) pl.textContent=L.length?`${L.length} played · top score ${Number(L[0].score||0).toLocaleString("en-GB")}`:"Be the first to play this week"; }
+  const i=L.findIndex(r=>r.id===myScoreId()); if(i>=0) pl.innerHTML=`<b class="dc-rank">${i===0?"🥇":i===1?"🥈":i===2?"🥉":"🏅"} ${ORD(i+1)}</b> of ${L.length}`; }
 const DQ_SALT=131; const DAY0=Math.floor(Date.UTC(2026,10,19)/864e5)+DQ_SALT; /* 19 Nov 2026: fresh daily pack starts today */ /* -1: the 16 Nov afternoon reset moves every pool on one step */ /* 16 Nov 2026: start of the current daily pack order */ /* moves every pool's daily position on, so a reset gives a completely fresh set */
 var DQ_OLD=["sq-dq11-","sq-dq10-","sq-dq9-","sq-dq8-","sq-dq7-","sq-dq6-","sq-dq5-","sq-dq4-","sq-dq3-","sq-dq2-","sq-daily-"];
 const DQ_REDO={"2026-11-20":1,"2026-11-23":5}; /* 23 Nov 2026: easier set swapped in; goes need rv>=5 */
@@ -11060,6 +11082,38 @@ function partyArt(){ if(!S || !["intro","topics","q","judging","reveal","tcard"]
   if(t==="uniq"){ const v=S.phase==="reveal"&&S.rev&&S.rev.t==="uniq"?S.rev:null, by={}; let g=0; x=Object.keys(HD.x).map(p=>{ const w=v&&(v.rows||[]).find(z=>z.p===p); if(!w) return [HD.x[p]*(HD.k||1)+HD.off,0,0]; if(w.pts>0) return [HD.x[p]*(HD.k||1)+HD.off,2,0]; if(!w.valid) return [HD.x[p]*(HD.k||1)+HD.off,0,0]; const key=norm(w.canon||w.a||""); if(!by[key]) by[key]=++g; return [HD.x[p]*(HD.k||1)+HD.off,1,by[key]]; }); if(!v) pts=[]; }
   if(t==="lead"){ const L=S.q&&S.q.lead||S.intro&&S.intro.lead&&S.intro.lead.p; x=L&&HD.x[L]!=null?HD.x[L]*(HD.k||1)+HD.off:null; }
   return {s, art:1, party:1, n:Math.max(1,n), pts, x, d:HD.d||62, t:PH.t||18}; }
+/* ---- the first screen of each daily: a picture, a short title and one button ----
+   LPH is plain JSON because the server reads it too: it puts the same start page into the page it sends for /daily, /grid, /flags and /pl,
+   so it's there straight away on a slow connection instead of an empty screen. Tap Play early and the quiz starts as soon as it's ready. */
+const LPH=/*LPH*/{"daily":"<div class=\"lp-pic\"><img src=\"/bg/lp-daily.webp?v=1\" width=\"900\" height=\"687\" alt=\"\"></div><h2 class=\"land-h\">Today's quiz</h2><p class=\"land-sub\">15 questions. About 3 minutes.</p><button type=\"button\" class=\"btn spot land-go\" data-act=\"lpgo\"><i class=\"lp-t\" aria-hidden=\"true\"></i>Play</button><p class=\"land-small\">One go a day. Same questions for everyone.</p>","grid":"<div class=\"lp-pic\"><img src=\"/bg/lp-grid.webp?v=1\" width=\"900\" height=\"687\" alt=\"\"></div><h2 class=\"land-h\">Find the words</h2><p class=\"land-sub\">You've got 60 seconds.</p><button type=\"button\" class=\"btn spot land-go\" data-act=\"lpgo\"><i class=\"lp-t\" aria-hidden=\"true\"></i>Play</button><p class=\"land-small\">One go a day. Same grid for everyone.</p>","flags":"<div class=\"lp-pic\"><img src=\"/bg/lp-flags.webp?v=1\" width=\"900\" height=\"687\" alt=\"\"></div><h2 class=\"land-h\">Name the flag</h2><p class=\"land-sub\">10 quick questions.</p><button type=\"button\" class=\"btn spot land-go\" data-act=\"lpgo\"><i class=\"lp-t\" aria-hidden=\"true\"></i>Play</button><p class=\"land-small\">One go a day. Same flags for everyone.</p>","pl":"<div class=\"lp-pic\"><img src=\"/bg/lp-pl.webp?v=1\" width=\"900\" height=\"687\" alt=\"\"></div><h2 class=\"land-h\">The PL quiz</h2><p class=\"land-sub\">10 questions. New every Saturday.</p><button type=\"button\" class=\"btn spot land-go\" data-act=\"lpgo\"><i class=\"lp-t\" aria-hidden=\"true\"></i>Play</button><p class=\"land-small\">One go a week. Same questions for everyone.</p>"}/*LPH*/;
+const LP_HOW={daily:`<p>Ten topics from easy to tough, plus maps, guesses and a ranking. Each question is worth up to 100 points, and they start to drop after 5 seconds.</p>`,
+  grid:`<p>Drag across letters that touch: across, down or diagonally, 3 letters or more. You can type words too. Real dictionary words only: no names or abbreviations.</p><p class="num">3 letters <b>10</b> · 4 <b>20</b> · 5 <b>40</b> · 6 <b>100</b> · 7 <b>150</b> · 8 <b>200</b>, then +50 a letter</p>`,
+  flags:`<p>Flags, country outlines, and spotting the real flag among three fakes. You get 10 seconds each. Answer in the first 2 for 100 points, then it drops to 50.</p>`,
+  pl:`<p>Rank the top four, pin a player's country, higher or lower and guess the stats. Each question is worth up to 100 points, and they start to drop after 5 seconds.</p>`};
+/* o.act: what the button does once the quiz is ready (until then a tap is remembered) · o.title, o.sub, o.btn: for carrying on part-way through */
+function lpHTML(kind,o={}){ let h=LPH[kind]; if(o.act) h=h.replace('data-act="lpgo"',`data-act="${o.act}"`);
+  if(o.title) h=h.replace(/(<h2 class="land-h">)[^<]*/,(m,a)=>a+o.title).replace(/(<p class="land-sub">)[^<]*/,(m,a)=>a+o.sub).replace("</i>Play</button>",`</i>${o.btn}</button>`).replace(/<p class="land-small">.*$/,"");
+  else h=h.replace('<p class="land-small">','<p class="land-top" id="landtop" hidden></p><p class="land-small">')+`<details class="land-how"><summary>How it works</summary>${LP_HOW[kind]}</details>${(kind==="daily"||kind==="grid")&&ACCT.on&&!app.acct?`<p class="land-small">Got an account? <button type="button" class="linkbtn" data-act="acct">Log in</button></p>`:""}`;
+  if(!o.act&&window.__lpgo) h=h.replace('class="btn spot land-go"','class="btn spot land-go wait"'); return `<div class="intro land lp lp-${kind}">${h}</div>`; }
+function lpWait(b){ window.__lpgo=1; b.classList.add("wait"); }
+/* after a stage is drawn: drop the card behind a start page, and if Play was tapped while it was loading, start now */
+function lpSync(el,ready,loading){ const on=!!el.querySelector(".lp"); if(on) lpImg(el); el.classList.toggle("lpon",on); document.documentElement.classList.toggle("lp-on",on);
+  if(ready&&on&&window.__lpgo) setTimeout(()=>{ const b=el.querySelector(".land-go"); if(b&&b.isConnected) b.click(); },0);
+  if(!loading) window.__lpgo=0; } /* a remembered tap is only ever for the quiz that was loading, never the next one */
+/* keep one copy of each picture and move it about, so it never blinks when the page redraws */
+const LPI={}; function lpImg(root){ const im=root.querySelector(".lp-pic img"); if(!im) return; const k=im.getAttribute("src"); if(LPI[k]&&LPI[k]!==im) im.replaceWith(LPI[k]); else LPI[k]=im; }
+/* arriving on a daily's own link: hold the start page the server sent (or draw it) until the quiz is ready, instead of flashing the home page first */
+function lpBoot(k){ const v=$("#view"), key=k==="pl"?PL_LS+plKey():(k==="grid"?DG_LS:k==="flags"?FQ_LS:DQ_LS)+todayKey(); app.view="opening"; setTimeout(()=>{ if(app.view==="opening"){ app.view="home"; render(); } },6000);
+  if(LS.get(key)||(k==="daily"&&advDoor(todayKey()))){ v.innerHTML=""; return; }
+  if(!v.querySelector(".lp")) v.innerHTML=`<div class="game"><section class="stage panel lpon">${lpHTML(k)}</section></div>`; document.documentElement.classList.add("lp-on"); lpImg(v); }
+/* ---- the home page: each daily is a picture you can tap ---- */
+const DT={daily:["The Quiz","3 minutes"],grid:["Word Grid","60 seconds"],flags:["Flags","10 questions"],pl:["PL Quiz","Every Saturday"]};
+function dtTile(k,id){ return `<div class="dc-tile dt dt-${k}"><div class="dt-pic"><img src="/bg/lp-${k}-s.webp?v=1" width="435" height="275" alt=""></div><b>${DT[k][0]}</b><div id="${id}" class="dt-in"></div></div>`; }
+/* st: new, part or done · act: what a tap does · line: the small print · score: shown over the picture once it's done · id: where the leaderboard place goes */
+function dtFill(el,k,st,act,line,score,id){ const t=el.closest(".dt"); if(t){ t.classList.toggle("done",st==="done"); t.classList.toggle("part",st==="part"); } const nm=DT[k][0].replace("&amp;","and");
+  el.innerHTML=`<small${id?` id="${id}"`:""}>${line||DT[k][1]}</small>${st==="done"?`<span class="dt-sc num">${Number(score||0).toLocaleString("en-GB")}<i>points</i></span><button type="button" class="dt-go" data-act="${act}" aria-label="${nm}: done, see your results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.6"/></svg></button>`:`<button type="button" class="dt-go" data-act="${act}" aria-label="${st==="part"?"Carry on with":"Play"} ${nm}"><i class="lp-t" aria-hidden="true"></i></button>`}`; }
+function dtDone(){ const k=todayKey(); return [DQ_LS,DG_LS,FQ_LS].filter(p=>{ const r=LS.get(p+k); return r&&!r.inProgress; }).length; }
+function dtDate(){ const n=dtDone(); return ukNow().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+(n?` · ${n===3?"All 3 done":`${n} of 3 done`}`:""); }
 function submitAnswer(v){
   if(myAns || !S || S.phase!=="q") return;
   if(S.q.t==="mm" && S.q.chair!==me.pid) return;
@@ -11898,7 +11952,7 @@ async function postScore(kind, key, res){
     if((kind==="dq"||kind==="pl") && app.view==="daily" && D.result===res) renderDaily(); if(kind==="dg" && app.view==="dgrid" && DG.result===res) renderDGrid(); if(kind==="fq" && app.view==="fquiz" && FQ.result===res) renderFQ(); }
 }
 async function fillLandTop(kind){ const el=$("#landtop"); if(!el || !app.db) return; const L=plOn()?await scoresOf("pl", D.key):await scoresOf(kind||"q", todayKey()); const e2=$("#landtop"); if(!e2) return;
-  const top=L.filter(x=>!x.unfinished)[0]; e2.innerHTML=plOn()?(top?`🏆 Top score this week: <b class="num">${Number(top.score).toLocaleString("en-GB")}</b>. Can you beat it?`:`🏆 Nobody's played this week's quiz yet. Be the first.`):top?`🏆 Top score today: <b class="num">${Number(top.score).toLocaleString("en-GB")}</b>. Can you beat it?`:`🏆 Nobody's on today's leaderboard yet. Be the first.`; e2.hidden=false; }
+  const top=L.filter(x=>!x.unfinished)[0]; if(!top){ e2.hidden=true; return; } e2.innerHTML=`🏆 ${plOn()?"This week's":"Today's"} score to beat: <b class="num">${Number(top.score).toLocaleString("en-GB")}</b>`; e2.hidden=false; }
 async function dqPostNamed(){ if(!D.needName) return; D.needName=false; const r=D.result; renderDaily(); if(r){ await postScore(plOn()?"pl":"dq", D.key, r); fillDoneRank(); } }
 async function dgPostNamed(){ if(!DG.needName) return; DG.needName=false; const r=DG.result; renderDGrid(); if(r){ await postScore("dg", DG.key, r); try{ gridRankFill(); }catch(e){} } }
 function dailyNext(){ D.i++; if(D.i>=D.qs.length) return dailyFinish(); dailyBegin(); }
@@ -11939,14 +11993,14 @@ function renderDaily(){
   if(mapView){ mapView.destroy(); mapView=null; }
   const prog = D.qs ? `<div class="progress">${D.qs.map((_,i)=>`<i class="${i<D.i||(i===D.i&&D.phase==="fb")?"done":i===D.i&&D.phase==="q"?"cur":""}"></i>`).join("")}</div>` : "";
   let h="";
-  if(D.phase==="loading") h=plOn()?`<div class="intro"><div class="spinner"></div><h2>Loading this week's quiz</h2><p>Everyone gets the same set this week.</p></div>`:`<div class="intro"><div class="spinner"></div><h2>Loading today's quiz</h2><p>Everyone gets the same set today.</p></div>`;
-  else if(D.phase==="intro" && plOn() && !D.resume){ const wk=new Date(D.key.slice(1)+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
-    h=`<div class="intro land"><div class="eyebrow">⚽ The Weekly Premier League Quiz · w/c ${esc(wk)}</div><h2 class="land-h">This week's quiz is ready.</h2><p class="land-sub">${D.qs.length} questions on the Premier League: rank the top four, pin a player's country, higher or lower and guess the stats.</p><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="dbegin">▶ Start the quiz</button><p class="land-small">Same questions for everyone · one go a week · new every Saturday at 6am</p></div>`; }
+  if(D.phase==="loading" && !D.practice && !LS.get(dLS()) && (plOn()||!advDoor(D.key))) h=lpHTML(plOn()?"pl":"daily"); else if(D.phase==="loading") h=plOn()?`<div class="intro"><div class="spinner"></div><h2>Loading this week's quiz</h2><p>Everyone gets the same set this week.</p></div>`:`<div class="intro"><div class="spinner"></div><h2>Loading today's quiz</h2><p>Everyone gets the same set today.</p></div>`;
+  else if(D.phase==="intro" && plOn() && !D.resume){
+    h=lpHTML("pl",{act:"dbegin"}); }
   else if(D.phase==="intro" && D.land){ const d=advDoor(D.key);
     if(D.resume){ const sc=D.pts.reduce((a,b)=>a+(b||0),0);
-      h=`<div class="intro land"><div class="eyebrow">${d?`🎄 Door ${d} · `:""}Welcome back</div><h2 class="land-h">Carry on where you left off.</h2><p class="land-sub">You're on question ${D.i+1} of ${D.qs.length} with <b class="num">${sc.toLocaleString("en-GB")}</b> points so far.</p><button class="btn spot land-go" data-act="dbegin">▶ Carry on</button></div>`;
+      h=!d?lpHTML(plOn()?"pl":"daily",{act:"dbegin",title:"Welcome back",sub:`You're on question ${D.i+1} of ${D.qs.length}${sc?`, with ${sc.toLocaleString("en-GB")} points`:""}.`,btn:"Carry on"}):`<div class="intro land"><div class="eyebrow">${d?`🎄 Door ${d} · `:""}Welcome back</div><h2 class="land-h">Carry on where you left off.</h2><p class="land-sub">You're on question ${D.i+1} of ${D.qs.length} with <b class="num">${sc.toLocaleString("en-GB")}</b> points so far.</p><button class="btn spot land-go" data-act="dbegin">▶ Carry on</button></div>`;
     } else
-    h=`<div class="intro land"><div class="eyebrow">${d?`🎄 Advent Dougle · Door ${d}`:"The Daily Dougle"} · ${esc(ukNow().toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}</div><h2 class="land-h">${d?`Door ${d} is open.`:"Today's quiz is ready."}</h2><p class="land-sub">${D.qs.length} quick questions · about 4 mins · free</p><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="dbegin">▶ Start the quiz</button><p class="land-small">Same questions for everyone · one go a day</p>${ACCT.on&&!app.acct?`<p class="land-small">No sign-up needed. Got an account? <button type="button" class="linkbtn" data-act="acct">Log in</button></p>`:""}</div>`;
+    h=!d?lpHTML("daily",{act:"dbegin"}):`<div class="intro land"><div class="eyebrow">${d?`🎄 Advent Dougle · Door ${d}`:"The Daily Dougle"} · ${esc(ukNow().toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}</div><h2 class="land-h">${d?`Door ${d} is open.`:"Today's quiz is ready."}</h2><p class="land-sub">${D.qs.length} quick questions · about 4 mins · free</p><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="dbegin">▶ Start the quiz</button><p class="land-small">Same questions for everyone · one go a day</p>${ACCT.on&&!app.acct?`<p class="land-small">No sign-up needed. Got an account? <button type="button" class="linkbtn" data-act="acct">Log in</button></p>`:""}</div>`;
   }
   else if(D.phase==="intro") h=`${prog}<div class="intro"><div class="eyebrow">${D.practice?`🎄 Catch-up · Door ${advDoor(D.key)} ·`:advDoor(D.key)?`🎄 Advent Dougle · Door ${advDoor(D.key)} ·`:"The Daily Dougle · Quiz ·"} ${esc((D.practice?new Date(D.key+"T12:00:00"):new Date()).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))}</div><div class="ri">${D.qs.length} questions</div><ul class="intro-pts"><li>Ten topics from easy to tough${advDoor(D.key)?", two of them Christmas":""}, plus maps, guesses and a ranking</li><li>Points count down from <b>100</b>, so be quick</li><li>${D.practice?"A catch-up door: just for fun, it doesn't go on the leaderboard":"One go a day, same questions for everyone"}</li></ul>${dougIntro("q", D.key)}${acctPromptHTML()}<div class="row"><button class="btn spot" data-act="dbegin">Start</button></div></div>`;
   else if(D.phase==="q"||D.phase==="fb"){
@@ -11985,7 +12039,7 @@ function renderDaily(){
     const txt=shareText(r);
     h=`<div class="intro scorecard"><div class="eyebrow">${advDoor(D.key)?`Door ${advDoor(D.key)} · `:""}Today's quiz</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${doneLine(r)} ${calcStreak()>1?`You're on a ${calcStreak()}-day streak.`:""} Come back tomorrow for a new set.</p>${dougVs("q", r.score, D.key)}</div>${guestDone(r)?acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device."):""}<div id="donerank" class="donerank"></div>${advDoor(D.key)?`<div class="adv-res">${advBarHTML(true)}</div>`:""}<div class="sharecard" id="sharecard"></div><div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>${advDoor(D.key)?advRemindHTML():""}<div style="margin-top:18px">${statsCardHTML("dq")}${subjCardHTML()}</div>`;
   }
-  el.innerHTML=h; if(D.phase==="done") countUpScore(el);
+  el.innerHTML=h; lpSync(el, D.phase==="intro" && !D.resume, D.phase==="loading"); if(D.phase==="done") countUpScore(el);
   if(D.phase==="intro" && D.land) fillLandTop();
   if(D.phase==="done" && plOn() && !D.needName){ fillDoneRank(); if(app.db && $("#pllb")) subscribePLLB(D.key, "#pllb", 15); }
   else if(D.phase==="done" && !D.practice && !D.needName){ fillDoneRank(); showShareCard("q"); if(app.db && $("#dailylb")) subscribeDailyLB(todayKey(), "#dailylb", 15); /* unlock the board below now they've played */ }
@@ -12087,8 +12141,9 @@ function renderDGrid(){
   const el=$("#gstage"); if(!el) return;
   const date=esc(ukNow().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}));
   let h="";
-  if(DG.phase==="loading") h=`<div class="intro"><div class="spinner"></div><h2>Loading today's grid</h2></div>`;
-  else if(DG.phase==="intro") h=`<div class="intro land"><div class="eyebrow">The Daily Dougle · Word Grid · ${esc(ukNow().toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}</div><h2 class="land-h">60 seconds. How many words?</h2><p class="land-sub">Drag across touching letters to make words${DG.all?` · ${DG.all.length} hidden today`:""}</p><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="dgstart">▶ Start the clock</button><p class="land-small">Longer words score more · one go a day</p><details class="land-how"><summary>How it works</summary><p>Go across, down or diagonally, 3 letters or more. You can also type words. Real dictionary words only: no names or abbreviations.</p><p class="num">3 letters <b>10</b> · 4 <b>20</b> · 5 <b>40</b> · 6 <b>100</b> · 7 <b>150</b> · 8 <b>200</b>, then +50 a letter</p></details>${ACCT.on&&!app.acct?`<p class="land-small">No sign-up needed. Got an account? <button type="button" class="linkbtn" data-act="acct">Log in</button></p>`:""}</div>`;
+  if(DG.phase==="loading" && !LS.get(DG_LS+DG.key)) h=lpHTML("grid");
+  else if(DG.phase==="loading") h=`<div class="intro"><div class="spinner"></div><h2>Loading today's grid</h2></div>`;
+  else if(DG.phase==="intro") h=lpHTML("grid",{act:"dgstart"});
   else if(DG.phase==="play") h=`<div class="stagehead"><div><div class="eyebrow">The Daily Dougle · Word Grid</div><div class="muted num" style="font-size:14px">${date}</div></div>${timerHTML(DG.end, DG_SECS)}</div>`+gridAreaHTML({grid:DG.grid}, false);
   else if(DG.phase==="done" && DG.needName){
     const r=DG.result||{score:0,n:0};
@@ -12104,7 +12159,7 @@ function renderDGrid(){
     if(guestDone(r)) h+=acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device.");
     h+=`<div class="sharecard" id="sharecard"></div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nsharegrid">Share</button>`:""}<button class="btn" data-act="copygrid">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>`;
   }
-  el.innerHTML=h; if(DG.phase==="done") countUpScore(el); if(DG.phase==="intro") fillLandTop("g"); if(DG.phase==="done" && !DG.needName){ showShareCard("g"); gridRankFill(); if(app.db && $("#gridlb")) subscribeLB(`${DG_DB}/${todayKey()}/scores`, "#gridlb", 15, "Today's grid leaderboard"); /* unlock the board below now they've played */ }
+  el.innerHTML=h; lpSync(el, DG.phase==="intro", DG.phase==="loading"); if(DG.phase==="done") countUpScore(el); if(DG.phase==="intro") fillLandTop("g"); if(DG.phase==="done" && !DG.needName){ showShareCard("g"); gridRankFill(); if(app.db && $("#gridlb")) subscribeLB(`${DG_DB}/${todayKey()}/scores`, "#gridlb", 15, "Today's grid leaderboard"); /* unlock the board below now they've played */ }
   if(DG.phase==="play"){ renderWordList(); paintTiles(); }
 }
 function renderDGridBoard(){
@@ -12212,9 +12267,10 @@ function renderFQ(){
   { const bd=$("#fqboard"); if(bd) bd.hidden = FQ.phase!=="done"; }
   const el=$("#fqstage"); if(!el) return; const date=esc(ukNow().toLocaleDateString("en-GB",{day:"numeric",month:"short"}));
   let h="";
-  if(FQ.phase==="loading"||FQ.phase==="ready") h=`<div class="intro"><div class="spinner"></div><h2>${FQ.phase==="ready"?"Getting the flags out":"Loading today's flags"}</h2></div>`;
+  if(FQ.phase==="ready"||(FQ.phase==="loading" && !LS.get(FQ_LS+FQ.key))) h=lpHTML("flags").replace('land-go"',FQ.phase==="ready"?'land-go wait"':'land-go"');
+  else if(FQ.phase==="loading") h=`<div class="intro"><div class="spinner"></div><h2>${FQ.phase==="ready"?"Getting the flags out":"Loading today's flags"}</h2></div>`;
   else if(FQ.phase==="error") h=`<div class="intro"><h2>The flags didn't load</h2><p class="land-sub">Check your connection and try again.</p><div class="row" style="justify-content:center"><button class="btn spot" data-act="fquiz">Try again</button><button class="btn ghost" data-act="home">Back home</button></div></div>`;
-  else if(FQ.phase==="intro") h=`<div class="intro land"><div class="eyebrow">The Daily Dougle · Flags &amp; Shapes · ${date}</div><h2 class="land-h">10 flags and outlines. How fast are you?</h2><p class="land-sub">10 seconds each. The faster you answer, the more points you get.</p><p class="land-top" id="landtop" hidden></p><button class="btn spot land-go" data-act="fqstart">▶ Start the clock</button><p class="land-small">Same questions for everyone today · one go a day</p><div class="fq-kinds"><span><b>Flags</b> Whose flag is it?</span><span><b>Shapes</b> Which country is this outline?</span><span><b>Spot the real one</b> Three are doctored</span></div></div>`;
+  else if(FQ.phase==="intro") h=lpHTML("flags",{act:"fqstart"});
   else if(FQ.phase==="read"){ const q=FQ.qs[FQ.i], so=FQ.pts.reduce((a,b)=>a+(b||0),0);
     h=`<div class="stagehead"><div><div class="eyebrow">Flags &amp; Shapes · ${FQ.i+1} of ${FQ_N}</div><div class="muted num" style="font-size:14px">${so.toLocaleString("en-GB")} pts</div></div><div class="fq-ready">Get ready</div></div><div class="fq-q fq-reading">${fqPrompt(q).replace(/<div class="fq-pic">[\s\S]*$/,"")}<div class="fq-wait" aria-hidden="true"></div></div>`; }
   else if(FQ.phase==="q"||FQ.phase==="fb"){ const q=FQ.qs[FQ.i], so=FQ.pts.reduce((a,b)=>a+(b||0),0), fb=FQ.phase==="fb", p=FQ.pts[FQ.i]||0;
@@ -12228,7 +12284,7 @@ function renderFQ(){
     h=`<div class="intro scorecard"><div class="eyebrow">Today's Flags &amp; Shapes</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div><p>${r.right} of ${FQ_N} right${r.unfinished?" (you left part-way through)":""}. New flags tomorrow.</p>${dougVs("f", Number(r.score)||0, FQ.key)}</div><div id="fqrank" class="donerank"></div><ol class="fq-res">${rows}</ol>`;
     if(guestDone(r)) h+=acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device.");
     h+=`<pre class="fq-share" id="sharetxt">${esc(fqShareText(r))}</pre><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nsharefq">Share</button>`:""}<button class="btn" data-act="copyfq">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>`; }
-  el.innerHTML=h; if(FQ.phase==="done" && !FQ.needName){ countUpScore(el); fqRankFill(); } if(FQ.phase==="intro") fillLandTop("f");
+  el.innerHTML=h; lpSync(el, FQ.phase==="intro", FQ.phase==="loading"); if(FQ.phase==="done" && !FQ.needName){ countUpScore(el); fqRankFill(); } if(FQ.phase==="intro") fillLandTop("f");
 }
 function renderFQBoard(){ const el=$("#fqboard"); if(!el) return;
   el.innerHTML=`<h3>The Daily Dougle · Flags &amp; Shapes</h3><p class="muted" style="font-size:13px;margin:0">Same 10 questions for everyone today. ${app.db?"":"The shared leaderboard isn't available on this view."}</p><div id="fqlb"></div><div class="row"><button class="btn small ghost" data-act="home">Back home</button></div>`;
@@ -12557,6 +12613,7 @@ document.addEventListener("click", async e=>{
   if(a==="daily"||a==="dailyresult"){ startDaily(); return; }
   if(a==="dgrid"){ startDGrid(); return; }
   if(a==="fquiz"){ startFQ(); return; }
+  if(a==="lpgo"){ lpWait(b); return; }
   if(a==="fqstart"){ fqBegin(); return; }
   if(a==="fqans"){ fqAnswer(+b.dataset.i); return; }
   if(a==="fqpost"){ if(!readNick()) return; fqPostNamed(); return; }
