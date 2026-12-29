@@ -2306,6 +2306,8 @@ body.tvmode .tcd{gap:0;padding:0;min-height:0}body.tvmode .tcd h2{margin:30px 0}
 @media (min-width:621px){html.pui body:not(.tvmode) .tcd h2{font-size:min(calc(680px/(var(--lw)*.57)),176px)}html.pui body:not(.tvmode) .tcd{gap:20px}html.pui body:not(.tvmode) .tcd-e{font-size:17px}html.pui body:not(.tvmode) .tcd-n{font-size:20px}}
 /* daily, Premier League and Flags: the same question with its answer. Nothing that was already there comes in again */
 .stage.kept>.progress,.stage.kept>.stagehead,.stage.kept>.qtext,.stage.kept>.opts,.stage.kept>.hlg,.stage.kept>.fq-q,.stage.kept .opt:not(.right):not(.mine){animation:none}#fqstage .stagehead{min-height:46px}
+/* the TV lobby with 7 or 8 rounds: the icons all fit (the last one used to run off the edge) */
+body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7),body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7)~li{height:44px;flex-basis:58px}body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7)~li:last-child{flex-basis:44px}body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7)>span,body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7)~li>span{width:44px;height:44px}body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7) svg,body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7)~li svg{width:23px;height:23px}body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7)::before,body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7)~li::before{top:21px}
 </style>
 
 
