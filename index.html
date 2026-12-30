@@ -2317,6 +2317,18 @@ body.tvmode .lo-tvs .rl:not(.many) li:first-child:nth-last-child(n+7),body.tvmod
 /* the host's phone has dropped out for a moment (29 Dec) */
 html.pui .hgone{flex:none;margin:0 0 10px;padding:10px 14px;border:1px solid rgba(255,154,98,.5);border-radius:12px;background:#2A1B12;color:#F7EFE6;font-size:14px;font-weight:600;line-height:1.35;text-align:center}
 html.pui body.tvmode .hgone{font-size:26px;padding:12px 22px;margin:0 0 16px}
+/* ---- Rapid: the host picks up to five rounds (29 Dec) */
+.set[aria-label="Length"]>span:first-child{flex:1 0 auto;min-width:0;max-width:100%}.set[aria-label="Length"] .seg.four{display:grid;grid-template-columns:repeat(4,auto);width:auto;flex:0 1 auto}.set[aria-label="Length"] .seg.four button{padding-inline:10px}@media(max-width:374px){.set[aria-label="Length"] .seg.four{width:100%}}
+.rap{margin:7px 0 10px;padding:13px 0 15px;border-block:1px solid rgba(255,240,226,.11)}.rap .set-n{margin:3px 0 11px;font-size:13.5px}.rap-n{color:var(--muted);font-size:14.5px;font-weight:600}.rap.full .rap-n{color:var(--acc)}
+.rap-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.rap-t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:83px;padding:9px 9px 8px 10px;border:1.5px solid transparent;border-radius:14px;background:rgba(255,240,226,.06);color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .18s,border-color .18s,opacity .18s}
+.rap-i{width:20px;height:20px;color:var(--acc);margin-bottom:6px}.rap-i svg{width:100%;height:100%;display:block}.rap-t b{font-size:14px;font-weight:650;line-height:1.14;letter-spacing:-.01em}.rap-t small{margin-top:auto;padding-top:3px;min-height:14px;font-size:12px;line-height:1.15;color:var(--muted)}
+.rap-t.on{background:rgba(255,154,98,.17);border-color:var(--acc)}.rap-t.on small{color:#F0C8AC}.rap-t::after{content:"";position:absolute;right:8px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.8 6.3 5 8.5l4.2-4.8' fill='none' stroke='%2314100E' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat;transform:scale(0);transition:transform .22s cubic-bezier(.3,1.5,.5,1)}.rap-t.on::after{transform:none}
+.rap.full .rap-t:not(.on):not(.rap-r){opacity:.45}.rap-t.rap-r{background:none;border:1.5px dashed rgba(255,240,226,.24)}.rap-t:active{background:rgba(255,154,98,.24)}.rap-t:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(min-width:560px){.rap-g{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){.rap-t,.rap-t::after{transition:none}}
+.gs-grp:empty{display:none}.rap-go{font-size:16px;font-weight:600;color:var(--ink)}.rap-go b{display:inline-block;min-width:1.7em;font-size:19px;color:var(--acc)}.pbar .rap-go+.btn{margin-left:auto}body.tvmode .pin-l{width:100%}body.tvmode .pin-l>.rap-go{margin-left:auto;font-size:32px;color:var(--ink)}body.tvmode .rap-go b{font-size:40px}body.tvmode .pin-l>.rap-go.by{margin-left:30px}
+@media(max-width:380px){.rap-t b{font-size:13.2px}}@media(max-width:345px){.rap-t{padding-inline:8px 5px}.rap-t b{font-size:12.4px;letter-spacing:-.02em}.rap-t small{font-size:11.5px}}
+.toast{width:max-content}
 </style>
 
 
@@ -7957,8 +7969,11 @@ function pinRound(n){
   }
   return got;
 }
+/* questions about Christmas only come up in a party from 1 to 26 December */
+function xmasTime(){ const d=todayKey().slice(5); return d>="12-01" && d<="12-26"; }
 function bankPick(type, n, rnd=Math.random, track=true, keep=null){
   let all = BANK[type].map((x,i)=>({x,i,k:qKey(type,x)})).filter(o=>(!keep || keep(o.x)) && !(DAILY_TYPES.has(type) && dailyOnly(o.x[0])));
+  if(!xmasTime() && !/_(xmas|xs)$/.test(type)){ const c=all.filter(o=>!/christmas(?! island)|\bxmas/i.test(String(o.x[0]))); if(c.length>=n) all=c; }
   if(track) all=dayFilter(all, n, o=>o.x[0]);
   if(track && gameQ){ all.forEach(o=>{ o.f=bankFacts(type,o.x); o.c=qClash(o.f); }); const ok=all.filter(o=>!o.c); if(ok.length>=n) all=ok; }
   let pick;
@@ -8357,8 +8372,8 @@ function boot(){
   acctInit();
 }
 /* answer time: never more than 15 seconds a question (10 on Hard); Word Grid keeps its own clock */
-function durFor(t){ /* same timers on easy and hard: hard only changes the questions */ if(RT[t] && RT[t].xs) return RT[t].dur; if(t==="lead") return 15; if(t==="grid") return RT.grid.dur; if(t==="sp") return 12; if(t==="rank") return 40; if(t==="uniq") return 20; if(t==="pin"||t==="ctry") return 30; if(t==="est") return 20; return 15; }
-function aiOn(){ return !!app.sample && !app.sampleDenied; }
+function durFull(t){ /* same timers on easy and hard: hard only changes the questions */ if(RT[t] && RT[t].xs) return RT[t].dur; if(t==="lead") return 15; if(t==="grid") return RT.grid.dur; if(t==="sp") return 12; if(t==="rank") return 40; if(t==="uniq") return 20; if(t==="pin"||t==="ctry") return 30; if(t==="est") return 20; return 15; }
+function aiOn(){ return !!app.sample && !app.sampleDenied && !(G&&G.rapid); }
 async function ask(prompt, tier="default", ms=90000, extra){
   if(!aiOn()) throw new Error("no-ai");
   const o={modelTier:tier, cache:false}; if(extra && extra.web && window.SQ_STANDALONE) o.web=true;
@@ -9412,7 +9427,8 @@ async function hostStart(){
   if(!G.rounds.some(r=>r.t==="sp")) G.rounds.push({t:"sp", n:12, on:true});
   const rk=t=>t==="sp"?2:t==="lead"?1:0;
   const act = G.rounds.filter(r=>r.on && !(r.t==="uniq" && ps.length<3) && !(r.t==="lead" && ps.length<2)).sort((a,b)=>rk(a.t)-rk(b.t));
-  if(!act.length){ rdyFiredK=""; stageKey=""; renderStage(); toast(ps.length<3 && G.rounds.some(r=>r.on&&r.t==="uniq") ? "Great Minds needs 3 or more players. Turn on another round." : "Turn on at least one round"); return; }
+  if(!act.length){ rdyFiredK=""; stageKey=""; renderStage(); toast(ps.length<3 && G.rounds.some(r=>r.on&&r.t==="uniq") ? "Great Minds needs 3 or more players. Turn on another round." : ps.length<2 && G.rounds.some(r=>r.on&&r.t==="lead") ? "Beat the Leader needs 2 or more players. Turn on another round." : "Turn on at least one round"); return; }
+  if(G.rapid) rapShare(act, ps.length);
   G.phase="gen"; G.msg="Getting the questions ready"; G.ai=aiOn(); G.active=act.map(r=>r.t); G.scores={}; G.rs={}; G.sp={}; ps.forEach(p=>{ G.scores[p.pid]=0; G.names[p.pid]=p.nick; }); pushState();
   if(act.some(r=>r.t==="pin")) loadMap();
   if(act.some(r=>r.t==="grid")) loadDict();
@@ -9422,14 +9438,14 @@ async function hostStart(){
     G.msg = aiOn() ? `Writing ${RT[r.t].name} questions` : `Picking ${RT[r.t].name} questions`; pushState();
     plan.push(await buildRound(r, ps));
   }
-  ansCache={};
+  ansCache={}; G.t0=Date.now(); ev("g_start"); if(G.rapid) ev("g_rapid");
   goIntro(0);
 }
 async function buildRound(r, ps){
   if(r.t==="mm") return {t:"mm", n:r.n, qs:[], chairs:[], pending:true};
   if(r.t==="mf") return {t:"mf", qs:Array.from({length:r.n}, ()=>({board:true}))};
   if(r.t==="grid") return {t:"grid", qs:Array.from({length:r.n}, ()=>({grid:makeGrid()}))};
-  if(r.t==="sp") return {t:"sp", qs:await buildSpeed()};
+  if(r.t==="sp") return {t:"sp", qs:await buildSpeed(G.rapid?Math.max(1,Math.round(r.n/3)):4)};
   if(r.t==="lead"){ const b=await buildRound({t:"gk", n:r.n, on:true}, ps); return {t:"lead", qs:b.qs}; }
   if(r.t==="ctry"){ GeoData.load(); return {t:"ctry", qs:ctryPick(r.n)}; }
   if(r.t==="pin") return {t:"pin", qs:pinRound(r.n)};
@@ -9791,7 +9807,7 @@ async function buildSpeed(NT=4){
     if(Array.isArray(arr)) for(const t of arr){ const qs=cleanQs("gk", t&&t.questions).filter(q=>!qClash(qFactsOf(q))).slice(0,3); if(qs.length===3 && t.topic){ qs.forEach(q=>qClaim(qFactsOf(q))); sets.push({topic:String(t.topic).slice(0,40), qs}); } }
     sets.forEach(s=>s.qs.forEach(q=>noteText("sp", q.text)));
   }catch(e){ sets=[]; } }
-  if(sets.length<NT){ const used=new Set(sets.map(s=>s.topic)); const need=NT-sets.length, popN=Math.min(need, Math.max(1,NT-1)), pool=Object.keys(SP_BANK).filter(t=>!used.has(t)); const bt=spPickTopics(pool.filter(t=>SP_POP_BANK.includes(t)), popN).concat(spPickTopics(pool.filter(t=>!SP_POP_BANK.includes(t)), need-popN)); for(const t of bt) sets.push({topic:t, qs:spFromBank(t,3)}); }
+  if(sets.length<NT){ const used=new Set(sets.map(s=>s.topic)); const need=NT-sets.length, popN=Math.min(need, Math.max(1,NT-1)), pool=Object.keys(SP_BANK).filter(t=>!used.has(t) && (t!=="Christmas" || xmasTime())); const bt=spPickTopics(pool.filter(t=>SP_POP_BANK.includes(t)), popN).concat(spPickTopics(pool.filter(t=>!SP_POP_BANK.includes(t)), need-popN)); for(const t of bt) sets.push({topic:t, qs:spFromBank(t,3)}); }
   saveSeen();
   const out=[]; sets.slice(0,NT).forEach((s,ti)=>s.qs.forEach((q,qi)=>out.push(Object.assign({}, q, {topic:s.topic, tn:ti+1, tq:qi+1, tof:NT}))));
   return out;
@@ -9822,7 +9838,7 @@ function cleanQs(t, arr){
 }
 
 function goIntro(ri){
-  G.phase="intro"; G.ri=ri; G.qi=-1; G.q=null; G.rev=null; G.rs={}; G.st={c:{}, n:0, at:{}}; G.adv=0; hostAdvAt=0; /* waits for everyone to ready up */
+  G.phase="intro"; G.ri=ri; G.qi=-1; G.q=null; G.rev=null; G.rs={}; G.st={c:{}, n:0, at:{}}; G.adv=G.rapid?RAP.intro:0; hostAdvAt=G.rapid?Date.now()+RAP.intro*1000:0; rapTrim(ri); /* waits for everyone to ready up, except in Rapid */
   const R=plan[ri]; G.intro = {t:R.t, n: R.t==="mm" ? players().length : R.qs.length};
   if(R.t==="lead"){ G.lmode=leadMode(); G.lead=pickLeader(); G.intro.lead=G.lead; G.intro.mode=G.lmode; G.bh={t:G.lead.p, b:BH.start, n:1}; G.hs={t:G.lead.p}; }
   pushState();
@@ -9835,10 +9851,10 @@ function goFinal(){ for(const p in (G.sp||{})){ G.scores[p]=(G.scores[p]||0)+G.s
 function nextQuestion(){
   const R=plan[G.ri]; G.qi++;
   if(G.qi>=R.qs.length && R.t==="sp"){ try{ gsRoundEnd("sp", G.sp||{}); }catch(e){} goFinal(); return; }
-  if(G.qi>=R.qs.length){ try{ gsRoundEnd(R.t, G.rs||{}); }catch(e){} G.phase="roundEnd"; G.q=null; G.rev=null; G.adv=15; hostAdvAt=Date.now()+15000; pushState(); return; } /* round scores show for 15 seconds, then the game moves on by itself */
+  if(G.qi>=R.qs.length){ try{ gsRoundEnd(R.t, G.rs||{}); }catch(e){} if(G.rapid && G.ri+1>=plan.length){ goFinal(); return; } G.phase="roundEnd"; G.q=null; G.rev=null; G.adv=G.rapid?RAP.score:15; hostAdvAt=Date.now()+G.adv*1000; pushState(); return; } /* round scores show for 15 seconds, then the game moves on by itself */
   const Q=R.qs[G.qi];
   if(R.t==="mf"){ mfPick(R); return; }
-  if((R.t==="sp"||R.t==="lead") && Q.tq===1 && G.tcard!==G.ri+"-"+G.qi){ G.tcard=G.ri+"-"+G.qi; if(R.t==="lead"){ if(Q.tn>1) G.lead=pickLeader(); G.lt={p:G.lead.p, held:0, of:0}; } G.qi--; G.phase="tcard"; G.q=null; G.rev=null; G.tc={t:R.t, topic:Q.topic, tn:Q.tn, tof:Q.tof||4, lead:R.t==="lead"?G.lead:null}; G.adv=3; hostAdvAt=Date.now()+3200; pushState(); return; }
+  if((R.t==="sp"||R.t==="lead") && Q.tq===1 && G.tcard!==G.ri+"-"+G.qi){ G.tcard=G.ri+"-"+G.qi; if(R.t==="lead"){ if(Q.tn>1) G.lead=pickLeader(); G.lt={p:G.lead.p, held:0, of:0}; } G.qi--; G.phase="tcard"; G.q=null; G.rev=null; G.tc={t:R.t, topic:Q.topic, tn:Q.tn, tof:Q.tof||4, lead:R.t==="lead"?G.lead:null}; G.adv=3; hostAdvAt=Date.now()+(G.rapid?2600:3200); pushState(); return; }
   const pq={k:G.gid+"-"+G.ri+"-"+G.qi, t:R.t, text:Q.text, dur:durFor(R.t), n:G.qi+1, of:R.qs.length};
   if(isMC(R.t)) pq.opts=Q.opts;
   if(Q.vis) pq.vis=Q.vis;
@@ -9893,7 +9909,7 @@ async function closeQuestion(){
   if(R.t==="sp"){ G.sp=G.sp||{}; for(const r of rev.rows){ if(r.pts) G.sp[r.p]=(G.sp[r.p]||0)+r.pts; } }
   else for(const r of rev.rows){ if(r.pts){ G.scores[r.p]=(G.scores[r.p]||0)+r.pts; G.rs[r.p]=(G.rs[r.p]||0)+r.pts; } }
   try{ updStats(R.t, Q, A, rev); }catch(e){ console.warn("stats", e); }
-  G.rev=rev; G.phase="reveal"; G.adv = (R.t==="pin"||R.t==="ctry"||R.t==="rank") ? 9 : (R.t==="est"||R.t==="uniq") ? 8 : R.t==="hl" ? 5 : R.t==="grid" ? 10 : 3; hostAdvAt=Date.now()+G.adv*1000; /* 3 seconds on the answer (7 for map and ranking results), then straight on */
+  G.rev=rev; G.phase="reveal"; G.adv = G.rapid ? RAP.see[R.t]||3 : (R.t==="pin"||R.t==="ctry"||R.t==="rank") ? 9 : (R.t==="est"||R.t==="uniq") ? 8 : R.t==="hl" ? 5 : R.t==="grid" ? 10 : 3; hostAdvAt=Date.now()+G.adv*1000; /* 3 seconds on the answer (7 for map and ranking results), then straight on */
   pushState();
 }
 async function scoreQuestion(t, Q, A){
@@ -10109,7 +10125,7 @@ function cleanMF(j){
   return {prompt:String(j.prompt).slice(0,90), tiles:shuffle([...Rr.map(w=>({w,ok:true})), ...W.map(w=>({w,ok:false}))])};
 }
 /* board size grows with the party: 12 tiles for up to 3 players, 16 for 4-5, 20 for 6 or more */
-function mfSize(){ const n=players().length; return n>=6?20:n>=4?16:12; }
+function mfSize(){ const n=players().length; return G&&G.rapid?12: n>=6?20:n>=4?16:12; }
 function fromMF(b){ const size=mfSize(), ex=MF_EXT[b[1]]||[[],[]], R=shuffle([...new Set([...b[2], ...ex[0]])]), W=shuffle([...new Set([...b[3], ...ex[1]])].filter(w=>!R.includes(w)));
   let rn=Math.min(R.length, Math.round(size*.62)), wn=Math.min(W.length, size-rn); if(rn+wn<size) rn=Math.min(R.length, size-wn);
   return {prompt:b[1], tiles:shuffle([...R.slice(0,rn).map(w=>({w,ok:true})), ...W.slice(0,wn).map(w=>({w,ok:false}))])}; }
@@ -10172,7 +10188,7 @@ function mfEnd(last){
   const per={}; mfH.board.tiles.forEach(t=>{ if(t.by){ per[t.by]=per[t.by]||{r:0,w:0}; t.ok?per[t.by].r++:per[t.by].w++; } });
   G.rev={t:"mf", topic:mfH.board.topic, prompt:mfH.board.prompt, last, tiles:mfH.board.tiles.map(t=>({w:t.w, ok:t.ok, s:t.s||0, by:t.by||null})),
     rows:Object.entries(per).map(([p,x])=>({p, r:x.r, w:x.w, pts:x.r*100-x.w*50})).sort((a,b)=>b.pts-a.pts)};
-  G.phase="reveal"; G.adv=8; hostAdvAt=Date.now()+8000; closing=false; pushState();
+  G.phase="reveal"; G.adv=G.rapid?RAP.see.mf:8; hostAdvAt=Date.now()+G.adv*1000; closing=false; pushState();
 }
 /* ---- Specialist Subject, everyone at once (host) ---- */
 let hostMM={};
@@ -10209,7 +10225,7 @@ function mmFinish(){
   G.rev={t:"mmsim", rows:Object.entries(G.mm).map(([p,m])=>{ const c=m.res.split("").filter(x=>x==="1").length; return {p, topic:m.topic, c, n:m.n, done:m.res.length, pts:c*100}; }).sort((a,b)=>b.c-a.c)};
   G.phase="reveal"; G.adv=12; hostAdvAt=Date.now()+12000; pushState();
 }
-function hostReset(){ mmSets={}; const keep={rounds:G.rounds, names:G.names, avs:G.avs}; const kp={diff:G.diff, lmode:G.lmode, pub:G.pub, pname:G.pname, bots:G.bots||[], xmas:G.xmas, ftv:G.ftv, xs:G.xs}; G=newGame(G.code); Object.assign(G,kp); G.rounds=keep.rounds; G.names=keep.names; G.avs=keep.avs||{}; plan=null; ansCache={}; pushState(); }
+function hostReset(){ mmSets={}; const keep={rounds:G.rounds, names:G.names, avs:G.avs}; const kp={diff:G.diff, lmode:G.lmode, pub:G.pub, pname:G.pname, bots:G.bots||[]}; if(G.rapid) Object.assign(kp,{rapid:1,lr:G.lr}); if(G.xs) keep.rounds=null; G=newGame(G.code); Object.assign(G,kp); if(keep.rounds) G.rounds=keep.rounds; G.names=keep.names; G.avs=keep.avs||{}; plan=null; ansCache={}; pushState(); }
 
 /* ---------------- party rendering ---------------- */
 function nameOf(pid){ const p=players().find(x=>x.pid===pid), n=(p&&p.nick) || (S&&S.names&&S.names[pid]) || "Player"; return badName(n)?"Player":n; }
@@ -10316,7 +10332,7 @@ function lbCount(r){ const n=r.t==="sp"?12:r.n, u=LB_UNIT[r.t]; return u==="each
 function lbRoundMins(r){ return estMinutes([Object.assign({},r,{on:true})]); }
 const LEN={short:{lead:6,pct:3,emo:3,col:3,xq:3,emt:3,flg:3,msk:3,gk:5,hl:5,est:3,rank:3,pin:3,ctry:3,uniq:3,mm:5,grid:1,mf:2,sp:12},medium:{lead:8,pct:5,emo:5,col:5,xq:5,emt:5,flg:5,msk:5,gk:8,hl:8,est:5,rank:4,pin:5,ctry:5,uniq:5,mm:8,grid:1,mf:3,sp:12},long:{lead:12,pct:8,emo:8,col:8,xq:8,emt:8,flg:8,msk:8,gk:12,hl:12,est:8,rank:6,pin:8,ctry:8,uniq:8,mm:10,grid:2,mf:4,sp:12}};
 function lenOf(rounds){ for(const k in LEN){ if(rounds.every(r=>r.n===Math.max(RT[r.t].min,Math.min(RT[r.t].max,LEN[k][r.t])))) return k; } return "custom"; }
-function estMinutes(rounds, np){ let sec=0; for(const r of rounds){ if(!r.on) continue; const T=RT[r.t]; if(r.t==="mf") sec+=r.n*110; else if(r.t==="grid") sec+=r.n*50; else sec+=r.n*(durFor(r.t)*.7+4); sec+=25; } return Math.max(1,Math.round(sec/60)); }
+function estMinutes(rounds, np){ if(S && S.rapid && rounds===S.rounds) return rapMins(); let sec=0; for(const r of rounds){ if(!r.on) continue; const T=RT[r.t]; if(r.t==="mf") sec+=r.n*110; else if(r.t==="grid") sec+=r.n*50; else sec+=r.n*(durFull(r.t)*.7+4); sec+=25; } return Math.max(1,Math.round(sec/60)); }
 function leadPickHTML(){ if(!LEAD_PICK) return ""; const on=(S.rounds||[]).some(r=>r.t==="lead"&&r.on); if(!on) return ""; const cur=leadMode(), lab={heist:"Heist",bounty:"Bounty Hunt"}, note=cur==="heist"?"Steal points from the leader, but a wrong steal costs you":"Split the bounty when the leader slips up";
   if(!app.isHost) return `<div class="lenpick ro"><span class="lp-l">Beat the Leader</span><b>${lab[cur]}</b><span class="muted">${note}</span></div>`;
   return `<div class="lenpick" role="radiogroup" aria-label="Beat the Leader style"><span class="lp-l">Beat the Leader</span><div class="seg">${Object.keys(lab).map(k=>`<button type="button" role="radio" aria-checked="${cur===k}" class="${cur===k?"on":""}" data-act="lmode" data-m="${k}">${lab[k]}</button>`).join("")}</div><span class="muted">${note}</span></div>`; }
@@ -10533,7 +10549,7 @@ let accRun=null;
 function accShow(){ const pod=Room.pod; if(!pod || pod.showing || pod.showDone || RM || !S || S.phase!=="final") return; const ids=Object.keys(S.scores||{}); if(ids.length<2){ pod.showDone=true; return; }
   const aw=pod.aw&&Object.keys(pod.aw).length?pod.aw:(()=>{ try{ return awardList(); }catch(e){ return {}; } })(); pod.aw={}; /* no award bubbles over heads: the cards carry them */
   const rank=pod.rank.filter(p=>ids.includes(p)), n=rank.length, place={}; rank.forEach((p,i)=>{ place[p]=i>0&&S.scores[p]===S.scores[rank[i-1]]?place[rank[i-1]]:i; });
-  const order=rank.slice().reverse(), per=Math.max(3,Math.min(4.2,28/Math.max(1,n-1)))*1000, gid=S.gid;
+  const order=rank.slice().reverse(), per=finPer(n), gid=S.gid;
   pod.showing=true; Room.revealOnly(order[0]); finSay("^"+order[0]);
   let idx=0, st="rise", at=Date.now();
   const el=()=>$("#accshow"), show=p=>{ finSay(p); const e=el(); if(!e) return; e.classList.remove("out"); e.hidden=false; e.innerHTML=accCardHTML(p, place[p], n, aw); e.onclick=()=>{ if(st==="card") at=0; }; },
@@ -10842,7 +10858,7 @@ shortFit(); window.addEventListener("resize",shortFit);
 const HD={el:{}, st:{}, x:{}};
 /* up: ready, locked in, or right. Down: wrong. Otherwise just standing there */
 function hdState(r){ const p=r.p||{pid:r.pid,isMe:r.isMe}, ph=S.phase, q=S.q;
-  if(ph==="intro") return {s:isRdy(p,rdyKey())?"up":"wait", k:1};
+  if(ph==="intro") return S.rapid?{s:"up"}:{s:isRdy(p,rdyKey())?"up":"wait", k:1};
   if(ph==="topics"){ const t=S.tp&&S.tp[r.pid]; return {s:t&&t.s!=="gen"?"up":"wait", k:1}; }
   if(ph==="q" && q){
     if(q.t==="mm") return {s:q.sim?"wait":r.pid===q.chair?"up":"wait", now:!q.sim&&r.pid===q.chair};
@@ -11008,16 +11024,16 @@ function mfRevealHTML(rev){ return pHead("mf",esc(rev.topic),"")+`<div class="qt
 const RT_DO={gk:"Everyone gets the same question.",hl:"You see one number. Is the next one higher or lower?",est:"Drag the marker along the scale to your best guess.",rank:"Drag five things into the right order.",pin:"Drop a pin where you think it is.",ctry:"Find the country on a map with no names.",mf:"Take turns to pick. Most of them fit, but some are traps.",grid:"Join touching letters to make words.",uniq:"Give a right answer that nobody else will say.",sp:"Quick-fire questions on four topics. Scores stay hidden until the end.",emo:"Name the film from its emojis. Close spellings count.",col:"Whose colours are these, from head to toe?",emt:"Name the song or show from its emojis. Close spellings count.",flg:"Whose flag is it?",msk:"Three clues, one at a time. Who is it?",pct:"Brain teasers. Some are easy, some only 1% of people would get.",xq:"Christmas films, songs, food and traditions.",mm:"Everyone picks a subject, then answers questions on it."};
 function introFacts(t,I){ const R=["100","if you're right"], F=["+20","for the fastest"], s=n=>[n+"s","to answer"], d=durFor(t);
   if(t==="lead"){ return (I.mode||"heist")==="heist"?[["+"+HS.right,"play safe and be right"],["+"+HS.steal,"steal while the leader's wrong"],["−"+HS.fail,"steal and be wrong"]]:[["+"+BH.right,"for a right answer"],[String(BH.start),"bounty to start with"],["Split","when the leader's wrong"]]; }
-  return {gk:[R,F,s(d)],xq:[R,F,s(d)],flg:[R,F,s(d)],emo:[R,F,s(d)],col:[R,F,s(d)],emt:[R,F,s(d)],hl:[R,s(d)],pct:[R,s(d)],est:[["100","for the closest"],["50","for second closest"],s(d)],pin:[["100","for the closest"],["50","for second closest"],s(d)],ctry:[["100","inside the country"],F,s(d)],rank:[["15","each one in place"],["100","for a perfect order"],s(d)],uniq:[["100","if it's only you"],["0","if someone matches"],s(d)],mf:[["+100","for one that fits"],["−50","for a trap"],[d+"s","a pick"]],grid:[["10","three letters"],["40","five letters"],["150","seven letters"]],sp:[["150","and falling"],["−50","if you're wrong"],["12","questions"]],msk:[["100","on the first clue"],["70","on the second"],["40","on the third"]],mm:[R,s(d)]}[t]||[R,s(d)]; }
+  return {gk:[R,F,s(d)],xq:[R,F,s(d)],flg:[R,F,s(d)],emo:[R,F,s(d)],col:[R,F,s(d)],emt:[R,F,s(d)],hl:[R,s(d)],pct:[R,s(d)],est:[["100","for the closest"],["50","for second closest"],s(d)],pin:[["100","for the closest"],["50","for second closest"],s(d)],ctry:[["100","inside the country"],F,s(d)],rank:[["15","each one in place"],["100","for a perfect order"],s(d)],uniq:[["100","if it's only you"],["0","if someone matches"],s(d)],mf:[["+100","for one that fits"],["−50","for a trap"],[d+"s","a pick"]],grid:[["10","three letters"],["40","five letters"],["150","seven letters"]],sp:[["150","and falling"],["−50","if you're wrong"],[String(S.rapid&&I.n||12),"questions"]],msk:[["100","on the first clue"],["70","on the second"],["40","on the third"]],mm:[R,s(d)]}[t]||[R,s(d)]; }
 const ldHTML=(p,sub)=>`<div class="ld${p===me.pid?" me":""}"><span class="ld-p">${Cut.html(p)}<span class="ld-c" aria-hidden="true">${CROWN_SVG}</span></span><div><b>${esc(p===me.pid?"You":nameOf(p))}</b><span>${sub}</span></div></div>`;
 /* the next topic: a card the size of the screen with the topic in big orange letters, the way it used to be */
 function tcardHTML(c){ const T=String(c.topic||""), lw=Math.max(4,...T.split(/[\s-]+/).map(w=>w.length)); return `<div class="tcd${c.lead?" ld1":""}" style="--lw:${lw};--ln:${T.length}"><p class="tcd-e">${c.t==="lead"?"Beat the Leader":"Speed Round"}<i></i>${c.tn>1?c.tn===c.tof?"Last topic":"New topic":"First topic"}<i></i>${c.tn} of ${c.tof}</p><h2>${esc(T)}</h2><p class="tcd-n">3 questions coming up</p>${c.lead?ldHTML(c.lead.p,c.lead.tie?"Picked from the tie at the top":c.lead.p===me.pid?"You're the one to catch":"The one to catch"):""}</div>`; }
 /* the rounds as stops on a line */
 function rlineHTML(cur){ const ps=players(), L=S.phase==="lobby"||!S.active?S.rounds.filter(r=>r.on&&!(r.t==="uniq"&&ps.length<3)&&!(r.t==="lead"&&ps.length<2)).map(r=>r.t):S.active; return `<ol class="rl${L.length>8?" many":""}" aria-label="Rounds">${L.map((t,i)=>`<li class="${i<cur?"done":i===cur?"now":""}" title="${esc(RT[t].name)}"><span aria-hidden="true">${ICON[t]||""}</span><i class="vh">${esc(RT[t].name)}</i></li>`).join("")}</ol>`; }
-function introHTML(I,t){ const Ld=t==="lead"&&I.lead?I.lead.p:null; const nq=(I.n|0)||((S.rounds||[]).find(r=>r.t===t)||{}).n|0; return `<div class="pin"><div class="pin-l">${rlineHTML(S.ri)}${nq>1&&t!=="sp"?`<span>${nq} ${t==="mf"?"boards":t==="grid"?"grids":"questions"}</span>`:""}</div><h2 class="ri${RT[t].name.length>17?" lng":""}">${esc(RT[t].name)}</h2><p class="pin-d">${esc(t==="lead"&&(I.mode||"heist")!=="heist"?"Catch the leader out and split the bounty.":t==="lead"?"Play safe, or steal from whoever's in first place.":RT_DO[t]||RT[t].desc)}</p>
+function introHTML(I,t){ const Ld=t==="lead"&&I.lead?I.lead.p:null; const nq=(I.n|0)||((S.rounds||[]).find(r=>r.t===t)||{}).n|0; return `<div class="pin"><div class="pin-l">${rlineHTML(S.ri)}${nq>1&&t!=="sp"?`<span>${nq} ${t==="mf"?"boards":t==="grid"?"grids":"questions"}</span>`:""}${S.rapid&&app.tvMode?rapGo(Ld):""}</div><h2 class="ri${RT[t].name.length>17?" lng":""}">${esc(RT[t].name)}</h2><p class="pin-d">${esc(t==="lead"&&(I.mode||"heist")!=="heist"?"Catch the leader out and split the bounty.":t==="lead"?"Play safe, or steal from whoever's in first place.":S.rapid&&t==="sp"?`Quick-fire questions on ${["","one","two","three","four","five","six"][nq/3]||"a few"} topic${nq===3?"":"s"}. Scores stay hidden until the end.`:RT_DO[t]||RT[t].desc)}</p>
     ${Ld?ldHTML(Ld,I.lead.tie?"Picked from the tie at the top":Ld===me.pid?"You're the one to catch":"The one to catch"):""}
     <ul class="facts">${introFacts(t,I).map(([a,b])=>`<li><b class="num">${a}</b><span>${b}</span></li>`).join("")}</ul></div>
-    <div class="pbar"><span data-rdybtn>${rdyBtnHTML("I'm ready")}</span>${app.isHost?`<button class="btn ghost small" data-act="next">Start now</button>`:""}<span class="pbar-n" data-rdyn>${rdyText()}</span></div>`; }
+    <div class="pbar">${S.rapid?app.tvMode?"":rapGo():`<span data-rdybtn>${rdyBtnHTML("I'm ready")}</span>`}${app.isHost?`<button class="btn ghost small" data-act="next">Start now</button>`:""}${S.rapid?"":`<span class="pbar-n" data-rdyn>${rdyText()}</span>`}</div>`; }
 function rdyText(){ const c=rdyCounts(); return c.r<c.n?`${c.r} of ${c.n} ready`:"Starting"; }
 function rdyBtnHTML(label){ const c=rdyCounts(); return `<button type="button" class="btn ${c.me?"on":"primary"} rdy-btn" data-act="ready" aria-pressed="${c.me}">${c.me?`<span class="rdy-tick" aria-hidden="true">✓</span>Ready`:(label||"I'm ready")}</button>`; }
 function rdyLive(){ { const k=rdyKey(); figFit(); Room.rd=new Set(S&&S.phase==="lobby"?players().filter(p=>isRdy(p,k)).map(p=>p.pid):[]); for(const p of players()){ const f=figEls[p.pid]; if(f){ const y=Room.rd.has(p.pid); f.classList.toggle("rdy",y); f.classList.toggle("dim",!y&&S.phase==="lobby"&&players().length>1); } } } const set=(sel,h)=>document.querySelectorAll(sel).forEach(el=>{ if(el._h!==h){ el._h=h; el.innerHTML=h; } }); set("[data-rdybtn]", rdyBtnHTML("I'm ready")); set("[data-rdyn]", rdyText()); renderBoard(); }
@@ -11033,7 +11049,7 @@ const loB=(id,s,big,lab)=>`<button type="button" class="lo-b" data-act="sheet" d
 function loPlayersHTML(){ const n=players().length; return loIn(`<em class="num">${n}</em>`,n===1?"Player":"Players"); }
 function loDressHTML(){ const o=XH_OPTS.find(x=>x[0]===(me.xh||"none"))||XH_OPTS[XH_OPTS.length-1]; return loIn(`<span class="lo-em" aria-hidden="true">${o[0]==="none"?"🎅":o[1]}</span>`,"Dress up"); }
 function loRoundsHTML(){ const on=S.rounds.filter(r=>r.on), m=estMinutes(S.rounds); if(app.tvMode) return `<b>${on.length} round${on.length===1?"":"s"}, about ${m} minute${m===1?"":"s"}</b>${rlineHTML(-1)}`; return ""; }
-function lbLive(){ clearTimeout(Cut.t); Cut.t=setTimeout(()=>Cut.warm(),1500); const set=(id,h)=>{ const el=document.getElementById(id); if(el && el._h!==h){ el._h=h; el.innerHTML=h; } }; set("lop",loPlayersHTML()); set("lor",app.tvMode?loRoundsHTML():loSetHTML()); set("shsum",gameTxt(1)); set("botn",botNHTML()); rdsLive(); if(!app.tvMode) set("loy",loIn(avatar(me.pid,"sm"),S&&S.xs?"You":"Your look")); if(S&&S.xs) set("lod",loDressHTML()); set("lbcast",lbCastHTML()); set("lbprog",lbProgHTML()); set("tvgo",tvReadyHTML()); rdyLive(); sheetSync(); }
+function lbLive(){ clearTimeout(Cut.t); Cut.t=setTimeout(()=>Cut.warm(),1500); const set=(id,h)=>{ const el=document.getElementById(id); if(el && el._h!==h){ el._h=h; el.innerHTML=h; } }; set("lop",loPlayersHTML()); set("lor",app.tvMode?loRoundsHTML():loSetHTML()); set("shsum",gameTxt(1)); set("botn",botNHTML()); rdsLive(); rapLive(); if(!app.tvMode) set("loy",loIn(avatar(me.pid,"sm"),S&&S.xs?"You":"Your look")); if(S&&S.xs) set("lod",loDressHTML()); set("lbcast",lbCastHTML()); set("lbprog",lbProgHTML()); set("tvgo",tvReadyHTML()); rdyLive(); sheetSync(); }
 function lbCastHTML(){ const ps=players(), host=app.isHost, rk=rdyKey();
   const row=p=>`<li class="${p.isMe?"me":""}">${avatar(p.pid,"lg")}<span><b>${esc(p.nick)}${p.isMe?" (you)":""}</b><small>${p.host?"Host":p.bot?`${esc(p.lv?p.lv[0].toUpperCase()+p.lv.slice(1):"")} bot`:"Player"}${isRdy(p,rk)?", ready":""}</small></span>${host&&p.bot?`<button type="button" class="btn small ghost" data-act="rmbot" data-pid="${esc(p.pid)}" aria-label="Remove ${esc(p.nick)}">Remove</button>`:FEAT.kick&&host&&!p.isMe?(()=>{ const sure=app.kickSure&&app.kickSure.pid===p.pid&&Date.now()-app.kickSure.t<6000; return `<button type="button" class="btn small ghost${sure?" sure":""}" data-act="kick" data-pid="${esc(p.pid)}" data-n="${esc(p.nick)}" aria-label="${sure?"Tap again to remove":"Remove"} ${esc(p.nick)} from the party">${sure?"Sure?":"Remove"}</button>`; })():""}</li>`;
   return `${host?`<div class="sh-bots"><b>Add a bot</b><div class="seg"><button type="button" data-act="addbot" data-lv="easy">Easy</button><button type="button" data-act="addbot" data-lv="medium">Medium</button><button type="button" data-act="addbot" data-lv="hard">Hard</button></div></div>`:""}<ul class="sh-ps">${ps.map(row).join("")}</ul>`; }
@@ -11051,11 +11067,11 @@ function sheetSync(fresh){ let w=$("#sheetw"); const on=app.view==="party" && S 
 function sheetShow(k){ savePname(); const from=app.sheet; app.sheet=k||null; sheetSync(true); try{ avPump(); }catch(e){} const d=document.querySelector("#sheetw .sheet-h button"); if(d) d.focus({preventScroll:true}); else if(from){ const r=document.querySelector('#stage [data-act=sheet][data-s="'+from+'"]'); if(r) r.focus({preventScroll:true}); } }
 /* the host's settings, all in one place: the game, then the party, then the rounds */
 const segHTML=(label,act,key,opts,sel,note)=>`<div class="set" role="radiogroup" aria-label="${label}"><span>${label}${note?`<small>${note}</small>`:""}</span><div class="seg${opts.length>3?" four":""}">${opts.map(([v,t])=>`<button type="button" role="radio" aria-checked="${sel===v}" class="${sel===v?"on":""}" data-act="${act}" data-${key}="${v}">${t}</button>`).join("")}</div></div>`;
-const nOfTxt=r=>r.t==="grid"?`${r.n} grid${r.n>1?"s":""}`:r.t==="mf"?`${r.n} board${r.n>1?"s":""}`:`${r.t==="sp"?12:r.n} questions`;
-const lenMins=k=>estMinutes(S.rounds.map(r=>({...r,n:Math.max(RT[r.t].min,Math.min(RT[r.t].max,LEN[k][r.t]||r.n))})));
-function roundsCfgHTML(){ const L=S.rounds, th=thOf(), len=lenOf(L), on=rdsOn(), led=LEAD_PICK && L.some(r=>r.t==="lead"&&r.on);
-  return segHTML("Length","len","len",[["short","Short"],["medium","Medium"],["long","Long"]].map(([k,l])=>[k,on?`${l}<small>${lenMins(k)} min</small>`:l]),len,len==="custom"?"Your own mix":"")
-    +segHTML("Difficulty","diff","diff",Object.entries(DIFF_LAB),diffOf(S))+segHTML("Questions","xmas","v",[[0,"Normal"],[3,"Film and TV"],[1,"Christmas"],[4,"Christmas Special"]],th,{0:"The usual mix",1:"General Knowledge and Beat the Leader go Christmassy",3:"Films and TV shows in every question round",4:"Emoji films, colour characters, flags and more"}[th])+(led?segHTML("Beat the Leader","lmode","m",[["heist","Heist"],["bounty","Bounty Hunt"]],leadMode()):""); }
+const nOfTxt=r=>r.t==="grid"?`${r.n} grid${r.n>1?"s":""}`:r.t==="mf"?`${r.n} board${r.n>1?"s":""}`:(n=>`${n} question${n===1?"":"s"}`)(r.t==="sp"&&!S.rapid?12:r.n);
+const lenMins=k=>estMinutes((S.rapid?rapLong(S):S.rounds).map(r=>({...r,n:Math.max(RT[r.t].min,Math.min(RT[r.t].max,LEN[k][r.t]||r.n))})));
+function roundsCfgHTML(){ const L=S.rapid?rapLong(S):S.rounds, len=S.rapid?"rapid":lenOf(L), on=L.some(r=>r.on);
+  return segHTML("Length","len","len",[["rapid","Rapid<small>5 min</small>"]].concat([["short","Short"],["medium","Medium"],["long","Long"]].map(([k,l])=>[k,on?`${l}<small>${lenMins(k)} min</small>`:l])),len,len==="custom"?"Your own mix":"")+(S.rapid?rapHTML():"")+`<div id="rcfg2">${cfg2HTML()}</div>`; }
+function cfg2HTML(){ return segHTML("Difficulty","diff","diff",Object.entries(DIFF_LAB),diffOf(S))+(LEAD_PICK && S.rounds.some(r=>r.t==="lead"&&r.on)?segHTML("Beat the Leader","lmode","m",[["heist","Heist"],["bounty","Bounty Hunt"]],leadMode()):""); }
 function psetHTML(){ return segHTML("Who can join","pub","pub",[[0,"With the code"],[1,"Anyone"]],S.pub?1:0,S.pub?"It's listed on Dougle for anyone to join":"")+`<form class="set gs-nm" data-form="pname"><label for="pnamein">Party name<small>Goes up on the sign</small></label><input class="input" id="pnamein" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="e.g. Quiz Night" value="${esc(S.pname||"")}"></form>`; }
 /* the name saves itself when you leave the box or shut the settings */
 function savePname(){ const i=$("#pnamein"); if(!i || !app.isHost || !G) return; const v=String(i.value||"").replace(/[\u0000-\u001f]/g," ").trim().slice(0,30); if(v===(G.pname||"")) return; if(v && badName(v)){ i.value=G.pname||""; toast(BADNAME_MSG); return; } G.pname=v; LS.set("sq-pname",v); pushState(); render(); toast(v?"Party name saved":"Party name cleared"); }
@@ -11064,10 +11080,10 @@ function botNHTML(){ const n=(botList()||[]).length; return `<div class="set"><s
 /* what each round is, in one line */
 const RD_IS={gk:"Multiple choice",hl:"Is the next one higher?",est:"Closest guess wins",rank:"Put five in order",pin:"Find the place on a map",ctry:"Spot it on a blank map",mf:"Pick answers, avoid traps",grid:"Make words from letters",uniq:"Say what nobody else says",lead:"Steal the leader's points",sp:"Quick-fire, always last",emo:"Name the film",col:"Name them by their colours",xq:"Christmas multiple choice",emt:"Name the song or show",flg:"Whose flag is it?",msk:"Who is it? Three clues",pct:"Easy to fiendish",mm:"Your own subject"};
 const rdSmall=r=>{ const n=players().length; return r.on && r.t==="uniq" && n<3?"Needs 3 or more players":r.on && r.t==="lead" && n<2?"Needs 2 or more players":RD_IS[r.t]||""; }, rdFixed=r=>r.t==="sp"||r.t==="lead"; /* the last two always finish the show */
-function rdsHTML(){ const L=S.rounds, ed=!!app.ordEdit;
+function rdsHTML(){ if(S.rapid) return ""; const L=S.rounds, ed=!!app.ordEdit;
   return `<div class="gs-rh"><h3>Rounds</h3><button type="button" class="linkbtn" data-act="ordedit">${ed?"Done moving":"Change the order"}</button></div><p class="set-n">${ed?"Use the arrows to move a round.":"Switch them on or off, and pick how many questions."}</p><ul class="rds">${L.map((r,i)=>{ const T=RT[r.t], sp=r.t==="sp", mv=ed&&!rdFixed(r); return `<li data-t="${r.t}" class="${r.on?"":"off"}"><span class="rd-i" aria-hidden="true">${ICON[r.t]||""}</span><span class="rd-t"><b>${T.name}</b><small>${ed&&rdFixed(r)?(sp?"Always last":"Always near the end"):rdSmall(r)}</small></span>${ed?(mv?`<span class="mv2"><button type="button" data-act="up" data-i="${i}" aria-label="Move ${esc(T.name)} up" ${i===0?"disabled":""}>▲</button><button type="button" data-act="down" data-i="${i}" aria-label="Move ${esc(T.name)} down" ${i===L.length-1||rdFixed(L[i+1])?"disabled":""}>▼</button></span>`:""):`${sp?"":`<span class="st2"><button type="button" data-act="dec" data-t="${r.t}" aria-label="Fewer ${esc(T.name)} questions">−</button><b class="num">${r.n}</b><button type="button" data-act="inc" data-t="${r.t}" aria-label="More ${esc(T.name)} questions">+</button></span>`}<label class="sw2"><input type="checkbox" id="rc-${r.t}" data-act="toggle" data-t="${r.t}" ${r.on?"checked":""} aria-label="Play ${esc(T.name)}"><span></span></label>`}</li>`; }).join("")}</ul>`; }
 /* only what changed is touched, so the switches slide and nothing under your thumb gets swapped out */
-function rdsLive(){ const w=$("#rlist"); if(!w || !S || !app.isHost) return; const k=(app.ordEdit?"e":"")+S.rounds.map(r=>r.t).join(); if(w._k!==k){ const was=w._k; w._k=k; if(was!==undefined || app.ordEdit) w.innerHTML=rdsHTML(); }
+function rdsLive(){ const w=$("#rlist"); if(!w || !S || !app.isHost) return; const k=(S.rapid?"r":"")+(app.ordEdit?"e":"")+S.rounds.map(r=>r.t).join(); if(w._k!==k){ const was=w._k; w._k=k; if(was!==undefined || app.ordEdit || !w.firstChild!==!!S.rapid) w.innerHTML=rdsHTML(); }
   for(const r of S.rounds){ const li=w.querySelector(`li[data-t="${r.t}"]`); if(!li) continue; li.classList.toggle("off",!r.on); const b=li.querySelector(".st2 b"), c=li.querySelector("input"), m=li.querySelector("small"), x=rdSmall(r); if(b && b.textContent!==String(r.n)) b.textContent=r.n; if(c && c.checked!==!!r.on) c.checked=!!r.on; if(!app.ordEdit && m && m.textContent!==x) m.textContent=x; } }
 function lbProgHTML(){ const L=S.rounds.filter(r=>r.on), th=TH_TXT[thOf()]; return L.length?`<p class="set-n">${DIFF_LAB[diffOf(S)]} difficulty${th?`, ${th} questions`:""}. Only the host can change this.</p><ul class="rds">${L.map(r=>`<li><span class="rd-i" aria-hidden="true">${ICON[r.t]||""}</span><span class="rd-t"><b>${RT[r.t].name}</b><small>${rdSmall(r)}</small></span><span class="rd-n">${nOfTxt(r)}</span></li>`).join("")}</ul>`:`<p class="set-n">The host hasn't picked any rounds yet.</p>`; }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && app.sheet) sheetShow(""); });
@@ -11153,8 +11169,8 @@ function mfKeep(){ return mfH && mfH.order ? {board:mfH.board||null, opts:mfH.op
 function hostResume(mf){ hostFrom=Date.now(); /* hear from everybody before moving on */
   mfH=Object.assign({}, mf||{}, {used:new Set((mf&&mf.used)||[]), redo:G.phase==="q" && !!G.q && G.q.t==="mf"});
   if(G.phase==="gen"){ G.phase="lobby"; G.msg=""; } /* it was still picking the questions, so back to the lobby to start again */
-  if(G.phase==="judging") G.phase="q";
-  if(["reveal","roundEnd","tcard"].includes(G.phase)) hostAdvAt=Date.now()+Math.max(3,Math.min(15,G.adv||5))*1000+1500; }
+  if(G.phase==="judging") G.phase="q"; if(G.phase==="lobby") unTheme();
+  if(["reveal","roundEnd","tcard"].includes(G.phase) || G.rapid&&G.phase==="intro") hostAdvAt=Date.now()+Math.max(3,Math.min(15,G.adv||5))*1000+1500; }
 /* the same go, or the same choice of topic, starts again with a full clock */
 function mfRedo(){ const q=G.q, all=players().map(p=>p.pid); mfH.redo=false; mfH.order=mfH.order||all; mfH.chooser=mfH.chooser||q.chooser||all[0]; closing=false;
   if(q.pick){ mfH.opts=q.opts; G.q=Object.assign({},q,{k:q.k+"r"}); hostQEnd=Date.now()+durFor("mf")*1000+1500; pushState(); return; }
@@ -11199,7 +11215,7 @@ const finSay=p=>{ if(app.isHost && app.party && !app.party.local && S) setMyPres
 const finHost=()=>{ try{ const h=!app.isHost&&partyPeers().find(p=>p.presence&&p.presence.role==="host"), f=h&&h.presence.fin; return f&&f.g===S.gid?f.p:null; }catch(e){ return null; } };
 function accPlain(go){ const ids=S?Object.keys(S.scores||{}):[]; if(Room.ok || RM || ids.length<2 || plainDone===S.gid || !$("#accshow")) return false; const gid=S.gid; if(accPlain.on===gid){ accPlain.draw(); return true; } accPlain.on=gid; clearTimeout(plainT);
   const aw=(()=>{ try{ return awardList(); }catch(e){ return {}; } })(), rank=ids.sort((a,b)=>(S.scores[b]||0)-(S.scores[a]||0)), n=rank.length, w=rank[0], place={}; rank.forEach((p,i)=>{ place[p]=i>0&&S.scores[p]===S.scores[rank[i-1]]?place[rank[i-1]]:i; });
-  const steps=[]; rank.slice(1).reverse().forEach(p=>steps.push("^"+p,p)); steps.push("drum","^"+w,w,"end"); const per=Math.max(3,Math.min(4.2,28/Math.max(1,n-1)))*1000, own=k=>{ const s=steps[k]; return k<0?1500:s==="drum"?2300:s==="^"+w?4700:s===w?6500:s[0]==="^"?2100:per; };
+  const steps=[]; rank.slice(1).reverse().forEach(p=>steps.push("^"+p,p)); steps.push("drum","^"+w,w,"end"); const per=finPer(n), own=k=>{ const s=steps[k]; return k<0?1500:s==="drum"?2300:s==="^"+w?4700:s===w?6500:s[0]==="^"?2100:per; };
   let i=-1, at=Date.now(), landT=0, landed=false; const win=winLine(rank.filter(p=>place[p]===0).map(nameOf));
   /* what the big screen says at each step. The next one's drawn while a card's up, so nothing hitches as someone comes on */
   const says=(k,up)=>{ const s=steps[k]||"", q=s[0]==="^"?s.slice(1):s; return k<0?["","The results"]:s==="drum"||(q===w&&!up)?["","And the winner is…"]:s==="end"||q===w?win:[cleanNm(nameOf(q)),ordinal(place[q]+1)]; };
@@ -11265,6 +11281,50 @@ function dtFill(el,k,st,act,line,score,id){ const t=el.closest(".dt"); if(t){ t.
   el.innerHTML=`<small${id?` id="${id}"`:""}>${line||DT[k][1]}</small>${st==="done"?`<span class="dt-sc num">${Number(score||0).toLocaleString("en-GB")}<i>points</i></span><button type="button" class="dt-go" data-act="${act}" aria-label="${nm}: done, see your results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.6"/></svg></button>`:`<button type="button" class="dt-go" data-act="${act}" aria-label="${st==="part"?"Carry on with":"Play"} ${nm}"><i class="lp-t" aria-hidden="true"></i></button>`}`; }
 function dtDone(){ const k=todayKey(); return [DQ_LS,DG_LS,FQ_LS].filter(p=>{ const r=LS.get(p+k); return r&&!r.inProgress; }).length; }
 function dtDate(){ const n=dtDone(); return ukNow().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+(n?` · ${n===3?"All 3 done":`${n} of 3 done`}`:""); }
+/* ---------- Rapid: about five minutes from Start to the winner. The host picks up to five rounds and the questions are shared out between them to fit (29 Dec) ---------- */
+const RAP={max:5, secs:300, intro:6, score:5,
+  dur:{gk:10,hl:10,est:12,rank:25,pin:18,ctry:18,mf:10,grid:30,uniq:15,lead:10,sp:8}, /* the clock on each question */
+  see:{gk:2.5,hl:4,est:5,rank:6,pin:6,ctry:6,mf:5,grid:6,uniq:5,lead:3,sp:2.5}, /* how long the answer stays up */
+  q:{gk:11,hl:12.5,est:15.5,rank:28,pin:21,ctry:21,mf:62,grid:38,uniq:19,lead:11.5,sp:9.7}, /* how long one really takes, from coming up to the next one coming up */
+  lo:{gk:3,hl:3,est:2,rank:1,pin:2,ctry:2,mf:1,grid:1,uniq:2,lead:3,sp:6}, hi:{gk:20,hl:15,est:14,rank:8,pin:12,ctry:12,mf:4,grid:6,uniq:12,lead:20,sp:18},
+  first:["gk","est","mf","sp"]};
+function rapNow(){ const g=app.isHost&&G?G:S; return !!(g&&g.rapid); }
+function durFor(t){ return rapNow() && RAP.dur[t] || durFull(t); }
+const rapStep=t=>t==="sp"?3:1, rapCan=(t,np)=>!(t==="uniq"&&np<3)&&!(t==="lead"&&np<2);
+/* seconds for a list of [round, questions]: each round's start, its questions and the scores after it, then everyone being called up at the end */
+const rapSecs=(L,np)=>L.reduce((a,[t,n])=>a+RAP.intro+RAP.score+1+n*RAP.q[t],0)-RAP.score+(Math.max(1,np)-1)*4.7+5;
+/* one more question at a time to whichever round is shortest, until the five minutes are full */
+function rapShare(rounds, np){ const L=rounds.filter(r=>r.on&&rapCan(r.t,np)).map(r=>[r.t,RAP.lo[r.t]]);
+  for(;;){ const c=L.filter(([t,n])=>n+rapStep(t)<=RAP.hi[t] && rapSecs(L,np)+rapStep(t)*RAP.q[t]<=RAP.secs).sort((a,b)=>(a[1]+rapStep(a[0]))*RAP.q[a[0]]-(b[1]+rapStep(b[0]))*RAP.q[b[0]])[0]; if(!c) break; c[1]+=rapStep(c[0]); }
+  for(const r of rounds){ const x=L.find(y=>y[0]===r.t); r.n=x?x[1]:RAP.lo[r.t]; } }
+const rapMins=()=>Math.max(1,Math.min(5,Math.round(rapSecs(S.rounds.filter(r=>r.on).map(r=>[r.t,r.n]),players().length)/60)));
+/* running late (a slow room, or someone's gone to get a drink): the longest round left gives up a question before it starts */
+function rapTrim(ri){ if(!G.rapid || !G.t0) return; const np=players().length, left=RAP.secs-(Date.now()-G.t0)/1000;
+  for(;;){ const R=plan.slice(ri); if(rapSecs(R.map(r=>[r.t,r.qs.length]),np)<=left+8) break;
+    const c=R.filter(r=>r.qs.length-rapStep(r.t)>=RAP.lo[r.t]).sort((a,b)=>b.qs.length*RAP.q[b.t]-a.qs.length*RAP.q[a.t])[0]; if(!c) break;
+    c.qs=c.qs.slice(0,-rapStep(c.t)); if(c.t==="sp") c.qs.forEach(q=>{ q.tof=c.qs.length/3; }); } }
+/* the normal rounds are put to one side while Rapid's on, and come back as they were */
+const rapLong=g=>g.lr&&g.lr.length?g.lr.map(([t,n,on])=>({t,n,on:!!on})):newGame(g.code).rounds;
+const rapPicks=()=>{ const v=LS.get("sq-rapid"), L=Array.isArray(v)?ROUND_ORDER.filter(t=>v.includes(t)).slice(0,RAP.max):[]; return L.length?L:RAP.first; };
+function rapSet(on){ if(!!G.rapid===on) return; if(!on){ G.rounds=rapLong(G); delete G.rapid; delete G.lr; return; }
+  const P=rapPicks(); G.lr=G.rounds.map(r=>[r.t,r.n,r.on?1:0]); G.rapid=1; app.ordEdit=false; G.rounds=ROUND_ORDER.map(t=>({t,n:1,on:P.includes(t)})); rapShare(G.rounds,players().length); }
+function rapTap(t){ const on=G.rounds.filter(r=>r.on);
+  if(t){ const r=G.rounds.find(x=>x.t===t); if(!r) return; if(!r.on && on.length>=RAP.max){ toast("That's five. Take one off first."); return; } r.on=!r.on; }
+  else { const n=players().length, P=shuffle(ROUND_ORDER.filter(x=>x!=="sp"&&rapCan(x,n))).slice(0,RAP.max-1).concat("sp"); G.rounds.forEach(r=>{ r.on=P.includes(r.t); }); } /* four at random, and the Speed Round to finish */
+  LS.set("sq-rapid",G.rounds.filter(r=>r.on).map(r=>r.t)); rapShare(G.rounds,players().length); pushState(); const c=$("#rcfg2"); if(c) c.innerHTML=cfg2HTML(); lbLive(); }
+const RAP_DICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><g fill="currentColor" stroke="none"><circle cx="8.6" cy="8.6" r="1.6"/><circle cx="15.4" cy="15.4" r="1.6"/><circle cx="15.4" cy="8.6" r="1.6"/><circle cx="8.6" cy="15.4" r="1.6"/></g></svg>';
+const rapSay=r=>!rapCan(r.t,players().length)?`${r.t==="uniq"?3:2}+ players`:r.on?nOfTxt(r):"";
+function rapHTML(){ const L=S.rounds, n=rdsOn(); return `<div class="rap${n>=RAP.max?" full":""}" id="rap" role="group" aria-label="Pick your rounds"><div class="gs-rh"><h3>Pick your rounds</h3><span class="rap-n num" aria-live="polite">${n} of ${RAP.max}</span></div><p class="set-n">Choose up to five. We'll fit them into five minutes.</p>
+  <div class="rap-g">${L.map(r=>`<button type="button" class="rap-t${r.on?" on":""}" data-act="rap" data-t="${r.t}" aria-pressed="${!!r.on}"><span class="rap-i" aria-hidden="true">${ICON[r.t]||""}</span><b>${RT[r.t].name}</b><small>${rapSay(r)}</small></button>`).join("")}<button type="button" class="rap-t rap-r" data-act="rap"><span class="rap-i" aria-hidden="true">${RAP_DICE}</span><b>Surprise me</b><small>Five at random</small></button></div></div>`; }
+/* only what changed is touched, so a tile lights up under your thumb instead of being swapped for a new one */
+let rapN=0;
+function rapLive(){ if(!S || !S.rapid) return; if(app.isHost && G && G.rapid && G.phase==="lobby" && rapN!==players().length){ rapN=players().length; const was=JSON.stringify(G.rounds); rapShare(G.rounds,rapN); if(JSON.stringify(G.rounds)!==was){ pushState(); return; } }
+  const w=$("#rap"); if(!w) return; const n=rdsOn(), c=w.querySelector(".rap-n"), tx=`${n} of ${RAP.max}`; w.classList.toggle("full",n>=RAP.max); if(c.textContent!==tx) c.textContent=tx;
+  for(const r of S.rounds){ const b=w.querySelector(`[data-t="${r.t}"]`); if(!b) continue; const m=b.querySelector("small"), x=rapSay(r); b.classList.toggle("on",!!r.on); b.setAttribute("aria-pressed",!!r.on); if(m.textContent!==x) m.textContent=x; } }
+/* the film, TV and Christmas questions have come out of the settings, so a party left on one of them goes back to normal in the lobby */
+function unTheme(){ if(!G) return; if(G.xs) G.rounds=newGame(G.code).rounds; G.xmas=G.ftv=G.xs=false; }
+const rapGo=by=>`<span class="rap-go${by?" by":""}">Starts in <b class="num" data-adv>${Math.ceil(S.adv||0)}s</b></span>`;
+const finPer=n=>(S&&S.rapid?Math.max(2.2,Math.min(2.8,12/Math.max(1,n-1))):Math.max(3,Math.min(4.2,28/Math.max(1,n-1))))*1000; /* how long each player's card stays up at the end */
 function submitAnswer(v){
   if(myAns || !S || S.phase!=="q") return;
   if(S.q.t==="mm" && S.q.chair!==me.pid) return;
@@ -12805,8 +12865,8 @@ document.addEventListener("click", async e=>{
   if(app.isHost && G && G.phase==="lobby"){
     const r = b.dataset.t ? G.rounds.find(x=>x.t===b.dataset.t) : null;
     if(a==="diff" && DIFF_LAB[b.dataset.diff]) G.diff=b.dataset.diff;
-    if(a==="xmas"){ const was=!!G.xs; G.xmas=b.dataset.v==="1"; G.ftv=b.dataset.v==="3"; G.xs=b.dataset.v==="4";
-      if(G.xs!==was) G.rounds = G.xs ? xsRounds() : newGame(G.code).rounds; } /* Christmas Special has its own rounds */
+    if(a==="rap" && G.rapid){ rapTap(b.dataset.t); return; }
+    if(a==="len") rapSet(b.dataset.len==="rapid");
     if(a==="lmode" && (b.dataset.m==="heist"||b.dataset.m==="bounty")) G.lmode=b.dataset.m;
     if(a==="pub"){ savePname(); G.pub=b.dataset.pub==="1"; LS.set("sq-pub",G.pub); pushState(); const ps=$("#pset"); if(ps) ps.innerHTML=psetHTML(); render(); return; }
     if(a==="len" && LEN[b.dataset.len]){ const P=LEN[b.dataset.len]; for(const x of G.rounds) x.n=Math.max(RT[x.t].min,Math.min(RT[x.t].max,P[x.t]||x.n)); }
@@ -12814,7 +12874,7 @@ document.addEventListener("click", async e=>{
     else if(a==="inc"&&r){ r.n=Math.min(RT[r.t].max, r.n+1); }
     else if(a==="dec"&&r){ r.n=Math.max(RT[r.t].min, r.n-1); }
     else if(a==="up"||a==="down"){ const i=+b.dataset.i, j=a==="up"?i-1:i+1; if(j>=0&&j<G.rounds.length){ [G.rounds[i],G.rounds[j]]=[G.rounds[j],G.rounds[i]]; } }
-    if(["toggle","inc","dec","up","down","len","diff","xmas"].includes(a)){ app.cfgOpen=true; pushState(); const rc=$("#rcfg"); if(rc) rc.innerHTML=roundsCfgHTML(); lbLive(); const fc=document.getElementById("rc-"+(b.dataset.t||"")); if(fc && a==="toggle") fc.focus(); stageKey=""; if(a==="toggle"){ renderStage(); } renderBoard(); return; }
+    if(["toggle","inc","dec","up","down","len","diff"].includes(a)){ app.cfgOpen=true; pushState(); const rc=$("#rcfg"); if(rc) rc.innerHTML=roundsCfgHTML(); lbLive(); const fc=document.getElementById("rc-"+(b.dataset.t||"")); if(fc && a==="toggle") fc.focus(); stageKey=""; if(a==="toggle"){ renderStage(); } renderBoard(); return; }
     if(a==="start"){ b.disabled=true; hostStart(); return; }
   }
   if(app.isHost && G){
