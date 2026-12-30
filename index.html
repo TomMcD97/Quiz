@@ -2329,6 +2329,62 @@ html.pui body.tvmode .hgone{font-size:26px;padding:12px 22px;margin:0 0 16px}
 .gs-grp:empty{display:none}.rap-go{font-size:16px;font-weight:600;color:var(--ink)}.rap-go b{display:inline-block;min-width:1.7em;font-size:19px;color:var(--acc)}.pbar .rap-go+.btn{margin-left:auto}body.tvmode .pin-l{width:100%}body.tvmode .pin-l>.rap-go{margin-left:auto;font-size:32px;color:var(--ink)}body.tvmode .rap-go b{font-size:40px}body.tvmode .pin-l>.rap-go.by{margin-left:30px}
 @media(max-width:380px){.rap-t b{font-size:13.2px}}@media(max-width:345px){.rap-t{padding-inline:8px 5px}.rap-t b{font-size:12.4px;letter-spacing:-.02em}.rap-t small{font-size:11.5px}}
 .toast{width:max-content}
+/* ===================== the front page on a computer (30 Dec 2026) =====================
+   two halves on one screen: the party, and today's games. The stage and the pictures take up whatever height there is */
+html.hwide .wrap{max-width:1584px;padding-inline:clamp(8px,4.4vw,72px);padding-block:14px 8px;display:flex;flex-direction:column;min-height:100vh;min-height:calc(100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+html.hwide header.top{border-bottom:0;padding-block:4px;margin-bottom:clamp(10px,2.6vh,26px);flex-wrap:nowrap}
+html.hwide #view{flex:1 1 auto;display:flex;flex-direction:column;min-width:0}
+html.hwide .rep-row{margin-top:clamp(6px,1.6vh,16px)}html.hwide .rep-btn{font-size:13px;text-decoration:none}html.hwide .rep-btn:hover{color:var(--ink);text-decoration:underline}
+/* the links at the top */
+.hw-nav{display:flex;align-items:center;gap:clamp(4px,1vw,14px);margin-right:8px}.hw-nav:last-child{margin-right:-10px}
+.hw-n{position:relative;background:none;border:0;padding:9px 10px;font:600 15px/1.2 var(--f-body);color:var(--muted);cursor:pointer;border-radius:10px;transition:color .15s}.hw-n:hover,.hw-n[aria-current]{color:var(--ink)}
+.hw-n[aria-current]::after{content:"";position:absolute;left:10px;right:10px;bottom:2px;height:2.5px;border-radius:2px;background:#FF9A62}
+html.hwide #status{gap:10px;flex-wrap:nowrap}html.hwide #status .chip{opacity:0;animation:hwChip .3s 7s both}@keyframes hwChip{to{opacity:1}} /* only worth saying if it still hasn't connected */
+/* the two halves */
+.hw{flex:1 1 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(min-content,1fr);gap:clamp(24px,3vw,46px);min-height:440px;max-height:860px}
+.hw-c{display:flex;flex-direction:column;min-width:0;min-height:0}
+.hw-h{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:40px;margin-bottom:clamp(8px,1.5vh,14px)}
+.hw-h h1,.hw-h h2,.hw-sub h1{font-size:clamp(25px,2.15vw,33px);font-weight:800;letter-spacing:-.035em;line-height:1.05;text-transform:none}
+.hw-h>span{color:var(--muted);font-size:14.5px;line-height:1.3;text-align:right}
+.hw-me{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0 4px 0 0;font:600 14.5px/1 var(--f-body);color:var(--muted);cursor:pointer;border-radius:999px;transition:color .15s}.hw-me:hover{color:var(--ink)}.hw-me .avcur{width:40px;height:40px;flex:0 0 40px}
+/* the stage fills what's left over the buttons */
+.hw-st{position:relative;flex:1 1 0;min-height:222px;border-radius:26px;overflow:hidden;background:#15100D;box-shadow:0 0 0 1px rgba(255,200,165,.13),0 40px 90px -50px rgba(255,120,60,.55)}
+.hw .hw-st .room3d.home3d{position:absolute;left:0;right:0;top:0;bottom:0;height:auto!important;margin:0!important;border:0;border-radius:0;background:#15100D}
+.hw .hw-st .fs.home{position:absolute;left:0;right:0;top:0;bottom:0;height:auto}.hw .fs.home{--bk:84px;padding-bottom:24px;container-type:size}.hw .fs.home .fs-f>*{height:calc(var(--bk) * 2.36)}.hw .fs.home .fs-l{width:min(64%,500px);height:auto;aspect-ratio:2.5;margin-left:0;transform:translateX(-50%);top:8%}@supports(width:1cqh){.hw .fs.home>*{--bk:clamp(58px,min(26.5cqh,19.5cqw),150px)}}
+/* three buttons, or a short form in the same space */
+.hw-b{--h1:64px;--h2:56px;display:grid;gap:12px;height:calc(var(--h1) + var(--h2) + 12px);grid-template-rows:var(--h1) var(--h2);margin-top:14px;flex:none}
+.hw-b .btn{height:100%;padding-block:0;font-size:17px;font-weight:650;justify-content:center;letter-spacing:-.01em}.hw-b>.btn.primary{font-size:20px;width:100%}
+.hw-b .btn:not(.primary){background:rgba(255,240,226,.06)!important;box-shadow:inset 0 0 0 1.5px rgba(255,240,226,.13);color:var(--ink)}.hw-b .btn:not(.primary):hover{background:rgba(255,240,226,.12)!important}
+.hw-b .btn.primary{background:var(--acc)!important;color:#17100B!important}.hw-b .btn.primary:hover{filter:brightness(1.07)}
+.hw-r{display:flex;gap:12px;min-width:0}.hw-r>.btn{flex:1 1 0;min-width:0}
+.hw-b.ask{grid-template-rows:minmax(0,1fr) 48px}.hw-go>.btn.hw-x{flex:0 0 112px}
+.hw-f{flex:1 1 0;min-width:0;display:grid;gap:6px;align-content:start}.hw-f label{font:600 14px/18px var(--f-body);letter-spacing:0;text-transform:none;color:var(--muted)}.hw-f .input{height:48px;border-radius:14px;padding-block:0;font-size:17px;font-weight:600}
+.hw-cd{flex:0 0 auto}.hw .cd{grid-template-columns:repeat(4,48px)}.hw .cd i{height:48px;font-size:25px}.hw .cd #joincode{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;font-size:18px;letter-spacing:30px;background:none;cursor:pointer}
+.hw-as{margin:24px 0 0;height:48px;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:15.5px;padding-left:8px;min-width:0}.hw-as b{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hw-b.in>*{animation:hwIn .26s cubic-bezier(.2,.7,.2,1) both}@keyframes hwIn{from{opacity:0;transform:translateY(8px)}}
+.hw .parties:not(:empty){margin-top:14px;max-height:136px;overflow-y:auto;flex:none}
+/* today's games: two by two, as tall as the other half */
+.hw .dc-tiles.dts{flex:1 1 0;min-height:0;gap:clamp(12px,1.25vw,18px)!important;grid-template-rows:repeat(2,minmax(0,1fr));margin:0}
+.hw .dt.dc-tile{display:flex;flex-direction:column;min-height:0;border-radius:22px;padding:0 0 clamp(11px,2vh,17px)!important;transition:border-color .2s}.hw .dt-go{border-radius:22px}
+.hw .dt-pic{flex:1 1 0;min-height:0;aspect-ratio:auto}.hw .dt-pic img{position:absolute;left:0;top:0;width:100%;height:100%}.hw .dt-grid img{object-position:50% 30%}.hw .dt-flags img{object-position:50% 35%}.hw .dt-pl img{object-position:50% 10%}
+.hw .dt.dc-tile>b{font-family:var(--f-display);font-weight:800;letter-spacing:-.035em;font-size:clamp(21px,1.75vw,27px);padding:clamp(9px,1.7vh,14px) 18px 0;flex:none}.hw .dc-tile.dt>div.dt-in{padding:3px 66px 0 18px;flex:none}.hw .dt-in small{font-size:14px}
+.hw .dt-go>*{right:16px;bottom:clamp(12px,2.1vh,18px)}.hw .dt-go .lp-t,.hw .dt-go svg{width:40px;height:40px}.hw .dt-go .lp-t::before{left:16px;top:13px}
+.hw .dt-sc{aspect-ratio:auto;bottom:clamp(62px,10vh,78px);font-size:clamp(34px,3.4vw,50px)}.hw .dt-sc i{font-size:13px}
+@media(hover:hover){.hw .dt.dc-tile:hover{border-color:rgba(255,170,120,.42)!important}}
+.hw .adv{flex:none;margin:14px 0 0}
+/* a laptop with not much height */
+@media(max-height:720px){.hw-b{--h1:54px;--h2:48px;gap:10px;margin-top:12px;height:calc(var(--h1) + var(--h2) + 10px)}.hw-b.ask{grid-template-rows:minmax(0,1fr) 40px}.hw-f{gap:3px}.hw-f .input,.hw .cd i,.hw-as{height:41px}.hw-as{margin-top:21px}.hw .cd i{font-size:22px;border-radius:12px}.hw-b>.btn.primary{font-size:18px}.hw-b .btn{font-size:16px}.hw-h{min-height:36px}.hw-me .avcur{width:34px;height:34px;flex-basis:34px}.hw .dt-go .lp-t,.hw .dt-go svg{width:36px;height:36px}.hw .dt-go .lp-t::before{left:14px;top:11px}}
+/* leaderboards and stats, as pages of their own */
+.hw-sub{width:100%;max-width:760px;margin-inline:auto}.hw-sub h1{margin:4px 0 18px}.hw-sub .lbtab{padding:22px!important;gap:16px}.hw-sub .lbt-seg button{font-size:15px}
+html.hwide .rejoin-card{flex:none;margin-bottom:14px;padding:8px 8px 8px 18px;flex-wrap:nowrap;border-radius:999px}html.hwide .rejoin-card>div{flex-direction:row;align-items:baseline;gap:12px}html.hwide .rejoin-card .btn{padding-block:9px}html.hwide .xs-banner{flex:none;margin-bottom:14px}
+.hw-sub .st-me{padding:0 0 8px;gap:14px}.hw-sub .st-me h3{font-size:clamp(25px,2.15vw,33px);font-weight:800;letter-spacing:-.035em}.hw-sub .st-me .avcur{width:54px;height:54px;flex-basis:54px}.hw-sub .stat-card{padding:20px 22px}
+html.hwide .rep-sheet{place-items:center;place-items:safe center}
+.hw-lk .avcur{width:84px;height:84px;flex:0 0 84px}.hw-lk{padding:22px;gap:14px}
+@media(prefers-reduced-motion:reduce){.hw-b.in>*{animation:none}html.hwide #status .chip{animation-duration:0s}}
+/* how to play, with all the rounds in it */
+.howto.ht-w .rep-card{width:min(900px,100%);padding:30px 34px;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);column-gap:44px;row-gap:18px;align-items:start}.howto.ht-w .rep-card>*{grid-column:1}.howto.ht-w .ht-t{grid-column:1/-1!important;font:800 30px/1.05 var(--f-display);letter-spacing:-.035em}.howto.ht-w .ht-s b{font-size:17px}.howto.ht-w .ht-s p{font-size:14.5px;line-height:1.5}
+.howto.ht-w .ht-r{grid-column:2!important;grid-row:2/span 5;list-style:none;margin:0;padding:0}.ht-r li{display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:14px;align-items:center;padding:7.5px 0;border-top:1px solid rgba(255,240,226,.08)}.ht-r li:first-child{border-top:0;padding-top:0}.ht-r svg{width:24px;height:24px;color:var(--acc);grid-row:span 2}.ht-r b{font-size:15px;line-height:1.25;font-weight:650}.ht-r span{font-size:13px;line-height:1.35;color:var(--muted)}
+.howto.ht-w .btn.primary{justify-self:start;padding-inline:34px;min-height:50px}
 </style>
 
 
@@ -6178,7 +6234,7 @@ function figHTML(id,pid){ const u=figPic(id); if(u) return figSVG(id);
   if(Portrait.ok===false || Room.ok===false){ if(!S || !pid) return figSVG(id); /* their phone's about to send one: an outline until it lands, and a drawing if it never does */ const t=FIG_AT.get(id)||Date.now(); FIG_AT.set(id,t); if(PICS[id] || Date.now()-t>9000) return figSVG(id); setTimeout(()=>{ if(figPic(id)||!S) return; const f=pid&&figEls[pid]; if(f&&f.dataset.av===id){ f.dataset.av=""; renderLobbyStage(); } },9200); return `<img class="figimg" src="${FIG_WAIT}" alt="">`; } const k=avKit(id), ph=k.ph?(pid?photoOf(pid,id):mySelfie()):null, key=Portrait.key(id,ph), h=FIGS.get(key); if(h) return `<img class="figimg" src="${h}" alt="">`;
   if(figB!==key){ figB=key; (async()=>{ try{ const K=await kitLoad(), S=440, src=await K.Bust.shot(k,S,{n:512,full:1,rad:1.3,head3d:ph?await photoHead(ph,k.skin):null}), im=new Image(); im.src=src; await im.decode(); const c=document.createElement("canvas"); c.width=220; c.height=S; c.getContext("2d").drawImage(im,(S-220)/2,0,220,S,0,0,220,S); const o=c.toDataURL("image/webp",.9); if(FIGS.size>30) FIGS.clear(); FIGS.set(key,o); document.querySelectorAll(`img[data-fs="${key}"]`).forEach(i=>{ i.src=o; }); }catch(e){ console.warn("figure",e); } figB=null; })(); }
   return `<img class="figimg" data-fs="${key}" src="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="440"/>')}" alt="">`; }
-const flatHome=()=>`<div class="fs home"><i class="fs-l" style="background-image:url(${ledPic("","")})"></i><div class="fs-p">${["Laura",null,"David","Sarah"].map((n,i)=>`<span class="fs-f" style="--i:${i}">${n?figSVG(encodeKit(KA.of(BOT_SET.find(x=>x[0]===n)[1]))):figHTML(me.av||AVATARS[0])}</span>`).join("")}</div><div class="fs-b" id="fsb">${[..."PLAY"].map((c,i)=>blkEl(c,i)).join("")}</div></div>`;
+const flatHome=()=>`<div class="fs home"><i class="fs-l" style="background-image:url(${ledPic("","")})"></i><div class="fs-p">${["Laura",null,"David","Sarah"].map((n,i)=>`<span class="fs-f" style="--i:${i}">${n?figSVG(encodeKit(KA.of(BOT_SET.find(x=>x[0]===n)[1]))):figHTML(me.av||AVATARS[0])}</span>`).join("")}</div><div class="fs-b" id="fsb">${[..."PLAY"].map((c,i)=>blkEl(c,i).replace("<i ",`<i data-c="${c}" data-s="1" `)).join("")}</div></div>`;
 function flatWord(w){ const b=$("#fsb"); if(!b) return; w=String(w||"").toUpperCase(); [...b.children].forEach((e,i)=>{ const c=w[i]||"", u=`url("${blkFace(c,i)}")`; if((e.dataset.c||"")!==c || !e.dataset.s){ if(e.dataset.s && !RM){ e.classList.remove("turn"); void e.offsetWidth; e.classList.add("turn"); } e.dataset.c=c; e.dataset.s="1"; e.style.backgroundImage=u; } }); }
 /* where everyone stands on the flat stage: the same rows as in 3D, with the big screen in the space over their heads (a strip with one line on it when there isn't much) */
 function figFit(){ const el=$("#lstage"), st=el&&el.closest(".fs"); if(!st) return; const W=st.clientWidth, H=st.clientHeight; if(!W || !H) return; const tv=app.tvMode, ps=players(), n=ps.length, R=Math.max(1,Math.ceil(n/6)), up=.34, bk=Math.floor(Math.min((W-(tv?150:30))/4.1,H*(R>1?.215:.23))), bt=Math.round(H*(tv?.055:.065)), feet=bt+bk*1.09, pad=tv?22:9, tagr=R>1?tv?30:15:0, need=1+(R-1)*up;
@@ -8316,7 +8372,7 @@ function makerHTML(){ const m=mkState(), photo=app.mkMode==="photo", f=kitFem(m)
     </div>
     <div class="mk-foot">${photo?"":`<button type="button" class="btn ghost" data-act="mkrandom">Shuffle</button>`}<span class="grow"></span><button type="button" class="btn" data-act="maker">Cancel</button><button type="button" class="btn primary" data-act="mksave">Save avatar</button></div>
   </div>`; }
-function openMaker(){ let el=document.getElementById("mkmodal"); if(!el){ el=document.createElement("div"); el.id="mkmodal"; el.className="mk-modal"; document.body.appendChild(el); el.addEventListener("mousedown",e=>{ if(e.target===el) closeMaker(); }); } app.mkMore=false; Room.init(); el.innerHTML=makerHTML(); document.body.classList.add("mk-lock"); mkCentre(true); MKV.show(); }
+function openMaker(){ hwLookShut(); let el=document.getElementById("mkmodal"); if(!el){ el=document.createElement("div"); el.id="mkmodal"; el.className="mk-modal"; document.body.appendChild(el); el.addEventListener("mousedown",e=>{ if(e.target===el) closeMaker(); }); } app.mkMore=false; Room.init(); el.innerHTML=makerHTML(); document.body.classList.add("mk-lock"); mkCentre(true); MKV.show(); }
 function closeMaker(){ MKV.stop(); MKT.q=[]; const el=document.getElementById("mkmodal"); if(el) el.remove(); document.body.classList.remove("mk-lock"); app.mkOpen=false; }
 /* after a change only the parts that differ are redrawn, so the preview keeps moving and nothing jumps */
 function renderMaker(keep){ const el=document.getElementById("mkmodal"); if(!el) return; if(!el.querySelector("#mkpv")){ el.innerHTML=makerHTML(); return MKV.show(); }
@@ -8603,10 +8659,10 @@ function render(){
   if(rkDrag || dragging){ renderLater=true; return; } /* never rebuild the page under someone's finger */
   if(mapView){ mapView.destroy(); mapView=null; }
   stageKey="";
-  const v=$("#view"); document.documentElement.classList.toggle("pui", app.view==="party"); if(app.view!=="party") sheetSync();
+  const v=$("#view"); document.documentElement.classList.toggle("pui", app.view==="party"); document.documentElement.classList.toggle("hwide", app.view==="home" && homeWide()); if(app.view!=="home"){ app.hw=""; hwLookShut(); } if(app.view!=="party") sheetSync();
   if(app.view!=="dgrid") document.documentElement.classList.remove("wg-on");
   if(!/^(daily|dgrid|fquiz|opening)$/.test(app.view)){ document.documentElement.classList.remove("lp-on"); window.__lpgo=0; }
-  if(app.view==="home"){ const j0=$("#joincode"), jv=j0?j0.value:"", jf=j0&&document.activeElement===j0; v.innerHTML = homeHTML(); if(jv||jf){ const j=$("#joincode"); if(j){ j.value=jv; if(jf) j.focus({preventScroll:true}); codeSync(); } } requestAnimationFrame(()=>{ const g=v.querySelector(".daily-card .adv-g"), t=g&&g.querySelector(".adv-d.today, .adv-d.open:last-of-type"); if(g&&t) g.scrollLeft=Math.max(0,t.offsetLeft-g.clientWidth/2+t.offsetWidth/2); }); }
+  if(app.view==="home"){ const j0=$("#joincode"), jv=j0?j0.value:"", jf=j0&&document.activeElement===j0, n0=$(".hw #nick"), nv=n0?n0.value:"", nf=n0&&document.activeElement===n0; v.innerHTML = homeHTML(); if(nv||nf){ const n=$(".hw #nick"); if(n){ if(nv) n.value=nv; if(nf) n.focus({preventScroll:true}); } } if(jv||jf){ const j=$("#joincode"); if(j){ j.value=jv; if(jf) j.focus({preventScroll:true}); codeSync(); } } requestAnimationFrame(()=>{ const g=v.querySelector(".daily-card .adv-g"), t=g&&g.querySelector(".adv-d.today, .adv-d.open:last-of-type"); if(g&&t) g.scrollLeft=Math.max(0,t.offsetLeft-g.clientWidth/2+t.offsetWidth/2); }); }
   else if(app.view==="party") v.innerHTML = `<div class="show" id="show"><section class="stage panel" id="stage"></section><div class="crewbar" id="board" role="group" aria-label="Players and scores"></div></div>`;
   else if(app.view==="daily") v.innerHTML = `<div class="game"><section class="stage panel" id="dstage"></section><aside class="board panel" id="dboard"></aside></div>`;
   else if(app.view==="dgrid") v.innerHTML = `<div class="game"><section class="stage panel" id="gstage"></section><aside class="board panel" id="gboard"></aside></div>`;
@@ -8690,7 +8746,7 @@ function handleJoinLink(){ if(!FEAT.joinlink) return; let code=null, tv=null;
   code=(code||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4); if(code.length!==4) return;
   try{ history.replaceState(null,"",location.pathname); }catch(e){}
   if(me.nick){ openParty(code,false); return; }
-  app.homeTab="party"; if(app.view==="home") render(); setTimeout(()=>{ const j=$("#joincode"); if(j){ j.value=code; codeSync(); } const n=$("#nick"); if(n) n.focus(); toast("Add your name, then tap Join"); },60); }
+  app.homeTab="party"; if(app.view==="home") render(); setTimeout(()=>{ if($("#hwb")) hwAsk("join",code); const j=$("#joincode"); if(j){ j.value=code; codeSync(); } const n=$("#nick"); if(n) n.focus(); toast("Add your name, then tap Join"); },60); }
 /* report a question: players flag a wrong or unclear question; reports are kept for the owner (see /admin on the site) */
 function qAnswerText(q){ try{ if(!q) return ""; if(isTyped(q.t)) return q.ansText||""; if(isMC(q.t)||q.t==="lead"||q.t==="sp") return q.opts?q.opts[q.ans]:String(q.ans); if(q.t==="est") return String(q.ans)+(q.unit?" "+q.unit:""); if(q.t==="pin"||q.t==="ctry") return q.place||""; if(q.t==="hl") return (q.a&&q.b)?`${q.a.l}: ${q.a.f} / ${q.b.l}: ${q.b.f}`:""; if(q.t==="rank") return (q.correct||[]).map(i=>q.items[i]).join(" > "); return ""; }catch(e){ return ""; } }
 function reportBtnHTML(src){ return FEAT.report?`<div class="rep-row"><button type="button" class="rep-btn" data-act="reportq" data-src="${src}">⚑ Report this question</button></div>`:""; }
@@ -8783,7 +8839,7 @@ async function leagueCreate(name){ name=String(name||"").trim().slice(0,30); if(
   const code=Array.from({length:5},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
   await app.db.doc("leagues/"+code).set({name, at:Date.now(), members:{[leagueId()]:String(me.nick||(app.acct&&app.acct.name)||"Player").slice(0,18)}});
   LS.set("sq-leagues", [code,...myLeagues()].slice(0,6)); lgNameSet(code,name); toast(`League made. Code ${code}`); afterLeague(code); }
-function afterLeague(code){ if(app.view==="home" && HOME_TABS && homeNarrow()){ app.homeTab="lb"; app.lbWhen=code?"L:"+code:"t"; render(); } else loadLeagues(); }
+function afterLeague(code){ if(app.view==="home" && HOME_TABS){ app.homeTab="lb"; app.lbWhen=code?"L:"+code:"t"; render(); } else loadLeagues(); }
 async function leagueJoin(code){ code=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5); if(code.length!==5){ toast("League codes are 5 characters"); return; } if(leagueNeedsLogin()){ app.pendLeague=code; openAcct(); return; } if(!app.db){ toast("Leagues can't be reached right now"); return; }
   const L=await leagueDoc(code); if(!L){ toast("No league with that code"); return; } const m=Object.assign({}, L.members||{}); if(Object.keys(m).length>=40 && !m[leagueId()]){ toast("That league is full"); return; }
   m[leagueId()]=String(me.nick||(app.acct&&app.acct.name)||"Player").slice(0,18); await app.db.doc("leagues/"+code).set(Object.assign({}, L, {members:m}));
@@ -8889,12 +8945,12 @@ async function loadTeaser(){ fillHomePlaces(); const el=$("#dcteaser"); if(!el) 
   const top=L[0], mine=L.findIndex(r=>r.id===myScoreId());
   el.innerHTML=`<span>🥇 <b>${esc(String(top.nick||"Player").slice(0,18))}</b> <span class="num">${(Number(top.score)||0).toLocaleString("en-GB")}</span>${mine>0?` · You're ${ORD(mine+1)}`:mine===0?" · That's you!":""}</span>${go}`; }
 function handleLeagueLink(){ if(!FEAT.leagues) return; let c=null; try{ c=new URLSearchParams(location.search).get("league"); }catch(e){} if(!c){ const m=/^#league-([a-z0-9]{5})$/i.exec(location.hash||""); if(m) c=m[1]; } if(!c) return; try{ history.replaceState(null,"",location.pathname); }catch(e){} app.homeTab="lb"; app.dcTab="l"; if(app.view==="home") render(); setTimeout(()=>leagueJoin(c), 1500); }
-function howtoHTML(){ return `<div class="rep-sheet howto" id="howto" role="dialog" aria-label="How to play"><div class="rep-card"><b style="font-size:20px">How Dougle works</b>
-  <div class="ht-s"><span>1</span><div><b>The Daily Dougle</b><p class="muted">Today's edition, new every morning and the same for everyone: a 15-question quiz (answer fast, points count down) and a 60-second word grid. Share your score and keep your streak going.</p></div></div>
+function howtoHTML(){ const w=homeWide(); return `<div class="rep-sheet howto${w?" ht-w":""}" id="howto" role="dialog" aria-label="How to play"><div class="rep-card"><b class="ht-t" style="font-size:${w?30:20}px">How Dougle works</b>${w?`<ul class="ht-r">${ROUND_ORDER.map(t=>`<li>${ICON[t]}<b>${RT[t].name}</b><span>${esc(RT[t].short)}</span></li>`).join("")}</ul>`:""}
+  <div class="ht-s"><span>1</span><div><b>The Daily Dougle</b><p class="muted">Today's edition, new every morning and the same for everyone: a 15-question quiz, a 60-second word grid and 10 flags. There's a Premier League quiz every Saturday too.</p></div></div>
   <div class="ht-s"><span>2</span><div><b>Party mode</b><p class="muted">One person hosts and gets a 4-letter code. Friends join on their own phones with the code, the link or the QR code.</p></div></div>
   <div class="ht-s"><span>3</span><div><b>Eleven rounds</b><p class="muted">From general knowledge to maps, word grids and Heist, where you can steal points off the leader. Highest score at the end wins.</p></div></div>
-  ${window.SQ_STANDALONE?`<p class="muted" style="font-size:13px;margin:0">Tip: add Dougle to your home screen so it opens like an app. On iPhone, tap Share then <b>Add to Home Screen</b>.</p>`:""}
-  ${me.nick?"":`<div class="field"><label for="htnick">What should we call you?</label><input class="input" id="htnick" maxlength="18" placeholder="e.g. Sam" autocomplete="nickname"><small class="muted" style="font-size:12px">Shown to your friends in parties. Log in to get on the daily leaderboards too. You can change it any time.</small></div>`}
+  ${window.SQ_STANDALONE&&!w?`<p class="muted" style="font-size:13px;margin:0">Tip: add Dougle to your home screen so it opens like an app. On iPhone, tap Share then <b>Add to Home Screen</b>.</p>`:""}
+  ${me.nick||w?"":`<div class="field"><label for="htnick">What should we call you?</label><input class="input" id="htnick" maxlength="18" placeholder="e.g. Sam" autocomplete="nickname"><small class="muted" style="font-size:12px">Shown to your friends in parties. Log in to get on the daily leaderboards too. You can change it any time.</small></div>`}
   <button class="btn primary" data-act="howtoclose">Let's play</button></div></div>`; }
 let installEv=null; window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installEv=e; const b=$("#installbtn"); if(b) b.hidden=false; });
 function maybeHowto(){ if(!FEAT.howto || LS.get("sq-howto") || app.view!=="home" || $("#howto")) return; const d=document.createElement("div"); d.innerHTML=howtoHTML(); document.body.appendChild(d.firstChild); }
@@ -8982,12 +9038,7 @@ function homeHTML(){
     else if(tab==="lb") inner=lbTabHTML();
     else inner=`<div class="htab-stats">${statsHTML()}</div>`;
     return `<div class="htab-page">`+bar+inner+`</div>`+`${FEAT.howto?`<div class="rep-row"><button type="button" class="rep-btn" data-act="howto">How to play</button><button type="button" class="rep-btn" id="installbtn" data-act="install"${installEv?"":" hidden"}>Add to home screen</button>${window.SQ_STANDALONE?`<button type="button" class="rep-btn" data-act="feedback">Feedback</button><button type="button" class="rep-btn" data-act="privacy">Privacy &amp; terms</button>`:""}</div>`:""}${window.SQ_STANDALONE?"":`<p class="foot">To play together, invite friends to this page by email from Share. People who open it through a public link can't join live parties. Invite them as Editors if you want their daily scores on the leaderboard.</p>`}`; }
-  return `
-  <div class="hero">
-${homePartyHTML()}
-${homeDailyHTML()}
-  </div>
-  ${homeRoundsHTML()}
+  return `${homeWideHTML()}
   ${FEAT.howto?`<div class="rep-row"><button type="button" class="rep-btn" data-act="howto">How to play</button><button type="button" class="rep-btn" id="installbtn" data-act="install"${installEv?"":" hidden"}>Add to home screen</button>${window.SQ_STANDALONE?`<button type="button" class="rep-btn" data-act="feedback">Feedback</button><button type="button" class="rep-btn" data-act="privacy">Privacy &amp; terms</button>`:""}</div>`:""}${window.SQ_STANDALONE?"":`<p class="foot">To play together, invite friends to this page by email from Share. People who open it through a public link can't join live parties. Invite them as Editors if you want their daily scores on the leaderboard.</p>`}`;
 }
 
@@ -11101,7 +11152,7 @@ function lobbyHTML(){ const host=app.isHost, ps=players(), hp=ps.find(p=>p.host)
 function renderStatus(){ const el=$("#status"); if(!el) return; const live=app.room && app.room.connected && app.room.connected(), pty=!!app.party, local=pty&&app.party.local; let h="";
   if(pty && app.tvMode){ el.innerHTML=(app.code?`<span class="tvj">${esc((window.SQ_STANDALONE?location.host:SITE_URL).replace(/^www\./,""))} <b class="num">${esc(app.code)}</b></span>`:"")+(!live&&app.room?`<span class="chip warn"><span class="dot"></span>Reconnecting</span>`:"")+`<button class="btn small leavebtn" data-act="leave">Leave</button>`; return; }
   if(pty){ if(app.code && !local) h+=`<button type="button" class="chip pcode num" data-act="copycode" aria-label="Copy the party code, ${esc(app.code)}">${esc(app.code)}</button>`; if(!live && app.room && !local) h+=`<span class="chip warn"><span class="dot"></span>Reconnecting</span>`; }
-  else h+=`<span class="chip ${live?"live":""}"><span class="dot"></span>${live?"Live":(app.room?"Connecting":"Solo mode")}</span>`;
+  else { const w=app.view==="home" && homeWide(); if(!w || !live) h+=`<span class="chip ${live?"live":""}"><span class="dot"></span>${live?"Live":(app.room?"Connecting":"Solo mode")}</span>`; if(w) h+=hwNav(); }
   if(pty || app.view==="dgrid") h+=`<button id="musicbtn" class="btn small${MUSIC.isOn()?"":" off"}" data-act="music" aria-label="Music" aria-pressed="${MUSIC.isOn()}" title="${MUSIC.isOn()?"Music on (tap to mute)":"Music off (tap to play)"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="x" d="M3 3l18 18"/></svg></button>`;
   if(pty) h+=`<button class="btn small leavebtn" data-act="leave" aria-label="${app.isHost?"End the party":"Leave the party"}">${app.isHost?"End":"Leave"}</button>`;
   if(ACCT.on && !pty) h+=`<button class="btn small" data-act="acct">${app.acct?esc(app.acct.name||"Account"):"Log in"}</button>`;
@@ -11135,10 +11186,10 @@ function homePartyHTML(){ const named=me.nick && !app.nickEdit; return `${xsBann
     </section>`; }
 /* the code: each letter you type turns one of the blocks people are standing on, and the fourth takes you straight in */
 let cdT=0;
-function codeSync(go){ const i=$("#joincode"); if(!i || !i.closest(".cd")) return; const v=i.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4); if(i.value!==v) i.value=v; const on=document.activeElement===i;
+function codeSync(go){ const i=$("#joincode"); if(!i || !i.closest(".cd")){ if($("#hwb")) hwWord("PLAY"); return; } const v=i.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4); if(i.value!==v) i.value=v; const on=document.activeElement===i;
   i.parentNode.querySelectorAll("i").forEach((e,k)=>{ e.textContent=v[k]||""; e.classList.toggle("at",on&&k===Math.min(3,v.length)&&v.length<4); e.classList.toggle("in",k<v.length); });
-  const w=v||(on?"":"PLAY"); if($("#room3d")) Room.setWord(w); else flatWord(w); const b=$("#hpgo"); if(b){ const j=v.length===4, dj=b.closest(".hjoin"), l=j?`Join ${v}`:dj?"Join":"Host a party"; if(dj){ b.hidden=!j; b.textContent=l; } else if(b.textContent!==l){ b.textContent=l; b.dataset.act=j?"join":"host"; } }
-  clearTimeout(cdT); if(go && v.length===4) cdT=setTimeout(()=>{ const j=$("#joincode"); if(j && j.value===v && app.view==="home"){ j.blur(); const b2=$("#hpgo"); if(b2) b2.click(); } },RM?250:900); }
+  const w=v||(on?"":"PLAY"); if($("#room3d")) Room.setWord(w); else flatWord(w); const b=$("#hpgo"); if(b){ const j=v.length===4, dj=b.closest(".hjoin"), pc=b.closest(".hw"), l=j?`Join ${v}`:dj||pc?"Join":"Host a party"; if(pc) b.textContent=l; else if(dj){ b.hidden=!j; b.textContent=l; } else if(b.textContent!==l){ b.textContent=l; b.dataset.act=j?"join":"host"; } }
+  clearTimeout(cdT); if(go && v.length===4) cdT=setTimeout(()=>{ const j=$("#joincode"); if(j && j.value===v && app.view==="home"){ const n=j.closest(".hw")&&$("#nick"); if(n && !n.value.trim()){ n.focus(); return; } j.blur(); const b2=$("#hpgo"); if(b2) b2.click(); } },RM?250:900); }
 for(const ev of ["input","focusin","focusout"]) document.addEventListener(ev,e=>{ if(e.target && e.target.id==="joincode"){ if(ev==="focusin"){ const i=e.target; setTimeout(()=>{ try{ i.setSelectionRange(4,4); }catch(x){} },0); } codeSync(ev==="input"); } });
 document.addEventListener("click",e=>{ if(e.target && e.target.id==="joincode") try{ e.target.setSelectionRange(4,4); }catch(x){} });
 
@@ -11276,7 +11327,7 @@ function lpBoot(k){ const v=$("#view"), key=k==="pl"?PL_LS+plKey():(k==="grid"?D
   if(!v.querySelector(".lp")) v.innerHTML=`<div class="game"><section class="stage panel lpon">${lpHTML(k)}</section></div>`; document.documentElement.classList.add("lp-on"); lpImg(v); }
 /* ---- the home page: each daily is a picture you can tap ---- */
 const DT={daily:["The Quiz","3 minutes"],grid:["Word Grid","60 seconds"],flags:["Flags","10 questions"],pl:["PL Quiz","Every Saturday"]};
-function dtTile(k,id){ return `<div class="dc-tile dt dt-${k}"><div class="dt-pic"><img src="/bg/lp-${k}-s.webp?v=1" width="435" height="275" alt=""></div><b>${DT[k][0]}</b><div id="${id}" class="dt-in"></div></div>`; }
+function dtTile(k,id,big){ return `<div class="dc-tile dt dt-${k}"><div class="dt-pic"><img src="/bg/lp-${k}${big?"":"-s"}.webp?v=1" width="${big?900:435}" height="${big?687:275}" alt=""></div><b>${DT[k][0]}</b><div id="${id}" class="dt-in"></div></div>`; }
 /* st: new, part or done · act: what a tap does · line: the small print · score: shown over the picture once it's done · id: where the leaderboard place goes */
 function dtFill(el,k,st,act,line,score,id){ const t=el.closest(".dt"); if(t){ t.classList.toggle("done",st==="done"); t.classList.toggle("part",st==="part"); } const nm=DT[k][0].replace("&amp;","and");
   el.innerHTML=`<small${id?` id="${id}"`:""}>${line||DT[k][1]}</small>${st==="done"?`<span class="dt-sc num">${Number(score||0).toLocaleString("en-GB")}<i>points</i></span><button type="button" class="dt-go" data-act="${act}" aria-label="${nm}: done, see your results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.6"/></svg></button>`:`<button type="button" class="dt-go" data-act="${act}" aria-label="${st==="part"?"Carry on with":"Play"} ${nm}"><i class="lp-t" aria-hidden="true"></i></button>`}`; }
@@ -11326,6 +11377,37 @@ function rapLive(){ if(!S || !S.rapid) return; if(app.isHost && G && G.rapid && 
 function unTheme(){ if(!G) return; if(G.xs) G.rounds=newGame(G.code).rounds; G.xmas=G.ftv=G.xs=false; }
 const rapGo=by=>`<span class="rap-go${by?" by":""}">Starts in <b class="num" data-adv>${Math.ceil(S.adv||0)}s</b></span>`;
 const finPer=n=>(S&&S.rapid?Math.max(2.2,Math.min(2.8,12/Math.max(1,n-1))):Math.max(3,Math.min(4.2,28/Math.max(1,n-1))))*1000; /* how long each player's card stays up at the end */
+/* ---------- the front page on a computer (30 Dec 2026): the party on the left, today's games on the right, all on one screen.
+   Leaderboards and Stats are links at the top. You're only asked for a name once you've pressed Host or Join. Phones and upright tablets keep their four tabs ---------- */
+function homeWide(){ return HOME_TABS && !homeNarrow(); }
+const hwTab=()=>app.homeTab==="lb"||app.homeTab==="stats"?app.homeTab:"";
+function homeWideHTML(){ const t=hwTab();
+  if(t) return `<div class="hw-sub"><h1${t==="lb"?"":` class="vh"`}>${t==="lb"?"Leaderboards":"Stats"}</h1>${t==="lb"?lbTabHTML():`<div class="htab-stats">${statsHTML()}</div>`}</div>`;
+  return `${xsBannerHTML()}${rejoinHTML()}<div class="hw">
+    <section class="hw-c" aria-labelledby="hwP"><div class="hw-h"><h1 id="hwP">Play with friends</h1>${me.nick?`<button type="button" class="hw-me" data-act="hwlook"><span class="avcur" aria-hidden="true">${avSVG(me.av||AVATARS[0])}</span>Your look</button>`:`<span>Everyone plays on their own phone</span>`}</div>
+      <div class="hw-st">${!lowEnd()&&!slowNet()&&Room.init()?`<div class="room3d home3d" id="room3d"></div>`:flatHome()}</div>
+      <div class="hw-b${hwForm()?" ask":""}" id="hwb">${hwBtns()}</div><div id="parties" class="parties"></div></section>
+    <section class="hw-c" id="dailycard" aria-labelledby="hwD"><div class="hw-h"><h2 id="hwD">Today's games</h2><span id="dcdate">${dtDate()}</span></div>
+      <div class="dc-tiles dts">${dtTile("daily","dailyinfo",1)}${dtTile("grid","gridinfo",1)}${dtTile("flags","fqinfo",1)}${dtTile("pl","plinfo",1)}</div>${advBarHTML()}</section>
+  </div>`; }
+const hwForm=()=>app.hw==="join"||app.hw==="host"&&!me.nick;
+/* under the stage: three buttons, or what's needed for the one you pressed. It's always the same height, so nothing else on the page moves */
+function hwBtns(){ const n=me.nick, m=app.hw, back=`<button type="button" class="btn hw-x" data-act="hwask" data-v="">Back</button>`, name=`<div class="hw-f"><label for="nick">Your name</label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" autocomplete="nickname" enterkeyhint="go"></div>`;
+  if(m==="host" && !n) return `<div class="hw-r">${name}</div><div class="hw-r hw-go">${back}<button type="button" class="btn primary" id="hpgo" data-act="host">Host a party</button></div>`;
+  if(m==="join") return `<div class="hw-r"><div class="hw-f hw-cd"><label for="joincode">Party code</label><span class="cd"><i></i><i></i><i></i><i></i><input id="joincode" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Party code, four letters"></span></div>${n?`<p class="hw-as">Playing as <b>${esc(n)}</b></p>`:name}</div><div class="hw-r hw-go">${back}<button type="button" class="btn primary" id="hpgo" data-act="join">Join</button></div>`;
+  return `<button type="button" class="btn primary" data-act="${n?"host":"hwask"}" data-v="host">Host a party</button><div class="hw-r"><button type="button" class="btn" data-act="hwask" data-v="join">Join a party</button><button type="button" class="btn" data-act="solo">Play solo</button></div>`; }
+/* the blocks go back to saying PLAY when nobody's typing a code */
+const hwWord=w=>{ if($("#room3d")) Room.setWord(w); else flatWord(w); };
+function hwAsk(m,code){ const b=$("#hwb"), was=app.hw; if(!b) return; app.hw=m||""; b.innerHTML=hwBtns(); b.classList.toggle("ask",hwForm()); b.classList.remove("in"); void b.offsetWidth; b.classList.add("in");
+  const j=$("#joincode"), n=$("#nick"); if(j && code) j.value=code; const f=!m?b.querySelector(`[data-v="${was||"host"}"]`):j&&!code?j:n||$("#hpgo"); if(f) f.focus(); /* on a tablet the page has to move up over the keyboard */ if(j) codeSync(); else hwWord("PLAY"); }
+/* the links at the top. The browser's Back button works between them */
+function hwNav(){ const t=hwTab(), L=(k,l)=>`<button type="button" class="hw-n" data-act="hwnav" data-v="${k}"${t===k?` aria-current="page"`:""}>${l}</button>`; return `<nav class="hw-nav" aria-label="Pages">${t?L("","Home"):""}${L("lb","Leaderboards")}${L("stats","Stats")}</nav>`; }
+function hwGo(v,back){ if(v===hwTab()) return; if(!back) try{ history.pushState({hw:v},"",location.pathname+location.search); }catch(e){} app.homeTab=v||null; app.hw=""; stopLBs(); render(); window.scrollTo(0,0); }
+window.addEventListener("popstate",e=>{ if(app.view==="home" && homeWide()) hwGo((e.state&&e.state.hw)||"",true); });
+/* your name and what you look like, from the button over the stage */
+function hwLook(){ openSheet("hwlook","Your look",`<div class="rep-card hw-lk"><div class="sh-you"><span class="avcur" aria-hidden="true">${avSVG(me.av||AVATARS[0])}</span><div><b>${esc(me.nick||"You")}</b><button type="button" class="linkbtn" data-act="nickdlg">Change name</button></div></div>${avPickerHTML()}<button type="button" class="btn" data-act="sheetclose" data-id="hwlook">Done</button></div>`); }
+const hwLookShut=()=>{ const el=$("#hwlook"); if(el) el.remove(); };
+document.addEventListener("keydown",e=>{ if(e.key!=="Escape" || app.view!=="home") return; const s=document.querySelector(".rep-sheet"); if(s) s.remove(); else if(app.hw && $("#hwb") && !document.querySelector(".mk-modal,.nk-dlg")) hwAsk(""); });
 function submitAnswer(v){
   if(myAns || !S || S.phase!=="q") return;
   if(S.q.t==="mm" && S.q.chair!==me.pid) return;
@@ -12775,7 +12857,11 @@ document.addEventListener("click", async e=>{
   if(a==="sheetclose"){ const el=$("#"+b.dataset.id); if(el) el.remove(); return; }
   if(a==="privphoto"||a==="privacct"||a==="privlocal"){ privAct(a,b); return; }
   if(a==="repname"){ if(b.dataset.done) return; b.dataset.done="1"; b.textContent="✓"; reportName(b.dataset.uid, b.dataset.n); return; }
-  if(a==="home"){ if(app.party){ leaveParty(); return; } stopLBs(); if(DG.timer){ clearInterval(DG.timer); DG.timer=0; } if(app.view==="dgrid" && DG.phase==="play"){ dgFinish(); } app.view="home"; render(); return; }
+  if(a==="hwask"){ hwAsk(b.dataset.v); return; }
+  if(a==="hwnav"){ hwGo(b.dataset.v); return; }
+  if(a==="hwlook"){ hwLook(); return; }
+  if(a==="joinlist" && !me.nick && $("#hwb")){ hwAsk("join",b.dataset.code); return; }
+  if(a==="home"){ if(homeWide()){ app.homeTab=null; app.hw=""; } if(app.party){ leaveParty(); return; } stopLBs(); if(DG.timer){ clearInterval(DG.timer); DG.timer=0; } if(app.view==="dgrid" && DG.phase==="play"){ dgFinish(); } app.view="home"; render(); return; }
   if(a==="rejoin"){ rejoinParty(lastParty()); return; }
   if(a==="xh"){ const v=b.dataset.v; if(!XH_OPTS.some(o=>o[0]===v)) return; me.xh=v; LS.set("sq-xh",v);
     document.querySelectorAll(".xs-dress-b").forEach(x=>{ const on=x.dataset.v===v; x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on)); });
@@ -12843,7 +12929,7 @@ document.addEventListener("click", async e=>{
   if(a==="logout"){ window.SQ_AUTH.logout(); app.acct=null; closeAcct(); renderStatus(); toast("Logged out"); if(app.view==="home") render(); else if(app.view==="daily") renderDaily(); else if(app.view==="dgrid") renderDGrid(); return; }
   if(a==="dgstart"){ if($("#nick") && $("#nick").value.trim() && !readNick()) return; /* the name is optional: new players can start straight away */ dgBegin(); return; }
   if(a==="install"){ if(installEv){ installEv.prompt(); installEv=null; b.hidden=true; } return; }
-  if(a==="nickdlg"){ nickDialog(); return; }
+  if(a==="nickdlg"){ hwLookShut(); nickDialog(); return; }
   if(a==="nickedit"){ app.nickEdit=true; render(); setTimeout(()=>{ const i=$("#nick"); if(i){ i.focus(); i.select(); } },50); return; }
   if(a==="howtoclose"){ const ni=$("#htnick"), v=ni?ni.value.trim().slice(0,18):""; if(v && badName(v)){ toast(BADNAME_MSG); ni.focus(); ni.select(); return; } LS.set("sq-howto",1); const h=$("#howto"); if(h) h.remove(); if(v){ me.nick=v; LS.set("sq-nick",v); if(app.view==="home") render(); } setTimeout(maybeDailyPop,400); return; }
   if(a==="dpop"){ const h=$("#dpop"); if(h) h.remove(); if(b.dataset.v==="daily") startDaily(); else if(b.dataset.v==="dgrid") startDGrid(); return; }
@@ -12916,7 +13002,7 @@ document.addEventListener("submit", e=>{
 document.addEventListener("keydown", e=>{
   if(e.key==="Enter" && e.target.id==="joincode"){ e.preventDefault(); const j=document.querySelector('[data-act="join"]'); if(j) j.click(); else toast("Party codes are 4 letters"); }
   if(e.key==="Enter" && e.target.id==="topic"){ e.preventDefault(); document.querySelector('[data-act="savetopic"]').click(); }
-  if(e.key==="Enter" && e.target.id==="nick"){ e.preventDefault(); readNick(); }
+  if(e.key==="Enter" && e.target.id==="nick"){ e.preventDefault(); const g=e.target.closest(".hw")&&$("#hpgo"); if(g) g.click(); else readNick(); }
   if(!e.target.closest("input") && S && S.phase==="q" && (isMC(S.q.t)||S.q.t==="sp"||S.q.t==="lead") && !myAns && app.view==="party"){ const i="abcd".indexOf(e.key.toLowerCase()); if(i>=0){ submitAnswer(i); } }
   if(!e.target.closest("input") && S && S.phase==="q" && S.q.t==="hl" && !myAns && app.view==="party"){ const k=e.key.toLowerCase(), w=hlWords(S.q).map(x=>x[0].toLowerCase()), i=k==="arrowup"||k==="arrowright"||k===w[0]?0:k==="arrowdown"||k==="arrowleft"||k===w[1]?1:-1; if(i>=0){ e.preventDefault(); submitAnswer(i); } }
 });
@@ -12925,7 +13011,7 @@ document.addEventListener("toggle", e=>{ const t=e.target; if(t && t.classList &
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && document.getElementById("mkmodal")) closeMaker(); if(e.key==="Escape" && document.getElementById("acctmodal")) closeAcct(); });
 document.addEventListener("input", e=>{
   const id=e.target.id;
-  if(id==="nick"){ me.nick=e.target.value.trim().slice(0,18); clearTimeout(window._hsT); window._hsT=setTimeout(()=>{ try{ renderHomeStage(); }catch(e){} },250); }
+  if(id==="nick" && !e.target.closest(".hw")){ me.nick=e.target.value.trim().slice(0,18); clearTimeout(window._hsT); window._hsT=setTimeout(()=>{ try{ renderHomeStage(); }catch(e){} },250); }
   if(id==="estr"||id==="destr"){ const q = id==="estr" ? (S&&S.q) : D.qs[D.i]; if(!q) return; const v=snap(+e.target.value, q.min, q.max, q.unit, q.int); if(id==="estr") draft=v; else D.draft=v; const ro=$("#"+id+"-ro"); if(ro) ro.textContent=fmtNum(v, q.unit)+unitTxt(q.unit); const lb=$(id==="estr"?"#lockest":"#dlockest"); if(lb) lb.disabled=false; }
   if(id==="wordin" && gridNow()){ const w=e.target.value.toLowerCase().replace(/[^a-z]/g,""); gridPath = w ? (findPath(gridNow(), w)||[]) : []; paintTiles(); }
 });
