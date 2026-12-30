@@ -9298,6 +9298,7 @@ function leaveParty(){
   try{ xsLast=null; setTimeout(()=>{ try{ festiveTick(); }catch(e){} },50); }catch(e){}
   if(app.room) app.room.presence({hosting:null}).catch(()=>{});
   app.party=null; app.code=null; app.isHost=false; G=null; S=null; plan=null; myPres={};
+  if(app.guest){ app.guest=false; me.nick=LS.get("sq-nick")||""; }
   app.view="home"; render();
 }
 
@@ -12781,7 +12782,7 @@ document.addEventListener("click", async e=>{
     if(app.party){ setMyPresence({av:pubAv()}); try{ sharePhoto(); }catch(e){} }
     try{ renderLobbyStage(); }catch(e){} try{ lbLive(); }catch(e){} try{ renderBoard(); }catch(e){}
     const lab=(XH_OPTS.find(o=>o[0]===v)||[])[2]; toast(v==="none"?"Back to your usual look":`${lab} on!`); return; }
-  if(a==="solo"){ if(!readNick()) return; const code=Array.from(crypto.getRandomValues(new Uint8Array(4)), x=>"ABCDEFGHJKMNPQRSTUVWXYZ"[x%23]).join(""); openParty(code, true, true).then(()=>{ if(G && !(G.bots||[]).length){ addBot("easy"); addBot("medium"); addBot("hard"); } }); return; }
+  if(a==="solo"){ const nk=$("#nick"); if((nk?nk.value:me.nick||"").trim()){ if(!readNick()) return; } else { app.guest=true; me.nick="Guest"; } const code=Array.from(crypto.getRandomValues(new Uint8Array(4)), x=>"ABCDEFGHJKMNPQRSTUVWXYZ"[x%23]).join(""); openParty(code, true, true).then(()=>{ if(G && !(G.bots||[]).length){ addBot("easy"); addBot("medium"); addBot("hard"); rapSet(true); pushState(); } }); return; }
   if(a==="botn"){ if(!app.isHost || !G) return; const B=G.bots||[]; if(+b.dataset.d>0) addBot(diffOf(G)); else if(B.length) removeBot(B[B.length-1].pid); return; }
   if(a==="addbot"){ addBot(b.dataset.lv); return; }
   if(a==="rmbot"){ removeBot(b.dataset.pid); return; }
