@@ -2355,7 +2355,7 @@ html.hwide #status{gap:10px;flex-wrap:nowrap}html.hwide #status .chip{opacity:0;
 .hw-b{--h1:64px;--h2:56px;display:grid;gap:12px;height:calc(var(--h1) + var(--h2) + 12px);grid-template-rows:var(--h1) var(--h2);margin-top:14px;flex:none}
 .hw-b .btn{height:100%;padding-block:0;font-size:17px;font-weight:650;justify-content:center;letter-spacing:-.01em}.hw-b>.btn.primary{font-size:20px;width:100%}
 .hw-b .btn:not(.primary){background:rgba(255,240,226,.06)!important;box-shadow:inset 0 0 0 1.5px rgba(255,240,226,.13);color:var(--ink)}.hw-b .btn:not(.primary):hover{background:rgba(255,240,226,.12)!important}
-.hw-b .btn.primary{background:var(--acc)!important;color:#17100B!important}.hw-b .btn.primary:hover{filter:brightness(1.07)}
+.hw-b .btn small{font-size:14.5px;font-weight:500;letter-spacing:0;color:var(--muted)}.hw-b .btn.primary{background:var(--acc)!important;color:#17100B!important}.hw-b .btn.primary:hover{filter:brightness(1.07)}
 .hw-r{display:flex;gap:12px;min-width:0}.hw-r>.btn{flex:1 1 0;min-width:0}
 .hw-b.ask{grid-template-rows:minmax(0,1fr) 48px}.hw-go>.btn.hw-x{flex:0 0 112px}
 .hw-f{flex:1 1 0;min-width:0;display:grid;gap:6px;align-content:start}.hw-f label{font:600 14px/18px var(--f-body);letter-spacing:0;text-transform:none;color:var(--muted)}.hw-f .input{height:48px;border-radius:14px;padding-block:0;font-size:17px;font-weight:600}
@@ -8933,7 +8933,7 @@ async function fillDoneRank(){ const el=$("#donerank"); if(!el || !app.db) retur
 function miniBoardHTML(L, i, kind){ const row=(r,k)=>`<li class="mb-r${k===i?" me":""}"><span class="mb-n">${k+1}</span><span class="mb-nm">${esc(String(r.nick||"Player"))}${k===i?" <em>you</em>":""}</span><b class="mb-s num">${Number(r.score||0).toLocaleString("en-GB")}</b></li>`;
   const idx=[...new Set([0,1,2, i-1, i].filter(k=>k>=0 && k<L.length))].sort((a,b)=>a-b); let h="", prev=-1;
   for(const k of idx){ if(prev>=0 && k>prev+1) h+=`<li class="mb-gap" aria-hidden="true">···</li>`; h+=row(L[k],k); prev=k; }
-  return `<div class="mb"><div class="mb-h"><span>You're <b>${ORD(i+1)}</b> of ${L.length}${L.length>=100?"+":""} ${kind==="pl"?"this week":"today"}${i===0?" 🥇":i<3?" 🏅":""}</span>${kind==="pl"?"":`<button type="button" class="dc-go" data-act="golb">Full leaderboard →</button>`}</div><ol class="mb-l">${h}</ol></div>`; }
+  return `<div class="mb"><div class="mb-h"><span>You're <b>${ORD(i+1)}</b> of ${L.length}${L.length>=100?"+":""} ${kind==="pl"?"this week":"today"}${i===0?" 🥇":i<3?" 🏅":""}</span>${kind==="pl"?"":`<button type="button" class="dc-go" data-act="golb" data-v="${kind}">Full leaderboard →</button>`}</div><ol class="mb-l">${h}</ol></div>`; }
 /* the teaser line on the Daily tab: who's top today, and where you are */
 /* the home tiles say where you placed today, as soon as the boards load */
 async function fillHomePlaces(){ if(!app.db) return; for(const [kind,id] of [["q","#dqplace"],["g","#dgplace"],["f","#fqplace"]]){ const el=$(id); if(!el || !lbPlayed(kind)) continue;
@@ -11180,7 +11180,7 @@ function homePartyHTML(){ const named=me.nick && !app.nickEdit; return `${xsBann
         <button class="btn primary big" id="hpgo" data-act="host">Host a party</button>
         <p class="hp-s">Everyone plays on their own phone. Put it on the TV if you've got one.</p>
         <details class="av-drop"${app.homeLookOpen?" open":""}><summary><span class="avcur" aria-hidden="true">${avSVG(me.av||AVATARS[0])}</span><span class="avd-t"><b>${named?esc(me.nick):"Your look"}</b><small>${named?"Change your name or look":"Pick a face, or use your own"}</small></span><span class="avd-chev" aria-hidden="true">▾</span></summary><div class="avd-in">${named?`<button type="button" class="linkbtn" data-act="nickdlg">Change name</button>`:""}${avPickerHTML()}</div></details>
-        <button type="button" class="linkbtn hp-l" data-act="solo">Play against bots instead</button>
+        <button type="button" class="linkbtn hp-l" data-act="solo">Play against bots instead (5 minutes)</button>
         <div id="parties" class="parties"></div>
       </div>
     </section>`; }
@@ -11395,7 +11395,7 @@ const hwForm=()=>app.hw==="join"||app.hw==="host"&&!me.nick;
 function hwBtns(){ const n=me.nick, m=app.hw, back=`<button type="button" class="btn hw-x" data-act="hwask" data-v="">Back</button>`, name=`<div class="hw-f"><label for="nick">Your name</label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" autocomplete="nickname" enterkeyhint="go"></div>`;
   if(m==="host" && !n) return `<div class="hw-r">${name}</div><div class="hw-r hw-go">${back}<button type="button" class="btn primary" id="hpgo" data-act="host">Host a party</button></div>`;
   if(m==="join") return `<div class="hw-r"><div class="hw-f hw-cd"><label for="joincode">Party code</label><span class="cd"><i></i><i></i><i></i><i></i><input id="joincode" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Party code, four letters"></span></div>${n?`<p class="hw-as">Playing as <b>${esc(n)}</b></p>`:name}</div><div class="hw-r hw-go">${back}<button type="button" class="btn primary" id="hpgo" data-act="join">Join</button></div>`;
-  return `<button type="button" class="btn primary" data-act="${n?"host":"hwask"}" data-v="host">Host a party</button><div class="hw-r"><button type="button" class="btn" data-act="hwask" data-v="join">Join a party</button><button type="button" class="btn" data-act="solo">Play solo</button></div>`; }
+  return `<button type="button" class="btn primary" data-act="${n?"host":"hwask"}" data-v="host">Host a party</button><div class="hw-r"><button type="button" class="btn" data-act="hwask" data-v="join">Join a party</button><button type="button" class="btn" data-act="solo">Play solo<small>5 minutes</small></button></div>`; }
 /* the blocks go back to saying PLAY when nobody's typing a code */
 const hwWord=w=>{ if($("#room3d")) Room.setWord(w); else flatWord(w); };
 function hwAsk(m,code){ const b=$("#hwb"), was=app.hw; if(!b) return; app.hw=m||""; b.innerHTML=hwBtns(); b.classList.toggle("ask",hwForm()); b.classList.remove("in"); void b.offsetWidth; b.classList.add("in");
@@ -12550,7 +12550,7 @@ async function fqFinish(){ const pts=FQ.pts.map(x=>x||0), score=pts.reduce((a,b)
   await postScore("fq", FQ.key, res); fqRankFill(); }
 async function fqPostNamed(){ if(!FQ.needName) return; FQ.needName=false; const r=FQ.result; renderFQ(); if(r){ await postScore("fq", FQ.key, r); fqRankFill(); } }
 async function fqRankFill(){ const el=$("#fqrank"); if(!el || !app.db || !FQ.result) return; const L=await scoresOf("f", FQ.key), e2=$("#fqrank"); if(!e2) return;
-  const i=L.findIndex(r=>r.id===myScoreId()); FQ.rank=i>=0?[i+1, L.length]:null; e2.innerHTML=i>=0?`You're <b>${ORD(i+1)}</b> of ${L.length} today.`:L.length?`${L.length} played today. Top score <b class="num">${Number(L[0].score||0).toLocaleString("en-GB")}</b>.`:""; }
+  const i=L.findIndex(r=>r.id===myScoreId()); FQ.rank=i>=0?[i+1, L.length]:null; e2.innerHTML=i>=0?miniBoardHTML(L, i, "f"):L.length?`${L.length} played today. Top score <b class="num">${Number(L[0].score||0).toLocaleString("en-GB")}</b>.`:""; }
 function fqSq(p){ return p>=70?"🟩":p>0?"🟨":"🟥"; }
 function fqShareText(r){ const rk=FQ.rank, l1=[`⭐ ${Number(r.score).toLocaleString("en-GB")}`, `${r.right}/${FQ_N} right`]; if(rk && rk[0]<=3) l1.push(`🏆 ${ORD(rk[0])}`);
   return [`🚩 DOUGLE FLAGS & SHAPES · ${shareDate()}`, (r.pts||[]).map(fqSq).join(""), l1.join(" · "), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/flags`]:[])].join("\n"); }
@@ -12891,7 +12891,7 @@ document.addEventListener("click", async e=>{
   if((a==="lgcreate"||a==="lgjoin") && !me.nick && !app.acct){ const n=(($("#lgnick")||{}).value||"").trim().slice(0,18); if(!n){ toast("Add your name first"); const i=$("#lgnick"); if(i) i.focus(); return; } me.nick=n; LS.set("sq-nick",n); }
   if(a==="lbwhat"){ app.lbWhat=b.dataset.v; render(); return; }
   if(a==="lbwhen"){ app.lbWhen=b.dataset.v; render(); return; }
-  if(a==="golb"){ app.view="home"; app.homeTab="lb"; app.lbWhat="q"; app.lbWhen="t"; stopLBs(); render(); window.scrollTo(0,0); return; }
+  if(a==="golb"){ app.view="home"; app.homeTab="lb"; app.lbWhat=/^[gf]$/.test(b.dataset.v||"")?b.dataset.v:"q"; app.lbWhen="t"; stopLBs(); render(); window.scrollTo(0,0); return; }
   if(a==="lgcreate"){ const n=($("#lgname")||{}).value||""; leagueCreate(n); return; }
   if(a==="lgjoin"){ const c=($("#lgcode")||{}).value||""; leagueJoin(c); return; }
   if(a==="lgleave"){ leagueLeave(b.dataset.code); return; }
