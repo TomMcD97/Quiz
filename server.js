@@ -55,7 +55,8 @@ const FIXES = [
   { id: "mix-set-2026-11-20", day: "2026-11-20", kind: "dqresetall" },
   { id: "easier-mix-2026-11-23", day: "2026-11-23", kind: "dqresetall" },
   { id: "new-set-and-grid-2026-12-04", day: "2026-12-04", kind: "dayresetall" },
-  { id: "lizzie-grid-2026-12-04", nick: "Lizzie", day: "2026-12-04", kind: "dgreset" } /* Lizzie's Word Grid crashed: her go is wiped so she can play again */ /* 4 Dec: new quiz (old one gave answers away) and an easier grid: every go at both is wiped so everyone can play again */ /* 23 Nov: everyone's go wiped for the easier 3/4/3 set */ /* and again for the 2 easy / 5 medium / 3 hard set */
+  { id: "lizzie-grid-2026-12-04", nick: "Lizzie", day: "2026-12-04", kind: "dgreset" } /* Lizzie's Word Grid crashed: her go is wiped so she can play again */ /* 4 Dec: new quiz (old one gave answers away) and an easier grid: every go at both is wiped so everyone can play again */ /* 23 Nov: everyone's go wiped for the easier 3/4/3 set */ /* and again for the 2 easy / 5 medium / 3 hard set */,
+  { id: "tom-name-2026-12-30", nick: "Doug", to: "Tom", day: "2026-12-30", prev: "2026-12-29", kind: "rename" } /* Tom's own scores went up as Doug, because his name hadn't been changed back */
 ];
 ready.then(() => {
   for (const f of FIXES) {
@@ -78,6 +79,14 @@ ready.then(() => {
         const p = Object.assign({}, store[k]); p.dq = Object.assign({}, p.dq); delete p.dq[f.day]; p.dqr = Object.assign({}, p.dqr || {}, { [f.day]: Date.now() }); store[k] = p; save(k); u++; }
       store[mark] = { at: Date.now(), day: f.day, scores: n, users: u }; save(mark);
       console.log(`Fix ${f.id}: ${f.day} daily wiped (${n} items, ${u} accounts)`); continue;
+    }
+    if (f.kind === "rename") { /* one day's scores that went up under the wrong name, plus the account's name if it's still set to that. Only for the account that was on the boards under the right name the day before */
+      const re = d => new RegExp("^(?:dq|dg|fq)\\d*/" + d + "/scores/([^/]+)$"), under = (d, n) => Object.keys(store).filter(k => re(d).test(k) && String((store[k] || {}).nick || "") === n);
+      const ids = new Set(under(f.prev, f.to).map(k => re(f.prev).exec(k)[1])); let n = 0, u = 0;
+      for (const k of under(f.day, f.nick)) if (ids.has(re(f.day).exec(k)[1])) { store[k] = Object.assign({}, store[k], { nick: f.to }); save(k); n++; }
+      for (const id of ids) { const k = "users/" + id, p = store[k]; if (p && nameKey(p.name) === nameKey(f.nick) && !nameTaken(f.to, id)) { store[k] = Object.assign({}, p, { name: f.to }); save(k); u++; } }
+      store[mark] = { at: Date.now(), day: f.day, scores: n, accounts: u }; save(mark);
+      console.log(`Fix ${f.id}: ${n} scores changed from ${f.nick} to ${f.to} (${u} accounts)`); continue;
     }
     if (f.kind === "dgreset") { /* wipe one player's go at a day's Word Grid (account and any guest score under that name) so they can play again */
       const nk = f.nick.toLowerCase(); let n = 0;
