@@ -2386,6 +2386,9 @@ html.hwide .rep-sheet{place-items:center;place-items:safe center}
 .howto.ht-w .ht-r{grid-column:2!important;grid-row:2/span 5;list-style:none;margin:0;padding:0}.ht-r li{display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:14px;align-items:center;padding:7.5px 0;border-top:1px solid rgba(255,240,226,.08)}.ht-r li:first-child{border-top:0;padding-top:0}.ht-r svg{width:24px;height:24px;color:var(--acc);grid-row:span 2}.ht-r b{font-size:15px;line-height:1.25;font-weight:650}.ht-r span{font-size:13px;line-height:1.35;color:var(--muted)}
 .howto.ht-w .btn.primary{justify-self:start;padding-inline:34px;min-height:50px}
 @media(max-width:411px){.lo-set .gs-i.w{display:none}}
+/* the picture of your score on the results page: the same one that shows with the link */
+.sharecard{max-width:560px;margin:18px auto 6px}
+.sharecard img{display:block;width:100%;max-width:none;height:auto;aspect-ratio:1200/630;border-radius:18px;background:#17100C;box-shadow:0 0 0 1px rgba(255,190,150,.16),0 14px 34px rgba(0,0,0,.45)}
 </style>
 
 
@@ -8821,7 +8824,7 @@ const EVQ=[]; let evT=0;
 function ev(name){ if(!window.SQ_STANDALONE || !name) return; EVQ.push(name); clearTimeout(evT); evT=setTimeout(evFlush, 1500); }
 function evFlush(){ if(!EVQ.length) return; const body=JSON.stringify({e:EVQ.splice(0,10)}); try{ if(navigator.sendBeacon && navigator.sendBeacon("/api/ev", new Blob([body],{type:"application/json"}))) return; }catch(e){} try{ fetch("/api/ev",{method:"POST",headers:{"content-type":"application/json"},body,keepalive:true}); }catch(e){} }
 addEventListener("pagehide", evFlush);
-const EV_ACT={daily:"dq_start", advopen:"dq_start", dgstart:"dg_start", host:"party_host", join:"party_join", solo:"bots", nshare:"share", nsharegrid:"share", copyshare:"share", copygrid:"share", sharelink:"invite", copylink:"invite", lgcreate:"league", again:"rematch", mksave:"avatar", install:"install"};
+const EV_ACT={daily:"dq_start", advopen:"dq_start", dgstart:"dg_start", host:"party_host", join:"party_join", solo:"bots", nshare:"share", nsharegrid:"share", nsharefq:"share", copyshare:"share", copygrid:"share", copyfq:"share", sharelink:"invite", copylink:"invite", lgcreate:"league", again:"rematch", mksave:"avatar", install:"install"};
 
 /* ---------- feedback, privacy and your data ---------- */
 const CONTACT="support@dougle.app";
@@ -8979,7 +8982,7 @@ async function loadLBTab(){ const el=$("#lbmain"); if(!el) return; if(app.lbWhat
   el.innerHTML=`<div class="eyebrow" style="margin:0 0 6px">${esc(L.name)} · ${ids.length} player${ids.length===1?"":"s"}</div><div class="lg-cols muted"><span></span><span>Today</span><span>Week</span></div>${rows.map((r,i)=>`<div class="lg-r ${r.id===myScoreId()?"me":""}"><span><span class="rk">${i+1}</span>${esc(lbNick(r.nick))}</span><b class="num">${r.td==null?`<span class="muted">–</span>`:r.td.toLocaleString("en-GB")}</b><span class="num">${r.wk.toLocaleString("en-GB")}</span></div>`).join("")}`; }
 /* results screen: where you finished today, with a jump to the leaderboards */
 /* where you came on today's word grid, for the share card */
-async function gridRankFill(){ if(!app.db || !DG.key) return; try{ await new Promise(r=>setTimeout(r,1200)); const L=await scoresOf("g", DG.key), i=L.findIndex(r=>r.id===myScoreId()); const el=$("#gridrank"); if(i>=0){ const first=!DG.rank; DG.rank=[i+1,L.length]; if(first) showShareCard("g"); if(el) el.innerHTML=miniBoardHTML(L, i, "g"); } else if(el) el.innerHTML=`<button type="button" class="dc-go" data-act="golb">See today's leaderboard →</button>`; }catch(e){} }
+async function gridRankFill(){ if(!app.db || !DG.key) return; try{ await new Promise(r=>setTimeout(r,1200)); const L=await scoresOf("g", DG.key), i=L.findIndex(r=>r.id===myScoreId()); const el=$("#gridrank"); if(i>=0){ const first=!DG.rank; DG.rank=[i+1,L.length]; if(first){ const t=$("#sharetxt"); if(t) t.textContent=gridShareText(DG.result||{score:0,n:0}); } if(el) el.innerHTML=miniBoardHTML(L, i, "g"); } else if(el) el.innerHTML=`<button type="button" class="dc-go" data-act="golb">See today's leaderboard →</button>`; }catch(e){} }
 async function fillDoneRank(){ const el=$("#donerank"); if(!el || !app.db) return; await new Promise(r=>setTimeout(r,1500)); const L=plOn()?await scoresOf("pl", D.key):await scoresOf("q", todayKey()); const e2=$("#donerank"); if(!e2) return;
   const i=L.findIndex(r=>r.id===myScoreId());
   if(i<0 && D.result && guestDone(D.result)){ /* a guest's second go on this phone: show where it would have landed */
@@ -8987,7 +8990,7 @@ async function fillDoneRank(){ const el=$("#donerank"); if(!el || !app.db) retur
     { const c=e2.parentNode&&e2.parentNode.querySelector('.acct-cta'); if(c) c.remove(); }
     e2.innerHTML=`<div class="dr-in"><span>That would put you <b>${ORD(would)}</b> of ${L.length+1} today${would===1?" 🥇":would<=3?" 🏅":""}. Log in so tomorrow's score counts.</span><button type="button" class="dc-go" data-act="acct">Log in →</button></div>`; return; }
   if(i<0){ e2.innerHTML=plOn()?"":`<button type="button" class="dc-go" data-act="golb">See today's leaderboard →</button>`; return; }
-  D.rank=[i+1,L.length]; if(!plOn()) showShareCard("q"); else { const t=$("#sharetxt"); if(t) t.textContent=plShareText(D.result||{score:0,pts:[]}); } e2.innerHTML=miniBoardHTML(L, i, plOn()?"pl":"q"); }
+  D.rank=[i+1,L.length]; { const t=$("#sharetxt"); if(t) t.textContent=(plOn()?plShareText:shareText)(D.result||{score:0,pts:[]}); } e2.innerHTML=miniBoardHTML(L, i, plOn()?"pl":"q"); }
 /* a small leaderboard on the results screen: the top 3, then the person just above you and you, your row lit */
 function miniBoardHTML(L, i, kind){ const row=(r,k)=>`<li class="mb-r${k===i?" me":""}"><span class="mb-n">${k+1}</span><span class="mb-nm">${esc(String(r.nick||"Player"))}${k===i?" <em>you</em>":""}</span><b class="mb-s num">${Number(r.score||0).toLocaleString("en-GB")}</b></li>`;
   const idx=[...new Set([0,1,2, i-1, i].filter(k=>k>=0 && k<L.length))].sort((a,b)=>a-b); let h="", prev=-1;
@@ -9029,49 +9032,20 @@ function maybeDailyPop(){ try{ if(!DAILY_POP || app.view!=="home" || $("#howto")
     const q=LS.get(DQ_LS+key), g=LS.get(DG_LS+key); if(q && g) return;
     LS.set("sq-dpop-"+key,1); const d=document.createElement("div"); d.innerHTML=dailyPopHTML(q,g); const el=d.firstChild; el.addEventListener("click",ev=>{ if(ev.target===el) el.remove(); }); document.body.appendChild(el); }catch(e){} }
 function lowEnd(){ if(IS_TV) return true; if(!FEAT.lowend) return false; try{ const m=navigator.deviceMemory, c=navigator.hardwareConcurrency; return (m && m<=2) || (c && c<=2) || LS.get("sq-lowend")===1; }catch(e){ return false; } }
-/* a picture of your result to share: draws a card on a canvas, so it looks good in any chat */
-async function shareCard(kind, r){ try{ await Promise.all([document.fonts.load('800 80px "Dougle Display"'), document.fonts.load('600 30px "Inter"')]); }catch(e){}
-  /* the result as a lit ticket on the warm dark table: masthead, big score, the day's squares, tear line with notches */
-  const W=1080, H=1080, c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d"), D_="\"Dougle Display\", \"Inter Display\", \"Inter\", system-ui, sans-serif", B_="\"Inter\", system-ui, sans-serif", F=(w,s,f)=>`${w} ${s}px ${f||D_}`;
-  const rr=(x,y,w,h,r)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
-  const INK="#F5EDE1", MUT="#A8998A", ORG="#FF8A4C";
-  g.fillStyle="#120F0D"; g.fillRect(0,0,W,H);
-  const glow=g.createRadialGradient(W/2,H*.55,60,W/2,H*.55,620); glow.addColorStop(0,"rgba(255,138,76,.32)"); glow.addColorStop(1,"rgba(255,138,76,0)"); g.fillStyle=glow; g.fillRect(0,0,W,H);
-  const cx=70, cy=56, cw=W-140, ch=H-200;
-  g.save(); g.shadowColor="rgba(0,0,0,.5)"; g.shadowBlur=60; g.shadowOffsetY=24; rr(cx,cy,cw,ch,44); const cg=g.createLinearGradient(0,cy,0,cy+ch); cg.addColorStop(0,"#2A201A"); cg.addColorStop(1,"#1C1612"); g.fillStyle=cg; g.fill(); g.restore();
-  g.save(); rr(cx,cy,cw,ch,44); g.clip(); const hl=g.createRadialGradient(cx,cy,10,cx,cy,700); hl.addColorStop(0,"rgba(255,138,76,.30)"); hl.addColorStop(1,"rgba(255,138,76,0)"); g.fillStyle=hl; g.fillRect(cx,cy,cw,ch);
-  g.strokeStyle="rgba(255,138,76,.10)"; g.lineWidth=10; [120,88,56].forEach(r=>{ g.beginPath(); g.arc(cx+cw-60,cy+70,r,0,Math.PI*2); g.stroke(); }); g.restore();
-  g.save(); rr(cx,cy,cw,ch,44); g.strokeStyle="rgba(255,170,120,.30)"; g.lineWidth=3; g.stroke(); g.restore();
-  /* ticket notches + tear line */
-  const ty=cy+ch-150; g.fillStyle="#120F0D"; g.beginPath(); g.arc(cx,ty,26,0,Math.PI*2); g.fill(); g.beginPath(); g.arc(cx+cw,ty,26,0,Math.PI*2); g.fill();
-  g.strokeStyle="rgba(245,237,225,.22)"; g.lineWidth=4; g.setLineDash([14,12]); g.beginPath(); g.moveTo(cx+44,ty); g.lineTo(cx+cw-44,ty); g.stroke(); g.setLineDash([]);
-  g.textAlign="center"; g.textBaseline="alphabetic";
-  g.fillStyle=INK; g.font=F(800,76); g.fillText("The Daily Dougle",W/2,cy+112);
-  g.strokeStyle="rgba(245,237,225,.18)"; g.lineWidth=2; g.beginPath(); g.moveTo(cx+60,cy+146); g.lineTo(cx+cw-60,cy+146); g.stroke(); g.lineWidth=2; g.beginPath(); g.moveTo(cx+60,cy+196); g.lineTo(cx+cw-60,cy+196); g.stroke();
-  const dd=advDoor(kind==="g"?DG.key:D.key); g.fillStyle=MUT; g.font=F(700,26,B_); 
-  const dl=(ukNow().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+" · "+(kind==="g"?"Word Grid":dd?"Door "+dd:"The Quiz")).toUpperCase(); g.save(); if("letterSpacing" in g) g.letterSpacing="4px"; g.fillText(dl,W/2,cy+182); g.restore();
-  g.fillStyle=INK; g.font=F(800,210); g.fillText(Number(r.score).toLocaleString("en-GB"),W/2,cy+400); g.fillStyle=ORG; g.font=F(700,34,B_); g.fillText("points",W/2,cy+448);
-  const cols={3:"#2FB36B",2:"#F2B84B",1:ORG,0:"#3A2F27"};
-  if(kind!=="g"){ const T=(r.pts||[]).map((p,i)=>r.pmax?tier(p,r.pmax[i]):p), n=T.length||15, per=Math.min(15,n), sz=Math.min(50,Math.floor((cw-140-(per-1)*10)/per)), gap=10, x0=W/2-(per*sz+(per-1)*gap)/2, y=cy+500;
-    for(let i=0;i<n;i++){ rr(x0+i*(sz+gap),y,sz,sz,12); g.fillStyle=cols[T[i]||0]; g.fill(); }
-    const good=T.filter(t=>t===3).length; g.fillStyle=MUT; g.font=F(600,30,B_); g.fillText(`${good} of ${n} spot on`,W/2,y+sz+52);
-  } else { const by={}; for(const w of (r.words||[])) by[w.length]=(by[w.length]||0)+1; const L=Object.keys(by).map(Number).sort((a,b)=>b-a).slice(0,4);
-    if(!L.length){ g.fillStyle=MUT; g.font=F(600,34,B_); g.fillText("No words this time!",W/2,cy+560); }
-    else { const items=L.map(n=>`${by[n]} × ${n}-letter`); g.font=F(700,32,B_); const ws=items.map(t=>g.measureText(t).width+44), tot=ws.reduce((a,b)=>a+b,0)+(items.length-1)*14; let x=W/2-tot/2;
-      items.forEach((t,i)=>{ rr(x,cy+500,ws[i],62,31); g.fillStyle=i===0?ORG:"#3A2F27"; g.fill(); g.fillStyle=i===0?"#140C06":INK; g.fillText(t,x+ws[i]/2,cy+542); x+=ws[i]+14; });
-      g.fillStyle=MUT; g.font=F(600,30,B_); g.fillText(`${r.n} word${r.n===1?"":"s"} found`,W/2,cy+614); } }
-  const chips=[]; const st=kind==="g"?(()=>{ try{ const x=statsOf("dg"); return x?x.cur:0; }catch(e){ return 0; } })():calcStreak(); if(st>1) chips.push(`🔥 ${st}-day streak`); const rk=kind==="g"?DG.rank:D.rank; if(rk) chips.push(`🏆 ${ORD(rk[0])} of ${rk[1]}${rk[1]>=100?"+":""} today`);
-  g.fillStyle=INK; g.font=F(800,48); g.fillText(chips.length?chips.join("   "):"Can you beat me?",W/2,ty+92);
-  g.fillStyle=INK; g.font=F(800,46); g.fillText(chips.length?"Can you beat me?":"",W/2,H-82); g.fillStyle=ORG; g.font=F(700,40,B_); g.fillText(SITE_URL.replace(/^https?:\/\//,"")+(kind==="g"?"/grid":"/daily"),W/2,H-(chips.length?32:60));
-  return new Promise(res=>c.toBlob(b=>res(b),"image/png")); }
-async function shareResult(kind){ const r=kind==="g"?(DG.result||{score:0,n:0,words:[]}):(D.result||{score:0,pts:[]}), txt=kind==="g"?gridShareText(r):plOn()?plShareText(r):shareText(r);
-  if(canNativeShare()){ try{ const b=await shareCard(kind,r), f=b&&new File([b],kind==="g"?"daily-dougle-word-grid.png":"daily-dougle-quiz.png",{type:"image/png"});
-      if(f && navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], text:txt}); return; } }catch(e){ if(e && e.name==="AbortError") return; } }
-  shareOrCopy(txt); }
-/* the card shown on the results screen */
-async function showShareCard(kind){ const el=$("#sharecard"); if(!el) return; const r=kind==="g"?DG.result:D.result; if(!r) return; try{ const b=await shareCard(kind,r); const e2=$("#sharecard"); if(!e2||!b) return; if(e2.dataset.u) URL.revokeObjectURL(e2.dataset.u); const u=URL.createObjectURL(b); e2.dataset.u=u; e2.innerHTML=`<img src="${u}" alt="Your result card">`; }catch(e){} }
+/* ---- sharing a score ----
+   The link carries the score and squares (never the answers), so the picture that shows with it on X, WhatsApp and iMessage is that player's own result.
+   The server draws the picture (scorecard.js). The results page shows the same one. */
+const resTiers=r=>(r.pts||[]).map((p,i)=>r.pmax?tier(p,r.pmax[i]):(r.max||0)>=1000?tier(p,100):Math.min(3,p||0));
+function resCode(k){ const r=k==="grid"?DG.result:k==="flags"?FQ.result:D.result, key=k==="grid"?DG.key:k==="flags"?FQ.key:D.key; if(!r || !key) return "";
+  const T=k==="flags"?(r.pts||[]).map(p=>p>=70?3:p>0?2:0):resTiers(r), n=Math.max(0,Math.round(Number(r.score)||0)), x=k==="grid"?Math.min(99,r.n||0):T.length>=5&&T.length<=15?T.reduce((a,t)=>a*4+t,1).toString(36):""; /* a 1, then two bits a square */
+  return x===""?"":`${String(key).replace(/\D/g,"").slice(4,8)}-${n}-${x}`; }
+function resLink(k){ const c=resCode(k); return `https://${SITE_URL}/${k}${c?"?r="+c:""}`; }
+const resPic=k=>{ const c=resCode(k); return c?`<div class="sharecard"><img src="/sc/${k}-${c}.jpg" width="1200" height="630" alt="Your score, ready to share" onerror="this.parentNode.remove()"></div>`:""; };
+const resAsk=k=>FEAT.share?["","Can you beat me?",resLink(k)]:[];
+async function copyScore(txt){ try{ await navigator.clipboard.writeText(txt); toast("Copied"); }catch(e){ toast("Select the text above to copy it"); const s=$("#sharetxt"); if(s){ s.hidden=false; const r=document.createRange(); r.selectNodeContents(s); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } } }
+function shareResult(kind){ const r=kind==="g"?(DG.result||{score:0,n:0,words:[]}):(D.result||{score:0,pts:[]}); return shareOrCopy(kind==="g"?gridShareText(r):plOn()?plShareText(r):shareText(r)); }
 function canNativeShare(){ return FEAT.share && window.SQ_STANDALONE && navigator.share; }
-async function shareOrCopy(txt){ if(canNativeShare()){ try{ await navigator.share({text:txt}); return; }catch(e){ if(e && e.name==="AbortError") return; } } try{ await navigator.clipboard.writeText(txt); toast("Copied. Paste it into your group chat"); }catch(err){ toast("Select the text above to copy it"); const s=$("#sharetxt"); if(s){ const r=document.createRange(); r.selectNodeContents(s); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } } }
+async function shareOrCopy(txt){ if(canNativeShare()){ try{ await navigator.share({text:txt}); return; }catch(e){ if(e && e.name==="AbortError") return; } } try{ await navigator.clipboard.writeText(txt); toast("Copied. Paste it into your group chat"); }catch(err){ toast("Select the text above to copy it"); const s=$("#sharetxt"); if(s){ s.hidden=false; const r=document.createRange(); r.selectNodeContents(s); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } } }
 const HTAB_MQ="(max-width:1100px)"; /* phones and upright tablets (including iPad Pro) get tabs; wider screens get the side-by-side page */
 function homeNarrow(){ try{ return matchMedia(HTAB_MQ).matches; }catch(e){ return true; } }
 try{ matchMedia(HTAB_MQ).addEventListener("change", ()=>{ if(HOME_TABS && app.view==="home") render(); }); }catch(e){}
@@ -12327,15 +12301,13 @@ function dailyTick(now){
   const pa=$("#dpav"); if(pa){ const q=D.qs[D.i]; if(q.t==="gk"||q.t==="hl") pa.textContent=dailyAvail(q, now-D.start); }
   if(now>D.end){ const q=D.qs[D.i]; let v=null; if(q.t==="pin"||q.t==="ctry"||q.t==="est") v=D.draft; if(q.t==="rank" && rkMoved==="daily-"+D.i && Array.isArray(draft)) v=draft.join(","); dailyAnswer(v); }
 }
-/* a different link each day (?d=1201), so X, WhatsApp and iMessage fetch a fresh preview instead of reusing an old one */
-function dayTag(key, k){ key=String(key||todayKey()); return "?"+(k||"d")+"="+key.slice(5,7)+key.slice(8,10); }
 function shareDate(){ return ukNow().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}); }
 /* short share text, Wordle-style: title, squares, one stats line, link. Rank only when it's top 3. */
-function shareText(res){ const T=(res.pts||[]).map((p,i)=>res.pmax?tier(p,res.pmax[i]):p), sq=T.map(t=>["⬜","🟧","🟨","🟩"][t]||"⬜"), st=calcStreak(), rk=D.rank, d=advDoor(D.key);
+function shareText(res){ const sq=resTiers(res).map(t=>["⬜","🟧","🟨","🟩"][t]||"⬜"), st=calcStreak(), rk=D.rank, d=advDoor(D.key);
   const grid=[]; for(let i=0;i<sq.length;i+=5) grid.push(sq.slice(i,i+5).join(""));
   const l1=[`⭐ ${res.score.toLocaleString("en-GB")}`]; if(st>1) l1.push(`🔥 ${st} days`); if(rk && rk[0]<=3) l1.push(`🏆 ${ORD(rk[0])}`); if(d>1 && advPerfect(D.key)) l1.push("🎄 Perfect");
-  const head=d?`🎄 DAILY DOUGLE · DOOR ${d}`:`🗞️ DAILY DOUGLE · ${shareDate()}`;
-  return [head, ...grid, l1.join(" · "), ...(d?[advRow(D.key)]:[]), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/daily${dayTag(D.key)}`]:[])].join("\n"); }
+  const head=d?`🎄 Daily Dougle · Door ${d}`:`🗞️ Daily Dougle · ${shareDate()}`;
+  return [head, ...grid, l1.join(" · "), ...(d?[advRow(D.key)]:[]), ...resAsk("daily")].join("\n"); }
 /* the score on a scorecard counts up from zero once, so finishing feels like a moment */
 function countUpScore(root){ const n=root&&root.querySelector(".scorecard .scoreline"); if(!n||n.dataset.cu) return; n.dataset.cu=1;
   const t=n.firstChild; if(!t||t.nodeType!==3) return; const to=parseInt(t.nodeValue.replace(/[^0-9]/g,""),10)||0; if(to<10) return;
@@ -12386,19 +12358,19 @@ function renderDaily(){
     const r=D.result||{score:0,pts:[]}, M=resMax(r), f=r.score/M;
     if(f>=0.6) setTimeout(()=>confetti(f>=0.8?180:90), 400);
     const txt=plShareText(r);
-    h=`<div class="intro scorecard"><div class="eyebrow">⚽ This week's Premier League quiz</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${doneLine(r).replace("Tomorrow's another quiz.","Next week's another go.")} A new set lands on Saturday at 6am.</p></div>${guestDone(r)?acctCTA("This one isn't on the leaderboard: only one go per phone counts each week. Log in to keep your scores on every device."):""}<div id="donerank" class="donerank"></div><div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn" data-act="home">Home</button></div><div id="pllb" class="lbwrap"></div>`;
+    h=`<div class="intro scorecard"><div class="eyebrow">⚽ This week's Premier League quiz</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${doneLine(r).replace("Tomorrow's another quiz.","Next week's another go.")} A new set lands on Saturday at 6am.</p></div>${guestDone(r)?acctCTA("This one isn't on the leaderboard: only one go per phone counts each week. Log in to keep your scores on every device."):""}<div id="donerank" class="donerank"></div>${resPic("pl")}<div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn" data-act="home">Home</button></div><div id="pllb" class="lbwrap"></div>`;
   }
   else if(D.phase==="done"){
     const r=D.result||{score:0,pts:[]};
     const M=resMax(r), f=r.score/M;
     if(f>=0.6) setTimeout(()=>confetti(f>=0.8?180:90), 400);
     const txt=shareText(r);
-    h=`<div class="intro scorecard"><div class="eyebrow">${advDoor(D.key)?`Door ${advDoor(D.key)} · `:""}Today's quiz</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${doneLine(r)} ${calcStreak()>1?`You're on a ${calcStreak()}-day streak.`:""} Come back tomorrow for a new set.</p>${dougVs("q", r.score, D.key)}</div>${guestDone(r)?acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device."):""}<div id="donerank" class="donerank"></div>${advDoor(D.key)?`<div class="adv-res">${advBarHTML(true)}</div>`:""}<div class="sharecard" id="sharecard"></div><div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>${advDoor(D.key)?advRemindHTML():""}<div style="margin-top:18px">${statsCardHTML("dq")}${subjCardHTML()}</div>`;
+    h=`<div class="intro scorecard"><div class="eyebrow">${advDoor(D.key)?`Door ${advDoor(D.key)} · `:""}Today's quiz</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${doneLine(r)} ${calcStreak()>1?`You're on a ${calcStreak()}-day streak.`:""} Come back tomorrow for a new set.</p>${dougVs("q", r.score, D.key)}</div>${guestDone(r)?acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device."):""}<div id="donerank" class="donerank"></div>${advDoor(D.key)?`<div class="adv-res">${advBarHTML(true)}</div>`:""}${resPic("daily")}<div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>${advDoor(D.key)?advRemindHTML():""}<div style="margin-top:18px">${statsCardHTML("dq")}${subjCardHTML()}</div>`;
   }
   keepSame(el,(D.phase==="q"||D.phase==="fb")&&/^(gk|hl)$/.test(D.qs[D.i].t)&&D.key+"|"+D.i); el.innerHTML=h; lpSync(el, D.phase==="intro" && !D.resume, D.phase==="loading"); if(D.phase==="done") countUpScore(el);
   if(D.phase==="intro" && D.land) fillLandTop();
   if(D.phase==="done" && plOn() && !D.needName){ fillDoneRank(); if(app.db && $("#pllb")) subscribePLLB(D.key, "#pllb", 15); }
-  else if(D.phase==="done" && !D.practice && !D.needName){ fillDoneRank(); showShareCard("q"); if(app.db && $("#dailylb")) subscribeDailyLB(todayKey(), "#dailylb", 15); /* unlock the board below now they've played */ }
+  else if(D.phase==="done" && !D.practice && !D.needName){ fillDoneRank(); if(app.db && $("#dailylb")) subscribeDailyLB(todayKey(), "#dailylb", 15); /* unlock the board below now they've played */ }
   { const hl=(D.phase==="q"||D.phase==="fb") && D.qs[D.i].t==="hl"; el.classList.toggle("dhl",hl); hlFit(); if(hl && D.phase==="fb") hlRun(); }
   if((D.phase==="q"||D.phase==="fb") && (D.qs[D.i].t==="pin"||D.qs[D.i].t==="ctry")){
     const q=D.qs[D.i], ct=q.t==="ctry";
@@ -12410,9 +12382,9 @@ function renderDaily(){
 let lbUnsub=null; const LBS={};
 function stopLBs(){ for(const k in LBS){ try{ LBS[k](); }catch(e){} delete LBS[k]; } lbUnsub=null; }
 function subscribePLLB(key, sel, lim){ return subscribeLB(`${PL_DB}/${key}/scores`, sel, lim, "This week's leaderboard"); }
-function plShareText(res){ const T=(res.pts||[]).map((p,i)=>res.pmax?tier(p,res.pmax[i]):p), sq=T.map(t=>["⬜","🟧","🟨","🟩"][t]||"⬜"), rk=D.rank;
+function plShareText(res){ const sq=resTiers(res).map(t=>["⬜","🟧","🟨","🟩"][t]||"⬜"), rk=D.rank;
   const l1=[`⭐ ${res.score.toLocaleString("en-GB")}`]; if(rk && rk[0]<=3) l1.push(`🏆 ${ORD(rk[0])}`);
-  return [`⚽ WEEKLY PREMIER LEAGUE QUIZ · ${new Date(D.key.slice(1)+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}).toUpperCase()}`, sq.slice(0,5).join(""), sq.slice(5).join(""), l1.join(" · "), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/pl`]:[])].join("\n"); }
+  return [`⚽ Dougle Premier League Quiz · ${new Date(D.key.slice(1)+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`, sq.slice(0,5).join(""), sq.slice(5).join(""), l1.join(" · "), ...resAsk("pl")].join("\n"); }
 function subscribeDailyLB(key, sel, lim){ return subscribeLB(`${DQ_DB}/${key}/scores`, sel, lim, "Today's leaderboard"); }
 const LBARGS={};
 function refreshLBs(prefix){ for(const sel in LBARGS){ const a=LBARGS[sel]; if(a[0].startsWith(prefix) && $(sel)) subscribeLB(...a); } } /* re-read boards straight away after a score lands, instead of waiting for the next poll */
@@ -12492,7 +12464,7 @@ function gridLenRows(r){ const by={}; for(const w of (r.words||[])) by[w.length]
   return Object.keys(by).map(Number).sort((a,b)=>b-a).map(n=>`${key(n)} ${col(n).repeat(Math.min(by[n],8))}${by[n]>8?" +"+(by[n]-8):""}`); }
 function gridShareText(r){ const rows=gridLenRows(r), st=(()=>{ try{ const x=statsOf("dg"); return x?x.cur:0; }catch(e){ return 0; } })(), rk=DG.rank;
   const l1=[`⭐ ${Number(r.score).toLocaleString("en-GB")}`]; if(st>1) l1.push(`🔥 ${st} days`); if(rk && rk[0]<=3) l1.push(`🏆 ${ORD(rk[0])}`);
-  return [`🔠 DOUGLE WORD GRID · ${shareDate()}`, ...rows, l1.join(" · "), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/grid${dayTag(DG.key,"g")}`]:[])].join("\n"); }
+  return [`🔠 Dougle Word Grid · ${shareDate()}`, ...rows, l1.join(" · "), ...resAsk("grid")].join("\n"); }
 function renderDGrid(){
   { const bd=$("#gboard"); if(bd) bd.hidden = DG.phase!=="done"; }
   const el=$("#gstage"); if(!el) return;
@@ -12514,9 +12486,9 @@ function renderDGrid(){
     h+=`<div id="gridrank" class="donerank"></div>`;
     if(DG.grid) h+=`<div class="wgwrap"><div class="wg" style="max-width:220px">${DG.grid.map(c=>`<div class="tile" style="font-size:22px">${esc(c)}</div>`).join("")}</div><div style="display:grid;gap:10px;min-width:0">${(r.words||[]).length?`<div><div class="eyebrow" style="margin-bottom:6px">Your words</div><div class="words">${r.words.map(w=>`<span class="w">${esc(w.toUpperCase())}<sup>${wordPts(w.length)}</sup></span>`).join("")}</div></div>`:""}${missed.length?`<div><div class="eyebrow" style="margin-bottom:6px">Longest words you missed</div><div class="words">${missed.map(w=>`<span class="w pend">${esc(w.toUpperCase())}<sup>${wordPts(w.length)}</sup></span>`).join("")}</div></div>`:""}</div></div>`;
     if(guestDone(r)) h+=acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device.");
-    h+=`<div class="sharecard" id="sharecard"></div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nsharegrid">Share</button>`:""}<button class="btn" data-act="copygrid">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>`;
+    h+=`${resPic("grid")}<div class="share" id="sharetxt" hidden>${esc(gridShareText(r))}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nsharegrid">Share</button>`:""}<button class="btn" data-act="copygrid">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>`;
   }
-  document.documentElement.classList.toggle("wg-on",DG.phase==="play"); el.innerHTML=h; lpSync(el, DG.phase==="intro", DG.phase==="loading"); if(DG.phase==="done") countUpScore(el); if(DG.phase==="intro") fillLandTop("g"); if(DG.phase==="done" && !DG.needName){ showShareCard("g"); gridRankFill(); if(app.db && $("#gridlb")) subscribeLB(`${DG_DB}/${todayKey()}/scores`, "#gridlb", 15, "Today's grid leaderboard"); /* unlock the board below now they've played */ }
+  document.documentElement.classList.toggle("wg-on",DG.phase==="play"); el.innerHTML=h; lpSync(el, DG.phase==="intro", DG.phase==="loading"); if(DG.phase==="done") countUpScore(el); if(DG.phase==="intro") fillLandTop("g"); if(DG.phase==="done" && !DG.needName){ gridRankFill(); if(app.db && $("#gridlb")) subscribeLB(`${DG_DB}/${todayKey()}/scores`, "#gridlb", 15, "Today's grid leaderboard"); /* unlock the board below now they've played */ }
   if(DG.phase==="play"){ renderWordList(); paintTiles(); }
 }
 function renderDGridBoard(){
@@ -12612,7 +12584,7 @@ async function fqRankFill(){ const el=$("#fqrank"); if(!el || !app.db || !FQ.res
   const i=L.findIndex(r=>r.id===myScoreId()); FQ.rank=i>=0?[i+1, L.length]:null; e2.innerHTML=i>=0?miniBoardHTML(L, i, "f"):L.length?`${L.length} played today. Top score <b class="num">${Number(L[0].score||0).toLocaleString("en-GB")}</b>.`:""; }
 function fqSq(p){ return p>=70?"🟩":p>0?"🟨":"🟥"; }
 function fqShareText(r){ const rk=FQ.rank, l1=[`⭐ ${Number(r.score).toLocaleString("en-GB")}`, `${r.right}/${FQ_N} right`]; if(rk && rk[0]<=3) l1.push(`🏆 ${ORD(rk[0])}`);
-  return [`🚩 DOUGLE FLAGS & SHAPES · ${shareDate()}`, (r.pts||[]).map(fqSq).join(""), l1.join(" · "), ...(FEAT.share?["",`Can you beat me? 👉 ${SITE_URL}/flags`]:[])].join("\n"); }
+  return [`🚩 Dougle Flags & Shapes · ${shareDate()}`, (r.pts||[]).map(fqSq).join(""), l1.join(" · "), ...resAsk("flags")].join("\n"); }
 function fqPrompt(q){ const D=FQD, nm=esc(D.names[q.c]||q.c);
   if(q.t==="flag") return `<p class="fq-ask">Which country's flag is this?</p><div class="fq-pic"><img class="fq-flag" src="${fqSrc(D.flag[q.c])}" alt="A flag" draggable="false"></div>`;
   if(q.t==="shape") return `<p class="fq-ask">Which country is this?</p><div class="fq-pic">${fqShapeSVG(q.c)}</div>`;
@@ -12641,7 +12613,7 @@ function renderFQ(){
       return `<li class="${p?"ok":"no"}">${thumb}<span class="fq-rn"><b>${esc(D.names[q.c])}</b><small>${q.t==="flag"?"Flag":q.t==="shape"?"Shape":"Spot the real flag"}${!p&&a!=null&&a>=0&&q.t!=="real"?` · you said ${esc(D.names[q.opts[a]]||"")}`:!p&&(a==null||a<0)?" · ran out of time":""}</small></span><b class="num">${p?`+${p}`:"0"}</b></li>`; }).join("");
     h=`<div class="intro scorecard"><div class="eyebrow">Today's Flags &amp; Shapes</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div><p>${r.right} of ${FQ_N} right${r.unfinished?" (you left part-way through)":""}. New flags tomorrow.</p>${dougVs("f", Number(r.score)||0, FQ.key)}</div><div id="fqrank" class="donerank"></div><ol class="fq-res">${rows}</ol>`;
     if(guestDone(r)) h+=acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device.");
-    h+=`<pre class="fq-share" id="sharetxt">${esc(fqShareText(r))}</pre><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nsharefq">Share</button>`:""}<button class="btn" data-act="copyfq">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>`; }
+    h+=`${resPic("flags")}<div class="share" id="sharetxt" hidden>${esc(fqShareText(r))}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nsharefq">Share</button>`:""}<button class="btn" data-act="copyfq">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>`; }
   keepSame(el,(FQ.phase==="q"||FQ.phase==="fb")&&FQ.key+"|"+FQ.i); el.innerHTML=h; lpSync(el, FQ.phase==="intro", FQ.phase==="loading"); if(FQ.phase==="done" && !FQ.needName){ countUpScore(el); fqRankFill(); } if(FQ.phase==="intro") fillLandTop("f");
 }
 function renderFQBoard(){ const el=$("#fqboard"); if(!el) return;
@@ -12981,7 +12953,7 @@ document.addEventListener("click", async e=>{
   if(a==="fqans"){ fqAnswer(+b.dataset.i); return; }
   if(a==="fqpost"){ if(!readNick()) return; fqPostNamed(); return; }
   if(a==="nsharefq"){ shareOrCopy(fqShareText(FQ.result||{score:0,pts:[]})); return; }
-  if(a==="copyfq"){ const txt=fqShareText(FQ.result||{score:0,pts:[],right:0}); try{ await navigator.clipboard.writeText(txt); toast("Copied"); }catch(err){ toast("Select the text above to copy it"); } return; }
+  if(a==="copyfq"){ copyScore(fqShareText(FQ.result||{score:0,pts:[],right:0})); return; }
   if(a==="acct"){ openAcct(); return; }
   if(a==="acctclose"){ closeAcct(); return; }
   if(a==="acctview"){ ACCT.view=b.dataset.v; ACCT.err=""; renderAcct(); return; }
@@ -13004,8 +12976,8 @@ document.addEventListener("click", async e=>{
   if(a==="copylink"||a==="sharelink"){ const u=joinUrl(S&&S.code||app.code); if(a==="sharelink"){ try{ await navigator.share({text:"Join my Dougle party: "+u}); return; }catch(e){ if(e&&e.name==="AbortError") return; } } try{ await navigator.clipboard.writeText(u); toast("Link copied"); }catch(e){ toast(u); } return; }
   if(a==="nshare"){ shareResult("q"); return; }
   if(a==="nsharegrid"){ shareResult("g"); return; }
-  if(a==="copygrid"){ const txt=gridShareText(DG.result||{score:0,n:0}); try{ await navigator.clipboard.writeText(txt); toast("Copied"); }catch(err){ toast("Select the text above to copy it"); } return; }
-  if(a==="copycode"||a==="copyshare"){ const txt = a==="copycode" ? app.code : (plOn()?plShareText:shareText)(D.result||{score:0,pts:[]}); try{ await navigator.clipboard.writeText(txt); toast("Copied"); }catch(err){ toast(a==="copycode"?"Code: "+txt:"Select the text above to copy it"); const s=$("#sharetxt"); if(s){ const r=document.createRange(); r.selectNodeContents(s); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } } return; }
+  if(a==="copygrid"){ copyScore(gridShareText(DG.result||{score:0,n:0})); return; }
+  if(a==="copycode"||a==="copyshare"){ const txt = a==="copycode" ? app.code : (plOn()?plShareText:shareText)(D.result||{score:0,pts:[]}); try{ await navigator.clipboard.writeText(txt); toast("Copied"); }catch(err){ toast(a==="copycode"?"Code: "+txt:"Select the text above to copy it"); const s=$("#sharetxt"); if(s){ s.hidden=false; const r=document.createRange(); r.selectNodeContents(s); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } } return; }
   if(a==="savetopic"){ const v=($("#topic").value||"").trim().slice(0,60); me.topic=v; LS.set("sq-topic", v); setMyPresence({topic:v}); toast(v?"Subject saved":"Subject cleared"); renderBoard(); return; }
   // host lobby config
   if(app.isHost && G && G.phase==="lobby"){
@@ -13077,7 +13049,7 @@ document.addEventListener("input", e=>{
 });
 
 /* error log: on the website, send script errors to the server so the owner can see them on /admin (max 8 per visit) */
-ev("visit"); if(/[?&]privacy\b/.test(location.search)) setTimeout(openPrivacy, 700);
+ev("visit"); if(/[?&]r=\d{4}-/.test(location.search)) ev("v_share"); if(/[?&]privacy\b/.test(location.search)) setTimeout(openPrivacy, 700);
 /* where a visit came from: inside the TikTok or Instagram app, or a link tagged ?s=tt / ?s=ig (anonymous counts only) */
 /* the app or site that first brought this player here, saved with their leaderboard scores (just the source, e.g. "tiktok") */
 function srcOf(){ try{ const ua=navigator.userAgent||"", s=(new URLSearchParams(location.search).get("s")||"").toLowerCase(); let h=""; try{ h=new URL(document.referrer).hostname.replace(/^www\./,""); }catch(_){}

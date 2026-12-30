@@ -10,6 +10,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const CARD = require("./scorecard.js"); /* draws the picture that goes with a shared score */
 
 const PORT = process.env.PORT || 3000;
 const API_KEY = process.env.ANTHROPIC_API_KEY || "";
@@ -349,8 +350,10 @@ async function callClaude(b) {
 /* the game page, kept ready-compressed in memory (re-read if the file changes) */
 let PAGEC = null;
 /* link previews: dougle.app/daily and /grid get their own title and card image when shared on X, WhatsApp etc. */
-const OGV = { daily: { t: "The Daily Dougle – can you beat Doug today?", d: "15 general knowledge questions, new every morning. Free, no download.", i: "og-daily.png", u: "daily" },
-  grid: { t: "The Daily Word Grid – can you beat Doug today?", d: "One grid, 60 seconds, same for everyone. Free, no download.", i: "og-grid.png", u: "grid" } };
+const OGV = { daily: { t: "Play today's Daily Dougle", d: "15 quick questions, new every morning. Free, no download.", i: "og-daily.jpg", u: "daily" },
+  grid: { t: "Play today's Word Grid", d: "One grid, 60 seconds, the same for everyone. Free, no download.", i: "og-grid.jpg", u: "grid" },
+  flags: { t: "Play today's Flags &amp; Shapes", d: "10 flags and country shapes, new every morning. Free, no download.", i: "og-flags.jpg", u: "flags" },
+  pl: { t: "Play this week's Premier League quiz", d: "10 football questions, new every Saturday. Free, no download.", i: "og-pl.jpg", u: "pl" } };
 const PAGEV = {};
 /* preview images get a ?v= stamp from the file's date, so X and others fetch a new picture whenever one changes instead of reusing a saved copy */
 function imgV(f) { try { return f + "?v=" + Math.floor(fs.statSync(path.join(__dirname, f)).mtimeMs / 1000).toString(36); } catch (e) { return f; } }
@@ -390,7 +393,7 @@ function pageC() { const z = require("zlib"), st = fs.statSync(PAGE); if (PAGEC 
 /* the word grid dictionary: its own file, so it isn't part of the first download and phones keep it */
 let DICTC = null; function dictC() { if (!DICTC) DICTC = fs.readFileSync(path.join(__dirname, "dict.gz")); return DICTC; }
 setTimeout(() => { try { pageC(); pageV(LPQ.shift()); } catch (e) {} }, 100);
-const STATIC = { "/og.png": ["og.png", "image/png"], "/og-daily.png": ["og-daily.png", "image/png"], "/og-grid.png": ["og-grid.png", "image/png"], "/og-xmas.png": ["og-xmas.png", "image/png"], "/og-grid-xmas.png": ["og-grid-xmas.png", "image/png"], "/icon-192.png": ["icon-192.png", "image/png"], "/icon-512.png": ["icon-512.png", "image/png"], "/apple-touch-icon.png": ["icon-180.png", "image/png"], "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json"] };
+const STATIC = { "/og.png": ["og.png", "image/png"], "/og-daily.jpg": ["og-daily.jpg", "image/jpeg"], "/og-grid.jpg": ["og-grid.jpg", "image/jpeg"], "/og-flags.jpg": ["og-flags.jpg", "image/jpeg"], "/og-pl.jpg": ["og-pl.jpg", "image/jpeg"], /* links shared before 30 Dec 2026: */ "/og-daily.png": ["og-daily.jpg", "image/jpeg"], "/og-grid.png": ["og-grid.jpg", "image/jpeg"], "/og-xmas.png": ["og-xmas.png", "image/png"], "/og-grid-xmas.png": ["og-grid-xmas.png", "image/png"], "/icon-192.png": ["icon-192.png", "image/png"], "/icon-512.png": ["icon-512.png", "image/png"], "/apple-touch-icon.png": ["icon-180.png", "image/png"], "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json"] };
 const hits = new Map(); /* simple per-IP rate limit for reports and error logs */
 function tooMany(req, kind, max) { const k = kind + ":" + ipOf(req), now = Date.now(), h = (hits.get(k) || []).filter(t => now - t < 3600e3); h.push(now); hits.set(k, h); return h.length > max; }
 const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
@@ -411,7 +414,7 @@ function hiddenName(uid) { return !!(uid && store["hidden/" + uid]); }
 function cleanNick(d) { if (d && typeof d === "object" && d.nick && (badName(d.nick) || hiddenName(d.uid))) return Object.assign({}, d, { nick: "Player" }); return d; }
 
 /* ---------- anonymous counts: no cookies, no IDs, nothing stored on the phone. Each event just adds 1 to today's tally. ---------- */
-const EVENTS = new Set(["land_flags", "fq_start", "fq_done", "visit", "dq_start", "dq_done", "pl_start", "pl_done", "land_pl", "land_party", "post_fail_name", "post_fail_rule", "dg_start", "dg_done", "party_host", "party_join", "g_start", "g_rapid", "g_ww", "bots", "finale", "share", "invite", "league", "rematch", "avatar", "face", "feedback", "install", "v_tiktok", "v_insta", "land_grid", "land_daily", "adv_catch", "remind", "dq_begin", "dq_begin_link", "dq_q1", "dq_q5", "dq_q10", "post_fail"]);
+const EVENTS = new Set(["land_flags", "fq_start", "fq_done", "visit", "dq_start", "dq_done", "pl_start", "pl_done", "land_pl", "land_party", "post_fail_name", "post_fail_rule", "dg_start", "dg_done", "party_host", "party_join", "g_start", "g_rapid", "g_ww", "bots", "finale", "share", "invite", "league", "rematch", "avatar", "face", "feedback", "install", "v_tiktok", "v_insta", "v_share", "land_grid", "land_daily", "adv_catch", "remind", "dq_begin", "dq_begin_link", "dq_q1", "dq_q5", "dq_q10", "post_fail"]);
 async function evRoute(req, res) {
   if (tooMany(req, "ev", 400)) return json(res, 200, { ok: true });
   let b = {}; try { b = await readBody(req, 600); } catch (e) {}
@@ -475,7 +478,7 @@ function adminRoute(req, res, url) {
   const hu = url.searchParams.get("hide"), uh = url.searchParams.get("unhide");
   if (hu && /^[\w-]{3,80}$/.test(hu)) { store["hidden/" + hu] = { at: Date.now() }; save("hidden/" + hu); }
   if (uh && /^[\w-]{3,80}$/.test(uh)) { delete store["hidden/" + uh]; gone.add("hidden/" + uh); save(); }
-  const EVL = [["visit", "Visits"], ["v_tiktok", "From TikTok"], ["v_insta", "From Instagram"], ["land_grid", "Opened /grid"], ["land_daily", "Opened /daily"], ["land_pl", "Opened /pl"], ["land_party", "Opened /party"], ["land_flags", "Opened /flags"], ["fq_start", "Started Flags & Shapes"], ["fq_done", "Finished Flags & Shapes"], ["pl_start", "Started the PL quiz"], ["pl_done", "Finished the PL quiz"], ["post_fail_name", "Score not posted: no name"], ["post_fail_rule", "Score not posted: rejected"], ["remind", "Advent reminders"], ["adv_catch", "Catch-up doors"], ["dq_start", "Quiz started"], ["dq_begin_link", "Pressed Start (from link)"], ["dq_begin", "Pressed Start (from home)"], ["dq_q1", "Answered Q1"], ["dq_q5", "Answered Q5"], ["dq_q10", "Answered Q10"], ["post_fail", "Score post failed"], ["dq_done", "Quiz finished"], ["dg_start", "Grid started"], ["dg_done", "Grid finished"], ["party_host", "Parties hosted"], ["party_join", "Party joins"], ["g_start", "Games started"], ["g_rapid", "Rapid games started"], ["g_ww", "Worldwide games started"], ["bots", "Vs bots"], ["finale", "Games finished"], ["share", "Results shared"], ["invite", "Invites sent"], ["league", "Leagues made"], ["face", "Faces made"], ["feedback", "Feedback"]];
+  const EVL = [["visit", "Visits"], ["v_tiktok", "From TikTok"], ["v_insta", "From Instagram"], ["v_share", "From a shared score"], ["land_grid", "Opened /grid"], ["land_daily", "Opened /daily"], ["land_pl", "Opened /pl"], ["land_party", "Opened /party"], ["land_flags", "Opened /flags"], ["fq_start", "Started Flags & Shapes"], ["fq_done", "Finished Flags & Shapes"], ["pl_start", "Started the PL quiz"], ["pl_done", "Finished the PL quiz"], ["post_fail_name", "Score not posted: no name"], ["post_fail_rule", "Score not posted: rejected"], ["remind", "Advent reminders"], ["adv_catch", "Catch-up doors"], ["dq_start", "Quiz started"], ["dq_begin_link", "Pressed Start (from link)"], ["dq_begin", "Pressed Start (from home)"], ["dq_q1", "Answered Q1"], ["dq_q5", "Answered Q5"], ["dq_q10", "Answered Q10"], ["post_fail", "Score post failed"], ["dq_done", "Quiz finished"], ["dg_start", "Grid started"], ["dg_done", "Grid finished"], ["party_host", "Parties hosted"], ["party_join", "Party joins"], ["g_start", "Games started"], ["g_rapid", "Rapid games started"], ["g_ww", "Worldwide games started"], ["bots", "Vs bots"], ["finale", "Games finished"], ["share", "Results shared"], ["invite", "Invites sent"], ["league", "Leagues made"], ["face", "Faces made"], ["feedback", "Feedback"]];
   const evRows = days.map(d => ({ d, v: store["ev/" + d] || {} }));
   const fbs = keys.filter(k => k.startsWith("feedback/")).map(k => store[k]).sort((a, b) => b.at - a.at).slice(0, 60);
   const hidden = keys.filter(k => k.startsWith("hidden/")).map(k => k.slice(7));
@@ -622,6 +625,12 @@ function bgFile(req, res, url) { /* the page asks for these with ?v=, so a versi
     if (c && c.m === st.mtimeMs) return send(c);
     fs.readFile(fp, (e1, body) => { if (e1) { res.writeHead(404); return res.end(); } const f = { m: st.mtimeMs, body }; if (ext !== "webp") { const z = require("zlib"); f.gz = z.gzipSync(body, { level: 9 }); f.br = z.brotliCompressSync(body); } BGF.set(dir + rel, f); send(f); }); }); }
 
+/* somebody's score as a picture:  /sc/daily-1230-870-vmo9kz.jpg */
+function scorePic(res, url) { const m = /^\/sc\/(daily|grid|flags|pl)-([0-9a-z-]{7,20})\.jpg$/.exec(url.pathname), r = m && CARD.read(m[1], m[2]); if (!r) { res.writeHead(404); return res.end(); }
+  let b = null; try { b = CARD.picture(r); } catch (e) { console.error("score picture", e.message); }
+  const plain = !b; if (plain) b = fs.readFileSync(path.join(__dirname, OGV[r.kind].i)); /* busy, or something's missing: the ordinary picture for that quiz */
+  res.writeHead(200, { "content-type": "image/jpeg", "content-length": b.length, "cache-control": plain ? "no-store" : "public, max-age=604800" }); res.end(b); }
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   try {
@@ -629,6 +638,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html" || /^\/(grid|daily|quiz|pl|party|flags)\/?$/i.test(url.pathname))) {
       /* the page is sent compressed (about a third of the size), and a phone that already has this version is told "no change" instead of downloading it again */
       const pm = /^\/(grid|daily|quiz|pl|flags)\/?$/i.exec(url.pathname) /* /party has no preview card of its own: it gets the home one */, pk = pm ? ({ grid: "grid", pl: "pl", flags: "flags" }[pm[1].toLowerCase()] || "daily") : null;
+      /* a shared score: X, WhatsApp and the rest get a small page with that player's own title and picture. Everybody else gets the game */
+      const sr = pk && url.searchParams.has("r") && CARD.wantsCard(req.headers["user-agent"]) ? CARD.read(pk, url.searchParams.get("r")) : null;
+      if (sr) { res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", vary: "user-agent" }); return res.end(CARD.page(sr, "https://" + NEW_HOST)); }
       const pc = pk ? pageV(pk) : pageC(), ae = req.headers["accept-encoding"] || "";
       const h = { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "etag": pc.etag, "vary": "accept-encoding" };
       if ((req.headers["if-none-match"] || "") === pc.etag) { res.writeHead(304, h); return res.end(); }
@@ -636,6 +648,7 @@ const server = http.createServer(async (req, res) => {
       if (/\bgzip\b/.test(ae)) { res.writeHead(200, Object.assign(h, { "content-encoding": "gzip" })); return res.end(pc.gz); }
       res.writeHead(200, h); return res.end(pc.body);
     }
+    if (req.method === "GET" && url.pathname.startsWith("/sc/")) return scorePic(res, url);
     if (url.pathname === "/healthz") return json(res, 200, { ok: true });
     if (req.method === "GET" && url.pathname === "/ver") { res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }); return res.end(JSON.stringify({ v: pageC().ver })); }
     if (req.method === "GET" && url.pathname === "/advent.ics") return adventICS(req, res);
