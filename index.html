@@ -2389,6 +2389,17 @@ html.hwide .rep-sheet{place-items:center;place-items:safe center}
 /* the picture of your score on the results page: the same one that shows with the link */
 .sharecard{max-width:560px;margin:18px auto 6px}
 .sharecard img{display:block;width:100%;max-width:none;height:auto;aspect-ratio:1200/630;border-radius:18px;background:#17100C;box-shadow:0 0 0 1px rgba(255,190,150,.16),0 14px 34px rgba(0,0,0,.45)}
+/* finishing without a name: the score card asks for one */
+.scorecard .claim{display:grid;gap:12px;margin:2px 0 4px}
+.scorecard .cl-h{font-size:21px!important;line-height:1.25;margin:0;color:var(--ink);font-weight:600}.scorecard .cl-h b{color:var(--acc);font-weight:800}
+.cl-f{display:grid;gap:10px}
+.cl-i.input{height:60px;font-size:20px;font-weight:600;border:2px solid var(--acc);background:rgba(10,6,4,.55);border-radius:16px;padding:0 18px;caret-color:var(--acc)}
+.cl-i.input:focus{outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 28%,transparent)}
+.cl-i.input::placeholder{color:rgba(255,246,236,.6);opacity:1}
+.cl-b.btn{width:100%;min-height:60px;font-size:20px;font-weight:700;border-radius:999px;justify-content:center}
+.mb-in .mb-r.me{animation:mbpop .7s cubic-bezier(.2,1.5,.4,1)}@keyframes mbpop{0%{transform:scale(1)}40%{transform:scale(1.045);box-shadow:0 0 26px color-mix(in srgb,var(--acc) 55%,transparent)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.mb-in .mb-r.me{animation:none}}
+.mb-r.gap{background:color-mix(in srgb,var(--acc) 9%,transparent);box-shadow:none;outline:1.5px dashed color-mix(in srgb,var(--acc) 75%,transparent);outline-offset:-1.5px;cursor:pointer}.mb-r.gap .mb-n{color:var(--acc)}.mb-r.gap .mb-nm{color:var(--acc);font-weight:700}
 </style>
 
 
@@ -8852,6 +8863,7 @@ function privacyHTML(){ const signed=!!(window.SQ_AUTH && window.SQ_AUTH.signedI
   <h4>What we keep, and where</h4>
   <ul>
     <li><b>On your device:</b> your name, avatar, face photo (if you use one), daily results and settings. They stay in your browser and you can clear them above.</li>
+    <li><b>If you play without an account:</b> your score only goes on the leaderboard if you type in a name, and that name is shown with it.</li>
     <li><b>If you make an account:</b> your email, name, avatar, daily scores and streaks, any leagues you join, and a list of which questions you've been asked (stored as short codes, not your answers), so they work on all your devices, appear on leaderboards, and you don't get the same questions again.</li>
     <li><b>Things you send us:</b> feedback, question reports and name reports.</li>
     <li><b>Counts:</b> simple totals, like how many quizzes were played today, and with your leaderboard scores, the app or site that first brought you here (like "TikTok" or "Reddit"). No cookies, no tracking IDs and no advertising. If something crashes, we receive the error message and your device type, nothing that identifies you.</li>
@@ -8937,7 +8949,7 @@ function lbTabHTML(){ const what=app.lbWhat==="g"?"g":app.lbWhat==="f"?"f":app.l
     ${lgCode?`<div class="row lbt-lgact"><button class="btn small" data-act="lgshare" data-code="${esc(lgCode)}" data-name="${esc(N[lgCode]||lgCode)}">Invite to this league</button><button class="btn ghost small" data-act="lgleave" data-code="${esc(lgCode)}">Leave</button><span class="muted" style="font-size:12px">Code ${esc(lgCode)}</span></div>`:""}
     ${FEAT.leagues&&what!=="pl"?`<details class="lbt-lg"${Ls.length?"":" open"}><summary>${Ls.length?"Create or join another league":"Play against your friends: create or join a league"}</summary>${Ls.length?"":`<p class="muted" style="font-size:13px;margin:8px 0">Make a league for your friends, family or office and see who wins the Daily Dougle, today and every week.</p>`}${form}</details>`:""}
   </section>`; }
-async function scoresOf(kind, day){ const db=kind==="g"?DG_DB:kind==="f"?FQ_DB:kind==="pl"?PL_DB:DQ_DB; if(!app.db) return []; try{ const snap=await app.db.collection(`${db}/${day}/scores`).orderBy("score","desc").limit(100).get(); return snap.docs.map(d=>({id:d.id, ...(d.data()||{})})).filter(r=>!resetStale(day,r)); }catch(e){ return []; } }
+async function scoresOf(kind, day){ const db=kind==="g"?DG_DB:kind==="f"?FQ_DB:kind==="pl"?PL_DB:DQ_DB; if(!app.db) return []; try{ const snap=await app.db.collection(`${db}/${day}/scores`).orderBy("score","desc").limit(100).get(); return snap.docs.map(d=>({id:d.id, ...(d.data()||{})})).filter(r=>!resetStale(day,r)); }catch(e){ return Object.assign([],{bad:1}); } }
 /* leaderboard names: rude ones show as "Player", and anyone can flag a name (three flags hide it for everyone) */
 const lbNick=n=>{ const v=String(n||"Player").slice(0,18); return badName(v)?"Player":v; };
 const repFlag=(id,nick)=>(!window.SQ_STANDALONE||id===myScoreId())?"":`<button type="button" class="rep-flag" data-act="repname" data-uid="${esc(id)}" data-n="${esc(lbNick(nick))}" aria-label="Report the name ${esc(lbNick(nick))}" title="Report this name">⚑</button>`;
@@ -8982,20 +8994,45 @@ async function loadLBTab(){ const el=$("#lbmain"); if(!el) return; if(app.lbWhat
   el.innerHTML=`<div class="eyebrow" style="margin:0 0 6px">${esc(L.name)} · ${ids.length} player${ids.length===1?"":"s"}</div><div class="lg-cols muted"><span></span><span>Today</span><span>Week</span></div>${rows.map((r,i)=>`<div class="lg-r ${r.id===myScoreId()?"me":""}"><span><span class="rk">${i+1}</span>${esc(lbNick(r.nick))}</span><b class="num">${r.td==null?`<span class="muted">–</span>`:r.td.toLocaleString("en-GB")}</b><span class="num">${r.wk.toLocaleString("en-GB")}</span></div>`).join("")}`; }
 /* results screen: where you finished today, with a jump to the leaderboards */
 /* where you came on today's word grid, for the share card */
-async function gridRankFill(){ if(!app.db || !DG.key) return; try{ await new Promise(r=>setTimeout(r,1200)); const L=await scoresOf("g", DG.key), i=L.findIndex(r=>r.id===myScoreId()); const el=$("#gridrank"); if(i>=0){ const first=!DG.rank; DG.rank=[i+1,L.length]; if(first){ const t=$("#sharetxt"); if(t) t.textContent=gridShareText(DG.result||{score:0,n:0}); } if(el) el.innerHTML=miniBoardHTML(L, i, "g"); } else if(el) el.innerHTML=`<button type="button" class="dc-go" data-act="golb">See today's leaderboard →</button>`; }catch(e){} }
-async function fillDoneRank(){ const el=$("#donerank"); if(!el || !app.db) return; await new Promise(r=>setTimeout(r,1500)); const L=plOn()?await scoresOf("pl", D.key):await scoresOf("q", todayKey()); const e2=$("#donerank"); if(!e2) return;
+async function gridRankFill(){ if(!app.db || !DG.key) return; try{ await new Promise(r=>setTimeout(r,MBQ||isAnon()?0:1200)); const L=await scoresOf("g", DG.key), i=L.findIndex(r=>r.id===myScoreId()); const el=$("#gridrank"); if(i>=0){ const first=!DG.rank; DG.rank=[i+1,L.length]; if(first){ const t=$("#sharetxt"); if(t) t.textContent=gridShareText(DG.result||{score:0,n:0}); } if(el) el.innerHTML=miniBoardHTML(L, i, "g"); } else if(el && isAnon() && DG.result && !guestDone(DG.result)) el.innerHTML=claimBoard(L, DG.result.score, "g"); else if(el) el.innerHTML=`<button type="button" class="dc-go" data-act="golb">See today's leaderboard →</button>`; }catch(e){} }
+async function fillDoneRank(){ const el=$("#donerank"); if(!el || !app.db) return; await new Promise(r=>setTimeout(r,MBQ||isAnon()?0:1500)); const L=plOn()?await scoresOf("pl", D.key):await scoresOf("q", todayKey()); const e2=$("#donerank"); if(!e2) return;
   const i=L.findIndex(r=>r.id===myScoreId());
   if(i<0 && D.result && guestDone(D.result)){ /* a guest's second go on this phone: show where it would have landed */
     const would=L.filter(r=>(r.score||0)>D.result.score).length+1;
     { const c=e2.parentNode&&e2.parentNode.querySelector('.acct-cta'); if(c) c.remove(); }
     e2.innerHTML=`<div class="dr-in"><span>That would put you <b>${ORD(would)}</b> of ${L.length+1} today${would===1?" 🥇":would<=3?" 🏅":""}. Log in so tomorrow's score counts.</span><button type="button" class="dc-go" data-act="acct">Log in →</button></div>`; return; }
+  if(i<0 && isAnon() && D.result){ e2.innerHTML=claimBoard(L, D.result.score, plOn()?"pl":"q"); return; }
   if(i<0){ e2.innerHTML=plOn()?"":`<button type="button" class="dc-go" data-act="golb">See today's leaderboard →</button>`; return; }
   D.rank=[i+1,L.length]; { const t=$("#sharetxt"); if(t) t.textContent=(plOn()?plShareText:shareText)(D.result||{score:0,pts:[]}); } e2.innerHTML=miniBoardHTML(L, i, plOn()?"pl":"q"); }
+/* ---------------- finishing without a name ----------------
+   only scores with a name go on the board. Without one, the results still show where the score would land, and the score
+   card asks for a name to claim that place */
+const isAnon=()=>!app.acct && (!hasName() || /^guest( ?\d+)?$/i.test(String(me.nick||"").trim()));
+let MBQ=0; /* set while a name is being added: no pause before the board redraws */
+const endRes=()=>app.view==="daily"?[dLS(),D.result]:app.view==="dgrid"?[DG_LS+DG.key,DG.result]:[FQ_LS+FQ.key,FQ.result];
+function claimHTML(){ { const [k,r]=endRes(); if(r && !r.asked){ r.asked=1; LS.set(k,r); ev("name_ask"); } } /* counted once per game */
+  setTimeout(()=>{ const h=$("#clh"); if(h && h.dataset.w) h.textContent="Add your name for the leaderboard"; }, 6000);
+  return `<div class="claim"><p class="cl-h" id="clh" data-w="1" aria-live="polite">Finding your place…</p><form class="cl-f" data-form="mbname"><input class="input cl-i" id="mbnick" maxlength="18" placeholder="Your name" autocomplete="nickname" autocapitalize="words" enterkeyhint="done" aria-label="Your name, for the leaderboard" value="${esc(($("#mbnick")||{}).value||"")}"><button class="btn spot cl-b" type="submit" id="clb">Put my name on it</button></form></div>`; }
+/* where a score would go on the board, with a gap in it for the name */
+function claimBoard(L, score, kind){ const s=Number(score)||0, i=L.filter(r=>(Number(r.score)||0)>=s).length, n=L.length+1, w=kind==="pl"?"this week":"today", h=$("#clh"), b=$("#clb");
+  if(L.bad){ if(h){ delete h.dataset.w; h.textContent="Add your name for the leaderboard"; } return ""; } /* the board wouldn't load: don't guess a place */
+  if(h){ delete h.dataset.w; h.innerHTML=i>=100?"Add your name for the leaderboard":n===1?`You'd be <b>first</b> on the board ${w} 🥇`:`That's <b>${ORD(i+1)}</b> of ${n>100?"100+":n} ${w}${i===0?" 🥇":i===1?" 🥈":i===2?" 🥉":""}`; } if(b && i<100) b.textContent=`Claim ${ORD(i+1)} place`;
+  return miniBoardHTML([...L.slice(0,i),{score:s,gap:1},...L.slice(i)], i, kind); }
+/* the result on screen if it's the one that's saved, so both stay in step */
+function liveRes(ls, k){ const s=LS.get(ls+k); return s && [D.result,DG.result,FQ.result].find(x=>x&&x.at===s.at) || s; }
+/* the score has just gone up: show the place now if the first look was too early */
+function rankNow(){ if($(".mb")) return; MBQ=1; try{ if(app.view==="daily" && D.phase==="done" && !D.practice) fillDoneRank(); else if(app.view==="dgrid" && DG.phase==="done") gridRankFill(); else if(app.view==="fquiz" && FQ.phase==="done") fqRankFill(); }catch(e){} MBQ=0; }
+async function claimName(){ const f=$("#mbnick"); if(!f) return; const v=f.value.trim().slice(0,18); if(!v){ f.focus(); return; } if(/^guest( ?\d+)?$/i.test(v) || v.toLowerCase()==="player"){ toast("Any name you like, just not that one"); f.focus(); f.select(); return; } if(badName(v)){ toast(BADNAME_MSG); f.focus(); f.select(); return; }
+  const b=$("#clb"); if(b) b.disabled=true; f.blur(); me.nick=v; LS.set("sq-nick", v); ev("name_added"); { const [k,r]=endRes(); if(r && !r.posted && !r.blocked) await postScore(app.view==="daily"?(plOn()?"pl":"dq"):app.view==="dgrid"?"dg":"fq", k.slice((app.view==="daily"?(plOn()?PL_LS:DQ_LS):app.view==="dgrid"?DG_LS:FQ_LS).length), r); } /* this one first, on its own day: finished at 23:59, named at 00:01 */ await postPending();
+  MBQ=1; try{ if(app.view==="daily") renderDaily(); else if(app.view==="dgrid") renderDGrid(); else if(app.view==="fquiz") renderFQ(); }finally{ MBQ=0; }
+  setTimeout(()=>{ const m=$(".mb"); if(!m) return; m.classList.add("mb-in"); const q=m.getBoundingClientRect(); if(q.bottom>innerHeight-12 || q.top<0) m.scrollIntoView({block:"center",behavior:"smooth"}); }, 650); }
+document.addEventListener("submit", e=>{ if(e.target && e.target.dataset && e.target.dataset.form==="mbname"){ e.preventDefault(); claimName(); } });
+document.addEventListener("click", e=>{ if(e.target.closest && e.target.closest(".mb-r.gap")){ const f=$("#mbnick"); if(f) f.focus(); } }); /* tapping the gap goes to the name box */
 /* a small leaderboard on the results screen: the top 3, then the person just above you and you, your row lit */
-function miniBoardHTML(L, i, kind){ const row=(r,k)=>`<li class="mb-r${k===i?" me":""}"><span class="mb-n">${k+1}</span><span class="mb-nm">${esc(String(r.nick||"Player"))}${k===i?" <em>you</em>":""}</span><b class="mb-s num">${Number(r.score||0).toLocaleString("en-GB")}</b></li>`;
+function miniBoardHTML(L, i, kind){ const anon=!!(L[i]&&L[i].gap); const row=(r,k)=>r.gap?`<li class="mb-r me gap"><span class="mb-n">${k+1}</span><span class="mb-nm">Your name here</span><b class="mb-s num">${Number(r.score||0).toLocaleString("en-GB")}</b></li>`:`<li class="mb-r${k===i?" me":""}"><span class="mb-n">${k+1}</span><span class="mb-nm">${esc(String(r.nick||"Player"))}${k===i?" <em>you</em>":""}</span><b class="mb-s num">${Number(r.score||0).toLocaleString("en-GB")}</b></li>`;
   const idx=[...new Set([0,1,2, i-1, i].filter(k=>k>=0 && k<L.length))].sort((a,b)=>a-b); let h="", prev=-1;
   for(const k of idx){ if(prev>=0 && k>prev+1) h+=`<li class="mb-gap" aria-hidden="true">···</li>`; h+=row(L[k],k); prev=k; }
-  return `<div class="mb"><div class="mb-h"><span>You're <b>${ORD(i+1)}</b> of ${L.length}${L.length>=100?"+":""} ${kind==="pl"?"this week":"today"}${i===0?" 🥇":i<3?" 🏅":""}</span>${kind==="pl"?"":`<button type="button" class="dc-go" data-act="golb" data-v="${kind}">Full leaderboard →</button>`}</div><ol class="mb-l">${h}</ol></div>`; }
+  return `<div class="mb"><div class="mb-h"><span>${anon?`${kind==="pl"?"This week":"Today"}'s leaderboard`:`You're <b>${ORD(i+1)}</b> of ${L.length}${L.length>=100?"+":""} ${kind==="pl"?"this week":"today"}${i===0?" 🥇":i<3?" 🏅":""}`}</span>${kind==="pl"?"":`<button type="button" class="dc-go" data-act="golb" data-v="${kind}">Full leaderboard →</button>`}</div><ol class="mb-l">${h}</ol></div>`; }
 /* the teaser line on the Daily tab: who's top today, and where you are */
 /* the home tiles say where you placed today, as soon as the boards load */
 async function fillHomePlaces(){ if(!app.db) return; for(const [kind,id] of [["q","#dqplace"],["g","#dgplace"],["f","#fqplace"]]){ const el=$(id); if(!el || !lbPlayed(kind)) continue;
@@ -9303,10 +9340,10 @@ function badName(s){ const n=String(s||"").toLowerCase().replace(/[0@4]/g,c=>({"
   return BAD_WORDS.some(w=>SHORT_BAD.has(w)?words.includes(w):flat.includes(w.replace(/(.)\1+/g,"$1"))); }
 const BADNAME_MSG="Please pick a different name. That one isn't allowed.";
 function readNick(){ const ni=$("#nick"); const v=(ni?ni.value:me.nick).trim().slice(0,18); if(!v){ toast("Add your name first"); ni && ni.focus(); return false; }
-  if(badName(v)){ toast(BADNAME_MSG); if(ni){ ni.focus(); ni.select(); } return false; } me.nick=v; LS.set("sq-nick", v); if(app.acct && v!==app.acct.name){ const old=app.acct.name; window.SQ_AUTH.saveProfile({name:v}).then(p=>{ if(p){ app.acct.name=p.name; renderStatus(); } }).catch(e=>{ toast((e&&e.message)||"Couldn't change your name"); me.nick=old; LS.set("sq-nick", old); const n=$("#nick"); if(n) n.value=old; }); } return true; }
+  if(badName(v)){ toast(BADNAME_MSG); if(ni){ ni.focus(); ni.select(); } return false; } me.nick=v; LS.set("sq-nick", v); postPending().catch(()=>{}); if(app.acct && v!==app.acct.name){ const old=app.acct.name; window.SQ_AUTH.saveProfile({name:v}).then(p=>{ if(p){ app.acct.name=p.name; renderStatus(); } }).catch(e=>{ toast((e&&e.message)||"Couldn't change your name"); me.nick=old; LS.set("sq-nick", old); const n=$("#nick"); if(n) n.value=old; }); } return true; }
 
 /* change your name at any time: a small dialog on top of the page, so the lobby refreshing never wipes what you're typing */
-function setNick(v){ const old=me.nick; me.nick=v; LS.set("sq-nick", v);
+function setNick(v){ const old=me.nick; me.nick=v; LS.set("sq-nick", v); postPending().catch(()=>{});
   if(app.acct && v!==app.acct.name){ window.SQ_AUTH.saveProfile({name:v}).then(p=>{ if(p){ app.acct.name=p.name; renderStatus(); } }).catch(e=>{ toast((e&&e.message)||"Couldn't change your name"); me.nick=old; LS.set("sq-nick", old); if(app.party) setMyPresence({nick:old}); try{ render(); }catch(_){} }); }
   if(app.party && !app.tvMode){ setMyPresence({nick:v}); try{ const c=SS.get("sq-cur"); if(c){ c.nick=v; SS.set("sq-cur",c); } const l=LS.get("sq-last"); if(l){ l.nick=v; LS.set("sq-last",l); } }catch(e){} }
   const ni=$("#nick"); if(ni) ni.value=v; try{ render(); }catch(e){} toast(`You're now ${v}`); }
@@ -12183,12 +12220,11 @@ async function startDaily(pkey){
   D.mode=startDaily.pl?"pl":null; startDaily.pl=false; if(plOn()) pkey=null;
   D.practice=!!(pkey && advDoor(pkey) && pkey<todayKey()); /* a missed advent door, played just for fun */
   D.fromLink=!!startDaily.land; startDaily.land=false; D.land=!D.practice; /* the short intro for everyone (catch-up doors keep the old one); the name comes at the end */
-  D.needName=false;
   D.key=plOn()?plKey():D.practice?pkey:todayKey(); app.view="daily"; D.phase="loading"; D.result=null; render();
   await acctRecheck();
   let prev=LS.get(dLS()), resume=null;
   if(prev && prev.inProgress){ if(D.key===todayKey() || D.key===plKey() || D.practice){ resume=prev; prev=null; } else prev=await dailyFinishStale(prev); } /* left part-way through today: carry on from the next question */
-  if(prev){ D.phase="done"; D.result=prev; D.needName=!D.practice && !hasName() && !!app.db && !prev.posted && !app.acct; renderDaily(); return; }
+  if(prev){ D.phase="done"; D.result=prev; renderDaily(); return; }
   GeoData.load();
   const r=plOn()?await getPL(D.key):await getDaily(D.key);
   if(app.view!=="daily") return;
@@ -12265,14 +12301,14 @@ async function postScore(kind, key, res){
   /* a guest go: flagged as one, or played with no account (also covers a go started before the page knew accounts were on) */
   const asGuest=ACCT.on && (res.guest || (!res.acct && !app.acct));
   if(ACCT.on && !asGuest && (!app.acct || res.acct!==app.acct.id)) return;
-  if(asGuest && !hasName()) return; /* guests need a name to go on the board */
+  if(asGuest && isAnon()) return; /* guests need a name to go on the board */
 
   const KDB={dq:DQ_DB, pl:PL_DB, fq:FQ_DB}[kind]||DG_DB, KLS={dq:DQ_LS, pl:PL_LS, fq:FQ_LS}[kind]||DG_LS;
   const path=`${KDB}/${key}/scores/${asGuest?guestScoreId():myScoreId()}`;
   const data = kind==="fq" ? {nick:me.nick||"Player", score:res.score, max:res.max||1000, pts:res.pts||[], right:res.right||0, at:res.at||Date.now()} : kind==="pl" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now()} : kind==="dq" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now(), ...(advPerfect(key)?{xm:1}:{})} : {nick:me.nick||"Player", score:res.score, n:res.n||0, best:(res.words||[]).slice(0,3), at:res.at||Date.now()};
   if(DAY_RESETS[key]) data.rs=1;
   try{ data.src=FIRST_SRC; }catch(_){}
-  try{ await app.db.doc(path).set(data); res.posted=1; LS.set(KLS+key, res); try{ refreshLBs(`${KDB}/${key}/`); }catch(_){} }
+  try{ await app.db.doc(path).set(data); res.posted=1; LS.set(KLS+key, res); try{ refreshLBs(`${KDB}/${key}/`); }catch(_){} rankNow(); }
   catch(e){ const L=KLS+key;
     if(e && e.code==="already_played"){ if(asGuest) res.blocked=1; else res.posted=1; LS.set(L, res); } /* a guest's second go on this phone today stays off the board */
     else if(e&&e.code==="invalid_argument") toast("Your score is saved here, but you can't post to the shared leaderboard");
@@ -12281,8 +12317,6 @@ async function postScore(kind, key, res){
 }
 async function fillLandTop(kind){ const el=$("#landtop"); if(!el || !app.db) return; const L=plOn()?await scoresOf("pl", D.key):await scoresOf(kind||"q", todayKey()); const e2=$("#landtop"); if(!e2) return;
   const top=L.filter(x=>!x.unfinished)[0]; if(!top){ e2.hidden=true; return; } e2.innerHTML=`🏆 ${plOn()?"This week's":"Today's"} score to beat: <b class="num">${Number(top.score).toLocaleString("en-GB")}</b>`; e2.hidden=false; }
-async function dqPostNamed(){ if(!D.needName) return; D.needName=false; const r=D.result; renderDaily(); if(r){ await postScore(plOn()?"pl":"dq", D.key, r); fillDoneRank(); } }
-async function dgPostNamed(){ if(!DG.needName) return; DG.needName=false; const r=DG.result; renderDGrid(); if(r){ await postScore("dg", DG.key, r); try{ gridRankFill(); }catch(e){} } }
 function dailyNext(){ D.i++; if(D.i>=D.qs.length) return dailyFinish(); dailyBegin(); }
 async function dailyFinish(){
   const score=D.pts.reduce((a,b)=>a+b,0);
@@ -12290,9 +12324,8 @@ async function dailyFinish(){
   const res={score, max:dailyMax(D.qs), pts:D.pts, pmax:D.qs.map(q=>DMAX[q.t]||3), right:D.qs.filter((q,i)=>D.answers[i]!=null ? dailyAcc(q,D.answers[i])>=0.5 : (D.pts[i]||0)>=50).length, src:D.src, at:Date.now(), ...fl};
   LS.set(dLS(), res); D.result=res; D.phase="done"; ev(D.practice?"adv_catch":plOn()?"pl_done":"dq_done"); renderDaily();
   if(D.practice) return;
-  if(plOn()){ if(!hasName() && app.db && !app.acct){ D.needName=true; renderDaily(); return; } await postScore("pl", D.key, res); return; }
+  if(plOn()){ await postScore("pl", D.key, res); return; }
   if(app.acct) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score, fin:1, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{});
-  if(!hasName() && app.db && !app.acct){ D.needName=true; renderDaily(); return; } /* a name is needed to go on the board; if they leave, they're asked again when they come back */
   await postScore("dq", D.key, res); return;
 }
 function safeSeg(s){ return String(s).replace(/[^A-Za-z0-9_\-.~:@+]/g,"_").slice(0,120); }
@@ -12350,27 +12383,23 @@ function renderDaily(){
     const r=D.result||{score:0,pts:[]}, d=advDoor(D.key);
     h=`<div class="intro"><div class="eyebrow">🎄 Catch-up · Door ${d}</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>Door ${d} is open. Catch-up doors are just for fun, so this one isn't on the leaderboard. Today's door counts, so don't miss it.</p>${dougVs("q", r.score, D.key)}</div><div class="row"><button class="btn primary" data-act="home">Back to the calendar</button></div>${advRemindHTML()}`;
   }
-  else if(D.phase==="done" && D.needName){
-    const r=D.result||{score:0,pts:[]};
-    h=`<div class="intro land scorecard"><div class="eyebrow">${advDoor(D.key)?`Door ${advDoor(D.key)} done`:"Quiz done"}</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p class="land-sub">Add your name to put it on ${plOn()?"this week's":"today's"} leaderboard.</p><div class="field" style="max-width:360px"><label for="nick">Your name</label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" autocomplete="nickname" enterkeyhint="done"></div><button class="btn spot land-go" data-act="dqpost">Post my score</button></div>`;
-  }
   else if(D.phase==="done" && plOn()){
     const r=D.result||{score:0,pts:[]}, M=resMax(r), f=r.score/M;
     if(f>=0.6) setTimeout(()=>confetti(f>=0.8?180:90), 400);
     const txt=plShareText(r);
-    h=`<div class="intro scorecard"><div class="eyebrow">⚽ This week's Premier League quiz</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${doneLine(r).replace("Tomorrow's another quiz.","Next week's another go.")} A new set lands on Saturday at 6am.</p></div>${guestDone(r)?acctCTA("This one isn't on the leaderboard: only one go per phone counts each week. Log in to keep your scores on every device."):""}<div id="donerank" class="donerank"></div>${resPic("pl")}<div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn" data-act="home">Home</button></div><div id="pllb" class="lbwrap"></div>`;
+    h=`<div class="intro scorecard"><div class="eyebrow">⚽ This week's Premier League quiz</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div>${isAnon()&&!guestDone(r)?claimHTML():`<p>${doneLine(r).replace("Tomorrow's another quiz.","Next week's another go.")} A new set lands on Saturday at 6am.</p>`}</div>${guestDone(r)?acctCTA("This one isn't on the leaderboard: only one go per phone counts each week. Log in to keep your scores on every device."):""}<div id="donerank" class="donerank"></div>${resPic("pl")}<div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn" data-act="home">Home</button></div><div id="pllb" class="lbwrap"></div>`;
   }
   else if(D.phase==="done"){
     const r=D.result||{score:0,pts:[]};
     const M=resMax(r), f=r.score/M;
     if(f>=0.6) setTimeout(()=>confetti(f>=0.8?180:90), 400);
     const txt=shareText(r);
-    h=`<div class="intro scorecard"><div class="eyebrow">${advDoor(D.key)?`Door ${advDoor(D.key)} · `:""}Today's quiz</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div><p>${doneLine(r)} ${calcStreak()>1?`You're on a ${calcStreak()}-day streak.`:""} Come back tomorrow for a new set.</p>${dougVs("q", r.score, D.key)}</div>${guestDone(r)?acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device."):""}<div id="donerank" class="donerank"></div>${advDoor(D.key)?`<div class="adv-res">${advBarHTML(true)}</div>`:""}${resPic("daily")}<div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>${advDoor(D.key)?advRemindHTML():""}<div style="margin-top:18px">${statsCardHTML("dq")}${subjCardHTML()}</div>`;
+    h=`<div class="intro scorecard"><div class="eyebrow">${advDoor(D.key)?`Door ${advDoor(D.key)} · `:""}Today's quiz</div><div class="scoreline num">${r.score.toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> pts</span></div>${isAnon()&&!guestDone(r)?claimHTML():`<p>${doneLine(r)} ${calcStreak()>1?`You're on a ${calcStreak()}-day streak.`:""} Come back tomorrow for a new set.</p>${dougVs("q", r.score, D.key)}`}</div>${guestDone(r)?acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device."):""}<div id="donerank" class="donerank"></div>${advDoor(D.key)?`<div class="adv-res">${advBarHTML(true)}</div>`:""}${resPic("daily")}<div class="share" id="sharetxt" hidden>${esc(txt)}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nshare">Share</button>`:""}<button class="btn" data-act="copyshare">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>${advDoor(D.key)?advRemindHTML():""}<div style="margin-top:18px">${statsCardHTML("dq")}${subjCardHTML()}</div>`;
   }
   keepSame(el,(D.phase==="q"||D.phase==="fb")&&/^(gk|hl)$/.test(D.qs[D.i].t)&&D.key+"|"+D.i); el.innerHTML=h; lpSync(el, D.phase==="intro" && !D.resume, D.phase==="loading"); if(D.phase==="done") countUpScore(el);
   if(D.phase==="intro" && D.land) fillLandTop();
-  if(D.phase==="done" && plOn() && !D.needName){ fillDoneRank(); if(app.db && $("#pllb")) subscribePLLB(D.key, "#pllb", 15); }
-  else if(D.phase==="done" && !D.practice && !D.needName){ fillDoneRank(); if(app.db && $("#dailylb")) subscribeDailyLB(todayKey(), "#dailylb", 15); /* unlock the board below now they've played */ }
+  if(D.phase==="done" && plOn()){ fillDoneRank(); if(app.db && $("#pllb")) subscribePLLB(D.key, "#pllb", 15); }
+  else if(D.phase==="done" && !D.practice){ fillDoneRank(); if(app.db && $("#dailylb")) subscribeDailyLB(todayKey(), "#dailylb", 15); /* unlock the board below now they've played */ }
   { const hl=(D.phase==="q"||D.phase==="fb") && D.qs[D.i].t==="hl"; el.classList.toggle("dhl",hl); hlFit(); if(hl && D.phase==="fb") hlRun(); }
   if((D.phase==="q"||D.phase==="fb") && (D.qs[D.i].t==="pin"||D.qs[D.i].t==="ctry")){
     const q=D.qs[D.i], ct=q.t==="ctry";
@@ -12428,13 +12457,13 @@ function dailyGridFor(key){
 }
 async function startDGrid(){
   await Promise.race([userReady, new Promise(r=>setTimeout(r,3000))]);
-  DG.key=todayKey(); DG.result=null; DG.needName=false; DG.phase="loading"; app.view="dgrid"; render();
+  DG.key=todayKey(); DG.result=null; DG.phase="loading"; app.view="dgrid"; render();
   await acctRecheck(); await loadDict(); if(app.view!=="dgrid") return;
   DG.result=LS.get(DG_LS+DG.key);
   if(DG.result && DG.result.inProgress){ const r=DG.result, ws=(r.words||[]).slice().sort((a,b)=>b.length-a.length||a.localeCompare(b)), score=ws.reduce((t,w)=>t+wordPts(w.length),0);
     DG.result={score, n:ws.length, words:ws, at:r.at||Date.now(), acct:r.acct||null, guest:r.guest||0, unfinished:1}; LS.set(DG_LS+DG.key, DG.result);
     if(app.acct && DG.result.acct===app.acct.id) window.SQ_AUTH.saveProfile({dg:{[DG.key]:{score, n:ws.length}}}).catch(()=>{}); await postScore("dg", DG.key, DG.result); }
-  if(DG.result){ DG.phase="done"; DG.needName=!hasName() && !!app.db && !DG.result.posted && !app.acct ; }
+  if(DG.result){ DG.phase="done"; }
   DG.grid=dailyGridFor(DG.key); DG.all=solveGrid(DG.grid).sort((a,b)=>b.length-a.length||a.localeCompare(b));
   if(!DG.result) DG.phase="intro"; renderDGrid();
 }
@@ -12454,9 +12483,8 @@ async function dgFinish(){
   const score=ws.reduce((t,w)=>t+wordPts(w.length),0);
   const st=LS.get(DG_LS+DG.key)||{}, fl=st.inProgress?{acct:st.acct||null, guest:st.guest||0}:playFlags();
   const res={score, n:ws.length, words:ws.slice(0,60), at:Date.now(), ...fl};
-  LS.set(DG_LS+DG.key, res); DG.result=res; DG.phase="done"; MUSIC.sting("end"); DG.needName=!hasName() && !!app.db && !app.acct; ev("dg_done"); gridPath=[]; renderDGrid();
+  LS.set(DG_LS+DG.key, res); DG.result=res; DG.phase="done"; MUSIC.sting("end"); ev("dg_done"); gridPath=[]; renderDGrid();
   if(app.acct) window.SQ_AUTH.saveProfile({dg:{[DG.key]:{score, n:ws.length}}}).catch(()=>{});
-  if(DG.needName) return; /* a name is needed first; asked again if they come back without one */
   await postScore("dg", DG.key, res);
 }
 /* words found, by length: one coloured square per word, longer words in warmer colours (no spoilers: no letters) */
@@ -12474,21 +12502,17 @@ function renderDGrid(){
   else if(DG.phase==="loading") h=`<div class="intro"><div class="spinner"></div><h2>Loading today's grid</h2></div>`;
   else if(DG.phase==="intro") h=lpHTML("grid",{act:"dgstart"});
   else if(DG.phase==="play") h=`<div class="stagehead wgh">${wgScore}${wgDone}${timerHTML(DG.end, DG_SECS)}</div>`+gridAreaHTML({grid:DG.grid}, false, 1);
-  else if(DG.phase==="done" && DG.needName){
-    const r=DG.result||{score:0,n:0};
-    h=`<div class="intro land scorecard"><div class="eyebrow">Word Grid done</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div><p class="land-sub">${r.n} word${r.n===1?"":"s"}. Add your name to put it on today's leaderboard.</p><div class="field" style="max-width:360px"><label for="nick">Your name</label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" autocomplete="nickname" enterkeyhint="done"></div><button class="btn spot land-go" data-act="dgpost">Post my score</button></div>`;
-  }
   else if(DG.phase==="done"){
     const r=DG.result||{score:0,n:0,words:[]}; const mine=new Set(r.words||[]);
     const missed=(DG.all||[]).filter(w=>!mine.has(w) && !badName(w)).slice(0,8); /* don't show off rude words the player didn't find */
     if(r.score>=600) setTimeout(()=>confetti(r.score>=1200?160:80), 400);
-    h=`<div class="intro scorecard"><div class="eyebrow">Today's Word Grid</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div><p>${r.n} word${r.n===1?"":"s"}${DG.all?` out of ${DG.all.length} in the grid`:""}. Come back tomorrow for a new grid.</p>${dougVs("g", Number(r.score)||0, DG.key)}</div>`;
+    h=`<div class="intro scorecard"><div class="eyebrow">Today's Word Grid</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div>${isAnon()&&!guestDone(r)?claimHTML():`<p>${r.n} word${r.n===1?"":"s"}${DG.all?` out of ${DG.all.length} in the grid`:""}. Come back tomorrow for a new grid.</p>${dougVs("g", Number(r.score)||0, DG.key)}`}</div>`;
     h+=`<div id="gridrank" class="donerank"></div>`;
     if(DG.grid) h+=`<div class="wgwrap"><div class="wg" style="max-width:220px">${DG.grid.map(c=>`<div class="tile" style="font-size:22px">${esc(c)}</div>`).join("")}</div><div style="display:grid;gap:10px;min-width:0">${(r.words||[]).length?`<div><div class="eyebrow" style="margin-bottom:6px">Your words</div><div class="words">${r.words.map(w=>`<span class="w">${esc(w.toUpperCase())}<sup>${wordPts(w.length)}</sup></span>`).join("")}</div></div>`:""}${missed.length?`<div><div class="eyebrow" style="margin-bottom:6px">Longest words you missed</div><div class="words">${missed.map(w=>`<span class="w pend">${esc(w.toUpperCase())}<sup>${wordPts(w.length)}</sup></span>`).join("")}</div></div>`:""}</div></div>`;
     if(guestDone(r)) h+=acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device.");
     h+=`${resPic("grid")}<div class="share" id="sharetxt" hidden>${esc(gridShareText(r))}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nsharegrid">Share</button>`:""}<button class="btn" data-act="copygrid">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>`;
   }
-  document.documentElement.classList.toggle("wg-on",DG.phase==="play"); el.innerHTML=h; lpSync(el, DG.phase==="intro", DG.phase==="loading"); if(DG.phase==="done") countUpScore(el); if(DG.phase==="intro") fillLandTop("g"); if(DG.phase==="done" && !DG.needName){ gridRankFill(); if(app.db && $("#gridlb")) subscribeLB(`${DG_DB}/${todayKey()}/scores`, "#gridlb", 15, "Today's grid leaderboard"); /* unlock the board below now they've played */ }
+  document.documentElement.classList.toggle("wg-on",DG.phase==="play"); el.innerHTML=h; lpSync(el, DG.phase==="intro", DG.phase==="loading"); if(DG.phase==="done") countUpScore(el); if(DG.phase==="intro") fillLandTop("g"); if(DG.phase==="done"){ gridRankFill(); if(app.db && $("#gridlb")) subscribeLB(`${DG_DB}/${todayKey()}/scores`, "#gridlb", 15, "Today's grid leaderboard"); /* unlock the board below now they've played */ }
   if(DG.phase==="play"){ renderWordList(); paintTiles(); }
 }
 function renderDGridBoard(){
@@ -12501,7 +12525,7 @@ function renderDGridBoard(){
    Three kinds: name the country from its flag, name it from its outline, and spot the real flag among three doctored copies.
    Pictures and outlines live in /fq/ (fq.json plus one .webp per flag), fetched only when someone opens the game. ---------------- */
 const FQ_LS="sq-fq2-", FQ_DB="fq2", /* fq1: the first morning's set, replaced at 8:40 on 22 Dec by a fresh, harder-ending one */ FQ_FROM="2026-12-22", FQ_SECS=10, FQ_N=10;
-const FQ={key:null, phase:"loading", qs:null, i:0, pts:[], ans:[], secs:[], end:0, start:0, result:null, needName:false, rank:null};
+const FQ={key:null, phase:"loading", qs:null, i:0, pts:[], ans:[], secs:[], end:0, start:0, result:null, rank:null};
 let FQD=null, FQIMG={};
 async function fqData(){ if(FQD) return FQD; const r=await fetch("/fq/fq.json?v=2"); if(!r.ok) throw new Error("fq"); FQD=await r.json(); return FQD; }
 const fqSrc=h=>`/fq/${h}.webp`;
@@ -12546,7 +12570,7 @@ function fqPreload(qs){ return Promise.race([Promise.all(qs.flatMap(fqPics).map(
 function fqShapeSVG(c, cls){ const s=FQD.shape[c]; if(!s) return ""; const [w,h,d]=s, p=Math.max(w,h)*.06; return `<svg class="${cls||"fq-shape"}" viewBox="${-p} ${-p} ${w+2*p} ${h+2*p}" role="img" aria-label="A country's outline"><path d="${d}" fill-rule="evenodd"/></svg>`; }
 async function startFQ(){
   await Promise.race([userReady, new Promise(r=>setTimeout(r,3000))]);
-  FQ.key=todayKey(); FQ.result=null; FQ.needName=false; FQ.rank=null; FQ.phase="loading"; app.view="fquiz"; render();
+  FQ.key=todayKey(); FQ.result=null; FQ.rank=null; FQ.phase="loading"; app.view="fquiz"; render();
   await acctRecheck();
   try{ await fqData(); }catch(e){ FQ.phase="error"; renderFQ(); return; }
   if(app.view!=="fquiz") return;
@@ -12554,7 +12578,7 @@ async function startFQ(){
   if(FQ.result && FQ.result.inProgress){ const r=FQ.result, pts=(r.pts||[]).map(x=>x||0), score=pts.reduce((a,b)=>a+b,0); /* left part-way through: it ends with the points scored so far */
     FQ.result={score, max:FQ_N*100, pts, ans:r.ans||[], right:pts.filter(x=>x>0).length, at:r.at||Date.now(), acct:r.acct||null, guest:r.guest||0, unfinished:1}; LS.set(FQ_LS+FQ.key, FQ.result);
     if(app.acct && FQ.result.acct===app.acct.id) window.SQ_AUTH.saveProfile({fq:{[FQ.key]:{score, n:FQ.result.right}}}).catch(()=>{}); await postScore("fq", FQ.key, FQ.result); }
-  if(FQ.result){ FQ.phase="done"; FQ.needName=!hasName() && !!app.db && !FQ.result.posted && !FQ.result.blocked && !app.acct; }
+  if(FQ.result){ FQ.phase="done"; }
   else { FQ.phase="intro"; fqPreload(FQ.qs.slice(0,4)); }
   renderFQ(); renderFQBoard(); }
 async function fqBegin(){ if(FQ.phase!=="intro") return; if(LS.get(FQ_LS+FQ.key)){ startFQ(); return; }
@@ -12575,13 +12599,11 @@ function fqNext(){ if(FQ.phase!=="fb") return; FQ.i++; if(FQ.i>=FQ.qs.length) re
 async function fqFinish(){ const pts=FQ.pts.map(x=>x||0), score=pts.reduce((a,b)=>a+b,0);
   const st=LS.get(FQ_LS+FQ.key)||{}, fl=st.inProgress?{acct:st.acct||null, guest:st.guest||0}:playFlags();
   const res={score, max:FQ_N*100, pts, ans:FQ.ans.slice(), secs:FQ.secs.map(s=>Math.round(s*10)/10), right:pts.filter(x=>x>0).length, at:Date.now(), ...fl};
-  LS.set(FQ_LS+FQ.key, res); FQ.result=res; FQ.phase="done"; MUSIC.sting("end"); FQ.needName=!hasName() && !!app.db && !app.acct; ev("fq_done"); renderFQ(); renderFQBoard();
+  LS.set(FQ_LS+FQ.key, res); FQ.result=res; FQ.phase="done"; MUSIC.sting("end"); ev("fq_done"); renderFQ(); renderFQBoard();
   if(app.acct) window.SQ_AUTH.saveProfile({fq:{[FQ.key]:{score, n:res.right}}}).catch(()=>{});
-  if(FQ.needName) return;
   await postScore("fq", FQ.key, res); fqRankFill(); }
-async function fqPostNamed(){ if(!FQ.needName) return; FQ.needName=false; const r=FQ.result; renderFQ(); if(r){ await postScore("fq", FQ.key, r); fqRankFill(); } }
 async function fqRankFill(){ const el=$("#fqrank"); if(!el || !app.db || !FQ.result) return; const L=await scoresOf("f", FQ.key), e2=$("#fqrank"); if(!e2) return;
-  const i=L.findIndex(r=>r.id===myScoreId()); FQ.rank=i>=0?[i+1, L.length]:null; e2.innerHTML=i>=0?miniBoardHTML(L, i, "f"):L.length?`${L.length} played today. Top score <b class="num">${Number(L[0].score||0).toLocaleString("en-GB")}</b>.`:""; }
+  const i=L.findIndex(r=>r.id===myScoreId()); FQ.rank=i>=0?[i+1, L.length]:null; e2.innerHTML=i>=0?miniBoardHTML(L, i, "f"):isAnon()&&!guestDone(FQ.result)?claimBoard(L, FQ.result.score, "f"):L.length?`${L.length} played today. Top score <b class="num">${Number(L[0].score||0).toLocaleString("en-GB")}</b>.`:""; }
 function fqSq(p){ return p>=70?"🟩":p>0?"🟨":"🟥"; }
 function fqShareText(r){ const rk=FQ.rank, l1=[`⭐ ${Number(r.score).toLocaleString("en-GB")}`, `${r.right}/${FQ_N} right`]; if(rk && rk[0]<=3) l1.push(`🏆 ${ORD(rk[0])}`);
   return [`🚩 Dougle Flags & Shapes · ${shareDate()}`, (r.pts||[]).map(fqSq).join(""), l1.join(" · "), ...resAsk("flags")].join("\n"); }
@@ -12605,16 +12627,14 @@ function renderFQ(){
     h=`<div class="stagehead"><div><div class="eyebrow">Flags &amp; Shapes · ${FQ.i+1} of ${FQ_N}</div><div class="muted num" style="font-size:14px">${so.toLocaleString("en-GB")} pts</div></div><div class="fq-ready">Get ready</div></div><div class="fq-q fq-reading">${fqPrompt(q).replace(/<div class="fq-pic">[\s\S]*$/,"")}<div class="fq-wait" aria-hidden="true"></div></div>`; }
   else if(FQ.phase==="q"||FQ.phase==="fb"){ const q=FQ.qs[FQ.i], so=FQ.pts.reduce((a,b)=>a+(b||0),0), fb=FQ.phase==="fb", p=FQ.pts[FQ.i]||0;
     h=`<div class="stagehead"><div><div class="eyebrow">Flags &amp; Shapes · ${FQ.i+1} of ${FQ_N}</div><div class="muted num" style="font-size:14px">${so.toLocaleString("en-GB")} pts</div></div>${fb?`<div class="fq-pop ${p?"ok":"no"}">${p?`+${p}`:FQ.ans[FQ.i]<0?"Time!":"0"}</div>`:timerHTML(FQ.end, FQ_SECS)}</div><div class="fq-q fqk-${q.t}">${fqPrompt(q)}${fqOpts(q)}${fb?`<p class="fq-was">${q.t==="real"?`That's the real flag of ${esc(FQD.names[q.c])}.`:`It's <b>${esc(FQD.names[q.c])}</b>.`}</p>`:""}</div>`; }
-  else if(FQ.phase==="done" && FQ.needName){ const r=FQ.result||{score:0};
-    h=`<div class="intro land scorecard"><div class="eyebrow">Flags &amp; Shapes done</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div><p class="land-sub">${r.right} of ${FQ_N} right. Add your name to put it on today's leaderboard.</p><div class="field" style="max-width:360px"><label for="nick">Your name</label><input class="input" id="nick" maxlength="18" placeholder="e.g. Sam" autocomplete="nickname" enterkeyhint="done"></div><button class="btn spot land-go" data-act="fqpost">Post my score</button></div>`; }
   else if(FQ.phase==="done"){ const r=FQ.result||{score:0,pts:[]}, D=FQD;
     if(r.score>=700) setTimeout(()=>confetti(r.score>=850?160:80), 400);
     const rows=FQ.qs.map((q,i)=>{ const p=(r.pts||[])[i]||0, a=(r.ans||[])[i], thumb=q.t==="shape"?fqShapeSVG(q.c,"fq-mini"):`<img class="fq-mini" src="${fqSrc(D.flag[q.c])}" alt="">`;
       return `<li class="${p?"ok":"no"}">${thumb}<span class="fq-rn"><b>${esc(D.names[q.c])}</b><small>${q.t==="flag"?"Flag":q.t==="shape"?"Shape":"Spot the real flag"}${!p&&a!=null&&a>=0&&q.t!=="real"?` · you said ${esc(D.names[q.opts[a]]||"")}`:!p&&(a==null||a<0)?" · ran out of time":""}</small></span><b class="num">${p?`+${p}`:"0"}</b></li>`; }).join("");
-    h=`<div class="intro scorecard"><div class="eyebrow">Today's Flags &amp; Shapes</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div><p>${r.right} of ${FQ_N} right${r.unfinished?" (you left part-way through)":""}. New flags tomorrow.</p>${dougVs("f", Number(r.score)||0, FQ.key)}</div><div id="fqrank" class="donerank"></div><ol class="fq-res">${rows}</ol>`;
+    h=`<div class="intro scorecard"><div class="eyebrow">Today's Flags &amp; Shapes</div><div class="scoreline num">${Number(r.score).toLocaleString("en-GB")}<span class="muted" style="font-size:.4em"> points</span></div>${isAnon()&&!guestDone(r)?claimHTML():`<p>${r.right} of ${FQ_N} right${r.unfinished?" (you left part-way through)":""}. New flags tomorrow.</p>${dougVs("f", Number(r.score)||0, FQ.key)}`}</div><div id="fqrank" class="donerank"></div><ol class="fq-res">${rows}</ol>`;
     if(guestDone(r)) h+=acctCTA("This one isn't on the leaderboard: only one go per phone counts each day. Log in to keep your scores on every device.");
     h+=`${resPic("flags")}<div class="share" id="sharetxt" hidden>${esc(fqShareText(r))}</div><div class="row">${canNativeShare()?`<button class="btn primary" data-act="nsharefq">Share</button>`:""}<button class="btn" data-act="copyfq">Copy result</button><button class="btn ghost" data-act="home">Back home</button></div>`; }
-  keepSame(el,(FQ.phase==="q"||FQ.phase==="fb")&&FQ.key+"|"+FQ.i); el.innerHTML=h; lpSync(el, FQ.phase==="intro", FQ.phase==="loading"); if(FQ.phase==="done" && !FQ.needName){ countUpScore(el); fqRankFill(); } if(FQ.phase==="intro") fillLandTop("f");
+  keepSame(el,(FQ.phase==="q"||FQ.phase==="fb")&&FQ.key+"|"+FQ.i); el.innerHTML=h; lpSync(el, FQ.phase==="intro", FQ.phase==="loading"); if(FQ.phase==="done"){ countUpScore(el); fqRankFill(); } if(FQ.phase==="intro") fillLandTop("f");
 }
 function renderFQBoard(){ const el=$("#fqboard"); if(!el) return;
   el.innerHTML=`<h3>The Daily Dougle · Flags &amp; Shapes</h3><p class="muted" style="font-size:13px;margin:0">Same 10 questions for everyone today. ${app.db?"":"The shared leaderboard isn't available on this view."}</p><div id="fqlb"></div><div class="row"><button class="btn small ghost" data-act="home">Back home</button></div>`;
@@ -12822,12 +12842,9 @@ function acctApply(p, quiet){
   if(!quiet) postPending();
 }
 const hasName=()=>{ const n=String(me.nick||"").trim(); return !!n && n.toLowerCase()!=="player"; };
-async function postPending(){ /* retry a score that was played logged in but didn't reach the server */
-  if(!app.db) return; const key=todayKey(); /* guests too: postScore decides whose score it is */
-  const a=LS.get(DQ_LS+key), g=LS.get(DG_LS+key);
-  if(a && !a.inProgress && !a.posted) await postScore("dq", key, a);
-  if(g && !g.inProgress && !g.posted) await postScore("dg", key, g);
-  const pk=plKey(), p=LS.get(PL_LS+pk); if(p && !p.inProgress && !p.posted && !p.blocked) await postScore("pl", pk, p);
+async function postPending(){ /* a score that didn't reach the server goes up again, and so does one that was waiting for a name */
+  if(!app.db) return; const day=todayKey();
+  for(const [kind,ls,k] of [["dq",DQ_LS,day],["dg",DG_LS,day],["fq",FQ_LS,day],["pl",PL_LS,plKey()]]){ const r=liveRes(ls,k); if(r && !r.inProgress && !r.posted && !r.blocked) await postScore(kind, k, r); }
 }
 function openAcct(view){
   ACCT.view=view||(app.acct?"account":"login"); ACCT.err=""; ACCT.msg=""; ACCT.busy=false;
@@ -12951,7 +12968,7 @@ document.addEventListener("click", async e=>{
   if(a==="lpgo"){ lpWait(b); return; }
   if(a==="fqstart"){ fqBegin(); return; }
   if(a==="fqans"){ fqAnswer(+b.dataset.i); return; }
-  if(a==="fqpost"){ if(!readNick()) return; fqPostNamed(); return; }
+ 
   if(a==="nsharefq"){ shareOrCopy(fqShareText(FQ.result||{score:0,pts:[]})); return; }
   if(a==="copyfq"){ copyScore(fqShareText(FQ.result||{score:0,pts:[],right:0})); return; }
   if(a==="acct"){ openAcct(); return; }
@@ -13014,8 +13031,8 @@ document.addEventListener("click", async e=>{
   if(a==="rklock"){ if(!S||S.phase!=="q"||S.q.t!=="rank"||myAns) return; if(Array.isArray(draft) && draft.length===S.q.items.length) submitAnswer(draft.join(",")); return; }
   if(a==="lockpin"){ if(draft) submitAnswer(draft); return; }
   if(a==="dbegin"){ if($("#nick") && $("#nick").value.trim() && !readNick()) return; /* the name is optional: new players can start straight away */ if(!D.practice && D.i===0) ev(plOn()?"pl_start":D.fromLink?"dq_begin_link":"dq_begin"); dailyBegin(); return; }
-  if(a==="dgpost"){ if(!readNick()) return; dgPostNamed(); return; }
-  if(a==="dqpost"){ if(!readNick()) return; dqPostNamed(); return; }
+ 
+ 
   if(a==="dopt"){ dailyAnswer(+b.dataset.i); return; }
   if(a==="drklock"){ if(app.view==="daily" && D.phase==="q" && D.qs[D.i].t==="rank" && Array.isArray(draft)) dailyAnswer(draft.join(",")); return; }
   if(a==="dlockpin"){ if(D.draft) dailyAnswer(D.draft); return; }
