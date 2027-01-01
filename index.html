@@ -5,7 +5,7 @@
 <meta property="og:description" content="A daily quiz, a daily word grid and live party quiz games you play together on your phones. No app needed.">
 <meta property="og:image" content="https://dougle.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://dougle.app/">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://dougle.app/og.png">
-<meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="icon" type="image/png" sizes="96x96" href="/icon-tab.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dougle"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <script>/* Moving house: phones arriving from spotlightquiz.app bring their saved data (login, streak, avatar, leagues) in the link.
@@ -2402,14 +2402,32 @@ html.hwide .rep-sheet{place-items:center;place-items:safe center}
 .mb-r.gap{background:color-mix(in srgb,var(--acc) 9%,transparent);box-shadow:none;outline:1.5px dashed color-mix(in srgb,var(--acc) 75%,transparent);outline-offset:-1.5px;cursor:pointer}.mb-r.gap .mb-n{color:var(--acc)}.mb-r.gap .mb-nm{color:var(--acc);font-weight:700}
 /* New Year's Day: the greeting where the date goes */
 .ny #dcdate{color:var(--acc)!important;font-weight:800!important}
+/* ---- the logo: "Dougle." with the D drawn as an exclamation mark. One number sets the size: the letters are 30px, 26px on narrow phones, 36px on wide screens and 48px on the TV ---- */
+header.top .brand{position:relative;top:.07em;display:block;flex:none;margin:0;padding:0;font-size:30px;line-height:0} /* a touch down, so the D lines up with the words on the right */
+header.top .brand svg{display:block;width:3.384em;height:.923em;overflow:visible;fill:#FFF6EC}
+header.top .brand svg .o{fill:#FF9A62}
+header.top .brand::after{content:"";position:absolute;left:-10px;top:-10px;right:-5px;bottom:-10px} /* the part that answers a tap is taller than the letters */
+@media(max-width:359px){header.top .brand{font-size:26px}}
+@media(min-width:1500px){header.top .brand{font-size:36px}}
+body.tvmode header.top .brand{font-size:48px}body.tvmode header.top .brand svg{width:3.384em;height:.923em}
+@media(forced-colors:active){header.top .brand svg,header.top .brand svg .o{fill:ButtonText}} /* Windows high contrast: otherwise white letters on white */
+.daily-card::after{display:none!important} /* the circles of the old logo, in the corner of the card */
+/* ---- "are you sure?" before one tap ends a party or a quiz ---- */
+.qsure-bg{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(8,6,5,.66);z-index:90;animation:shBg .2s both}
+.qsure{position:fixed;left:0;right:0;bottom:0;z-index:91;margin:0 auto;max-width:440px;box-sizing:border-box;padding:28px 24px calc(22px + env(safe-area-inset-bottom,0px));background:#1E1713;border-radius:24px 24px 0 0;border-top:1px solid rgba(255,240,226,.14);text-align:center;animation:shUp .28s cubic-bezier(.2,.95,.3,1) both}
+.qsure b{display:block;font:800 26px/1.15 var(--f-display);letter-spacing:-.025em;color:var(--ink)}
+.qsure p{margin:8px auto 22px;max-width:30ch;font-size:16px;line-height:1.45;color:var(--muted)}
+.qsure .btn{width:100%;margin:0;justify-content:center}.qsure .btn+.btn{margin-top:10px}
+@media(min-width:700px){.qsure{top:50%;bottom:auto;transform:translateY(-50%);padding-bottom:24px;border:1px solid rgba(255,240,226,.14);border-radius:24px;animation:shBg .2s both}}
+body.tvmode .qsure{max-width:640px;padding:40px}body.tvmode .qsure .btn{font-size:26px;padding:20px 24px;min-height:0}body.tvmode .qsure b{font-size:40px}body.tvmode .qsure p{font-size:24px;max-width:34ch}
+@media(prefers-reduced-motion:reduce){.qsure,.qsure-bg{animation:none}}
 </style>
 
 
 <div class="wrap">
   <header class="top">
     <button class="brand" data-act="home" aria-label="Dougle home">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--ink)" stroke-width="1.5"/><circle cx="20" cy="20" r="11" fill="none" stroke="var(--acc)" stroke-width="1.5" style="filter:drop-shadow(0 0 4px var(--acc))"/><circle cx="20" cy="20" r="3.2" fill="var(--ink)"/></svg>
-      <b>Dougle<i>.</i></b>
+      <svg viewBox="0 -711 3384 923" aria-hidden="true" focusable="false"><path class="o" d="M0 -660H240C416 -660 585 -595 585 -336C585 -84 426 0 270 0H213V-132H265C340 -132 417 -166 417 -328C417 -480 350.5 -528 246 -528H168.8L147 -217H31L0 -660ZM1 -79a88 88 0 1 0 176 0a88 88 0 1 0 -176 0zM3206.5 -79a88 88 0 1 0 176 0a88 88 0 1 0 -176 0z"/><path d="M907 14Q828 14 767.5 -17Q707 -48 673 -109.5Q639 -171 639 -264Q639 -359 673.5 -420.5Q708 -482 769 -512Q830 -542 908 -542Q988 -542 1048.5 -511Q1109 -480 1143 -418.5Q1177 -357 1177 -264Q1177 -168 1141.5 -106.5Q1106 -45 1044.5 -15.5Q983 14 907 14ZM911 -104Q945 -104 968 -121Q991 -138 1002.5 -172Q1014 -206 1014 -254Q1014 -307 1001.5 -343Q989 -379 964.5 -398.5Q940 -418 904 -418Q871 -418 848 -401Q825 -384 813.5 -350Q802 -316 802 -266Q802 -187 830.5 -145.5Q859 -104 911 -104ZM1419 14Q1329 14 1284 -48Q1239 -110 1239 -237V-528H1401V-251Q1401 -183 1420.5 -152.5Q1440 -122 1479 -122Q1504 -122 1523 -134.5Q1542 -147 1555.5 -171Q1569 -195 1576 -229Q1583 -263 1583 -307V-528H1745V-224V0H1612L1611 -181H1596Q1585 -112 1563 -69Q1541 -26 1506 -6Q1471 14 1419 14ZM2049 174Q1960 174 1905.5 160.5Q1851 147 1826.5 121Q1802 95 1802 59Q1802 14 1838 -14Q1874 -42 1943 -48V-62Q1890 -62 1860.5 -76Q1831 -90 1831 -120Q1831 -149 1859 -172Q1887 -195 1952 -202V-217Q1893 -226 1858.5 -262Q1824 -298 1824 -356Q1824 -407 1851.5 -446.5Q1879 -486 1933 -509Q1987 -532 2067 -532H2336V-410L2163 -432V-415Q2236 -405 2264.5 -381.5Q2293 -358 2293 -321Q2293 -282 2267.5 -252Q2242 -222 2193.5 -205Q2145 -188 2075 -188Q2058 -188 2040 -189.5Q2022 -191 1993 -195Q1977 -184 1967.5 -175Q1958 -166 1958 -158Q1958 -153 1963 -149.5Q1968 -146 1976.5 -144.5Q1985 -143 1995 -143H2156Q2176 -143 2208.5 -140.5Q2241 -138 2273 -125Q2305 -112 2326.5 -83Q2348 -54 2348 -1Q2348 59 2316 97.5Q2284 136 2217.5 155Q2151 174 2049 174ZM2061 40Q2123 40 2155 34.5Q2187 29 2198 18.5Q2209 8 2209 -8Q2209 -24 2202 -33.5Q2195 -43 2183.5 -47Q2172 -51 2160.5 -51.5Q2149 -52 2141 -52H2010Q1975 -48 1960 -34Q1945 -20 1945 -1Q1945 16 1957.5 25Q1970 34 1995.5 37Q2021 40 2061 40ZM2064 -271Q2102 -271 2122 -293Q2142 -315 2142 -350Q2142 -386 2121.5 -409.5Q2101 -433 2064 -433Q2027 -433 2006 -409.5Q1985 -386 1985 -350Q1985 -327 1994 -309Q2003 -291 2021 -281Q2039 -271 2064 -271ZM2410 0V-711H2570V0H2410ZM2914 14Q2845 14 2793.5 -5Q2742 -24 2708 -59.5Q2674 -95 2657 -144.5Q2640 -194 2640 -254Q2640 -314 2656.5 -366.5Q2673 -419 2706 -458.5Q2739 -498 2789 -520Q2839 -542 2904 -542Q2969 -542 3017.5 -520Q3066 -498 3096.5 -457.5Q3127 -417 3139.5 -360.5Q3152 -304 3144 -234L2744 -230V-316L3039 -319L2997 -275Q3004 -324 2993 -355.5Q2982 -387 2959.5 -402Q2937 -417 2905 -417Q2869 -417 2844 -398Q2819 -379 2807 -344Q2795 -309 2795 -259Q2795 -177 2827 -140Q2859 -103 2914 -103Q2940 -103 2957 -110Q2974 -117 2985 -128.5Q2996 -140 3001.5 -155Q3007 -170 3009 -186L3152 -165Q3149 -130 3134.5 -98Q3120 -66 3092 -40.5Q3064 -15 3020.5 -0.5Q2977 14 2914 14Z"/></svg>
     </button>
     <div class="row" id="status"></div>
   </header>
@@ -6104,14 +6122,16 @@ const podNm=s=>{ s=cleanNm(s); if(s.length<=11) return s; const w=s.split(/\s+/)
 /* and one for the label at someone's feet */
 const tagNm=(s,mine,n)=>{ if(mine) return "You"; s=cleanNm(s); if(s.length<=n) return s; const w=s.split(/\s+/), i=w[1]?w[0]+" "+[...w[1]][0]:"", a=w[1]&&w[0].length<=3?w.slice(1).join(" "):i&&i.length<=n?i:w[0]; return a.length<=n?a:[...a].slice(0,n-1).join("")+"…"; };
 const winLine=L=>L.length>2?["The winners",`${L.length}-way tie`]:L.length>1?["The winners",L.map(podNm).join(" & ")]:["The winner",cleanNm(L[0])];
+/* the logo as a picture: the same shapes as the one in the top bar, drawn flat, because a glow fills in the gaps of the exclamation mark */
+function logoDraw(x,cx,y,px){ const k=px/1000; x.save(); x.translate(cx-3384*k/2,y); x.scale(k,k); document.querySelectorAll("header.top .brand path").forEach(p=>{ x.fillStyle=p.classList.contains("o")?"#FF9A62":"#FFF6EC"; x.fill(new Path2D(p.getAttribute("d"))); }); x.restore(); }
 /* what's on the big screen: a line, and a big word under it. "slim" is the strip it turns into when there isn't much room over people's heads */
 function ledCv(c,big,small,slim,under){ const W=1024, H=slim?128:410; c.width=W; c.height=H; const x=c.getContext("2d"), g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#1B100A"); g.addColorStop(1,"#0B0705"); x.fillStyle=g; x.fillRect(0,0,W,H);
   const gl=x.createRadialGradient(W/2,H*.55,0,W/2,H*.55,W*.5); gl.addColorStop(0,"rgba(255,112,40,.42)"); gl.addColorStop(.5,"rgba(255,96,30,.13)"); gl.addColorStop(1,"rgba(255,96,30,0)"); x.fillStyle=gl; x.fillRect(0,0,W,H);
-  for(let i=1;i<9;i++){ x.strokeStyle=`rgba(255,138,76,${(.30-.03*i).toFixed(3)})`; x.lineWidth=2.5; x.beginPath(); x.arc(W/2,H*.55,i*66-18,0,7); x.stroke(); } /* the rings from the logo */
+  const lg=big==="Dougle"&&!slim; if(!lg&&!slim) for(let i=1;i<9;i++){ x.strokeStyle=`rgba(255,138,76,${(.30-.03*i).toFixed(3)})`; x.lineWidth=2.5; x.beginPath(); x.arc(W/2,H*.55,i*66-18,0,7); x.stroke(); }
   x.textAlign="center"; x.textBaseline="alphabetic"; const fit=(t,f,w,max)=>{ let z=max; do{ x.font=f(z); z-=4; }while(x.measureText(t).width>w && z>18); return z+4; };
   if(slim){ const t=small||big; if(t){ x.fillStyle="#FFE9D6"; const z=fit(t,q=>`600 ${q}px 'Inter',system-ui,sans-serif`,W-90,60); x.fillText(t,W/2,H/2+z*.36); } }
   else { if(small){ x.fillStyle="#FFD9BD"; fit(small,q=>`600 ${q}px 'Inter',system-ui,sans-serif`,W-110,under?58:66); x.fillText(small,W/2,!big?H/2+18:under?H-54:96); }
-    if(big){ x.fillStyle="#FFF6EC"; x.shadowColor="rgba(255,120,50,.75)"; x.shadowBlur=34; const z=fit(big,q=>`800 ${q}px ${SET_FONT}`,W-110,small?(under?212:206):236); const y=(!small?H/2:under?148:252)+z*.36, dot=big==="Dougle"; x.fillText(big,W/2-(dot?z*.12:0),y); if(dot){ x.fillStyle="#FF8A4C"; x.fillText(".",W/2-z*.12+x.measureText(big).width/2+z*.13,y); } x.shadowBlur=0; } }
+    if(big){ x.fillStyle="#FFF6EC"; x.shadowColor="rgba(255,120,50,.75)"; x.shadowBlur=34; const z=fit(big,q=>`800 ${q}px ${SET_FONT}`,W-110,small?(under?212:206):236); const y=(!small?H/2:under?148:252)+z*.36, t=lg; if(t){ x.shadowBlur=0; logoDraw(x,W/2,y,z); } else x.fillText(big,W/2,y); x.shadowBlur=0; } }
   x.fillStyle="rgba(0,0,0,.22)"; for(let y=0;y<H;y+=5) x.fillRect(0,y,W,1.6); }
 /* the front of each step: the number, and who's on it */
 function podCv(pl,name){ const W=384, H=Math.round(W*POD_H[pl]/POD_W), c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d"), N=[290,218,140][pl], y0=[272,206,144][pl]; x.textAlign="center"; x.font=`800 ${N}px ${SET_FONT}`; const g=x.createLinearGradient(0,y0-N*.72,0,y0); g.addColorStop(0,METAL_T[pl][0]); g.addColorStop(1,METAL_T[pl][1]); x.shadowColor="rgba(0,0,0,.6)"; x.shadowBlur=10; x.fillStyle=g; x.fillText(String(pl+1),W/2,y0); x.shadowBlur=0;
@@ -11239,9 +11259,9 @@ function lobbyHTML(){ const host=app.isHost, ps=players(), hp=ps.find(p=>p.host)
 /* ---------- the header during a party: everything on one line ---------- */
 function renderStatus(){ const el=$("#status"); if(!el) return; const live=app.room && app.room.connected && app.room.connected(), pty=!!app.party, local=pty&&app.party.local; let h="";
   if(pty && app.tvMode){ el.innerHTML=(app.code?`<span class="tvj">${esc((window.SQ_STANDALONE?location.host:SITE_URL).replace(/^www\./,""))} <b class="num">${esc(app.code)}</b></span>`:"")+(!live&&app.room?`<span class="chip warn"><span class="dot"></span>Reconnecting</span>`:"")+`<button class="btn small leavebtn" data-act="leave">Leave</button>`; return; }
-  if(pty){ if(app.code && !local) h+=`<button type="button" class="chip pcode num" data-act="copycode" aria-label="Copy the party code, ${esc(app.code)}">${esc(app.code)}</button>`; if(!live && app.room && !local) h+=`<span class="chip warn"><span class="dot"></span>Reconnecting</span>`; }
+  if(pty){ if(app.code && !local && (live||!app.room)) h+=`<button type="button" class="chip pcode num" data-act="copycode" aria-label="Copy the party code, ${esc(app.code)}">${esc(app.code)}</button>`; if(!live && app.room && !local) h+=`<span class="chip warn"><span class="dot"></span>Reconnecting</span>`; }
   else { const w=app.view==="home" && homeWide(); if(!w || !live) h+=`<span class="chip ${live?"live":""}"><span class="dot"></span>${live?"Live":(app.room?"Connecting":"Solo mode")}</span>`; if(w) h+=hwNav(); }
-  if(pty || app.view==="dgrid") h+=`<button id="musicbtn" class="btn small${MUSIC.isOn()?"":" off"}" data-act="music" aria-label="Music" aria-pressed="${MUSIC.isOn()}" title="${MUSIC.isOn()?"Music on (tap to mute)":"Music off (tap to play)"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="x" d="M3 3l18 18"/></svg></button>`;
+  if(pty?local||live||!app.room:app.view==="dgrid") h+=`<button id="musicbtn" class="btn small${MUSIC.isOn()?"":" off"}" data-act="music" aria-label="Music" aria-pressed="${MUSIC.isOn()}" title="${MUSIC.isOn()?"Music on (tap to mute)":"Music off (tap to play)"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="x" d="M3 3l18 18"/></svg></button>`;
   if(pty) h+=`<button class="btn small leavebtn" data-act="leave" aria-label="${app.isHost?"End the party":"Leave the party"}">${app.isHost?"End":"Leave"}</button>`;
   if(ACCT.on && !pty) h+=`<button class="btn small" data-act="acct">${app.acct?esc(app.acct.name||"Account"):"Log in"}</button>`;
   el.innerHTML=h; try{ MUSIC.syncBtn(); }catch(e){} }
@@ -12912,6 +12932,26 @@ function renderDailyBoard(){
   if(app.db) subscribeDailyLB(todayKey(), "#dailylb", 15);
 }
 
+/* ---------- "are you sure?": the logo goes to the front page, and during a game one stray tap used to end a party for everyone, or finish today's only go ---------- */
+const ASK=(()=>{ let bg=null, el=null, back=null, t=0;
+  const close=()=>{ if(!el) return; clearInterval(t); bg.remove(); el.remove(); el=bg=null; document.removeEventListener("keydown",key,true); try{ if(back && back.isConnected) back.focus({preventScroll:true}); }catch(e){} back=null; };
+  const key=e=>{ e.stopPropagation(); /* the quiz underneath has keys of its own */ if(e.key==="Escape"){ e.preventDefault(); close(); } else if(e.key==="Tab"){ const B=[...el.querySelectorAll("button")], i=B.indexOf(document.activeElement); e.preventDefault(); B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus(); } };
+  /* o: what to ask, the two buttons, what to do on yes, and "on": still worth asking? (the party may end, or the time run out, while it's up) */
+  const open=o=>{ close(); back=document.activeElement; bg=document.createElement("div"); bg.className="qsure-bg"; el=document.createElement("div"); el.className="qsure"; el.setAttribute("role","alertdialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-labelledby","qsuret"); el.setAttribute("aria-describedby","qsurep");
+    el.innerHTML=`<b id="qsuret">${o.t}</b><p id="qsurep">${o.p}</p><button type="button" class="btn primary">${o.no}</button><button type="button" class="btn ghost">${o.yes}</button>`; document.body.append(bg,el);
+    const [no,yes]=el.querySelectorAll("button"); no.onclick=bg.onclick=close; yes.onclick=()=>{ close(); o.go(); }; document.addEventListener("keydown",key,true); no.focus({preventScroll:true}); t=setInterval(()=>{ let ok=false; try{ ok=o.on(); }catch(e){} if(!ok) close(); },400); };
+  /* what would be lost right now, if anything. "end" is the host's own End button */
+  const need=end=>{ const P=app.party;
+    if(P){ const over=()=>!app.isHost&&hostBye; if(!S || over()) return null; /* still joining, or the host has already ended it */ const game=!["lobby","final"].includes(S.phase), on=()=>app.party===P&&!over();
+      if(app.tvMode) return {t:"Take the party off this screen?",p:"The party carries on without it.",no:"Keep it here",yes:"Take it off",on};
+      if(P.local) return game&&!end?{t:"Leave this game?",p:"You’ll lose your score.",no:"Keep playing",yes:"Leave",on}:null;
+      if(app.isHost){ const mates=players().some(p=>!p.isMe&&!p.bot); return mates||game?{t:"End the party?",p:mates?"It will end for everyone.":"Your game will be lost.",no:game?"Keep playing":"Stay here",yes:"End the party",on}:null; }
+      return end||S.phase==="final"?null:{t:"Leave the party?",p:"You can come back with the same code.",no:game?"Keep playing":"Stay here",yes:"Leave",on}; }
+    if(app.view==="dgrid" && DG.phase==="play") return {t:"Stop here?",p:"Today’s Word Grid will end with the words you’ve found so far.",no:"Keep playing",yes:"Stop",on:()=>app.view==="dgrid"&&DG.phase==="play"};
+    if(app.view==="fquiz" && ["read","q","fb"].includes(FQ.phase)) return {t:"Stop here?",p:"You can’t finish it later. Your score so far will count for today.",no:"Keep playing",yes:"Stop",on:()=>app.view==="fquiz"&&["read","q","fb"].includes(FQ.phase)};
+    if(app.view==="daily" && D.phase==="q") return {t:"Leave the quiz?",p:"You’ll get 0 for this question. You can carry on from the next one later.",no:"Keep playing",yes:"Leave",on:()=>app.view==="daily"&&D.phase==="q"};
+    return null; };
+  return {before(end,go){ const o=need(end); if(!o) return go(); open({...o,go}); },close}; })();
 /* ---------------- events ---------------- */
 document.addEventListener("click", async e=>{
   const b=e.target.closest("[data-act]"); if(!b) return;
@@ -12928,7 +12968,7 @@ document.addEventListener("click", async e=>{
   if(a==="hwnav"){ hwGo(b.dataset.v); return; }
   if(a==="hwlook"){ hwLook(); return; }
   if(a==="joinlist" && !me.nick && $("#hwb")){ hwAsk("join",b.dataset.code); return; }
-  if(a==="home"){ if(homeWide()){ app.homeTab=null; app.hw=""; } if(app.party){ leaveParty(); return; } stopLBs(); if(DG.timer){ clearInterval(DG.timer); DG.timer=0; } if(app.view==="dgrid" && DG.phase==="play"){ dgFinish(); } app.view="home"; render(); return; }
+  if(a==="home"){ ASK.before(false,()=>{ if(homeWide()){ app.homeTab=null; app.hw=""; } if(app.party){ leaveParty(); return; } stopLBs(); if(DG.timer){ clearInterval(DG.timer); DG.timer=0; } if(app.view==="dgrid" && DG.phase==="play"){ dgFinish(); } app.view="home"; render(); }); return; }
   if(a==="rejoin"){ rejoinParty(lastParty()); return; }
   if(a==="xh"){ const v=b.dataset.v; if(!XH_OPTS.some(o=>o[0]===v)) return; me.xh=v; LS.set("sq-xh",v);
     document.querySelectorAll(".xs-dress-b").forEach(x=>{ const on=x.dataset.v===v; x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on)); });
@@ -12946,7 +12986,7 @@ document.addEventListener("click", async e=>{
   if(a==="join"||a==="joinlist"){ if(!readNick()) return; const code=(a==="join"?($("#joincode").value||""):b.dataset.code).toUpperCase().replace(/[^A-Z]/g,"").slice(0,4); if(code.length!==4){ toast("Party codes are 4 letters"); return; } openParty(code, false); return; }
   if(a==="music"){ MUSIC.cycle(); return; }
   if(a==="hsmode"){ if(myAns) return; app.hsSteal=b.dataset.v==="1"; document.querySelectorAll('[data-act="hsmode"]').forEach(x=>{ const on=x.dataset.v===(app.hsSteal?"1":"0"); x.classList.toggle("on",on); x.setAttribute("aria-checked",on); }); return; }
-  if(a==="leave"){ leaveParty(); return; }
+  if(a==="leave"){ ASK.before(true,leaveParty); return; }
   if(a==="ready" && S && (S.phase==="lobby"||S.phase==="intro")){ const k=rdyKey(); setMyPresence({rdy: myPres.rdy===k?null:k}); if(S.phase==="lobby") lbLive(); else rdyLive(); if(app.isHost) hostTick(); return; }
   if(a==="emote"){ sendEmote(b.dataset.e); return; }
   if(a==="sheet"){ sheetShow(b.dataset.s||""); return; }
