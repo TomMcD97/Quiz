@@ -57,7 +57,8 @@ const FIXES = [
   { id: "easier-mix-2026-11-23", day: "2026-11-23", kind: "dqresetall" },
   { id: "new-set-and-grid-2026-12-04", day: "2026-12-04", kind: "dayresetall" },
   { id: "lizzie-grid-2026-12-04", nick: "Lizzie", day: "2026-12-04", kind: "dgreset" } /* Lizzie's Word Grid crashed: her go is wiped so she can play again */ /* 4 Dec: new quiz (old one gave answers away) and an easier grid: every go at both is wiped so everyone can play again */ /* 23 Nov: everyone's go wiped for the easier 3/4/3 set */ /* and again for the 2 easy / 5 medium / 3 hard set */,
-  { id: "tom-name-2026-12-30", nick: "Doug", to: "Tom", day: "2026-12-30", prev: "2026-12-29", kind: "rename" } /* Tom's own scores went up as Doug, because his name hadn't been changed back */
+  { id: "tom-name-2026-12-30", nick: "Doug", to: "Tom", day: "2026-12-30", prev: "2026-12-29", kind: "rename" } /* Tom's own scores went up as Doug, because his name hadn't been changed back */,
+  { id: "tom-reset-2027-01-01", nick: "Tom", day: "2027-01-01", kind: "dqreset" } /* he played just before today's British questions were swapped: his go is wiped so he can play the new set */
 ];
 ready.then(() => {
   for (const f of FIXES) {
@@ -99,7 +100,8 @@ ready.then(() => {
       console.log(`Fix ${f.id}: ${f.nick}'s ${f.day} Word Grid reset (${uk.length} accounts, ${n} scores)`); continue;
     }
     if (f.kind === "dqreset") { /* wipe one player's go at a daily quiz so they can play it again */
-      const uk = Object.keys(store).filter(k => /^users\/[^/]+$/.test(k) && String((store[k] || {}).name || "").toLowerCase() === f.nick.toLowerCase());
+      const nk = f.nick.toLowerCase(), sre = new RegExp("^dq\\d*/" + f.day + "/scores/([^/]+)$"), on = new Set(Object.keys(store).filter(k => sre.test(k) && !(store[k] || {}).guest && String((store[k] || {}).nick || "").toLowerCase() === nk).map(k => "users/" + sre.exec(k)[1])); /* the account is known by its name, or by its score on the day */
+      const uk = Object.keys(store).filter(k => /^users\/[^/]+$/.test(k) && (on.has(k) || String((store[k] || {}).name || "").toLowerCase() === nk));
       if (!uk.length) { console.log(`Fix ${f.id}: no account found for ${f.nick}`); continue; }
       for (const k of uk) {
         const id = k.slice(6), p = Object.assign({}, store[k]);
