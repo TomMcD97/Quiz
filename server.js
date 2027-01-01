@@ -58,7 +58,8 @@ const FIXES = [
   { id: "new-set-and-grid-2026-12-04", day: "2026-12-04", kind: "dayresetall" },
   { id: "lizzie-grid-2026-12-04", nick: "Lizzie", day: "2026-12-04", kind: "dgreset" } /* Lizzie's Word Grid crashed: her go is wiped so she can play again */ /* 4 Dec: new quiz (old one gave answers away) and an easier grid: every go at both is wiped so everyone can play again */ /* 23 Nov: everyone's go wiped for the easier 3/4/3 set */ /* and again for the 2 easy / 5 medium / 3 hard set */,
   { id: "tom-name-2026-12-30", nick: "Doug", to: "Tom", day: "2026-12-30", prev: "2026-12-29", kind: "rename" } /* Tom's own scores went up as Doug, because his name hadn't been changed back */,
-  { id: "tom-reset-2027-01-01", nick: "Tom", day: "2027-01-01", kind: "dqreset" } /* he played just before today's British questions were swapped: his go is wiped so he can play the new set */
+  { id: "tom-reset-2027-01-01", nick: "Tom", day: "2027-01-01", kind: "dqreset" } /* he played just before today's British questions were swapped: his go is wiped so he can play the new set */,
+  { id: "off-dr-doom-2027-01-01", nick: "Dr Doom", day: "2027-01-01", kind: "scoreoff" } /* the owner asked for this name to come off the day's boards */
 ];
 ready.then(() => {
   for (const f of FIXES) {
@@ -98,6 +99,12 @@ ready.then(() => {
       for (const sk of Object.keys(store)) { const m = new RegExp("^dg\\d*/" + f.day + "/scores/([^/]+)$").exec(sk); if (m && (ids.has(m[1]) || String((store[sk] || {}).nick || "").toLowerCase() === nk)) { delete store[sk]; gone.add(sk); dirty.delete(sk); n++; } }
       store[mark] = { at: Date.now(), day: f.day, accounts: uk.length, scores: n }; save(mark);
       console.log(`Fix ${f.id}: ${f.nick}'s ${f.day} Word Grid reset (${uk.length} accounts, ${n} scores)`); continue;
+    }
+    if (f.kind === "scoreoff") { /* take one name off a day's boards. Only scores put up without an account: the phone that played keeps its own result, and won't send it again */
+      const re = new RegExp("^(?:dq|dg|fq)\\d*/" + f.day + "/scores/g_[^/]+$"); let n = 0;
+      for (const sk of Object.keys(store)) if (re.test(sk) && store[sk] && nameKey(store[sk].nick) === nameKey(f.nick)) { delete store[sk]; gone.add(sk); dirty.delete(sk); n++; }
+      store[mark] = { at: Date.now(), day: f.day, scores: n }; save(mark);
+      console.log(`Fix ${f.id}: ${n} scores taken off`); continue;
     }
     if (f.kind === "dqreset") { /* wipe one player's go at a daily quiz so they can play it again */
       const nk = f.nick.toLowerCase(), sre = new RegExp("^dq\\d*/" + f.day + "/scores/([^/]+)$"), on = new Set(Object.keys(store).filter(k => sre.test(k) && !(store[k] || {}).guest && String((store[k] || {}).nick || "").toLowerCase() === nk).map(k => "users/" + sre.exec(k)[1])); /* the account is known by its name, or by its score on the day */
