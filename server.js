@@ -156,6 +156,10 @@ const SCORE = /^(daily|dq\d*|dg\d*|fq\d*|pl\d*)\/[^/]+\/scores\/([^/]+)$/;
    never blocks posting a new one (matches DAY_RESETS in index.html) */
 const RESET_DAYS = { "2026-12-04": 1 };
 const staleScore = (p, v) => { const day = p.split("/")[1]; return !!RESET_DAYS[day] && !!v && !v.rs; };
+/* 1 Jan 2027: the questions were swapped just after midnight, but a phone with the page already saved could still show the old ones.
+   dougle.app/daily?again lets those people play the new set: a go without the mark saying which questions it was on (qk) can be replaced, and its score comes off the board */
+const AGAIN_DAYS = { "2027-01-01": 1 };
+const againGo = (p, v, d) => /^dq\d*\//.test(p) && !!AGAIN_DAYS[p.split("/")[1]] && !!v && !v.qk && !!(d && d.qk);
 const GUEST_CAP = 25;
 function dbOp(b, user, dev) {
   const p = b.path;
@@ -170,14 +174,15 @@ function dbOp(b, user, dev) {
       const guestId = /^g_[A-Za-z0-9_\-.~:@+]{4,60}$/.test(m[2]);
       if (!user || guestId) { /* guests: no account needed, one score per phone per day under a g_ id, and at most GUEST_CAP guest scores per network address + browser per day */
         if (!guestId) return { error: "login_required", code: "login_required" };
-        if (store[p] && !staleScore(p, store[p])) return { error: "You've already played this one today.", code: "already_played" };
+        if (store[p] && !staleScore(p, store[p]) && !againGo(p, store[p], b.data)) return { error: "You've already played this one today.", code: "already_played" };
         const gn = String((b.data || {}).nick || "").replace(/\s+/g, " ").trim().slice(0, 18);
         if (!gn || gn === "Player") return { error: "Add a name to post your score.", code: "name_required" }; /* names are required on the boards */
         const day = p.split("/")[1], kind = /^dg/.test(p) ? "dg" : /^fq/.test(p) ? "fq" : /^pl/.test(p) ? "pl" : "dq", ck = "gcap/" + day + (RESET_DAYS[day] ? "-new" : "") + "/" + kind + "/" + (dev || "x");
         /* this key is shared by everyone on the same network address and browser (mobile networks and identical iPhones share both), so it's only a spam guard: each phone's own id already allows one score */
         if ((store[ck] || 0) >= GUEST_CAP) return { error: "Too many scores from this network today.", code: "already_played" };
         store[ck] = (store[ck] || 0) + 1; save(ck);
-        const d = b.data || {}; b.data = Object.assign({}, d, { nick: gn, guest: 1, uid: undefined });
+        const d = b.data || {}; b.data = Object.assign({}, d, { nick: gn, guest: 1, uid: undefined, was: undefined });
+        if (+d.was > 0 && d.qk && kind === "dq" && AGAIN_DAYS[day]) for (const k of Object.keys(store)) if (k !== p && k.startsWith(p.slice(0, -m[2].length) + "g_") && store[k] && !store[k].qk && +store[k].at === +d.was) { delete store[k]; gone.add(k); dirty.delete(k); } /* their score on the old questions */
       } else {
       if (m[2] !== user.id) return { error: "not_allowed", code: "not_allowed" };
       const prof = store["users/" + user.id] || {};

@@ -9294,24 +9294,40 @@ async function getPL(key){ const rnd=mulberry(hashStr("pl|"+key)), W=PL_WEEKS[pl
 const plOn=()=>D.mode==="pl";
 function startPL(){ startDaily.pl=true; return startDaily(); }
 const dLS=()=>(plOn()?PL_LS:D.practice?DQP_LS:DQ_LS)+D.key;
-/* stay up to date: phones keep Dougle open in memory for days, so a tab opened yesterday still runs yesterday's code
-   (and would build yesterday's quiz). Whenever Dougle comes back on screen, or the date changes, ask the server which
-   version is live; if it's newer, reload, but never in the middle of a quiz, a grid or a party game (we wait until they're done). */
+/* stay up to date: phones keep Dougle open in memory for days, and can bring back a saved copy of the page without asking us
+   (on 1 Jan 2027 that gave people questions we'd swapped hours before). So every copy asks the server which version is live as soon
+   as it opens, whenever it comes back on screen, when the date changes, and again when Play is pressed. If there's a newer one it
+   fetches it, but never in the middle of a quiz, a grid or a party game (we wait until they're done). */
 const DV="__DV__";
-(function(){ const DAY0=todayKey(); let waiting=false, last=0;
+const FRESH=(()=>{ const DAY0=todayKey(), OPENED=location.pathname+location.search, mine=DV.indexOf("__")===0; let waiting=false, last=0, okAt=0, asking=null, going=false;
+  const nav=()=>{ try{ return performance.getEntriesByType("navigation")[0].type; }catch(e){ return ""; } };
   const busy=()=>{ try{ return (app.view==="daily" && (D.phase==="q"||D.phase==="fb")) || (app.view==="dgrid" && DG.phase==="play") || (app.view==="fquiz" && ["ready","read","q","fb"].includes(FQ.phase)) || app.view==="party"; }catch(e){ return false; } };
-  async function check(force){ if(DV.indexOf("__")===0) return; const now=Date.now(); if(!force && now-last<15000) return; last=now;
-    let stale=todayKey()!==DAY0;
-    if(!stale){ try{ const r=await fetch("/ver",{cache:"no-store"}); const j=await r.json(); stale=!!(j && j.v && j.v!==DV); }catch(e){ return; } }
-    if(!stale) return;
-    if(busy()){ waiting=true; return; }
-    location.reload(); }
+  /* is this copy out of date? null: couldn't find out */
+  const old=()=>asking||(asking=(async()=>{ if(todayKey()!==DAY0) return true;
+    try{ const c=new AbortController(), t=setTimeout(()=>c.abort(),8000), r=await fetch("/ver",{cache:"no-store",signal:c.signal}), j=await r.json(); clearTimeout(t); if(!j||!j.v) return null; if(j.v===DV){ okAt=Date.now(); return false; } return true; }catch(e){ return null; } })().finally(()=>{ asking=null; }));
+  /* the quiz they're looking at, so the new copy opens in the same place */
+  const here=()=>{ try{ return app.view==="daily"?(D.practice?null:plOn()?"/pl":"/daily"):app.view==="dgrid"?"/grid":app.view==="fquiz"?"/flags":null; }catch(e){ return null; } };
+  /* fetch the new copy. Twice in a minute at most, so a copy that won't update can never go round in circles */
+  const swap=to=>{ try{ const o=JSON.parse(sessionStorage.getItem("sq-upd")||"null"), n=o&&Date.now()-o.t<60000?o.n:0; if(n>=2) return false; sessionStorage.setItem("sq-upd",JSON.stringify({n:n+1,t:Date.now()})); }catch(e){ if(nav()==="reload") return false; to=null; }
+    if(to && to!==location.pathname+location.search) location.replace(to); else location.reload(); return true; };
+  async function check(force, first){ if(mine) return; const now=Date.now(); if(!force && now-last<15000) return; last=now;
+    if(!await old()) return;
+    if(busy() || !swap(here()||(first?OPENED:null))) waiting=true; }
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
   window.addEventListener("focus",()=>check());
   window.addEventListener("pageshow",e=>{ if(e.persisted) check(true); });
   setInterval(()=>{ if(document.visibilityState==="visible" && (waiting || todayKey()!==DAY0)) { last=0; check(true); } },30000);
   setInterval(()=>{ if(document.visibilityState==="visible") check(); },10*60000);
-})();
+  check(true, true);
+  /* Play: if we haven't just checked, check now, and hold them up for a second and a half at the very most */
+  const start=(b,to,fn)=>{ if(mine || (todayKey()===DAY0 && Date.now()-okAt<45000)) return fn(); if(going) return; going=true; const w=setTimeout(()=>b&&b.classList.add("wait"),120);
+    Promise.race([old(), new Promise(r=>setTimeout(()=>r(null),1500))]).then(s=>{ going=false; if(s && swap(to)){ if(b) b.classList.add("wait"); return; } clearTimeout(w); if(b) b.classList.remove("wait"); fn(); }); };
+  return {start, opened:OPENED}; })();
+/* which set of questions a go was on, kept with the result, so goes on the old and new questions can be told apart if a day's quiz is ever swapped again */
+const setMark=qs=>dayKey((qs||[]).map(q=>q.text==="Higher or lower?"||q.text==="Did this happen later or earlier?"||!q.text?(q.place||(q.a&&q.a.l+"/"+q.b.l)||""):q.text).join("|"));
+/* dougle.app/daily?again: for anyone whose phone gave them the old questions. It forgets a go that has no mark (made on an old copy), so they can play today's. A go on the right questions stays */
+function playAgain(land){ try{ if(land!=="daily" || !new URLSearchParams(FRESH.opened.split("?")[1]||"").has("again")) return; const k=DQ_LS+todayKey(), a=LS.get(k);
+  if(a && !a.qk && !a.acct){ LS.set("sq-was", {d:todayKey(), at:a.at||0}); localStorage.removeItem(k); setTimeout(()=>toast("Here's today's new quiz"),900); } else if(a && a.qk) setTimeout(()=>toast("You've already played today's new questions"),900); }catch(e){} }
 const DQ_LS="sq-dq12-", DG_LS="sq-grid2-", DQ_DB="dq12", DG_DB="dg2", DQ_RESET_DAY="2026-11-19"; /* 16 Nov 2026: fresh keys for the new 15-question daily */ /* daily questions replaced on 14 Nov 2026 */ /* fresh keys: the daily quiz and grid were reset on 14 Nov 2026 */
 /* days whose quiz and grid were swapped after people had played. Every result for such a day saved by this version
    carries rs:1; anything for that day without it (on this phone, in an account, or on the leaderboard) is from the
@@ -12231,7 +12247,7 @@ async function startDaily(pkey){
   GeoData.load();
   const r=plOn()?await getPL(D.key):await getDaily(D.key);
   if(app.view!=="daily") return;
-  D.qs=r.qs.slice(0,15); D.src=r.src;
+  D.qs=r.qs.slice(0,15); D.src=r.src; D.qk=setMark(D.qs);
   D.qs.forEach(q=>{ if(q.t==="est") Object.assign(q, estRange(q.ans, q.unit, mulberry(hashStr(D.key+q.text)))); }); D.i=0; D.pts=[]; D.answers=[]; D.secs=[]; D.resume=false;
   if(resume){ /* the question that was on screen when they left scores 0 (they've seen it); everything they answered keeps its points */
     const pts=(resume.pts||[]).map(x=>x||0), next=Math.max(pts.length, (resume.seen==null?-1:+resume.seen)+1);
@@ -12275,7 +12291,7 @@ function tier(p,m){ const f=m?p/m:0; return f>=0.75?3:f>=0.4?2:f>0?1:0; }
 function playFlags(){ return {acct:app.acct?app.acct.id:null, guest:ACCT.on&&!app.acct?1:0, r4:1, rv:DQ_RV}; }
 function dailyBegin(){
   if(D.i===0 && !LS.get(dLS())){ /* counts as your go from the first question: refreshing doesn't give a fresh start */
-    LS.set(dLS(), {inProgress:1, score:0, pts:[], at:Date.now(), ...playFlags()});
+    LS.set(dLS(), {inProgress:1, score:0, pts:[], at:Date.now(), qk:D.qk, ...playFlags()});
     if(app.acct && !D.practice) window.SQ_AUTH.saveProfile({dq:{[D.key]:{score:0, ip:1, pts:[], seen:0, v12:1, r4:1, rv:DQ_RV}}}).catch(()=>{}); }
   { const cur=LS.get(dLS()); if(cur && cur.inProgress && !((cur.seen||0)>=D.i && cur.seen!=null)){ cur.seen=D.i; LS.set(dLS(), cur); } } /* the furthest question shown: coming back later carries on after it */
   D.phase="q"; D.end=Date.now()+DDUR[D.qs[D.i].t]*1000; D.start=Date.now(); D.draft=null; renderDaily(); }
@@ -12308,7 +12324,7 @@ async function postScore(kind, key, res){
 
   const KDB={dq:DQ_DB, pl:PL_DB, fq:FQ_DB}[kind]||DG_DB, KLS={dq:DQ_LS, pl:PL_LS, fq:FQ_LS}[kind]||DG_LS;
   const path=`${KDB}/${key}/scores/${asGuest?guestScoreId():myScoreId()}`;
-  const data = kind==="fq" ? {nick:me.nick||"Player", score:res.score, max:res.max||1000, pts:res.pts||[], right:res.right||0, at:res.at||Date.now()} : kind==="pl" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now()} : kind==="dq" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now(), ...(advPerfect(key)?{xm:1}:{})} : {nick:me.nick||"Player", score:res.score, n:res.n||0, best:(res.words||[]).slice(0,3), at:res.at||Date.now()};
+  const data = kind==="fq" ? {nick:me.nick||"Player", score:res.score, max:res.max||1000, pts:res.pts||[], right:res.right||0, at:res.at||Date.now()} : kind==="pl" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now()} : kind==="dq" ? {nick:me.nick||"Player", score:res.score, max:res.max||null, pts:res.pts||[], at:res.at||Date.now(), ...(advPerfect(key)?{xm:1}:{}), ...(res.qk?{qk:res.qk}:{}), ...((LS.get("sq-was")||{}).d===key?{was:LS.get("sq-was").at}:{})} : {nick:me.nick||"Player", score:res.score, n:res.n||0, best:(res.words||[]).slice(0,3), at:res.at||Date.now()};
   if(DAY_RESETS[key]) data.rs=1;
   try{ data.src=FIRST_SRC; }catch(_){}
   try{ await app.db.doc(path).set(data); res.posted=1; LS.set(KLS+key, res); try{ refreshLBs(`${KDB}/${key}/`); }catch(_){} rankNow(); }
@@ -12324,7 +12340,7 @@ function dailyNext(){ D.i++; if(D.i>=D.qs.length) return dailyFinish(); dailyBeg
 async function dailyFinish(){
   const score=D.pts.reduce((a,b)=>a+b,0);
   const st=LS.get(dLS())||{}, fl=st.inProgress?{acct:st.acct||null, guest:st.guest||0, r4:1, rv:DQ_RV}:playFlags();
-  const res={score, max:dailyMax(D.qs), pts:D.pts, pmax:D.qs.map(q=>DMAX[q.t]||3), right:D.qs.filter((q,i)=>D.answers[i]!=null ? dailyAcc(q,D.answers[i])>=0.5 : (D.pts[i]||0)>=50).length, src:D.src, at:Date.now(), ...fl};
+  const res={score, max:dailyMax(D.qs), pts:D.pts, pmax:D.qs.map(q=>DMAX[q.t]||3), right:D.qs.filter((q,i)=>D.answers[i]!=null ? dailyAcc(q,D.answers[i])>=0.5 : (D.pts[i]||0)>=50).length, src:D.src, qk:D.qk, at:Date.now(), ...fl};
   LS.set(dLS(), res); D.result=res; D.phase="done"; ev(D.practice?"adv_catch":plOn()?"pl_done":"dq_done"); renderDaily();
   if(D.practice) return;
   if(plOn()){ await postScore("pl", D.key, res); return; }
@@ -12969,7 +12985,7 @@ document.addEventListener("click", async e=>{
   if(a==="dgrid"){ startDGrid(); return; }
   if(a==="fquiz"){ startFQ(); return; }
   if(a==="lpgo"){ lpWait(b); return; }
-  if(a==="fqstart"){ fqBegin(); return; }
+  if(a==="fqstart"){ FRESH.start(b,"/flags",()=>fqBegin()); return; }
   if(a==="fqans"){ fqAnswer(+b.dataset.i); return; }
  
   if(a==="nsharefq"){ shareOrCopy(fqShareText(FQ.result||{score:0,pts:[]})); return; }
@@ -12978,7 +12994,7 @@ document.addEventListener("click", async e=>{
   if(a==="acctclose"){ closeAcct(); return; }
   if(a==="acctview"){ ACCT.view=b.dataset.v; ACCT.err=""; renderAcct(); return; }
   if(a==="logout"){ window.SQ_AUTH.logout(); app.acct=null; closeAcct(); renderStatus(); toast("Logged out"); if(app.view==="home") render(); else if(app.view==="daily") renderDaily(); else if(app.view==="dgrid") renderDGrid(); return; }
-  if(a==="dgstart"){ if($("#nick") && $("#nick").value.trim() && !readNick()) return; /* the name is optional: new players can start straight away */ dgBegin(); return; }
+  if(a==="dgstart"){ if($("#nick") && $("#nick").value.trim() && !readNick()) return; /* the name is optional: new players can start straight away */ FRESH.start(b,"/grid",()=>dgBegin()); return; }
   if(a==="install"){ if(installEv){ installEv.prompt(); installEv=null; b.hidden=true; } return; }
   if(a==="nickdlg"){ hwLookShut(); nickDialog(); return; }
   if(a==="nickedit"){ app.nickEdit=true; render(); setTimeout(()=>{ const i=$("#nick"); if(i){ i.focus(); i.select(); } },50); return; }
@@ -13033,7 +13049,7 @@ document.addEventListener("click", async e=>{
   if(a==="opt"){ submitAnswer(+b.dataset.i); return; }
   if(a==="rklock"){ if(!S||S.phase!=="q"||S.q.t!=="rank"||myAns) return; if(Array.isArray(draft) && draft.length===S.q.items.length) submitAnswer(draft.join(",")); return; }
   if(a==="lockpin"){ if(draft) submitAnswer(draft); return; }
-  if(a==="dbegin"){ if($("#nick") && $("#nick").value.trim() && !readNick()) return; /* the name is optional: new players can start straight away */ if(!D.practice && D.i===0) ev(plOn()?"pl_start":D.fromLink?"dq_begin_link":"dq_begin"); dailyBegin(); return; }
+  if(a==="dbegin"){ if($("#nick") && $("#nick").value.trim() && !readNick()) return; /* the name is optional: new players can start straight away */ const go=()=>{ if(app.view!=="daily" || D.phase!=="intro") return; if(!D.practice && D.i===0) ev(plOn()?"pl_start":D.fromLink?"dq_begin_link":"dq_begin"); dailyBegin(); }; if(D.practice || D.i>0) go(); else FRESH.start(b, plOn()?"/pl":"/daily", go); return; }
  
  
   if(a==="dopt"){ dailyAnswer(+b.dataset.i); return; }
@@ -13198,7 +13214,7 @@ function bgSync(){
   L.show(w.s, w); if(L.state().dead){ bgPlain=true; return bgStill(w); } }
 setInterval(()=>{ try{ bgSync(); }catch(e){} }, 200);
 const LAND=(function(){ try{ const p=location.pathname.replace(/\/+$/,"").toLowerCase(), q=(new URLSearchParams(location.search).get("play")||"").toLowerCase(), k=p==="/grid"||q==="grid"?"grid":p==="/flags"||q==="flags"?"flags":p==="/pl"||q==="pl"?"pl":p==="/party"||q==="party"?"party":(p==="/daily"||p==="/quiz"||q==="daily"||q==="quiz")?"daily":"";
-  if(k){ try{ history.replaceState(null,"","/"+location.hash); }catch(e){} } return k; }catch(e){ return ""; } })();
+  if(k){ try{ history.replaceState(null,"","/"+location.hash); }catch(e){} } return k; }catch(e){ return ""; } })(); playAgain(LAND);
 (function(){ if(!FEAT.errlog || !window.SQ_STANDALONE) return; let n=0; const send=(msg,src,line)=>{ if(n++>=8) return; try{ fetch("/api/log",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({msg:String(msg||"").slice(0,300),src:String(src||"").slice(-120),line:line||0,v:"2026-11-20"}),keepalive:true}).catch(()=>{}); }catch(e){} };
   window.addEventListener("error", e=>{ if(e && e.message) send(e.message, e.filename, e.lineno); });
   window.addEventListener("unhandledrejection", e=>{ const r=e&&e.reason; send("Unhandled: "+(r&&r.message||r), r&&r.stack&&String(r.stack).split("\n")[1], 0); }); })();
