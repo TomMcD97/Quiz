@@ -30,3 +30,7 @@ Each week a new pack of questions is written, checked against everything already
 ## The daily quiz's pre-written pools
 
 `DAILY_FRESH2` ran from 24 Nov 2026 to 3 Jan 2027; `DAILY_FRESH3` (from `FRESH3_FROM`, 4 Jan 2027) has 30 days, so it runs out after 2 Feb 2027 and the daily falls back to the older bank. Each day takes one question from every category, so the shortest category sets the number of days. Add a `DAILY_FRESH4` with its own start date rather than appending to an older pool: appending reshuffles that pool and changes days already played.
+
+## The daily quiz pool (from 2 January 2027)
+
+`daily_world.py` is the daily quiz's own pool, written for players in any country. `daily_plan_days.py` puts it in day order so that no two questions in a day clash, and the result goes into `DAILY_FRESH3` in `index.html`. It covers 32 days, to 2 February 2027. After that it starts again from the first day, so add a new pool before then. Both scripts use working folders outside this repo, so change the paths first.
