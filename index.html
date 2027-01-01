@@ -12531,7 +12531,7 @@ const FQ_LS="sq-fq2-", FQ_DB="fq2", /* fq1: the first morning's set, replaced at
 const FQ={key:null, phase:"loading", qs:null, i:0, pts:[], ans:[], secs:[], end:0, start:0, result:null, rank:null};
 let FQD=null, FQIMG={};
 async function fqData(){ if(FQD) return FQD; const r=await fetch("/fq/fq.json?v=2"); if(!r.ok) throw new Error("fq"); FQD=await r.json(); return FQD; }
-const fqSrc=h=>`/fq/${h}.webp`;
+const fqSrc=h=>`/fq/${h}.webp?v=3`;
 function fqDayN(key){ return Math.round((Date.parse(key+"T12:00:00Z")-Date.parse(FQ_FROM+"T12:00:00Z"))/864e5); }
 /* each pool is gone through in its own fixed shuffled order, a few a day, so a country doesn't come straight back */
 function fqTake(pool, salt, per, n, used, recent){ const order=shuffle(pool, mulberry(hashStr("fq2-order-"+salt))), L=order.length, out=[]; const j=((n*per)%L+L)%L;

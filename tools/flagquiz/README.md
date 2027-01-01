@@ -8,3 +8,5 @@ To rebuild (needs TeX Live with the `worldflags` package, `pdftocairo`, Pillow a
 2. Run `python3 build.py` to write `fq/`.
 
 Changing `pool.py` changes which countries come up and in what order, so do it before a day goes live, not after people have played it.
+
+`fixes.py` then replaces the flags the package gets wrong: it draws some countries' government flag (with a badge) instead of the one people know, and two are out of date. Run it after `build.py`, and raise the number in `fqSrc` in `index.html` so phones fetch the new pictures.
